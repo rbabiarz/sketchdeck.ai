@@ -1018,20 +1018,22 @@
             <div style="font-size:20px;font-weight:500;line-height:1.2;margin-top:2px">Confirm detection</div>
           </div>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
-            <div style="display:flex;flex-wrap:wrap;border:1px solid #dbdbdb;border-radius:8px;flex:1 1 auto;min-width:0;overflow:hidden">
+            <div style="display:flex;flex-wrap:wrap;border:1px solid #dbdbdb;border-radius:8px;flex:1 1 100%;min-width:0;overflow:hidden">
               <sc-for list="{{ tonnage }}" as="t" hint-placeholder-count="5">
                 <div style="padding:5px 12px;border-right:1px solid #eee;border-top:1px solid #eee;height:40px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;flex:1 1 auto"><div style="font-size:10px;line-height:13px;color:rgba(0,0,0,.6)">{{ t.label }}</div><div style="font-size:13px;line-height:18px;font-weight:500;font-family:var(--font-mono);color:{{ t.dark }}">{{ t.value }}</div></div>
               </sc-for>
             </div>
           </sc-if>
-          <div style="display:flex;height:32px;box-sizing:border-box;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;font-size:12px;font-weight:500;flex-shrink:0">
+          <div style="flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:16px;min-width:0">
+            <div style="display:flex;height:32px;box-sizing:border-box;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;font-size:12px;font-weight:500;flex-shrink:0">
             <div onClick="{{ setScopeSel }}" role="button" tabIndex="0" aria-pressed="{{ scopeIsSel }}" style="display:flex;align-items:center;padding:0 14px;cursor:pointer;white-space:nowrap;background:{{ scopeSelBg }};color:{{ scopeSelFg }}">Selected pages · {{ selCount }}</div>
             <div onClick="{{ setScopeAll }}" role="button" tabIndex="0" aria-pressed="{{ scopeIsAll }}" style="display:flex;align-items:center;padding:0 14px;cursor:pointer;white-space:nowrap;background:{{ scopeAllBg }};color:{{ scopeAllFg }}">All pages · 8</div>
-          </div>
+            </div>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div onClick="{{ openAlignment }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid #dbdbdb;color:rgba(0,0,0,.7);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:#f3f6f9">Page alignment</div>
           </sc-if>
           <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleJobs }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:16px;border:1px solid #dbdbdb;cursor:pointer;font-size:12px;flex-shrink:0;white-space:nowrap"><span style="width:10px;height:10px;border:2px solid #dbe4ee;border-top-color:#1976d2;border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing</div></sc-if>
+          </div>
         </div>
 
         <div style="display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap">
@@ -2967,12 +2969,11 @@ class Component extends DCLogic {
       dispMenu: s.dispMenu, dispBg: s.dispMenu ? '#f3f6f9' : '#fff',
       toggleDispMenu: () => this.setState({ dispMenu: !s.dispMenu }), closeDispMenu: () => this.setState({ dispMenu: false }),
       dispOptions: (() => [
-        { label: 'Drawing underlay', on: s.view === '2d' && s.underlay, off: s.view === '3d', tip: s.view === '3d' ? 'The PDF underlay is 2D only' : 'Show the original sheet linework beneath the detected members', toggle: () => this.setState({ underlay: !s.underlay }) },
         { label: 'Member labels', on: s.view === '2d' && s.labels, off: s.view === '3d', tip: s.view === '3d' ? 'Member labels are 2D only' : '', toggle: () => this.setState({ labels: !s.labels }) },
         ...(hasDelta ? [{ label: 'Changes only', on: s.changesOnlyCanvas, off: false, tip: '', toggle: () => this.setState({ changesOnlyCanvas: !s.changesOnlyCanvas }) }] : []),
         ...(hasDelta ? [{ label: 'Delta overlay', on: s.overlay, off: false, tip: '', toggle: () => this.setState({ overlay: !s.overlay }) }] : []),
       ].map(d => ({ ...d, cursor: d.off ? 'default' : 'pointer', op: d.off ? .45 : 1 })))(),
-      dispCount: [s.view === '2d' && s.underlay, s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay].filter(Boolean).length,
+      dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay].filter(Boolean).length,
       toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', mmColor: s.units === 'mm' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', unitTrack: '#1976d2', unitKnob: s.units === 'ft' ? '2px' : '18px',
       gridX, gridY, canvasMembers, canvasCols, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
       sheetTitle: s.activeSheet + ' · ' + (sheetsSrc.find(x => x[0] === s.activeSheet) || [])[2], scaleNote: (s.sheetScales[s.activeSheet] || ['—', '', 'unknown'])[2] === 'unknown' ? 'unknown ⚠' : (s.sheetScales[s.activeSheet] || [])[0] + ' (' + (s.sheetScales[s.activeSheet] || [])[2] + ')',
