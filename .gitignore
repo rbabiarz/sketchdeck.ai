@@ -9,3 +9,6 @@
 # Internal source docs — not referenced by the prototypes at runtime.
 # Remove this line if you intend to publish the PRD and brief publicly.
 uploads/
+
+# Playwright MCP scratch
+.playwright-mcp/
