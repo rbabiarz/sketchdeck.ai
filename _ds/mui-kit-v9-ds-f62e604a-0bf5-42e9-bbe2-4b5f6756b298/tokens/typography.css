@@ -1,0 +1,28 @@
+:root{
+  --font-display:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-ui:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-label:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+
+  --text-display-weight:500;
+  --text-display-size:64px;
+  --text-display-lh:1.167;
+  --text-display-tracking:-1.5px;
+
+  --text-heading-weight:500;
+  --text-heading-size:20px;
+  --text-heading-lh:1.4;
+
+  --text-body-weight:400;
+  --text-body-size:16px;
+  --text-body-lh:1.5;
+
+  --text-caption-weight:400;
+  --text-caption-size:14px;
+  --text-caption-lh:1.43;
+  --text-caption-tracking:0.17px;
+
+  --text-label-weight:400;
+  --text-label-size:12px;
+  --text-label-lh:1.4;
+}

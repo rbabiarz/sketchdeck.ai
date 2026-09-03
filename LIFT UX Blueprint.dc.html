@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/mui-kit-v9-ds-f62e604a-0bf5-42e9-bbe2-4b5f6756b298/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/mui-kit-v9-ds-f62e604a-0bf5-42e9-bbe2-4b5f6756b298/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/mui-kit-v9-ds-f62e604a-0bf5-42e9-bbe2-4b5f6756b298/tokens/typography.css">
+  <script src="_ds/mui-kit-v9-ds-f62e604a-0bf5-42e9-bbe2-4b5f6756b298/_ds_bundle.js"></script>
+  <script src="./doc-page.js"></script>
+  <style>
+    body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#1c2431}
+    a{color:#1976d2;text-decoration:none}
+    a:hover{color:#0d47a1;text-decoration:underline}
+  </style>
+</helmet>
+
+<doc-page margin="0.7in" style="--doc-ftr-h:22px;font-family:var(--font-ui);color:#1c2431">
+  <div slot="footer" style="display:flex;font-size:9.5px;color:rgba(0,0,0,.45);padding-top:6px;border-top:1px solid #e6e9ed">
+    <span>LIFT · UX Blueprint · SketchDeck.ai</span><span style="margin-left:auto">v3 · September 2026</span>
+  </div>
+
+  <h1 style="font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.4px;margin:0 0 10px">LIFT — UX Blueprint</h1>
+  <p style="font-size:16px;line-height:1.55;color:rgba(0,0,0,.7);margin:0 0 6px;max-width:34em">The structure behind SketchDeck's structural takeoff application: what each screen is for, how a user moves between them, and the rules that keep new work consistent with what exists.</p>
+  <div style="display:flex;gap:28px;flex-wrap:wrap;font-size:12.5px;color:rgba(0,0,0,.6);border-top:3px solid #f7b21c;padding-top:10px;margin:18px 0 26px">
+    <div><div style="font-weight:500;color:#1c2431;white-space:nowrap">Audience</div>Design and engineering</div>
+    <div><div style="font-weight:500;color:#1c2431;white-space:nowrap">Scope</div>v3 as built · roadmap marked</div>
+    <div><div style="font-weight:500;color:#1c2431;white-space:nowrap">Design system</div>MUI Kit v9 DS</div>
+    <div><div style="font-weight:500;color:#1c2431;white-space:nowrap">Source</div>LIFT_v1.1 PRD + Opportunity Brief</div>
+  </div>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">1 · The product in one page</h2>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 12px">LIFT reads structural drawing sets and returns a quantified takeoff: members, lengths, weights, connections and tonnage, exported into the estimating system a fabricator already runs. Two jobs sit at its centre, and every screen serves one of them.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 18px;break-inside:avoid">
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px">
+      <div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:rgba(0,0,0,.55);font-weight:500">Job one</div>
+      <div style="font-size:16px;font-weight:500;margin:3px 0 5px">First takeoff</div>
+      <div style="font-size:13.5px;line-height:1.55;color:rgba(0,0,0,.7)">Upload a set, confirm what the AI found, run connections, export. Measured in hours saved against manual counting.</div>
+    </div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px;background:#fffaf0">
+      <div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#7a5000;font-weight:500">Job two</div>
+      <div style="font-size:16px;font-weight:500;margin:3px 0 5px">Revision delta (LIFT-Delta)</div>
+      <div style="font-size:13.5px;line-height:1.55;color:rgba(0,0,0,.7)">Compare a new revision against the last, and price only what changed. This is the differentiator; the interface gives it the tonnage strip and the status column.</div>
+    </div>
+  </div>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 6px"><b style="font-weight:500">Primary user.</b> An estimator at a 10–100 person fabricator, working under bid deadlines, who already owns Tekla PowerFab or STRUMIS and will not replace it. They are accountable for a number they must defend, so the interface never hides a machine decision: confidence is visible, overrides are logged, and every export carries its audit trail.</p>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 20px"><b style="font-weight:500">Secondary users.</b> A reviewer or project manager who reads and exports but does not edit, and a shop owner who sees the roll-up.</p>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">2 · Information architecture</h2>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 14px">Three zones, each with its own chrome. The public zone is reachable without an account; the workspace is where all real work happens; settings and global overlays sit above both.</p>
+  <div style="border:1px solid #dbdbdb;border-radius:8px;padding:16px;margin:0 0 16px;break-inside:avoid">
+    <div style="display:grid;grid-template-columns:110px 1fr;gap:10px 14px;font-size:13px;align-items:start">
+      <div style="font-weight:500;color:#1c2431;padding-top:5px">Public</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">Signup + instant sandbox</span>
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">Pricing</span>
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">ROI calculator</span>
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">Accuracy benchmark</span>
+      </div>
+      <div style="font-weight:500;color:#1c2431;padding-top:5px">Product</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="border:1px solid #1c2431;background:#1c2431;color:#fff;border-radius:6px;padding:5px 10px">Projects home</span>
+        <span style="border:1px solid #1c2431;background:#1c2431;color:#fff;border-radius:6px;padding:5px 10px">Workspace — Confirm Detection</span>
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">Create Version</span>
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">Page alignment</span>
+      </div>
+      <div style="font-weight:500;color:#1c2431;padding-top:5px">Account</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">Settings — 8 sections</span>
+        <span style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 10px">Account menu</span>
+      </div>
+      <div style="font-weight:500;color:#1c2431;padding-top:5px">Global</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="border:1px dashed #b0b6bd;border-radius:6px;padding:5px 10px">⌘K command palette</span>
+        <span style="border:1px dashed #b0b6bd;border-radius:6px;padding:5px 10px">Jobs drawer</span>
+        <span style="border:1px dashed #b0b6bd;border-radius:6px;padding:5px 10px">Help drawer</span>
+        <span style="border:1px dashed #b0b6bd;border-radius:6px;padding:5px 10px">Toasts with Undo</span>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:rgba(0,0,0,.5);margin-top:12px">Solid navy: the two screens a user lives in. Dashed: overlays available from anywhere in the product zone.</div>
+  </div>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 20px">Depth is capped at three levels — project, drawing file, sheet. Nothing nests deeper, and no screen is more than two moves from Projects home.</p>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">3 · Navigation model</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 20px">
+    <thead><tr style="border-bottom:1.5px solid #1c2431"><th scope="col" style="text-align:left;padding:7px 10px 7px 0;font-weight:500;width:150px">Mechanism</th><th scope="col" style="text-align:left;padding:7px 10px;font-weight:500;width:150px">Where</th><th scope="col" style="text-align:left;padding:7px 0 7px 10px;font-weight:500">Rule</th></tr></thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Top bar</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Every product screen</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Brand, project breadcrumb, job indicator, Help, account. Never carries page actions.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Module rail</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Workspace, left</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Quantities · Review · Connections · BOM · Export, then a collapsible <i>Setup</i> group for Scale, Schedules, Levels. Frequency decides order; setup collapses because it is touched once.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Home tabs</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Projects home</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Drawings &amp; revisions · BOM · Carbon · Insights · Reports · Activity. Project-level truth, not per-sheet work.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Member-type tabs</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Workspace, above canvas</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Beams · Columns · Joists · Bracing · Misc metals · Deck · Grids, each with a live count. Filters canvas and table together.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Command palette</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Anywhere · ⌘K</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Jump to a project, sheet, module or setting. The escape hatch for everything the rail cannot show.</td></tr>
+      <tr><td style="padding:8px 10px 8px 0;font-weight:500">Modals</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Upload, Create Version, Alignment</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Only for a decision that must finish before work continues. Everything else is a panel or drawer.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">4 · Core flows</h2>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 14px">Three flows carry the product. Each is numbered as the user experiences it, with the interface's own guarantee at every step.</p>
+
+  <div style="break-inside:avoid;margin:0 0 16px">
+    <div style="font-size:15px;font-weight:500;margin:0 0 8px">4.1 First takeoff — upload to export</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="border-bottom:1px solid #1c2431"><th scope="col" style="text-align:left;padding:6px 10px 6px 0;font-weight:500;width:24px">#</th><th scope="col" style="text-align:left;padding:6px 10px;font-weight:500;width:150px">Step</th><th scope="col" style="text-align:left;padding:6px 0 6px 10px;font-weight:500">What the interface owes the user</th></tr></thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">1</td><td style="padding:7px 10px">Upload set</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Pre-flight names every page as vector or raster with a routing decision, before any time is spent.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">2</td><td style="padding:7px 10px">Processing</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Pages-done progress and an ETA range. The job keeps running in the jobs drawer if the user leaves.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">3</td><td style="padding:7px 10px">Set scale</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Any uncalibrated sheet is flagged in the page strip — lengths depend on it, so it cannot be skipped silently.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">4</td><td style="padding:7px 10px">Confirm by type</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Canvas and table stay linked in both directions; confidence is a column, not a hidden score.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">5</td><td style="padding:7px 10px">Work the review queue</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Low-confidence members grouped by sheet; approving one advances to the next. Undo on every action.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">6</td><td style="padding:7px 10px">Run connections</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Copes, holes, moments and framing codes, mapped to the shop's own labor codes by rule.</td></tr>
+        <tr><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">7</td><td style="padding:7px 10px">Export</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">A named preset per destination system, with a preview of the exact rows before the file is written.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="break-inside:avoid;margin:0 0 16px">
+    <div style="font-size:15px;font-weight:500;margin:0 0 8px">4.2 Revision delta — the differentiating flow</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="border-bottom:1px solid #1c2431"><th scope="col" style="text-align:left;padding:6px 10px 6px 0;font-weight:500;width:24px">#</th><th scope="col" style="text-align:left;padding:6px 10px;font-weight:500;width:150px">Step</th><th scope="col" style="text-align:left;padding:6px 0 6px 10px;font-weight:500">What the interface owes the user</th></tr></thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">1</td><td style="padding:7px 10px">Create version</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Sheets auto-pair by number and image similarity; low-confidence pairs sort first and are flagged for a human.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">2</td><td style="padding:7px 10px">Choose reanalysis mode</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Per pair, recommended from diff magnitude, with a warning wherever confirmed work would be discarded.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">3</td><td style="padding:7px 10px">Align pages</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Only surfaced when a pair's geometry actually shifted.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">4</td><td style="padding:7px 10px">Read the delta</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Added, Changed, Deducted, Unchanged in one colour language across canvas, table and 3D. A persistent legend, never a hover-only key.</td></tr>
+        <tr style="border-bottom:1px solid #f0f1f3"><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">5</td><td style="padding:7px 10px">Override with a reason</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Changing a machine decision prompts for why, and the reason travels into the change order.</td></tr>
+        <tr><td style="padding:7px 10px 7px 0;color:rgba(0,0,0,.5)">6</td><td style="padding:7px 10px">Export the delta</td><td style="padding:7px 0 7px 10px;color:rgba(0,0,0,.7)">Paired −1/+1 rows for the MIS, or a change-order pack for the general contractor. Net tonnage is the headline number.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="break-inside:avoid;margin:0 0 20px">
+    <div style="font-size:15px;font-weight:500;margin:0 0 8px">4.3 Evaluation — sandbox to account</div>
+    <p style="font-size:14px;line-height:1.6;margin:0;color:rgba(0,0,0,.75)">A prospect opens a finished sample takeoff with no upload, no data-security review and no sales call. A banner names the three things worth trying and states plainly that nothing is saved. Signup asks four fields; the first real export is what triggers payment. This flow exists so the product, not a demo, does the selling.</p>
+  </div>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">5 · Screen inventory</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;margin:0 0 20px">
+    <thead><tr style="border-bottom:1.5px solid #1c2431"><th scope="col" style="text-align:left;padding:7px 10px 7px 0;font-weight:500;width:130px">Screen</th><th scope="col" style="text-align:left;padding:7px 10px;font-weight:500">Purpose &amp; primary content</th><th scope="col" style="text-align:left;padding:7px 0 7px 10px;font-weight:500;width:170px">States it must handle</th></tr></thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Projects home</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Project list with tonnage and due date; drawing files as cards with a revision badge; six project-level tabs.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Empty (first-run checklist) · processing · no files · error on a file</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Workspace</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Canvas (2D sheet or 3D model) beside the active module panel; page strip below; tonnage strip above.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">First takeoff vs delta · scale unknown · selection · move/resize · adding · 3D · empty filter result</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Review queue</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Low-confidence members grouped by sheet, approve or correct one at a time.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Queue empty · all approved · undo pending</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Connections</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Per-member copes, holes, moments, framing code and the labor code each maps to.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Not yet run · running · run and stale after edits</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Export</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Destination preset, scope, and a row-level preview with tonnage totals.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Unconfirmed members remain · connections not run · sandbox (export locked)</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Carbon</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">GWP by product category against Buy Clean limits, with a selectable EPD source and a revision delta.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Over limit · no delta · EPD source switched</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Insights</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Accuracy scorecard, shop-hours prediction, bid-fit score — the three questions a shop asks after the takeoff.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Measured vs estimated · beta classes · no shop profile imported</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Settings</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Profile, Organization, Automation rules, Team &amp; roles, Notifications, Integrations, API &amp; MCP, Security.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Unsaved changes · SSO on/off · seat limit reached</td></tr>
+      <tr><td style="padding:8px 10px 8px 0;font-weight:500">Public set</td><td style="padding:8px 10px;color:rgba(0,0,0,.7)">Signup with instant sandbox, pricing, ROI calculator, accuracy benchmark.</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.6)">Invalid email · sandbox active · pricing basis switched</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">6 · Interaction patterns</h2>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 14px">These are the reusable decisions. A new feature should reach for one of these before inventing a mechanism.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px">
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Canvas ↔ table linking</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Selecting in one scrolls and highlights in the other. Selection is a single shared value, never two.</div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Confidence, then review</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Every machine output carries a band. Anything below high lands in a queue rather than passing quietly.</div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Destructive action → Undo</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Delete, bulk edit and approve all raise a toast with Undo. AI-detected members are marked <i>Deducted</i>, never erased.</div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Override with a reason</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Contradicting the AI prompts for why. The reason is part of the audit trail, not a nag.</div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Long work is a job</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Anything over a few seconds gets progress, an ETA range and a place in the jobs drawer. The user may navigate away.</div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Bulk before repetition</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Any per-row edit an estimator would repeat gets a select-all bar and a bulk editor.</div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Views over preferences</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Column visibility is saved as a named view (Estimator, Connections, Change order), not a settings page.</div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px;break-inside:avoid"><div style="font-size:14px;font-weight:500;margin-bottom:3px">Rules, not tickets</div><div style="font-size:13px;line-height:1.5;color:rgba(0,0,0,.7)">Shop conventions are condition → action rules the customer edits themselves, with a template library.</div></div>
+  </div>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">7 · Keyboard and accessibility model</h2>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 12px">Target is WCAG 2.2 AA and AODA. An estimator works this screen for hours, so the keyboard is a first-class input, not an afterthought.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:13px;margin:0 0 14px;break-inside:avoid">
+    <div><div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(0,0,0,.55);font-weight:500;margin-bottom:5px">Navigation</div><div style="line-height:1.85;color:rgba(0,0,0,.75)">⌘K palette<br>J / K next, previous member<br>[ ] previous, next sheet<br>Esc close or clear</div></div>
+    <div><div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(0,0,0,.55);font-weight:500;margin-bottom:5px">Canvas</div><div style="line-height:1.85;color:rgba(0,0,0,.75)">O delta overlay<br>L labels<br>2 / 3 view mode<br>+ − zoom · F fit<br>Space + drag pan</div></div>
+    <div><div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(0,0,0,.55);font-weight:500;margin-bottom:5px">Review</div><div style="line-height:1.85;color:rgba(0,0,0,.75)">A approve · R flag<br>N add a member<br>Delete remove<br>⌘Z undo · ? shortcuts</div></div>
+  </div>
+  <p style="font-size:14px;line-height:1.65;margin:0 0 20px;color:rgba(0,0,0,.75)"><b style="font-weight:500;color:#1c2431">Standing constraints.</b> Visible focus ring on every interactive element; Enter and Space activate anything with a button role; hit targets at 28px minimum in dense tables and 44px on touch; text contrast at 5.7:1 or better, and colour never the only carrier — delta status is a word and a colour, confidence a label and a dot. Tables use real <span style="font-family:var(--font-mono);font-size:12.5px">th[scope]</span> headers; drawers and modals take focus and return it on close.</p>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">8 · Object glossary</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;margin:0 0 20px">
+    <thead><tr style="border-bottom:1.5px solid #1c2431"><th scope="col" style="text-align:left;padding:7px 10px 7px 0;font-weight:500;width:120px">Object</th><th scope="col" style="text-align:left;padding:7px 10px;font-weight:500;width:180px">Carries</th><th scope="col" style="text-align:left;padding:7px 0 7px 10px;font-weight:500">Notes</th></tr></thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Project</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Client, due date, estimator, units, scope</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Units are set once and every reading follows; switching ft ↔ mm must not reflow the layout.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Drawing file</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Revision, issue date, pages</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Identity is revision plus date, not a filename. Displayed as a badge on every card.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Sheet</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Number, page index, scale, vector or raster</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Always shown as number and page — <span style="font-family:var(--font-mono);font-size:12.5px">S2.03 (p.3)</span> — because sheet numbers repeat across revisions.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Member</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Type, label, endpoints, length, weight, confidence, status, history</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">The atom of the product. Types: beam, column, joist, brace, misc metal, deck, grid.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Connection</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Copes, holes, moments, framing code</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Derived, not detected. Maps to a labor code through a rule.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0;font-weight:500">Version</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Sheet pairs, reanalysis modes, delta</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">A comparison between two drawing files, owning the tonnage delta.</td></tr>
+      <tr><td style="padding:8px 10px 8px 0;font-weight:500">Rule</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Condition, action, scope</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Org or personal. Runs on new detections and on re-analysis.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">9 · Visual language</h2>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 12px">MUI Kit v9 supplies the components. The palette is deliberately narrow: SketchDeck amber is an accent, never a surface, and navy carries structure.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px;break-inside:avoid">
+    <div style="border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;width:118px"><div style="height:38px;background:#f7b21c"></div><div style="padding:7px 9px;font-size:11.5px"><div style="font-weight:500">Amber</div><div style="font-family:var(--font-mono);color:rgba(0,0,0,.6)">#F7B21C</div><div style="color:rgba(0,0,0,.55);margin-top:2px">CTAs, net tonnage, selection in 3D</div></div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;width:118px"><div style="height:38px;background:#1c2431"></div><div style="padding:7px 9px;font-size:11.5px"><div style="font-weight:500">Navy</div><div style="font-family:var(--font-mono);color:rgba(0,0,0,.6)">#1C2431</div><div style="color:rgba(0,0,0,.55);margin-top:2px">Top bar, columns, emphasis panels</div></div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;width:118px"><div style="height:38px;background:#1976d2"></div><div style="padding:7px 9px;font-size:11.5px"><div style="font-weight:500">Blue</div><div style="font-family:var(--font-mono);color:rgba(0,0,0,.6)">#1976D2</div><div style="color:rgba(0,0,0,.55);margin-top:2px">Interactive state, active tab</div></div></div>
+    <div style="border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;width:118px"><div style="height:38px;display:flex"><div style="flex:1;background:#178d46"></div><div style="flex:1;background:#ef8f00"></div><div style="flex:1;background:#c62828"></div></div><div style="padding:7px 9px;font-size:11.5px"><div style="font-weight:500">Delta</div><div style="font-family:var(--font-mono);color:rgba(0,0,0,.6)">Add / Chg / Ded</div><div style="color:rgba(0,0,0,.55);margin-top:2px">One meaning, every surface</div></div></div>
+  </div>
+  <p style="font-size:14px;line-height:1.65;margin:0 0 20px;color:rgba(0,0,0,.75)">Roboto for interface text, JetBrains Mono for every number a user compares — lengths, weights, tonnages, scores — set with tabular figures so columns align. Type sizes: 11px labels, 13px dense table text, 14px body, 16px panel titles, 24px+ readings. Cards and panels take a single hairline border and an 8px radius; shadows are reserved for things that float (drawers, menus, the member card).</p>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">10 · Content rules</h2>
+  <ul style="font-size:14.5px;line-height:1.7;margin:0 0 20px;padding-left:20px;color:rgba(0,0,0,.8)">
+    <li>Use the trade's words: member, cope, moment, mark, shake-out, net tonnage. Never invent a synonym for a term a fabricator already uses.</li>
+    <li>State what happened and what it cost. "Net +2.4 tons" beats "changes detected".</li>
+    <li>Numbers carry their unit and their basis. A prediction says whether it was measured on this set or estimated from the shop average.</li>
+    <li>Empty states name the next action; they never apologise.</li>
+    <li>No emoji, no exclamation marks, no coloured pills as decoration. Colour means status.</li>
+  </ul>
+
+  <h2 style="font-size:21px;font-weight:500;margin:0 0 8px">11 · Roadmap, and where it lands</h2>
+  <p style="font-size:15px;line-height:1.65;margin:0 0 12px">Everything below is built in the v3 prototype but not yet in production. Each was placed inside an existing zone rather than given new navigation.</p>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;margin:0 0 18px">
+    <thead><tr style="border-bottom:1.5px solid #1c2431"><th scope="col" style="text-align:left;padding:7px 10px 7px 0;font-weight:500;width:210px">Addition</th><th scope="col" style="text-align:left;padding:7px 10px;font-weight:500;width:190px">Home</th><th scope="col" style="text-align:left;padding:7px 0 7px 10px;font-weight:500">Why there</th></tr></thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Misc metals and deck detection</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Member-type tabs</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">New member classes belong beside the existing ones, marked beta in the scorecard.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Automation rules</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Settings</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Org-level configuration, edited once and applied everywhere.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Saved views and column control</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Quantities toolbar</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Belongs next to the table it changes, not in preferences.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Sheet pre-flight check</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Upload modal</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Sets expectations before processing spends the user's time.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Accuracy scorecard · shop hours · bid-fit</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Insights tab</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Three project-level readings that answer "should we bid, and what will it cost to build".</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Carbon and Buy Clean reporting</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Carbon tab</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">A submittal, so it needs its own tab and its own export.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Material price refresh</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">BOM banner</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Exposure only matters where the priced quantities are.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Reviewer role · change-order pack</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Team &amp; roles · Export presets</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">A cheaper seat that reads and exports; the pack is a preset, not a new screen.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">Erection and IFC exports</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Export presets</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Same flow, new destinations — downstream of the same confirmed model.</td></tr>
+      <tr style="border-bottom:1px solid #eceef1"><td style="padding:8px 10px 8px 0">API, webhooks and MCP server</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Settings</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">Lets an assistant answer questions against takeoff data without a new interface.</td></tr>
+      <tr><td style="padding:8px 10px 8px 0">SSO, retention, audit log</td><td style="padding:8px 10px;color:rgba(0,0,0,.65)">Security</td><td style="padding:8px 0 8px 10px;color:rgba(0,0,0,.7)">The questions an enterprise buyer asks before a pilot.</td></tr>
+    </tbody>
+  </table>
+  <div style="border-left:3px solid #f7b21c;padding:2px 0 2px 14px;font-size:14px;line-height:1.6;color:rgba(0,0,0,.75);break-inside:avoid">
+    <b style="font-weight:500;color:#1c2431">Open items.</b> Real sheet thumbnails in place of placeholder names; a canvas minimap; drop-anywhere upload; confirmation on settings danger zones; consolidating Reports and Export, which currently overlap. The member card's "open in new window" action is drawn but unwired.
+  </div>
+</doc-page>
+</x-dc>
+</body>
+</html>

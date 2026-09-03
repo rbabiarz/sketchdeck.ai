@@ -1,0 +1,30 @@
+:root{
+  --mui-blue-900:#0a1929;
+  --mui-blue-700:#0072e5;
+  --mui-blue-600:#1976d2;
+  --mui-blue-200:#c2e0ff;
+  --mui-green-700:#178d46;
+  --mui-green-200:#9aefbc;
+  --mui-slate-700:#3d4752;
+  --mui-grey-300:#dbdbdb;
+  --mui-grey-100:#f3f6f9;
+  --mui-red-500:#ff0000;
+  --mui-yellow-500:#ffff00;
+
+  --color-primary:var(--mui-blue-600);
+  --color-primary-hover:var(--mui-blue-700);
+  --color-primary-soft:var(--mui-blue-200);
+  --color-success:var(--mui-green-700);
+  --color-success-soft:var(--mui-green-200);
+  --color-surface:#ffffff;
+  --color-surface-tint:var(--mui-grey-100);
+  --color-surface-tint-strong:rgba(243,246,249,0.92);
+  --color-divider:var(--mui-grey-300);
+  --color-scrim:rgba(0,0,0,0.08);
+
+  /* MUI's classic text-emphasis opacity system, over --color-surface */
+  --text-primary:rgba(0,0,0,0.87);
+  --text-secondary:rgba(0,0,0,0.6);
+  --text-disabled:rgba(0,0,0,0.38);
+  --text-on-dark:#ffffff;
+}

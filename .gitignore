@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+._*
+
+# Editor scratch
+.thumbnail
+.remember/
+
+# Internal source docs — not referenced by the prototypes at runtime.
+# Remove this line if you intend to publish the PRD and brief publicly.
+uploads/

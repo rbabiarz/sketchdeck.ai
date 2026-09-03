@@ -1,0 +1,5 @@
+/* Roboto, Inter and JetBrains Mono served from Google Fonts.
+   The original rules pointed at ../assets/fonts/*.ttf, which are not present
+   in this project; the previous file is kept as fonts.css.bak. Variable-font
+   axes (wdth/opsz/wght) and italics are preserved. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wdth,wght@0,75..100,100..900;1,75..100,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap");
