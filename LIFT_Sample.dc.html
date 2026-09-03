@@ -2934,7 +2934,7 @@ class Component extends DCLogic {
       snav: [{ label: 'Projects', icon: 'HomeStyleOutlined', on: false, fg: 'rgba(255,255,255,.8)', click: () => this.setState({ screen: 'home' }) }, { label: 'Settings', icon: 'SettingsStyleOutlined', on: true, fg: '#f7b21c', click: () => {} }],
       mainDir: mobile || dock ? 'column' : 'row', panelW: s.panelFullscreen || mobile ? '100%' : (dock ? '100%' : 'auto'), panelFlex: s.panelFullscreen || mobile ? '1 1 auto' : (dock ? '0 0 auto' : '1 1 0'), canvasMinW: '0', panelH: s.panelFullscreen || mobile ? '100%' : (dock ? '46%' : '100%'), panelOrder: dock && !mobile ? 2 : 0,
       panelPos: s.panelFullscreen ? 'fixed' : 'static', panelInset: s.panelFullscreen ? '0' : 'auto', panelZ: s.panelFullscreen ? 60 : 'auto',
-      panelFullscreen: s.panelFullscreen, toggleFullscreen: () => this.setState({ panelFullscreen: !s.panelFullscreen, copilot: s.panelFullscreen ? s.copilot : false }),
+      panelFullscreen: s.panelFullscreen, toggleFullscreen: () => this.setState(st => ({ panelFullscreen: !st.panelFullscreen, copilot: st.panelFullscreen ? st.copilot : false })),
       fsIcon: s.panelFullscreen ? 'FullscreenExitStyleOutlined' : 'FullscreenStyleOutlined', fsTip: s.panelFullscreen ? 'Exit fullscreen' : 'Fullscreen',
       pQuant: s.panel === 'quantities', pScale: s.panel === 'scale', pSched: s.panel === 'schedules', pLevels: s.panel === 'levels', pConn: s.panel === 'connections', pFlags: s.panel === 'flags', pBom: s.panel === 'bom', pExport: s.panel === 'export',
       search: s.search, setSearch: e => this.setState({ search: e.target.value }), typeFilter: s.typeFilter, setTypeFilter: e => this.setState({ typeFilter: e.target.value }),
