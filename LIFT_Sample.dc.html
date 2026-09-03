@@ -35,7 +35,11 @@
   </script>
   <script src="./three-d-stage.js"></script>
   <style>
-    html,body{margin:0;height:100%;background:#f3f6f9;font-family:var(--font-ui);color:rgba(0,0,0,0.87);-webkit-font-smoothing:antialiased}
+    html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#f3f6f9;font-family:var(--font-ui);color:rgba(0,0,0,0.87);-webkit-font-smoothing:antialiased}
+    #dc-root,#dc-root>.sc-host{height:100%;overflow:hidden}
+    .lift-header{position:sticky;top:0;z-index:20;flex-shrink:0}
+    .lift-nav{position:sticky;bottom:0;z-index:20;flex-shrink:0}
+    .lift-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
     a{color:#1976d2}a:hover{color:#0d47a1}
     *{box-sizing:border-box}
     ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#dbdbdb;border-radius:8px}
@@ -54,12 +58,12 @@
   </style>
 </helmet>
 
-<div style="width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font-ui);font-size:14px;color:rgba(0,0,0,0.87);padding-right:{{ shellPad }};box-sizing:border-box;transition:padding-right .18s ease">
+<div style="width:100%;height:100%;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font-ui);font-size:14px;color:rgba(0,0,0,0.87);padding-right:{{ shellPad }};box-sizing:border-box;transition:padding-right .18s ease">
 
   <!-- ===================== HOME ===================== -->
   <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
-  <div data-screen-label="Projects home" onClick="{{ closeMenus }}" style="display:flex;flex-direction:column;height:100%;background:#f3f6f9">
-    <div style="height:56px;background:#1c2431;display:flex;align-items:center;padding:0 24px;gap:16px;color:#fff;flex-shrink:0">
+  <div data-screen-label="Projects home" onClick="{{ closeMenus }}" style="display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:#f3f6f9">
+    <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:#1c2431;display:flex;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:16px;color:#fff;flex-shrink:0;position:sticky;top:0;z-index:20">
       <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;line-height:1;letter-spacing:.5px">LIFT</div></div>
       <div style="flex:1"></div>
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
@@ -98,7 +102,7 @@
       </div>
     </div>
 
-    <div style="flex:1;display:flex;min-height:0">
+    <div class="lift-scroll" style="flex:1;display:flex;min-height:0;overflow:hidden">
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
       <div style="width:280px;border-right:1px solid #dbdbdb;background:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto">
         <div style="font-size:13px;color:rgba(0,0,0,.6);padding:0 12px 8px">Projects</div>
@@ -115,7 +119,7 @@
       </div>
       </sc-if>
 
-      <div onClick="{{ closeMenus }}" style="flex:1;padding:{{ homePad }};overflow:auto;display:flex;flex-direction:column;gap:24px;min-width:0">
+      <div onClick="{{ closeMenus }}" class="lift-scroll" style="flex:1;padding:{{ homePad }};overflow:auto;display:flex;flex-direction:column;gap:24px;min-width:0;min-height:0">
         <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
           <select value="{{ projectSelVal }}" onChange="{{ setProjectSel }}" aria-label="Project" style="height:44px;box-sizing:border-box;border:1px solid #dbdbdb;border-radius:8px;padding:0 12px;font:inherit;font-size:15px;font-weight:500;background:#fff;width:100%">
             <sc-for list="{{ projectOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
@@ -395,7 +399,7 @@
       </div>
     </div>
     <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-    <nav aria-label="Project sections" style="display:flex;background:#1c2431;flex-shrink:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12)">
+    <nav aria-label="Project sections" class="lift-nav" style="display:flex;background:#1c2431;flex-shrink:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);position:sticky;bottom:0;z-index:20">
       <sc-for list="{{ hnav }}" as="t" hint-placeholder-count="6">
         <div onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:{{ t.fg }};border-radius:8px"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ t.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><div style="font-size:10px;letter-spacing:.3px;white-space:nowrap">{{ t.label }}</div></div>
       </sc-for>
@@ -406,18 +410,14 @@
 
   <!-- ===================== SETTINGS ===================== -->
   <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
-  <div data-screen-label="Settings" style="display:flex;flex-direction:column;height:100%;background:#f3f6f9">
-    <div style="height:56px;background:#1c2431;display:flex;align-items:center;padding:0 24px;gap:16px;color:#fff;flex-shrink:0">
-      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;line-height:1;letter-spacing:.5px">LIFT</div></div>
+  <div data-screen-label="Settings" style="display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:#f3f6f9">
+    <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:#1c2431;display:flex;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:16px;color:#fff;flex-shrink:0;position:sticky;top:0;z-index:20">
+      <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}"><div onClick="{{ goHome }}" role="button" tabIndex="0" aria-label="Back to projects" title="Back to projects" style="width:36px;height:36px;margin-left:-10px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ArrowBackStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div></sc-if>
+      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;line-height:1;letter-spacing:.5px">LIFT</div><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.72)">Settings</div></div>
       <div style="flex:1"></div>
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}"><div onClick="{{ goHome }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Back to projects" size="md" variant="text" color="inherit (white)" hint-size="auto,36px"></x-import></div></sc-if>
     </div>
-    <div style="flex:1;display:flex;min-height:0;flex-direction:{{ wsDir }}">
-      <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-        <div role="tablist" aria-label="Settings sections" style="display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;flex-shrink:0;background:#fff;border-bottom:1px solid #dbdbdb">
-          <sc-for list="{{ settingsNav }}" as="n" hint-placeholder-count="5"><div onClick="{{ n.click }}" role="tab" aria-selected="{{ n.on }}" tabIndex="0" style="padding:10px 12px;font-size:13px;white-space:nowrap;cursor:pointer;color:{{ n.fg }};font-weight:{{ n.weight }};border-bottom:2px solid {{ n.border }}">{{ n.label }}</div></sc-for>
-        </div>
-      </sc-if>
+    <div class="lift-scroll" style="flex:1;display:flex;min-height:0;flex-direction:{{ wsDir }};overflow:hidden">
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
       <div style="width:240px;border-right:1px solid #dbdbdb;background:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:2px">
         <div style="font-size:13px;color:rgba(0,0,0,.6);padding:0 12px 8px">Settings</div>
@@ -603,7 +603,16 @@
       </div>
     </div>
     <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-    <nav aria-label="Main" style="display:flex;background:#1c2431;flex-shrink:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12)">
+    <sc-if value="{{ settingsMoreOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeSettingsMore }}" style="position:fixed;inset:0;background:rgba(28,36,49,.45);z-index:40"></div>
+      <div role="menu" aria-label="More settings" style="position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:41;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);padding:8px 8px 12px;display:flex;flex-direction:column">
+        <div style="width:36px;height:4px;border-radius:2px;background:#dbdbdb;margin:2px auto 8px"></div>
+        <sc-for list="{{ settingsMoreItems }}" as="m" hint-placeholder-count="5">
+          <div onClick="{{ m.click }}" role="menuitem" tabIndex="0" aria-selected="{{ m.on }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 12px;border-radius:8px;cursor:pointer;font-size:15px;color:{{ m.fg }};font-weight:{{ m.weight }}" style-hover="background:#f3f6f9"><span style="flex:1">{{ m.label }}</span><sc-if value="{{ m.on }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="20" style="fill:#1976d2" hint-size="20px,20px"></x-import></sc-if></div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <nav aria-label="Main" class="lift-nav" style="display:flex;background:#1c2431;flex-shrink:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);position:sticky;bottom:0;z-index:20">
       <sc-for list="{{ snav }}" as="t" hint-placeholder-count="2">
         <div onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:{{ t.fg }};border-radius:8px"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ t.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><div style="font-size:10px;letter-spacing:.3px;white-space:nowrap">{{ t.label }}</div></div>
       </sc-for>
@@ -614,9 +623,9 @@
 
   <!-- ===================== WORKSPACE ===================== -->
   <sc-if value="{{ isWorkspace }}" hint-placeholder-val="{{ false }}">
-  <div data-screen-label="Confirm Detection" style="display:flex;flex-direction:{{ wsDir }};height:100%;min-height:0">
+  <div data-screen-label="Confirm Detection" style="display:flex;flex-direction:{{ wsDir }};height:100%;min-height:0;overflow:hidden">
     <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-    <div style="height:56px;background:#1c2431;display:flex;align-items:center;padding:0 8px 0 4px;gap:4px;color:#fff;flex-shrink:0">
+    <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:#1c2431;display:flex;align-items:center;padding:env(safe-area-inset-top) 8px 0 4px;gap:4px;color:#fff;flex-shrink:0;position:sticky;top:0;z-index:20">
       <div onClick="{{ goHome }}" role="button" tabIndex="0" aria-label="Back to projects" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ArrowBackStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ project.name }}</div><div style="font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fileName }} · {{ versionLabel }}</div></div>
       <div onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-label="Assistant" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><sc-if value="{{ pendingCount }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#f7b21c;color:#1c2431;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ pendingCount }}</div></sc-if></div>
@@ -1274,7 +1283,7 @@
         <div onClick="{{ logout }}" role="menuitem" tabIndex="0" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 12px;border-radius:8px;cursor:pointer" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="LogoutStyleOutlined" size="22" style="fill:rgba(0,0,0,.6)" hint-size="22px,22px"></x-import><div style="font-size:15px;font-weight:500">Log out</div></div>
       </div>
     </sc-if>
-    <nav aria-label="Modules" style="display:flex;background:#1c2431;flex-shrink:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);position:relative;z-index:42">
+    <nav aria-label="Modules" class="lift-nav" style="display:flex;background:#1c2431;flex-shrink:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);position:sticky;bottom:0;z-index:42">
       <sc-for list="{{ mnav }}" as="t" hint-placeholder-count="5">
         <div onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:{{ t.fg }};border-radius:8px;position:relative"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ t.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><div style="font-size:10px;letter-spacing:.3px;white-space:nowrap">{{ t.label }}</div><sc-if value="{{ t.badge }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:#fff;color:#1c2431;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ t.badge }}</div></sc-if></div>
       </sc-for>
@@ -1700,7 +1709,7 @@
   <!-- Copilot drawer -->
   <sc-if value="{{ copilotOpen }}" hint-placeholder-val="{{ false }}">
     <div>
-      <div role="dialog" aria-label="Assistant" data-screen-label="Assistant panel" style="position:fixed;right:0;top:0;bottom:0;width:{{ copilotW }};z-index:67;background:#fff;border-left:1px solid #dbdbdb;box-shadow:-4px 0 20px rgba(0,0,0,.10);display:flex;flex-direction:column">
+      <div role="dialog" aria-label="Assistant" data-screen-label="Assistant panel" style="position:fixed;right:0;top:{{ copilotTop }};bottom:{{ copilotBot }};width:{{ copilotW }};z-index:67;background:#fff;border-left:1px solid #dbdbdb;box-shadow:-4px 0 20px rgba(0,0,0,.10);display:flex;flex-direction:column">
         <div style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #eee">
           <div style="width:28px;height:28px;border-radius:8px;background:#1c2431;color:#f7b21c;display:flex;align-items:center;justify-content:center"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
           <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:500">Assistant</div><div style="font-size:11.5px;color:rgba(0,0,0,.6)">{{ copilotScope }}</div></div>
@@ -1811,9 +1820,9 @@
   <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ closeHelp }}" style="position:fixed;inset:0;background:rgba(28,36,49,.35);z-index:66">
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="Help" data-screen-label="Help drawer" style="position:absolute;left:{{ helpLeft }};top:0;bottom:0;width:{{ helpW }};max-width:100vw;background:#fff;border-right:1px solid #dbdbdb;box-shadow:8px 0 28px rgba(0,0,0,.20);display:flex;flex-direction:column">
-        <div style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #eee">
-          <div style="font-size:18px;font-weight:500;flex:1">Help</div>
-          <div onClick="{{ closeHelp }}" role="button" tabIndex="0" aria-label="Close help" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #eee;flex-shrink:0">
+          <div style="font-size:18px;font-weight:500;flex:1;min-width:0">Help</div>
+          <div onClick="{{ closeHelp }}" role="button" tabIndex="0" aria-label="Close help" title="Close" style="width:36px;height:36px;flex-shrink:0;border-radius:8px;border:1px solid #dbdbdb;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.75);background:#fff" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
         </div>
         <div role="tablist" aria-label="Help sections" style="display:flex;gap:2px;padding:10px 16px 0;border-bottom:1px solid #eee">
           <sc-for list="{{ helpTabs }}" as="t" hint-placeholder-count="3">
@@ -1864,7 +1873,7 @@
 
   <!-- Toast -->
   <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
-    <div role="status" aria-live="polite" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2431;color:#fff;padding:12px 18px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;z-index:60;animation:lift-toast .2s ease-out;font-size:13px">
+    <div role="status" aria-live="polite" style="position:fixed;left:50%;bottom:{{ toastBottom }};transform:translateX(-50%);background:#1c2431;color:#fff;padding:12px 18px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;z-index:60;animation:lift-toast .2s ease-out;font-size:13px">
       <div>{{ toast.text }}</div>
       <sc-if value="{{ toast.action }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toast.onAction }}" role="button" tabIndex="0" style="color:#f7b21c;font-weight:500;cursor:pointer;margin-left:6px">{{ toast.action }}</div></sc-if>
     </div>
@@ -1884,7 +1893,7 @@ class Component extends DCLogic {
       np: { name: '', client: '', due: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false,
       membersByProject: { 1: this.variantMembers(members, 1), 2: this.variantMembers(members, 2) },
       modal: null, uploadCtx: 'new', picked: false, revName: '',
-      panel: 'quantities', panelFullscreen: false, moreOpen: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, labels: true, units: 'ft',
+      panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, labels: true, units: 'ft',
       scope: 'sel', activeSheet: 'S2.03', sheetSel: { 'S2.02': true, 'S2.03': true, 'S2.04': true, 'S3.02': true },
       search: '', typeFilter: 'all', statusFilter: 'all', reviewOnly: false, sortKey: 'id', sortDir: 1,
       members, baseMembers: members, selectedId: null, adding: false, addStart: null, addCursor: null, addLabel: 'W18x35', panX: 0, panY: 0, dragging: false, moving: false, cardPos: null, view: '2d', show3dAll: true,
@@ -2931,9 +2940,22 @@ class Component extends DCLogic {
       dlgW: mobile ? 'calc(100vw - 24px)' : '560px', dlgWideW: mobile ? 'calc(100vw - 24px)' : '860px', dlgGrid: mobile ? '1fr' : '1fr 1fr', copilotW: mobile ? '100vw' : '470px', helpW: mobile ? '100vw' : '420px',
       projectOpts: projectsSrc.map((p, i) => ({ value: String(i), label: p.name + ' · ' + p.state })), projectSelVal: String(s.projectIdx), setProjectSel: e => this.setState({ projectIdx: +e.target.value, fileIdx: 0, menuFile: -1 }),
       hnav: homeTabDefs.map(([k, label]) => ({ label: { drawings: 'Drawings', bom: 'BOM', carbon: 'Carbon', insights: 'Insights', reports: 'Reports', activity: 'Activity' }[k], icon: { drawings: 'DescriptionStyleOutlined', bom: 'ListAltStyleOutlined', carbon: 'Co2StyleOutlined', insights: 'InsightsStyleOutlined', reports: 'SummarizeStyleOutlined', activity: 'HistoryStyleOutlined' }[k], on: s.homeTab === k, fg: s.homeTab === k ? '#f7b21c' : 'rgba(255,255,255,.8)', click: () => this.setState({ homeTab: k, menuFile: -1 }) })),
-      snav: [{ label: 'Projects', icon: 'HomeStyleOutlined', on: false, fg: 'rgba(255,255,255,.8)', click: () => this.setState({ screen: 'home' }) }, { label: 'Settings', icon: 'SettingsStyleOutlined', on: true, fg: '#f7b21c', click: () => {} }],
+      snav: (() => {
+        const primary = ['profile', 'org', 'rules', 'agents'];
+        const icon = { profile: 'SettingsStyleOutlined', org: 'HubStyleOutlined', rules: 'ChecklistStyleOutlined', agents: 'SmartToyStyleOutlined' };
+        const short = { profile: 'Profile', org: 'Organization', rules: 'Rules', agents: 'Agents' };
+        const inMore = !primary.includes(s.settingsTab);
+        const tint = on => on ? '#f7b21c' : 'rgba(255,255,255,.8)';
+        return [
+          ...primary.map(k => { const on = s.settingsTab === k && !s.setMore; return { label: short[k], icon: icon[k], on, fg: tint(on), click: () => this.setState({ settingsTab: k, setMore: false }) }; }),
+          (() => { const on = s.setMore || inMore; return { label: 'More', icon: 'MoreHorizStyleOutlined', on, fg: tint(on), click: () => this.setState(st => ({ setMore: !st.setMore })) }; })(),
+        ];
+      })(),
+      settingsMoreOpen: s.setMore,
+      closeSettingsMore: () => this.setState({ setMore: false }),
+      settingsMoreItems: settingsNavDefs.filter(([k]) => !['profile', 'org', 'rules', 'agents'].includes(k)).map(([k, label]) => ({ label, on: s.settingsTab === k, fg: s.settingsTab === k ? '#0d47a1' : 'rgba(0,0,0,.87)', weight: s.settingsTab === k ? 500 : 400, click: () => this.setState({ settingsTab: k, setMore: false }) })),
       mainDir: mobile || dock ? 'column' : 'row', panelW: s.panelFullscreen || mobile ? '100%' : (dock ? '100%' : 'auto'), panelFlex: s.panelFullscreen || mobile ? '1 1 auto' : (dock ? '0 0 auto' : '1 1 0'), canvasMinW: '0', panelH: s.panelFullscreen || mobile ? '100%' : (dock ? '46%' : '100%'), panelOrder: dock && !mobile ? 2 : 0,
-      panelPos: s.panelFullscreen ? 'fixed' : 'static', panelInset: s.panelFullscreen ? '0' : 'auto', panelZ: s.panelFullscreen ? 60 : 'auto',
+      panelPos: s.panelFullscreen ? 'fixed' : 'static', panelInset: s.panelFullscreen ? (mobile ? 'calc(56px + env(safe-area-inset-top)) 0 calc(64px + env(safe-area-inset-bottom)) 0' : '0') : 'auto', panelZ: s.panelFullscreen ? (mobile ? 15 : 60) : 'auto',
       panelFullscreen: s.panelFullscreen, toggleFullscreen: () => this.setState(st => ({ panelFullscreen: !st.panelFullscreen, copilot: st.panelFullscreen ? st.copilot : false })),
       fsIcon: s.panelFullscreen ? 'FullscreenExitStyleOutlined' : 'FullscreenStyleOutlined', fsTip: s.panelFullscreen ? 'Exit fullscreen' : 'Fullscreen',
       pQuant: s.panel === 'quantities', pScale: s.panel === 'scale', pSched: s.panel === 'schedules', pLevels: s.panel === 'levels', pConn: s.panel === 'connections', pFlags: s.panel === 'flags', pBom: s.panel === 'bom', pExport: s.panel === 'export',
@@ -3006,6 +3028,9 @@ class Component extends DCLogic {
       submitAlign: () => { if (!allViewed) return; this.setState({ modal: null }); this.toast('Alignment saved', '#9aefbc'); },
       copilotOpen: s.copilot, openCopilot: () => this.setState({ copilot: true, copilotTab: pendingCount ? 'inbox' : 'ask', helpOpen: false, jobsOpen: false, accountOpen: false }), closeCopilot: () => this.setState({ copilot: false }),
       shellPad: s.copilot && !mobile ? '470px' : '0px',
+      copilotTop: mobile ? 'calc(56px + env(safe-area-inset-top))' : '0',
+      copilotBot: mobile ? 'calc(64px + env(safe-area-inset-bottom))' : '0',
+      toastBottom: mobile ? 'calc(76px + env(safe-area-inset-bottom))' : '24px',
 
       canvasNarrow: canvasW < 620, canvasWide: canvasW >= 620, toolsWide: canvasW >= 620 && s.view === '2d',
       tab: s.tab, setTabSel: e => this.setState({ tab: e.target.value, selectedId: null }),
@@ -3039,7 +3064,7 @@ class Component extends DCLogic {
       autonomyActive,
       cardSuggest: cardSuggestSrc && selM ? { to: cardSuggestSrc.to, why: cardSuggestSrc.why, accept: () => { this.agentPatch([selM.id], { label: cardSuggestSrc.to, conf: 'high' }, 'Agent suggestion accepted: ' + selM.label + ' → ' + cardSuggestSrc.to); this.setState(st => ({ decided: { ...st.decided, ['card' + selM.id]: 'accepted' } })); this.toast('#' + selM.id + ' → ' + cardSuggestSrc.to, '#9aefbc'); }, dismiss: () => this.setState(st => ({ decided: { ...st.decided, ['card' + selM.id]: 'rejected' } })) } : null,
       helpOpen: s.helpOpen, openHelp: () => this.setState({ helpOpen: true, jobsOpen: false, accountOpen: false }), closeHelp: () => this.setState({ helpOpen: false }),
-      helpLeft: s.screen === 'workspace' ? '84px' : '0px',
+      helpLeft: mobile ? '0px' : (s.screen === 'workspace' ? '84px' : '0px'),
       helpBg: s.helpOpen ? '#f3f6f9' : 'transparent', helpFg: s.helpOpen ? '#0d47a1' : 'rgba(0,0,0,.6)',
       helpTabs: [['this', 'This screen'], ['keys', 'Shortcuts'], ['modules', 'Modules'], ['support', 'Support']].map(([k, label]) => ({ label, on: s.helpTab === k, border: s.helpTab === k ? '#1976d2' : 'transparent', fg: s.helpTab === k ? '#0d47a1' : 'rgba(0,0,0,.6)', weight: s.helpTab === k ? 500 : 400, click: () => this.setState({ helpTab: k }) })),
       helpThis: s.helpTab === 'this', helpKeys: s.helpTab === 'keys', helpModules: s.helpTab === 'modules', helpSupport: s.helpTab === 'support',
