@@ -3393,5 +3393,127 @@ class Component extends DCLogic {
   window.addEventListener('resize', function () { if (sheet && !mobile()) close(); });
 }());
 </script>
+<script>
+/* Modal behaviour for the app's own menus.
+   The bottom sheets get their shape from CSS, but a sheet is only really modal
+   if focus stays inside it, the page behind cannot scroll, and Escape closes it.
+   The design system's Drawer would have supplied all three; its components are
+   flat Figma exports (Drawer takes an `items` string, not children), so this
+   supplies them instead. Delegated and observed, because the app re-renders the
+   menus constantly. */
+(function () {
+  var MQ = '(max-width:759.98px)';
+  var managed = null, restoreTo = null, locked = [], listening = false;
+  var mobile = function () { return window.matchMedia(MQ).matches; };
+
+  function visibleMenu() {
+    var m = document.querySelector('.lift-menu');
+    return m && m.getBoundingClientRect().height > 0 ? m : null;
+  }
+
+  function focusables(root) {
+    var sel = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),' +
+              'textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),' +
+              '[role="button"],[role="menuitem"],[role="option"]';
+    return Array.prototype.filter.call(root.querySelectorAll(sel), function (e) {
+      return e.getBoundingClientRect().height > 0;
+    });
+  }
+
+  /* Body does not scroll in this app; panels and lists do, and not all of them
+     carry .lift-scroll. Find whatever is actually scrollable right now and is not
+     part of the sheet. */
+  function lockScroll() {
+    locked = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#dc-root *'), function (el) {
+      if (managed && managed.contains(el)) return;
+      var cs = getComputedStyle(el);
+      var scrolls = (cs.overflowY === 'auto' || cs.overflowY === 'scroll' ||
+                     cs.overflow === 'auto' || cs.overflow === 'scroll');
+      if (!scrolls || el.scrollHeight <= el.clientHeight) return;
+      locked.push({ el: el, prev: el.style.overflow });
+      el.style.overflow = 'hidden';
+    });
+  }
+  function unlockScroll() {
+    locked.forEach(function (r) { r.el.style.overflow = r.prev; });
+    locked = [];
+  }
+
+  /* Close through the app's own path so its state stays in charge: the scrim if
+     the menu has one, otherwise the trigger that opened it. */
+  function requestClose() {
+    var scrim = document.querySelector('.lift-menu-scrim');
+    if (scrim) { scrim.click(); return true; }
+    var trigger = document.querySelector('[aria-haspopup][aria-expanded="true"]');
+    if (trigger) { trigger.click(); return true; }
+    return false;
+  }
+
+  function onKey(e) {
+    if (!managed) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); requestClose(); return; }
+    if (e.key !== 'Tab' || !mobile()) return;
+    var f = focusables(managed);
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1], inside = managed.contains(document.activeElement);
+    if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+  }
+
+  /* Anchored menus are positioned against their trigger, so one near a panel edge
+     can hang off the screen. Nudge it back inside rather than re-anchoring, which
+     would move every menu that is already fine. */
+  function clampIntoView(m) {
+    if (!m || mobile()) { if (m) m.style.removeProperty('transform'); return; }
+    /* translateX, not margin: these menus are absolutely positioned from `right`
+       with `left:auto`, so a left margin moves nothing. */
+    m.style.removeProperty('transform');
+    var r = m.getBoundingClientRect(), pad = 8, dx = 0;
+    if (r.left < pad) dx = pad - r.left;
+    else if (r.right > window.innerWidth - pad) dx = (window.innerWidth - pad) - r.right;
+    if (dx) m.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+  }
+
+  function adopt(m) {
+    managed = m;
+    clampIntoView(m);
+    restoreTo = document.activeElement;
+    if (!listening) { document.addEventListener('keydown', onKey, true); listening = true; }
+    if (!mobile()) return;
+    lockScroll();
+    var f = focusables(m);
+    if (f.length) f[0].focus();
+  }
+
+  function release() {
+    if (listening) { document.removeEventListener('keydown', onKey, true); listening = false; }
+    unlockScroll();
+    managed = null;
+    var el = restoreTo; restoreTo = null;
+    if (el && el.isConnected && typeof el.focus === 'function') el.focus();
+  }
+
+  var queued = false;
+  function sync() {
+    if (queued) return;
+    queued = true;
+    Promise.resolve().then(function () {
+      queued = false;
+      var m = visibleMenu();
+      if (m && !managed) adopt(m);
+      /* A re-render swaps the node while the same menu stays open. Re-point at it
+         but do not move focus again, or toggling a checkbox would throw the caret
+         back to the first row. */
+      else if (m && managed && m !== managed) { managed = m; clampIntoView(m); }
+      else if (!m && managed) release();
+    });
+  }
+
+  new MutationObserver(sync).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', function () { clampIntoView(managed); sync(); });
+  sync();
+}());
+</script>
 </body>
 </html>
