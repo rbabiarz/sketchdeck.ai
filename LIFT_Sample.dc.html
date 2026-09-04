@@ -47,23 +47,23 @@
     @keyframes lift-toast{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     /* Selects: WCAG 2.2 SC 2.5.8 target size. min-height (not height) so a flex
        parent cannot compress them, which was squashing the project picker to 22px. */
-    select{font-family:inherit;box-sizing:border-box;min-height:24px}
+    select{
+      font-family:inherit;box-sizing:border-box;min-height:24px;
+      -webkit-appearance:none;appearance:none;
+      padding-right:36px!important;
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23454f5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")!important;
+      background-repeat:no-repeat!important;
+      background-position:right 12px center!important;
+      background-size:18px 18px!important;
+    }
     @media (max-width:759.98px){
-      /* 44px touch target; 16px text stops iOS Safari zooming the viewport on focus.
-         !important because every select carries its own inline font-size, which would
-         otherwise win over this rule. */
-      /* Chrome reserves a fixed slot for the native dropdown arrow and ignores
-         padding-right for it, so the only way to control its inset is to turn the
-         native indicator off and draw our own. Chevron is the Lucide chevron-down
-         path. !important throughout because the inline styles set font-size and a
-         background shorthand, both of which would otherwise win. */
+      /* 44px touch target; 16px text stops iOS Safari zoom on focus. Chevron inset
+         overrides inherit from the global select rule. !important because inline
+         styles set font-size and background shorthand. */
       select{
         min-height:44px;font-size:16px!important;
-        -webkit-appearance:none;appearance:none;
         padding-right:40px!important;
-        background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23454f5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")!important;
-        background-repeat:no-repeat!important;
-        background-position:right 14px center!important;
+        background-position:right 16px center!important;
         background-size:20px 20px!important;
       }
       .lift-search{min-height:44px;font-size:16px!important}
