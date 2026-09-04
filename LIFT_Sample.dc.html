@@ -99,10 +99,11 @@
         z-index:81!important}
       .lift-menu::before{content:"";display:block;width:36px;height:4px;border-radius:2px;
         background:#dbdbdb;margin:2px auto 8px}
-      /* scrim sits behind the sheet but above the page; pointer-events:none so the
-         app's own click-away still closes the menu */
-      .lift-menu::after{content:"";position:fixed;inset:0;background:rgba(28,36,49,.45);
-        z-index:-1;pointer-events:none}
+      /* No scrim here. A ::after scrim cannot be stacked reliably: the menu is
+         nested inside the app's own positioned ancestors, so z-index:-1 does not
+         reliably land behind the sheet and the dimming covered the sheet itself.
+         A real scrim needs the sheet portalled to the body, which is what the
+         design system's Drawer does. */
       .lift-menu [role="menuitem"]{min-height:48px;display:flex;align-items:center}
       /* Control bars: every interactive control in a toolbar row shares one height
          and one baseline, so a select, a chip and a menu trigger line up. */
