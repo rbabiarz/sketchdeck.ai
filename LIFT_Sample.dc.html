@@ -67,6 +67,32 @@
         background-size:20px 20px!important;
       }
     }
+    /* Endpoints, keys and URLs are single unbreakable tokens; without this they
+       push their container wider than the screen. */
+    code,[style*="--font-mono"]{overflow-wrap:anywhere}
+    /* Fixed-column rows (label | control, or list rows) collapse to one column on
+       mobile. Without this a 300px control column leaves ~70px for the label and the
+       card grows to well over a screen tall. !important because the templates are
+       inline styles. Table grids inside horizontal scrollers keep their columns. */
+    @media (max-width:759.98px){
+      .lift-cols{grid-template-columns:1fr!important;gap:10px!important;align-items:start!important}
+      /* Control bars: every interactive control in a toolbar row shares one height
+         and one baseline, so a select, a chip and a menu trigger line up. */
+      .lift-bar{align-items:center!important;flex-wrap:wrap!important;row-gap:8px!important}
+      .lift-bar>select,.lift-bar>input,.lift-bar>button,.lift-bar>label,
+      .lift-bar>[role="button"],.lift-bar>[role="tab"],.lift-bar>[role="radio"],
+      .lift-bar>.lift-trigger{
+        min-height:44px!important;box-sizing:border-box!important;
+        display:inline-flex!important;align-items:center!important}
+      /* Menu triggers that read as dropdowns must match the real selects beside
+         them; Columns and Display were 25px and 32px against the selects' 44px. */
+      .lift-trigger{min-height:44px!important;font-size:16px!important;
+        padding-left:12px!important;padding-right:12px!important;
+        display:inline-flex!important;align-items:center!important;gap:6px}
+      /* A child pinned to an explicit column (grid-column:4/span 2) would recreate
+         the columns implicitly, so clear placement too. */
+      .lift-cols>*{grid-column:auto!important;grid-row:auto!important}
+    }
     /* Mobile option sheet — replaces the native dropdown below 760px */
     .lift-sheet-scrim{position:fixed;inset:0;background:rgba(28,36,49,.45);z-index:80}
     .lift-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;
@@ -190,11 +216,11 @@
             </div>
             <div onClick="{{ repriceBom }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Re-price BOM" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
           </div>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="lift-bar" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
             <select value="{{ bomVersion }}" onChange="{{ setBomVersion }}" aria-label="BOM version" style="border:1px solid #dbdbdb;border-radius:6px;padding:7px 10px;font-size:13px;background:#fff">
               <sc-for list="{{ bomVersions }}" as="v" hint-placeholder-count="3"><option value="{{ v.value }}">{{ v.label }}</option></sc-for>
             </select>
-            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(0,0,0,.6)">Group by
+            <div class="lift-bar" style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(0,0,0,.6)">Group by
               <select value="{{ bomGroup }}" onChange="{{ setBomGroup }}" aria-label="Group BOM by" style="border:1px solid #dbdbdb;border-radius:6px;padding:7px 10px;font-size:13px;background:#fff"><option value="label">Shape</option><option value="labelLen">Shape + length</option><option value="type">Member type</option></select>
             </div>
             <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}"><label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ bomChangesOnly }}" onChange="{{ toggleBomChanges }}">Changes only</label></sc-if>
@@ -206,7 +232,7 @@
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px"><div style="font-size:12px;color:rgba(0,0,0,.6)">{{ s.label }}</div><div style="font-size:22px;font-weight:500;margin-top:2px;font-family:var(--font-mono)">{{ s.value }}</div></div>
             </sc-for>
           </div>
-          <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
+          <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow-x:auto">
             <table style="border-collapse:collapse;width:100%;font-size:13px">
               <thead style="background:#fafbfc;box-shadow:inset 0 -1px 0 #dbdbdb"><tr>
                 <th scope="col" style="text-align:left;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Group</th><th scope="col" style="text-align:right;padding:10px 12px;font-weight:500;color:rgba(0,0,0,.6)">Qty</th><th scope="col" style="text-align:right;padding:10px 12px;font-weight:500;color:rgba(0,0,0,.6)">Length</th><th scope="col" style="text-align:right;padding:10px 12px;font-weight:500;color:rgba(0,0,0,.6)">Weight</th><sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}"><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Δ vs previous</th></sc-if>
@@ -223,7 +249,7 @@
         <!-- Carbon tab (C5) -->
         <sc-if value="{{ hCarbon }}" hint-placeholder-val="{{ false }}">
         <div data-screen-label="Project carbon" style="display:flex;flex-direction:column;gap:16px">
-          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div class="lift-bar" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(0,0,0,.6)">EPD source
               <select value="{{ epd }}" onChange="{{ setEpd }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;background:#fff"><sc-for list="{{ epdOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
             </label>
@@ -236,7 +262,7 @@
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Intensity</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ carbonSummary.perTon }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Weighted across product categories</div></div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Revision delta</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px;color:{{ carbonSummary.deltaFg }}">{{ carbonSummary.delta }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">{{ carbonSummary.overCount }} categories over limit</div></div>
           </div>
-          <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
+          <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow-x:auto">
             <table style="border-collapse:collapse;width:100%;font-size:13px">
               <thead style="box-shadow:inset 0 -1px 0 #dbdbdb"><tr><th scope="col" style="text-align:left;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Product category</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Tonnage</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">EPD factor</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Limit</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">GWP t CO₂e</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Δ vs prev</th><th scope="col" style="text-align:left;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Compliance</th></tr></thead>
               <tbody><sc-for list="{{ carbonRows }}" as="r" hint-placeholder-count="4"><tr><td style="padding:10px 16px;border-top:1px solid #f0f0f0;font-weight:500">{{ r.cat }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ r.tons }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ r.factor }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);color:rgba(0,0,0,.6)">{{ r.limit }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);font-weight:500">{{ r.gwp }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);color:{{ r.dFg }}">{{ r.delta }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;color:{{ r.passFg }}">{{ r.passLabel }}</td></tr></sc-for></tbody>
@@ -259,7 +285,7 @@
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Corrected by estimator</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ scoreSummary.corrected }}</div></div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Overrides in low-confidence band</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px;color:{{ scoreSummary.calibFg }}">{{ scoreSummary.calib }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">{{ scoreSummary.calibNote }}</div></div>
             </div>
-            <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
+            <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow-x:auto">
               <table style="border-collapse:collapse;width:100%;font-size:13px">
                 <thead style="box-shadow:inset 0 -1px 0 #dbdbdb"><tr><th scope="col" style="text-align:left;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Class</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Detected</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Confirmed</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Corrected</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Pending review</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Correction rate</th></tr></thead>
                 <tbody><sc-for list="{{ scorecard }}" as="r" hint-placeholder-count="4"><tr><td style="padding:10px 16px;border-top:1px solid #f0f0f0;font-weight:500">{{ r.label }}<sc-if value="{{ r.beta }}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;font-size:10px;font-weight:500;border:1px solid #7a5000;color:#7a5000;border-radius:3px;padding:1px 5px;letter-spacing:.4px">BETA</span></sc-if></td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ r.detected }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ r.confirmed }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ r.corrected }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ r.pending }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);font-weight:500;color:{{ r.rateFg }}">{{ r.rate }}</td></tr></sc-for></tbody>
@@ -269,7 +295,7 @@
           </sc-if>
 
           <sc-if value="{{ iHours }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+            <div class="lift-cols" style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
               <div style="display:flex;flex-direction:column;gap:12px">
                 <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:18px;display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap">
                   <div><div style="font-size:12px;color:rgba(0,0,0,.6)">Predicted shop hours per ton</div><div style="font-size:32px;font-weight:500;font-family:var(--font-mono);line-height:1.1;margin-top:4px">{{ shopHours.perTon }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Range {{ shopHours.range }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:6px;max-width:280px;text-wrap:pretty">{{ shopHours.basis }}</div></div>
@@ -290,7 +316,7 @@
           </sc-if>
 
           <sc-if value="{{ iBidfit }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;grid-template-columns:260px 1fr;gap:16px">
+            <div class="lift-cols" style="display:grid;grid-template-columns:260px 1fr;gap:16px">
               <div style="background:{{ bidFit.bg }};border:1px solid #dbdbdb;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:6px">
                 <div style="font-size:12px;color:rgba(0,0,0,.6)">Bid-fit score</div>
                 <div style="font-size:44px;font-weight:500;font-family:var(--font-mono);line-height:1;color:{{ bidFit.fg }}">{{ bidFit.score }}</div>
@@ -300,7 +326,7 @@
               </div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
                 <sc-for list="{{ bidFit.factors }}" as="f" hint-placeholder-count="5">
-                  <div style="display:grid;grid-template-columns:170px 150px 1fr 120px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
+                  <div class="lift-cols" style="display:grid;grid-template-columns:170px 150px 1fr 120px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
                     <span style="font-weight:500">{{ f.name }}</span><span style="font-family:var(--font-mono)">{{ f.value }}</span><span style="color:rgba(0,0,0,.6)">{{ f.note }}</span>
                     <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:6px;border-radius:3px;background:#eef1f4;overflow:hidden"><div style="height:100%;width:{{ f.score }}%;background:{{ f.fg }}"></div></div><span style="font-family:var(--font-mono);font-size:12px;width:24px;text-align:right">{{ f.score }}</span></div>
                   </div>
@@ -364,7 +390,7 @@
           </div>
           <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
             <sc-for list="{{ activity }}" as="a" hint-placeholder-count="8">
-              <div style="display:grid;grid-template-columns:120px 28px 1fr auto;gap:12px;align-items:start;padding:12px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
+              <div class="lift-cols" style="display:grid;grid-template-columns:120px 28px 1fr auto;gap:12px;align-items:start;padding:12px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
                 <div style="font-family:var(--font-mono);font-size:12px;color:rgba(0,0,0,.6)">{{ a.when }}</div>
                 <div style="width:24px;height:24px;border-radius:50%;background:{{ a.avBg }};color:{{ a.avFg }};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500">{{ a.initials }}</div>
                 <div><span style="font-weight:500">{{ a.who }}</span> {{ a.what }}<sc-if value="{{ a.detail }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:2px;font-family:var(--font-mono)">{{ a.detail }}</div></sc-if></div>
@@ -508,7 +534,7 @@
               </div>
               <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #eee"><div style="font-size:13px;color:rgba(0,0,0,.6);flex:1">4 members · King Steel Inc.</div><div onClick="{{ inviteMember }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Invite" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div></div>
               <sc-for list="{{ team }}" as="t" hint-placeholder-count="4">
-                <div style="display:grid;grid-template-columns:32px 1fr 160px 120px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
+                <div class="lift-cols" style="display:grid;grid-template-columns:32px 1fr 160px 120px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
                   <div style="width:28px;height:28px;border-radius:50%;background:#e3f2fd;color:#0d47a1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500">{{ t.initials }}</div>
                   <div><div style="font-weight:500">{{ t.name }}</div><div style="font-size:12px;color:rgba(0,0,0,.6)">{{ t.email }}</div></div>
                   <select defaultValue="{{ t.role }}" aria-label="Role for {{ t.name }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:6px 8px;font-size:13px;background:#fff"><option>Admin</option><option>Estimator</option><option>Reviewer</option><option>Project Manager</option><option>Viewer</option></select>
@@ -530,7 +556,7 @@
             <div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:-10px">Condition → set field. Rules run on every new detection and on re-analysis. No Customer Success ticket needed. {{ rulesActive }} active.</div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
               <sc-for list="{{ rules }}" as="r" hint-placeholder-count="4">
-                <div style="display:grid;grid-template-columns:40px 1fr 1fr 60px 32px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
+                <div class="lift-cols" style="display:grid;grid-template-columns:40px 1fr 1fr 60px 32px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px">
                   <input type="checkbox" checked="{{ r.on }}" onChange="{{ r.toggle }}" aria-label="Enable rule">
                   <div><span style="font-size:11px;color:rgba(0,0,0,.6);text-transform:uppercase;letter-spacing:.5px">When</span><div style="font-weight:500">{{ r.when }}</div></div>
                   <div><span style="font-size:11px;color:rgba(0,0,0,.6);text-transform:uppercase;letter-spacing:.5px">Then</span><div style="font-family:var(--font-mono);font-size:12.5px">{{ r.then }}</div></div>
@@ -538,7 +564,7 @@
                   <div onClick="{{ r.remove }}" role="button" tabIndex="0" aria-label="Delete rule" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#fdecea"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="DeleteOutlineStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
                 </div>
               </sc-for>
-              <div style="display:grid;grid-template-columns:40px 1fr 1fr 60px 32px;gap:12px;align-items:center;padding:12px 16px;background:#fafbfc">
+              <div class="lift-cols" style="display:grid;grid-template-columns:40px 1fr 1fr 60px 32px;gap:12px;align-items:center;padding:12px 16px;background:#fafbfc">
                 <span style="font-size:12px;color:rgba(0,0,0,.6)">New</span>
                 <input value="{{ ruleWhen }}" onChange="{{ setRuleWhen }}" placeholder="When… e.g. Shape family is L" aria-label="Rule condition" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87);font-size:13px">
                 <input value="{{ ruleThen }}" onChange="{{ setRuleThen }}" placeholder="Then… e.g. Grade = A36" aria-label="Rule action" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87);font-size:13px">
@@ -557,9 +583,9 @@
           <sc-if value="{{ sAgents }}" hint-placeholder-val="{{ false }}">
             <div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:-10px">Each agent runs on your drawings and proposes changes. Autonomy decides whether a proposal waits for a person. Nothing an agent does escapes the audit trail.</div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
-              <div style="display:grid;grid-template-columns:1fr 300px;gap:12px;padding:10px 16px;border-bottom:1px solid #eee;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(0,0,0,.55);font-weight:500"><span>Agent</span><span>Autonomy</span></div>
+              <div class="lift-cols" style="display:grid;grid-template-columns:1fr 300px;gap:12px;padding:10px 16px;border-bottom:1px solid #eee;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(0,0,0,.55);font-weight:500"><span>Agent</span><span>Autonomy</span></div>
               <sc-for list="{{ autonomyRows }}" as="a" hint-placeholder-count="5">
-                <div style="display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f0f0">
+                <div class="lift-cols" style="display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f0f0">
                   <div><div style="font-size:14px;font-weight:500">{{ a.name }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:2px">{{ a.does }}</div></div>
                   <div role="radiogroup" aria-label="Autonomy" style="display:flex;border:1px solid #dbdbdb;border-radius:7px;overflow:hidden;font-size:12px;font-weight:500">
                     <sc-for list="{{ a.modes }}" as="m" hint-placeholder-count="3">
@@ -583,7 +609,7 @@
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
               <div style="padding:12px 16px;border-bottom:1px solid #eee;display:flex;align-items:center"><div style="font-weight:500;flex:1">Agent activity</div><div role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Download log" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div></div>
               <sc-for list="{{ agentLog }}" as="l" hint-placeholder-count="4">
-                <div style="display:grid;grid-template-columns:90px 150px 1fr;gap:12px;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:12.5px"><span style="color:rgba(0,0,0,.55);font-family:var(--font-mono)">{{ l.when }}</span><span style="font-weight:500">{{ l.agent }}</span><span style="color:rgba(0,0,0,.7)">{{ l.what }}</span></div>
+                <div class="lift-cols" style="display:grid;grid-template-columns:90px 150px 1fr;gap:12px;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:12.5px"><span style="color:rgba(0,0,0,.55);font-family:var(--font-mono)">{{ l.when }}</span><span style="font-weight:500">{{ l.agent }}</span><span style="color:rgba(0,0,0,.7)">{{ l.what }}</span></div>
               </sc-for>
             </div>
           </sc-if>
@@ -591,12 +617,12 @@
           <sc-if value="{{ sApi }}" hint-placeholder-val="{{ false }}">
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:14px">
               <div style="font-weight:500">API key</div>
-              <div style="display:flex;gap:8px;align-items:center"><code style="flex:1;font-family:var(--font-mono);font-size:13px;background:#f3f6f9;border:1px solid #dbdbdb;border-radius:6px;padding:8px 12px">{{ apiKey }}</code><div onClick="{{ toggleApiKey }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Reveal" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div><div onClick="{{ copyKey }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Copy" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div><div onClick="{{ newKey }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="New key" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><code style="flex:1 1 220px;min-width:0;font-family:var(--font-mono);font-size:13px;background:#f3f6f9;border:1px solid #dbdbdb;border-radius:6px;padding:8px 12px">{{ apiKey }}</code><div onClick="{{ toggleApiKey }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Reveal" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div><div onClick="{{ copyKey }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Copy" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div><div onClick="{{ newKey }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="New key" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div></div>
               <div style="font-size:13px;color:rgba(0,0,0,.6)">Read access to projects, members, statuses and deltas. <span style="font-family:var(--font-mono)">GET /v1/projects/{id}/versions/{v}/delta</span> · rate limit 600 req/min · docs at developers.sketchdeck.ai</div>
             </div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
               <div style="padding:12px 16px;border-bottom:1px solid #eee;font-weight:500">Webhooks</div>
-              <sc-for list="{{ webhooks }}" as="w" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:200px 1fr 90px;gap:12px;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px;align-items:center"><span style="font-family:var(--font-mono);font-size:12.5px">{{ w.event }}</span><span style="color:rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.url }}</span><span style="color:{{ w.fg }};text-align:right">{{ w.st }}</span></div></sc-for>
+              <sc-for list="{{ webhooks }}" as="w" hint-placeholder-count="3"><div class="lift-cols" style="display:grid;grid-template-columns:200px 1fr 90px;gap:12px;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px;align-items:center"><span style="font-family:var(--font-mono);font-size:12.5px">{{ w.event }}</span><span style="color:rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.url }}</span><span style="color:{{ w.fg }};text-align:right">{{ w.st }}</span></div></sc-for>
             </div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:10px">
               <div style="font-weight:500">MCP server</div>
@@ -717,7 +743,7 @@
         <sc-if value="{{ pQuant }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
           <div style="padding:10px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #eee">
-            <div style="display:flex;gap:8px;align-items:center">
+            <div class="lift-bar" style="display:flex;gap:8px;align-items:center">
               <div style="display:flex;align-items:center;gap:6px;border:1px solid #dbdbdb;border-radius:6px;padding:6px 10px;flex:1;color:rgba(0,0,0,.6)">
                 <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import>
                 <input value="{{ search }}" onChange="{{ setSearch }}" placeholder="Label, member no, sheet" aria-label="Search members" style="border:0;outline:0;font:inherit;flex:1;color:rgba(0,0,0,.87)">
@@ -726,7 +752,7 @@
                 <option value="all">All types</option><option value="beam">Beams</option><option value="column">Columns</option><option value="joist">Joists</option><option value="brace">Bracing</option><option value="misc">Misc metals</option><option value="deck">Deck</option>
               </select>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <div class="lift-bar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <sc-for list="{{ statusChips }}" as="c" hint-placeholder-count="4">
                 <div onClick="{{ c.click }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:4px;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }}">{{ c.label }}</div>
               </sc-for>
@@ -734,7 +760,7 @@
               <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(0,0,0,.6);cursor:pointer"><input type="checkbox" checked="{{ reviewOnly }}" onChange="{{ toggleReviewOnly }}">Needs review</label>
               <select value="{{ savedView }}" onChange="{{ setSavedView }}" aria-label="Saved view" style="border:1px solid #dbdbdb;border-radius:6px;padding:4px 6px;font-size:12px;background:#fff"><option value="default">View: Default</option><option value="estimator">View: Estimator</option><option value="connections">View: Connections</option><option value="changeorder">View: Change order</option><option value="custom">View: Custom</option><option value="save">Save current as view…</option></select>
               <div style="position:relative">
-                <div onClick="{{ toggleColMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ colMenu }}" style="font-size:12px;padding:4px 10px;border:1px solid #dbdbdb;border-radius:6px;cursor:pointer;background:#fff;color:rgba(0,0,0,.7)">Columns ▾</div>
+                <div class="lift-trigger" onClick="{{ toggleColMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ colMenu }}" style="font-size:12px;padding:4px 10px;border:1px solid #dbdbdb;border-radius:6px;cursor:pointer;background:#fff;color:rgba(0,0,0,.7)">Columns ▾</div>
                 <sc-if value="{{ colMenu }}" hint-placeholder-val="{{ false }}">
                   <div role="menu" onClick="{{ stop }}" style="position:absolute;right:0;top:30px;width:200px;background:#fff;border:1px solid #dbdbdb;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;z-index:30;display:flex;flex-direction:column">
                     <sc-for list="{{ colToggles }}" as="c" hint-placeholder-count="8"><label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer" style-hover="background:#f3f6f9"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.toggle }}">{{ c.label }}</label></sc-for>
@@ -743,7 +769,7 @@
               </div>
             </div>
           </div>
-          <div style="flex:1;overflow:auto;min-height:0">
+          <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
             <table style="border-collapse:collapse;width:100%;font-size:13px">
               <thead style="position:sticky;top:0;background:#fff;z-index:1;box-shadow:inset 0 -1px 0 #dbdbdb">
                 <tr>
@@ -760,7 +786,7 @@
                     <td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;font-family:var(--font-mono);font-size:12px;color:rgba(0,0,0,.6)">{{ r.id }}</td>
                     <sc-if value="{{ cv.status }}" hint-placeholder-val="{{ true }}">
                     <td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0" onClick="{{ stop }}">
-                      <div style="display:flex;align-items:center;gap:4px">
+                      <div class="lift-bar" style="display:flex;align-items:center;gap:4px">
                         <select value="{{ r.status }}" onChange="{{ r.setStatus }}" aria-label="Status for member {{ r.id }}" style="appearance:none;-webkit-appearance:none;border:0;border-bottom:1px dotted rgba(0,0,0,.3);background:transparent;color:{{ r.stFg }};padding:2px 0;font-size:13px;cursor:pointer;font:inherit;font-size:13px">
                           <option value="added">Added</option><option value="changed">Changed</option><option value="deducted">Deducted</option><option value="same">–</option>
                         </select>
@@ -785,7 +811,7 @@
             </table>
           </div>
           <sc-if value="{{ bulkCount }}" hint-placeholder-val="{{ false }}">
-            <div role="toolbar" aria-label="Bulk actions" style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:#1c2431;color:#fff;font-size:13px;flex-wrap:wrap">
+            <div class="lift-bar" role="toolbar" aria-label="Bulk actions" style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:#1c2431;color:#fff;font-size:13px;flex-wrap:wrap">
               <span style="font-weight:500">{{ bulkCount }} selected</span>
               <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}"><select onChange="{{ bulkStatus }}" value="" aria-label="Set status for selected" style="border:0;border-radius:4px;padding:5px 8px;font-size:12px"><option value="">Set status…</option><option value="added">Added</option><option value="changed">Changed</option><option value="deducted">Deducted</option><option value="same">Unchanged</option></select></sc-if>
               <select onChange="{{ bulkGrade }}" value="" aria-label="Set grade for selected" style="border:0;border-radius:4px;padding:5px 8px;font-size:12px"><option value="">Set grade…</option><option>A992</option><option>A572 Gr. 50</option><option>A36</option><option>A500 Gr. C</option></select>
@@ -876,10 +902,10 @@
               <div style="background:#f3f6f9;border-radius:8px;padding:10px 12px"><div style="font-size:12px;color:rgba(0,0,0,.6)">{{ s.label }}</div><div style="font-size:20px;font-weight:500;margin-top:2px;font-family:var(--font-mono)">{{ s.value }}</div></div>
             </sc-for>
           </div>
-          <div style="padding:10px 16px;display:flex;gap:8px;align-items:center;font-size:12px;color:rgba(0,0,0,.6)">Group by
+          <div class="lift-bar" style="padding:10px 16px;display:flex;gap:8px;align-items:center;font-size:12px;color:rgba(0,0,0,.6)">Group by
             <select value="{{ bomGroup }}" onChange="{{ setBomGroup }}" aria-label="Group BOM by" style="border:1px solid #dbdbdb;border-radius:6px;padding:4px 8px;font-size:12px;background:#fff"><option value="label">Shape</option><option value="labelLen">Shape + length</option><option value="type">Member type</option></select>
           </div>
-          <div style="flex:1;overflow:auto;min-height:0">
+          <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
             <table style="border-collapse:collapse;width:100%;font-size:13px">
               <thead style="position:sticky;top:0;background:#fff;box-shadow:inset 0 -1px 0 #dbdbdb"><tr>
                 <th style="text-align:left;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Group</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Qty</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Length</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Weight</th>
@@ -901,7 +927,7 @@
               <div style="flex:1;border:1px solid #dbdbdb;border-radius:8px;padding:10px 12px"><div style="font-size:20px;font-weight:500;line-height:1.1;color:{{ b.fg }}">{{ b.count }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:2px">{{ b.label }}</div></div>
             </sc-for>
           </div>
-          <div style="flex:1;overflow:auto;min-height:0">
+          <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
             <table style="border-collapse:collapse;width:100%;font-size:13px">
               <thead style="position:sticky;top:0;background:#fff;box-shadow:inset 0 -1px 0 #dbdbdb"><tr>
                 <th scope="col" style="text-align:left;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Sheet</th><th scope="col" style="text-align:left;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Scale</th><th scope="col" style="text-align:left;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Source</th><th scope="col" style="text-align:left;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Status</th><th scope="col" style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6)">Members</th>
@@ -936,13 +962,13 @@
         <sc-if value="{{ pSched }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
           <div style="padding:14px 16px;border-bottom:1px solid #eee;font-size:13px;color:rgba(0,0,0,.6);line-height:1.5">Schedules read from the drawing set are cross-checked against detected members. Conflicts mean a plan callout disagrees with the schedule.</div>
-          <div style="display:flex;gap:8px;padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #eee;align-items:center">
+          <div class="lift-bar" style="display:flex;gap:8px;padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #eee;align-items:center">
             <sc-for list="{{ schedTabs }}" as="t" hint-placeholder-count="3"><div onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="font-size:12px;padding:5px 10px;border-radius:4px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</div></sc-for>
             <div style="flex:1"></div>
             <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(0,0,0,.6);cursor:pointer"><input type="checkbox" checked="{{ schedConflictsOnly }}" onChange="{{ toggleSchedConflicts }}">Conflicts only</label>
           </div>
           <div style="padding:8px 16px;font-size:12px;color:rgba(0,0,0,.6);display:flex;gap:16px"><span>Source <b>{{ schedSource }}</b></span><span>{{ schedRowCount }} marks</span><span style="color:#c62828">{{ schedConflictCount }} conflicts</span></div>
-          <div style="flex:1;overflow:auto;min-height:0">
+          <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
             <table style="border-collapse:collapse;width:100%;font-size:13px">
               <thead style="position:sticky;top:0;background:#fff;box-shadow:inset 0 -1px 0 #dbdbdb"><tr>
                 <sc-for list="{{ schedCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="text-align:{{ c.align }};padding:{{ headPadY }} {{ padX }};font-weight:500;color:rgba(0,0,0,.6);white-space:nowrap">{{ c.label }}</th></sc-for>
@@ -975,13 +1001,13 @@
           <div style="flex:1;overflow:auto;min-height:0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:8px">
             <sc-for list="{{ levels }}" as="l" hint-placeholder-count="5">
               <div style="border:1px solid #dbdbdb;border-radius:8px;background:#fff;overflow:hidden">
-                <div style="display:grid;grid-template-columns:1fr 120px 110px 110px;gap:12px;align-items:center;padding:10px 14px">
+                <div class="lift-cols" style="display:grid;grid-template-columns:1fr 120px 110px 110px;gap:12px;align-items:center;padding:10px 14px">
                   <div><input value="{{ l.name }}" onChange="{{ l.rename }}" aria-label="Level name" style="border:0;border-bottom:1px dotted rgba(0,0,0,.3);background:transparent;font:inherit;font-weight:500;font-size:14px;padding:2px 0;width:100%"></div>
                   <div style="font-size:12px;color:rgba(0,0,0,.6)">Elev. <span style="font-family:var(--font-mono);color:rgba(0,0,0,.87)">{{ l.elev }}</span></div>
                   <div style="font-size:12px;color:rgba(0,0,0,.6);text-align:right"><span style="font-family:var(--font-mono);color:rgba(0,0,0,.87)">{{ l.count }}</span> members</div>
                   <div style="font-size:13px;font-family:var(--font-mono);font-weight:500;text-align:right">{{ l.tons }}</div>
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px;align-items:center">
+                <div class="lift-bar" style="display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px;align-items:center">
                   <sc-for list="{{ l.sheets }}" as="sh" hint-placeholder-count="2"><div style="font-size:12px;padding:3px 8px;border-radius:4px;background:#f3f6f9;display:flex;gap:6px;align-items:center">{{ sh.no }}<span onClick="{{ sh.remove }}" role="button" tabIndex="0" aria-label="Unassign {{ sh.no }}" style="cursor:pointer;color:rgba(0,0,0,.6)">×</span></div></sc-for>
                   <select value="" onChange="{{ l.assign }}" aria-label="Assign a sheet to {{ l.name }}" style="border:1px dashed #b8c4d0;border-radius:4px;padding:3px 8px;font-size:12px;background:#fff;color:rgba(0,0,0,.6)"><option value="">+ assign sheet</option><sc-for list="{{ unassignedSheets }}" as="u" hint-placeholder-count="2"><option value="{{ u }}">{{ u }}</option></sc-for></select>
                 </div>
@@ -1115,7 +1141,7 @@
             <div onClick="{{ toggleOverlay }}" role="button" tabIndex="0" aria-pressed="{{ overlayOn }}" title="Toggle drawing underlay" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid {{ ovBorder }};background:{{ ovBg }};color:{{ ovFg }};cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CompareStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Overlay</div>
           </sc-if>
           <div style="position:relative;flex-shrink:0">
-            <div onClick="{{ toggleDispMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dispMenu }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid #dbdbdb;background:{{ dispBg }};color:rgba(0,0,0,.75);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:#f3f6f9">Display<span style="font-size:11px;color:rgba(0,0,0,.55);font-family:var(--font-mono)">{{ dispCount }}</span><span aria-hidden="true" style="color:rgba(0,0,0,.45)">▾</span></div>
+            <div class="lift-trigger" onClick="{{ toggleDispMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dispMenu }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid #dbdbdb;background:{{ dispBg }};color:rgba(0,0,0,.75);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:#f3f6f9">Display<span style="font-size:11px;color:rgba(0,0,0,.55);font-family:var(--font-mono)">{{ dispCount }}</span><span aria-hidden="true" style="color:rgba(0,0,0,.45)">▾</span></div>
             <sc-if value="{{ dispMenu }}" hint-placeholder-val="{{ false }}">
               <div onClick="{{ closeDispMenu }}" style="position:fixed;inset:0;z-index:29"></div>
               <div role="menu" style="position:absolute;left:0;top:36px;z-index:30;width:196px;background:#fff;border:1px solid #dbdbdb;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
@@ -1212,7 +1238,7 @@
             </div>
           </sc-if>
           <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
-            <div role="status" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#1c2431;color:#fff;font-size:13px;padding:8px 14px;border-radius:6px;display:flex;align-items:center;gap:14px">
+            <div class="lift-bar" role="status" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#1c2431;color:#fff;font-size:13px;padding:8px 14px;border-radius:6px;display:flex;align-items:center;gap:14px">
               <span>{{ addHint }}</span>
               <select value="{{ addLabelSel }}" onChange="{{ setAddLabel }}" aria-label="Section for new member" style="border:0;border-radius:4px;padding:3px 6px;font-size:12px;font-family:var(--font-mono)"><sc-for list="{{ addLabelOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for></select>
               <span onClick="{{ cancelAdd }}" role="button" tabIndex="0" style="cursor:pointer;color:#f7b21c">Cancel (Esc)</span>
@@ -1250,7 +1276,7 @@
               <sc-if value="{{ selected.change }}" hint-placeholder-val="{{ false }}">
                 <div style="border-top:1px solid #eee;padding-top:10px">
                   <div style="font-size:12px;color:rgba(0,0,0,.6)">Changed by AI comparison</div>
-                  <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:8px;font-size:13px">
+                  <div class="lift-cols" style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:8px;font-size:13px">
                     <div style="font-family:var(--font-mono);text-decoration:line-through;color:rgba(0,0,0,.6)">{{ selected.change.before }}</div>
                     <div style="color:rgba(0,0,0,.6)">→</div>
                     <div style="font-family:var(--font-mono)">{{ selected.change.after }}</div>
@@ -1525,7 +1551,7 @@
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Overall precision</div><div style="font-weight:500;font-size:24px;font-family:var(--font-mono);margin-top:4px">98.1%</div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Production correction rate</div><div style="font-weight:500;font-size:24px;font-family:var(--font-mono);margin-top:4px">2.3%</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:2px">1.9M members · last 90 days · opt-in</div></div>
       </div>
-      <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
+      <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow-x:auto">
         <table style="border-collapse:collapse;width:100%;font-size:13px">
           <thead style="box-shadow:inset 0 -1px 0 #dbdbdb"><tr><th scope="col" style="text-align:left;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Member class</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Recall · vector</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Precision · vector</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Recall · scanned</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6)">Precision · scanned</th><th scope="col" style="text-align:left;padding:10px 16px;font-weight:500;color:rgba(0,0,0,.6);width:220px">Production correction rate</th></tr></thead>
           <tbody><sc-for list="{{ benchRows }}" as="b" hint-placeholder-count="6"><tr><td style="padding:10px 16px;border-top:1px solid #f0f0f0;font-weight:500">{{ b.cls }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ b.rv }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ b.pv }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);color:{{ b.sFg }}">{{ b.rs }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);color:{{ b.sFg }}">{{ b.ps }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:6px;border-radius:3px;background:#eef1f4;overflow:hidden"><div style="height:100%;width:{{ b.barW }}%;background:{{ b.barFg }}"></div></div><span style="font-family:var(--font-mono);font-size:12px;width:40px;text-align:right">{{ b.corr }}</span></div></td></tr></sc-for></tbody>
@@ -1541,7 +1567,7 @@
 
   <!-- ===================== MODALS ===================== -->
   <sc-if value="{{ mProject }}" hint-placeholder-val="{{ false }}">
-    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(28,36,49,.55);display:flex;align-items:center;justify-content:center;z-index:50">
+    <div class="lift-bar" onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(28,36,49,.55);display:flex;align-items:center;justify-content:center;z-index:50">
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="New project" style="width:{{ dlgW }};max-height:90vh;overflow:auto;box-sizing:border-box;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px;display:flex;flex-direction:column;gap:18px" data-screen-label="New project">
         <div><div style="font-size:20px;font-weight:500">New project</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px">One project per bid. Drawings, revisions, BOM and reports live inside it.</div></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
@@ -1602,7 +1628,7 @@
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="Create a new version" style="width:{{ dlgWideW }};max-height:88vh;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden" data-screen-label="Create a New Version">
         <div style="padding:20px 24px 12px;border-bottom:1px solid #eee;display:flex;align-items:flex-start;gap:16px">
           <div style="flex:1"><div style="font-size:20px;font-weight:500">Create a new version</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px">Auto-paired 7 of 8 by sheet number and image similarity · 1 low match flagged first · modes recommended from diff magnitude. Drag to fix a mismatch.</div></div>
-          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(0,0,0,.6)">Apply to all
+          <div class="lift-bar" style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(0,0,0,.6)">Apply to all
             <select value="{{ bulkMode }}" onChange="{{ setBulkMode }}" aria-label="Apply reanalysis mode to all sheets" style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 8px;font-size:12px;background:#fff"><option value="">Choose…</option><option value="nothing">Do nothing</option><option value="transfer">Transfer markups</option><option value="reanalyze">Reanalyze</option><option value="compare">AI comparison</option><option value="rec">Use recommendations</option></select>
           </div>
         </div>
