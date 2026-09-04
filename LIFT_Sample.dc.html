@@ -45,7 +45,33 @@
     ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#dbdbdb;border-radius:8px}
     @keyframes lift-spin{to{transform:rotate(360deg)}}
     @keyframes lift-toast{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-    select{font-family:inherit}
+    /* Selects: WCAG 2.2 SC 2.5.8 target size. min-height (not height) so a flex
+       parent cannot compress them, which was squashing the project picker to 22px. */
+    select{font-family:inherit;box-sizing:border-box;min-height:24px}
+    @media (max-width:759.98px){
+      /* 44px touch target; 16px text stops iOS Safari zooming the viewport on focus.
+         !important because every select carries its own inline font-size, which would
+         otherwise win over this rule. */
+      select{min-height:44px;font-size:16px!important}
+    }
+    /* Mobile option sheet — replaces the native dropdown below 760px */
+    .lift-sheet-scrim{position:fixed;inset:0;background:rgba(28,36,49,.45);z-index:80}
+    .lift-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;
+      border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);
+      padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+      display:flex;flex-direction:column;max-height:72vh}
+    .lift-sheet-grip{width:36px;height:4px;border-radius:2px;background:#dbdbdb;margin:2px auto 6px;flex-shrink:0}
+    .lift-sheet-title{font-size:13px;color:rgba(0,0,0,.6);padding:4px 12px 10px;flex-shrink:0}
+    .lift-sheet-list{overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
+    .lift-sheet-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;
+      padding:10px 12px;border:0;border-radius:8px;background:none;cursor:pointer;
+      font:inherit;font-size:15px;color:rgba(0,0,0,.87);text-align:left}
+    .lift-sheet-opt:hover{background:#f3f6f9}
+    .lift-sheet-opt[aria-selected="true"]{color:#0d47a1;font-weight:500}
+    .lift-sheet-opt[disabled]{opacity:.45;cursor:default}
+    .lift-sheet-opt .lbl{flex:1;min-width:0}
+    .lift-sheet-check{color:#1976d2;font-size:16px;visibility:hidden}
+    .lift-sheet-opt[aria-selected="true"] .lift-sheet-check{visibility:visible}
     input[type=range]{accent-color:#1976d2}
     input[type=checkbox]{accent-color:#1976d2;width:18px;height:18px;margin:0}
     three-d-stage:not(:defined){visibility:hidden}
@@ -162,7 +188,7 @@
             <div style="flex:1"></div>
             <div onClick="{{ openExportFromHome }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Export BOM" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
             <sc-for list="{{ bomSummary }}" as="s" hint-placeholder-count="4">
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px"><div style="font-size:12px;color:rgba(0,0,0,.6)">{{ s.label }}</div><div style="font-size:22px;font-weight:500;margin-top:2px;font-family:var(--font-mono)">{{ s.value }}</div></div>
             </sc-for>
@@ -192,7 +218,7 @@
             <div style="flex:1"></div>
             <div onClick="{{ exportCarbon }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Export Buy Clean submittal" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Project GWP · A1–A3</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ carbonSummary.total }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">{{ carbonSummary.epdName }}</div></div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Intensity</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ carbonSummary.perTon }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Weighted across product categories</div></div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Revision delta</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px;color:{{ carbonSummary.deltaFg }}">{{ carbonSummary.delta }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">{{ carbonSummary.overCount }} categories over limit</div></div>
@@ -215,7 +241,7 @@
           </div>
 
           <sc-if value="{{ iAccuracy }}" hint-placeholder-val="{{ true }}">
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Members detected</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ scoreSummary.detected }}</div></div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Corrected by estimator</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ scoreSummary.corrected }}</div></div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Overrides in low-confidence band</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px;color:{{ scoreSummary.calibFg }}">{{ scoreSummary.calib }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">{{ scoreSummary.calibNote }}</div></div>
@@ -239,7 +265,7 @@
                 </div>
                 <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
                   <div style="padding:10px 16px;font-size:12px;color:rgba(0,0,0,.6);border-bottom:1px solid #eee">Drivers · from this set's connection mix</div>
-                  <sc-for list="{{ shopHours.drivers }}" as="d" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px"><span style="font-weight:500">{{ d.name }}</span><span style="font-family:var(--font-mono);color:{{ d.fg }}">{{ d.value }}</span><span style="color:rgba(0,0,0,.6)">{{ d.ref }}</span></div></sc-for>
+                  <sc-for list="{{ shopHours.drivers }}" as="d" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:13px"><span style="font-weight:500">{{ d.name }}</span><span style="font-family:var(--font-mono);color:{{ d.fg }}">{{ d.value }}</span><span style="color:rgba(0,0,0,.6)">{{ d.ref }}</span></div></sc-for>
                 </div>
               </div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;align-self:start">
@@ -291,7 +317,7 @@
           <sc-if value="{{ reportPreview }}" hint-placeholder-val="{{ false }}">
           <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
             <div style="display:flex;align-items:baseline;gap:12px"><div style="font-size:16px;font-weight:500;flex:1">{{ reportPreview.title }}</div><div style="font-size:12px;color:rgba(0,0,0,.6)">{{ reportPreview.meta }}</div></div>
-            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border:1px solid #eee;border-radius:6px;padding:12px 14px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;border:1px solid #eee;border-radius:6px;padding:12px 14px">
               <sc-for list="{{ tonnage }}" as="t" hint-placeholder-count="5"><div><div style="font-size:11px;color:rgba(0,0,0,.6)">{{ t.label }}</div><div style="font-size:16px;font-weight:500;font-family:var(--font-mono);color:{{ t.dark }}">{{ t.value }}</div></div></sc-for>
             </div>
             <table style="border-collapse:collapse;width:100%;font-size:13px">
@@ -433,7 +459,7 @@
           <sc-if value="{{ sProfile }}" hint-placeholder-val="{{ true }}">
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:16px">
               <div style="display:flex;gap:16px;align-items:center"><div style="width:56px;height:56px;border-radius:50%;background:#e3f2fd;color:#0d47a1;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">RB</div><div><div style="font-weight:500;font-size:16px">Robert Bell</div><div style="font-size:13px;color:rgba(0,0,0,.6)">robert.bell@kingsteel.com · Estimator</div></div></div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Full name<input defaultValue="Robert Bell" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Email<input defaultValue="robert.bell@kingsteel.com" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Role<input defaultValue="Estimator" readOnly="{{ true }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.6);background:#f3f6f9"></label>
@@ -452,7 +478,7 @@
                 <tbody><sc-for list="{{ framingDict }}" as="d" hint-placeholder-count="4"><tr><td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;font-family:var(--font-mono);font-weight:500">{{ d.code }}</td><td style="padding:8px 10px;border-bottom:1px solid #f0f0f0">{{ d.desc }}</td><td style="padding:6px 10px;border-bottom:1px solid #f0f0f0"><input defaultValue="{{ d.labor }}" aria-label="Labor code for {{ d.code }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:6px 8px;font-family:var(--font-mono);font-size:13px;width:110px"></td></tr></sc-for></tbody>
               </table>
               <div style="font-weight:500;margin-top:6px">Defaults</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Default grade<input defaultValue="A992" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px"></label>
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Default connections scope<input defaultValue="Copes, Framing code, Holes" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px"></label>
               </div>
@@ -462,7 +488,7 @@
 
           <sc-if value="{{ sTeam }}" hint-placeholder-val="{{ false }}">
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid #eee;font-size:12px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;border-bottom:1px solid #eee;font-size:12px">
                 <div style="padding:12px 16px;border-right:1px solid #eee"><div style="font-weight:500;font-size:13px">Estimator seat</div><div style="color:rgba(0,0,0,.6);margin-top:2px">Full takeoff, edits, exports · 2 of 3 used</div></div>
                 <div style="padding:12px 16px;border-right:1px solid #eee"><div style="font-weight:500;font-size:13px">Reviewer seat</div><div style="color:rgba(0,0,0,.6);margin-top:2px">Read, comment, export Delta + audit trail · no edits · 1 used · $ fraction of estimator</div></div>
                 <div style="padding:12px 16px"><div style="font-weight:500;font-size:13px">Project Manager</div><div style="color:rgba(0,0,0,.6);margin-top:2px">Change-order pack export, activity, no canvas edits</div></div>
@@ -507,7 +533,7 @@
               </div>
             </div>
             <div style="font-weight:500;margin-top:4px">Template library</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
               <sc-for list="{{ ruleTemplates }}" as="t" hint-placeholder-count="4">
                 <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-weight:500;font-size:14px">{{ t.name }}</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:2px">{{ t.desc }}</div></div><div onClick="{{ t.use }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Use" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div></div>
               </sc-for>
@@ -568,7 +594,7 @@
           </sc-if>
 
           <sc-if value="{{ sSecurity }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">SOC 2 Type I</div><div style="font-weight:500;font-size:16px;margin-top:4px;color:#178d46">Report available</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Type II observation period in progress</div></div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Encryption</div><div style="font-weight:500;font-size:16px;margin-top:4px">AES-256 at rest · TLS 1.3</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">AWS us-east-1 · ca-central-1 available</div></div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Model training</div><div style="font-weight:500;font-size:16px;margin-top:4px">Opt-in per org</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Corrections only · drawings never shared</div></div>
@@ -576,7 +602,7 @@
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:14px">
               <label style="display:flex;align-items:center;gap:12px;cursor:pointer"><input type="checkbox" checked="{{ sso }}" onChange="{{ toggleSso }}"><div style="flex:1"><div style="font-weight:500">Single sign-on (SAML 2.0)</div><div style="font-size:12px;color:rgba(0,0,0,.6)">Enterprise tier · Okta, Entra ID, Google Workspace</div></div></label>
               <sc-if value="{{ sso }}" hint-placeholder-val="{{ false }}">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
                   <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">IdP metadata URL<input placeholder="https://…/metadata.xml" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
                   <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Allowed email domain<input defaultValue="kingsteel.com" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
                 </div>
@@ -589,7 +615,7 @@
           </sc-if>
 
           <sc-if value="{{ sIntegrations }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
               <sc-for list="{{ integrations }}" as="i" hint-placeholder-count="4">
                 <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px">
                   <div style="display:flex;align-items:center;gap:8px"><div style="font-weight:500;flex:1">{{ i.name }}</div><div style="font-size:12px;color:{{ i.stFg }}">{{ i.status }}</div></div>
@@ -832,7 +858,7 @@
         <!-- BOM -->
         <sc-if value="{{ pBom }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
-          <div style="padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-bottom:1px solid #eee">
+          <div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;border-bottom:1px solid #eee">
             <sc-for list="{{ bomSummary }}" as="s" hint-placeholder-count="4">
               <div style="background:#f3f6f9;border-radius:8px;padding:10px 12px"><div style="font-size:12px;color:rgba(0,0,0,.6)">{{ s.label }}</div><div style="font-size:20px;font-weight:500;margin-top:2px;font-family:var(--font-mono)">{{ s.value }}</div></div>
             </sc-for>
@@ -880,7 +906,7 @@
           </div>
           <div style="border-top:1px solid #dbdbdb;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#fafbfc">
             <div style="display:flex;align-items:baseline;gap:8px"><div style="font-weight:500">{{ scaleSel.no }}</div><div style="font-size:12px;color:rgba(0,0,0,.6)">{{ scaleSel.title }}</div></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
               <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Drawing scale<select value="{{ scaleSel.scale }}" onChange="{{ setSheetScale }}" aria-label="Drawing scale for {{ scaleSel.no }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;background:#fff;font-family:var(--font-mono)"><sc-for list="{{ scaleOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
               <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Known distance (for 2-point check)<input value="{{ calibDist }}" onChange="{{ setCalibDist }}" placeholder="e.g. 30'-0&quot; or 9144 mm" style="border:1px solid #dbdbdb;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;font-family:var(--font-mono)"></label>
             </div>
@@ -965,7 +991,7 @@
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
           <div style="border:1px solid #dbdbdb;border-radius:8px;padding:12px 14px">
             <div style="font-size:13px;color:rgba(0,0,0,.6)">Tonnage summary · {{ versionLabel }}</div>
-            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px">
               <sc-for list="{{ tonnage }}" as="t" hint-placeholder-count="5">
                 <div><div style="font-size:11px;color:rgba(0,0,0,.6)">{{ t.label }}</div><div style="font-size:16px;font-weight:500;font-family:var(--font-mono);color:{{ t.dark }};margin-top:2px">{{ t.value }}</div></div>
               </sc-for>
@@ -1190,7 +1216,7 @@
                 <div style="font-size:12px;color:{{ selected.stFg }}">{{ selected.statusLabel }}</div>
                 <div onClick="{{ clearSel }}" role="button" tabIndex="0" aria-label="Close member details" style="cursor:pointer;color:rgba(0,0,0,.6);display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 12px;font-size:12px">
                 <sc-for list="{{ selected.props }}" as="p" hint-placeholder-count="6">
                   <div><div style="color:rgba(0,0,0,.6);font-size:11px">{{ p.k }}</div><div style="font-weight:500;font-family:var(--font-mono)">{{ p.v }}</div></div>
                 </sc-for>
@@ -1359,12 +1385,12 @@
       <div onClick="{{ goLogin }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:rgba(255,255,255,.85)">Sign in</div>
       <div onClick="{{ goSignup }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Start free" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
     </div>
-    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:1100px;width:100%;margin:0 auto;padding:56px 40px;align-content:start">
+    <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px;max-width:1100px;width:100%;margin:0 auto;padding:56px 40px;align-content:start">
       <div style="background:#fff;border:1px solid #dbdbdb;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;gap:16px">
         <div><div style="font-size:26px;font-weight:500;line-height:1.2">Start free. No card, no demo.</div><div style="font-size:14px;color:rgba(0,0,0,.6);margin-top:8px;text-wrap:pretty">Three sheets or one project free. You pay when you make your first real export. LIFT-Delta revision management is included on every plan.</div></div>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Work email<input value="{{ signup.email }}" onChange="{{ signupSet.email }}" placeholder="you@yourshop.com" style="border:1px solid #dbdbdb;border-radius:6px;padding:9px 12px;font:inherit;font-size:14px;color:rgba(0,0,0,.87);background:#fff"></label>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Company<input value="{{ signup.company }}" onChange="{{ signupSet.company }}" placeholder="Fabricator name" style="border:1px solid #dbdbdb;border-radius:6px;padding:9px 12px;font:inherit;font-size:14px;color:rgba(0,0,0,.87);background:#fff"></label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Shop size<select value="{{ signup.size }}" onChange="{{ signupSet.size }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:9px 12px;font:inherit;font-size:14px;color:rgba(0,0,0,.87);background:#fff"><option>1–9</option><option>10–30</option><option>31–100</option><option>100+</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Estimating system<select value="{{ signup.mis }}" onChange="{{ signupSet.mis }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:9px 12px;font:inherit;font-size:14px;color:rgba(0,0,0,.87);background:#fff"><option>Tekla PowerFab</option><option>STRUMIS</option><option>SDS2</option><option>FabTrol (migrating)</option><option>Excel</option><option>Other</option></select></label>
         </div>
@@ -1409,12 +1435,12 @@
           <div onClick="{{ setBasisTon }}" role="button" tabIndex="0" aria-pressed="{{ basisIsTon }}" style="padding:9px 18px;cursor:pointer;white-space:nowrap;background:{{ basisTonBg }};color:{{ basisTonFg }}">Per ton processed</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;align-items:stretch">
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px"><div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(0,0,0,.6);font-weight:500">Free</div><div style="font-size:32px;font-weight:500;font-family:var(--font-mono)">$0</div><div style="font-size:13px;color:rgba(0,0,0,.6)">3 sheets or 1 project · no card</div><div style="height:1px;background:#eee;margin:6px 0"></div><div style="font-size:13px;line-height:1.7;color:rgba(0,0,0,.8)">Full detection and review queue<br>Connections analysis<br>LIFT-Delta on the sample set<br>Exports unlock on upgrade</div><div style="flex:1"></div><div onClick="{{ goSignup }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Start free" size="md" variant="outlined" color="primary" hint-size="100%,36px"></x-import></div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;border:2px solid #f7b21c;position:relative"><div style="position:absolute;top:-11px;left:20px;background:#f7b21c;color:#1c2431;font-size:11px;font-weight:500;letter-spacing:.5px;padding:2px 10px;border-radius:10px">MOST SHOPS</div><div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(0,0,0,.6);font-weight:500">Shop</div><div style="display:flex;align-items:baseline;gap:8px"><div style="font-size:32px;font-weight:500;font-family:var(--font-mono)">{{ shopPrice }}</div><div style="font-size:13px;color:rgba(0,0,0,.6)">{{ shopUnit }}</div></div><div style="font-size:13px;color:rgba(0,0,0,.6)">Unlimited estimators · unlimited sheets</div><div style="height:1px;background:#eee;margin:6px 0"></div><div style="font-size:13px;line-height:1.7;color:rgba(0,0,0,.8)">Everything in Free, plus exports<br>PowerFab, STRUMIS, SDS2, Bluebeam, Excel<br>Automation rules and shop profile<br>Carbon / Buy Clean report<br>Reviewer seats included</div><div style="flex:1"></div><div onClick="{{ goSignup }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Start free, upgrade on first export" size="md" variant="contained" color="primary" hint-size="100%,36px"></x-import></div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px"><div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(0,0,0,.6);font-weight:500">Enterprise</div><div style="font-size:32px;font-weight:500;font-family:var(--font-mono)">Per seat</div><div style="font-size:13px;color:rgba(0,0,0,.6)">Annual · 5+ estimators</div><div style="height:1px;background:#eee;margin:6px 0"></div><div style="font-size:13px;line-height:1.7;color:rgba(0,0,0,.8)">Everything in Shop<br>SSO (SAML) and SOC 2 report<br>API, webhooks and MCP server<br>Bid-fit and shop-hours benchmarks<br>LIFT Verified: human QA on the review queue</div><div style="flex:1"></div><div role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Talk to us" size="md" variant="outlined" color="primary" hint-size="100%,36px"></x-import></div></div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px">
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-weight:500">Add-ons</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px;line-height:1.6">Reviewer seat · Change-order pack for GCs · Estimating-services plan (multi-client workspaces, white-label exports)</div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-weight:500">Payback</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px;line-height:1.6">Customers report 50–95% less time per takeoff. Run your own numbers in the <span onClick="{{ goRoi }}" role="link" tabIndex="0" style="color:#1976d2;cursor:pointer">ROI calculator</span>.</div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-weight:500">Metric and international</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px;line-height:1.6">AISC, CISC, Eurocode and AS4100 section libraries · ft/in or mm on every plan</div></div>
@@ -1441,7 +1467,7 @@
       <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:rgba(0,0,0,.6)">Pre-fill from a case study
         <sc-for list="{{ roiPresets }}" as="p" hint-placeholder-count="3"><div onClick="{{ p.click }}" role="button" tabIndex="0" style="padding:6px 14px;border:1px solid #dbdbdb;border-radius:14px;background:#fff;cursor:pointer;white-space:nowrap;color:rgba(0,0,0,.8)" style-hover="border-color:#1976d2">{{ p.name }}</div></sc-for>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px">
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;gap:18px">
           <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Hours per takeoff today</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.hours }} h</b></div><input type="range" min="1" max="40" value="{{ roi.hours }}" onChange="{{ roiSet.hours }}" style="accent-color:#1976d2"></label>
           <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Bids per month</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.bids }}</b></div><input type="range" min="1" max="60" value="{{ roi.bids }}" onChange="{{ roiSet.bids }}" style="accent-color:#1976d2"></label>
@@ -1451,7 +1477,7 @@
           <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Takeoff time reduction scenario</span><b style="font-family:var(--font-mono);font-weight:500">{{ roiOut.cutLabel }}</b></div><input type="range" min="40" max="80" step="20" value="{{ roi.cut }}" onChange="{{ roiSet.cut }}" style="accent-color:#1976d2"><div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(0,0,0,.6)"><span>40% conservative</span><span>60% typical</span><span>80% reported</span></div></label>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Estimator hours freed</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ roiOut.hoursSaved }}</div></div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Extra bids from the same team</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px;color:#0d47a1">{{ roiOut.extraBids }}</div></div>
             <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Expected extra awards</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ roiOut.extraWins }}</div></div>
@@ -1480,7 +1506,7 @@
     </div>
     <div style="max-width:1100px;width:100%;margin:0 auto;padding:48px 40px;display:flex;flex-direction:column;gap:24px">
       <div><div style="font-size:30px;font-weight:500;line-height:1.15">Accuracy, with the method attached</div><div style="font-size:15px;color:rgba(0,0,0,.6);margin-top:8px;text-wrap:pretty;max-width:760px">Every vendor claims 95–99%. This page shows recall and precision by member class on a public drawing set, split by vector and scanned sheets, next to the correction rate observed in production from opted-in customers.</div></div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Public set</div><div style="font-weight:500;font-size:16px;margin-top:4px">42 sheets · 6 projects</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:2px">AISC-member donated, ground truth by two estimators</div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Overall recall</div><div style="font-weight:500;font-size:24px;font-family:var(--font-mono);margin-top:4px">97.4%</div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Overall precision</div><div style="font-weight:500;font-size:24px;font-family:var(--font-mono);margin-top:4px">98.1%</div></div>
@@ -1492,7 +1518,7 @@
           <tbody><sc-for list="{{ benchRows }}" as="b" hint-placeholder-count="6"><tr><td style="padding:10px 16px;border-top:1px solid #f0f0f0;font-weight:500">{{ b.cls }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ b.rv }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono)">{{ b.pv }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);color:{{ b.sFg }}">{{ b.rs }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);color:{{ b.sFg }}">{{ b.ps }}</td><td style="padding:10px 16px;border-top:1px solid #f0f0f0"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:6px;border-radius:3px;background:#eef1f4;overflow:hidden"><div style="height:100%;width:{{ b.barW }}%;background:{{ b.barFg }}"></div></div><span style="font-family:var(--font-mono);font-size:12px;width:40px;text-align:right">{{ b.corr }}</span></div></td></tr></sc-for></tbody>
         </table>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-weight:500">Method</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px;line-height:1.6">A detection counts as correct when member type, label and both endpoints match ground truth within 6 in. Scanned sheets are 150–300 dpi raster with typical field markup. The production rate is estimator overrides ÷ members detected, from customers who opted in via their project scorecard. Re-run quarterly; the drawing set and scoring script are downloadable.</div></div>
         <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:14px 16px"><div style="font-weight:500">What is not in this number</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px;line-height:1.6">Misc metals and deck (beta, reported separately below 90% recall), hand-drawn symbols, and sheets under 150 dpi. Schedules read in tabular form are scored as label accuracy only.</div></div>
       </div>
@@ -1505,7 +1531,7 @@
     <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(28,36,49,.55);display:flex;align-items:center;justify-content:center;z-index:50">
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="New project" style="width:{{ dlgW }};max-height:90vh;overflow:auto;box-sizing:border-box;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px;display:flex;flex-direction:column;gap:18px" data-screen-label="New project">
         <div><div style="font-size:20px;font-weight:500">New project</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px">One project per bid. Drawings, revisions, BOM and reports live inside it.</div></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6);grid-column:1 / -1">Project name<input value="{{ np.name }}" onChange="{{ npSet.name }}" placeholder="e.g. Harbor Point Parking Structure" style="border:1px solid {{ npNameBorder }};border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Client / engineer<input value="{{ np.client }}" onChange="{{ npSet.client }}" placeholder="Engineer of record" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6)">Bid due<input type="date" value="{{ np.due }}" onChange="{{ npSet.due }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:7px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
@@ -1533,7 +1559,7 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <div style="font-size:12px;font-weight:500;color:rgba(0,0,0,.6);text-transform:uppercase;letter-spacing:.6px">Revision details</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
             <input value="{{ revName }}" onChange="{{ setRevName }}" placeholder="Revision (e.g. Addendum 2)" aria-label="Revision name" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:13px">
             <input placeholder="Issue date" aria-label="Issue date" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:13px">
             <input placeholder="Reason (IFC, ASI-07…)" aria-label="Revision reason" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:13px">
@@ -3094,6 +3120,139 @@ class Component extends DCLogic {
   pageOf(no) { return { 'S2.01': 1, 'S2.02': 2, 'S2.03': 3, 'S2.04': 4, 'S2.14': 5, 'S3.02': 6, 'S3.03': 7, 'S3.11': 8 }[no] || '?'; }
   wtOf(label) { return { 'W14x43': 43, 'W12x53': 53, 'W14x61': 61, '16K4': 7, '18K5': 7.7, '20K6': 8.6, 'HSS6x6x3/8': 27.4, 'HSS8x8x3/8': 37.6, 'W18x35': 35, 'W16x40': 40, 'W21x44': 44, 'W24x55': 55, 'W21x93': 93, 'W14x22': 22, 'W16x26': 26, 'W27x84': 84, 'W24x68': 68, 'W18x46': 46, 'W16x31': 31 }[label] || 30; }
 }
+</script>
+<script>
+/* Mobile option sheet.
+   Below 760px a pointer on any <select> opens a bottom sheet instead of the native
+   dropdown. The <select> stays in the DOM and remains the source of truth, so its
+   label, value, options and keyboard behaviour are unchanged; the sheet is only a
+   different way to pick. Delegated from document because the app re-renders often. */
+(function () {
+  var MQ = '(max-width:759.98px)';
+  var scrim = null, sheet = null, target = null, restoreTo = null;
+  var mobile = function () { return window.matchMedia(MQ).matches; };
+
+  function labelFor(sel) {
+    var l = sel.getAttribute('aria-label');
+    if (l) return l;
+    var lab = sel.closest('label');
+    if (lab) {
+      var c = lab.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll('select,input,textarea'), function (n) { n.remove(); });
+      var txt = c.textContent.replace(/\s+/g, ' ').trim();
+      if (txt) return txt;
+    }
+    return 'Choose an option';
+  }
+
+  function close(restoreFocus) {
+    if (!sheet) return;
+    document.removeEventListener('keydown', onKey, true);
+    scrim.remove(); sheet.remove();
+    scrim = sheet = target = null;
+    var el = restoreTo; restoreTo = null;
+    if (restoreFocus !== false && el && el.isConnected) el.focus();
+  }
+
+  /* React tracks the value on the DOM node, so assigning through the prototype
+     setter is what makes it notice the change and fire onChange. */
+  function commit(sel, value) {
+    if (!sel || !sel.isConnected) return;
+    var d = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
+    if (d && d.set) d.set.call(sel, value); else sel.value = value;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function onKey(e) {
+    if (!sheet) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab') return;
+    var f = sheet.querySelectorAll('button:not([disabled])');
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
+  function open(sel) {
+    close(false);
+    target = sel; restoreTo = sel;
+    var title = labelFor(sel);
+
+    scrim = document.createElement('div');
+    scrim.className = 'lift-sheet-scrim';
+    scrim.addEventListener('click', function () { close(); });
+
+    sheet = document.createElement('div');
+    sheet.className = 'lift-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', title);
+
+    var grip = document.createElement('div');
+    grip.className = 'lift-sheet-grip'; grip.setAttribute('aria-hidden', 'true');
+    var head = document.createElement('div');
+    head.className = 'lift-sheet-title'; head.textContent = title;
+    var list = document.createElement('div');
+    list.className = 'lift-sheet-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', title);
+
+    var chosen = null;
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lift-sheet-opt';
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', o.selected ? 'true' : 'false');
+      if (o.disabled) b.disabled = true;
+      var lbl = document.createElement('span');
+      lbl.className = 'lbl'; lbl.textContent = o.text;
+      var chk = document.createElement('span');
+      chk.className = 'lift-sheet-check'; chk.textContent = '\u2713';
+      chk.setAttribute('aria-hidden', 'true');
+      b.appendChild(lbl); b.appendChild(chk);
+      b.addEventListener('click', function () {
+        var s = target, v = o.value;
+        close();
+        commit(s, v);
+      });
+      if (o.selected) chosen = b;
+      list.appendChild(b);
+    });
+
+    sheet.appendChild(grip); sheet.appendChild(head); sheet.appendChild(list);
+    document.body.appendChild(scrim);
+    document.body.appendChild(sheet);
+    document.addEventListener('keydown', onKey, true);
+    var focusEl = chosen || list.querySelector('button:not([disabled])');
+    if (focusEl) { focusEl.focus(); focusEl.scrollIntoView({ block: 'nearest' }); }
+  }
+
+  function intercept(e) {
+    if (!mobile() || sheet) return;
+    var sel = e.target && e.target.closest ? e.target.closest('select') : null;
+    if (!sel || sel.disabled || sel.multiple) return;
+    e.preventDefault();
+    sel.focus();
+    open(sel);
+  }
+  document.addEventListener('pointerdown', intercept, true);
+  document.addEventListener('mousedown', intercept, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (!mobile() || sheet) return;
+    var el = document.activeElement;
+    if (!el || el.tagName !== 'SELECT' || el.disabled || el.multiple) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      open(el);
+    }
+  }, true);
+
+  window.addEventListener('resize', function () { if (sheet && !mobile()) close(); });
+}());
 </script>
 </body>
 </html>
