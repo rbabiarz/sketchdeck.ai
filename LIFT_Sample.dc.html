@@ -1839,7 +1839,7 @@
         <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eee">
           <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="20" style="fill:rgba(0,0,0,.6)" hint-size="20px,20px"></x-import>
           <input ref="{{ paletteRef }}" value="{{ paletteQ }}" onChange="{{ setPaletteQ }}" onKeyDown="{{ paletteKey }}" placeholder="Search projects, sheets, member IDs, or type a command" aria-label="Command palette" style="border:0;outline:0;font:inherit;font-size:15px;flex:1">
-          <span style="font-size:11px;color:rgba(0,0,0,.6);border:1px solid #dbdbdb;border-radius:4px;padding:1px 6px">esc</span>
+          <div onClick="{{ closePalette }}" role="button" tabIndex="0" aria-label="Close search" title="Close" style="width:40px;height:40px;flex-shrink:0;margin-right:-8px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
         </div>
         <div style="max-height:52vh;overflow:auto;padding:6px">
           <sc-for list="{{ paletteGroups }}" as="g" hint-placeholder-count="3">
