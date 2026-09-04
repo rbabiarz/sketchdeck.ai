@@ -188,6 +188,30 @@
       background-repeat:no-repeat!important;
       background-position:right 7px center!important;
       background-size:14px 14px!important}
+    /* Sign-in brand panel: site photo behind a scrim.
+       The scrim never drops below .66 alpha anywhere on the panel. Against a pure
+       white pixel — the blown highlights in the sky are the worst case this photo
+       offers — that still leaves white text at 5.0:1, so the copy stays legible
+       wherever it lands and whatever the crop does at a given viewport. It opens
+       out to .66 across the middle, where no text sits, so the steel is actually
+       visible, and closes to .93 at the foot. The .82 stop sits just above the
+       eyebrow: measured against the brightest pixel actually behind it, the amber
+       reads 4.38:1 at .77 and 5.09:1 at .82, and 11px uppercase does not qualify
+       as large text.
+       background-color is the original navy, so if the photo is missing the panel
+       renders exactly as it did before rather than breaking. */
+    .lift-login-brand{
+      background-color:#1c2431;
+      background-image:
+        linear-gradient(180deg,
+          rgba(28,36,49,.80) 0%,
+          rgba(28,36,49,.66) 30%,
+          rgba(28,36,49,.82) 54%,
+          rgba(28,36,49,.93) 100%),
+        url("assets/jackie-martinez-T96azs3nDK0-unsplash.jpg");
+      background-size:cover,cover;
+      background-position:center,center 35%;
+      background-repeat:no-repeat,no-repeat}
     [role="dialog"]:not(.lift-sheet){position:relative}
     .lift-sheet-scrim{position:fixed;inset:0;background:rgba(28,36,49,.45);z-index:80}
     .lift-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;
@@ -1459,7 +1483,7 @@
   <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
   <div data-screen-label="Sign in" style="display:grid;grid-template-columns:{{ loginCols }};height:100%;background:#f3f6f9;overflow:auto">
 
-    <div style="background:#1c2431;color:#fff;padding:{{ loginBrandPad }};display:flex;flex-direction:column;gap:{{ loginBrandGap }};min-width:0">
+    <div class="lift-login-brand" style="color:#fff;padding:{{ loginBrandPad }};display:flex;flex-direction:column;gap:{{ loginBrandGap }};min-width:0">
       <div style="display:flex;align-items:center;gap:14px">
         <img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block">
         <div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div>
