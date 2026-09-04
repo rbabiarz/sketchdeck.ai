@@ -170,6 +170,22 @@
       .lift-cols>*{grid-column:auto!important;grid-row:auto!important}
     }
     /* Mobile option sheet — replaces the native dropdown below 760px */
+    /* Status pill. Tonal rather than filled: this repeats on every row, and a
+       saturated fill down a 110-row table competes with the data. Colours come
+       from stColors(), the same triple the filter chips use, so a row's status
+       and the filter that selects it read as the same object. Shape and border
+       carry the affordance so status is not on hue alone.
+       font-size is deliberately not !important, so the mobile 16px floor still
+       wins and focusing the pill cannot zoom the viewport on iOS. */
+    .lift-status-pill{
+      -webkit-appearance:none;appearance:none;
+      border-radius:999px!important;
+      padding:5px 26px 5px 12px!important;
+      font-size:12px;font-weight:500!important;line-height:1.3!important;
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23555555' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")!important;
+      background-repeat:no-repeat!important;
+      background-position:right 7px center!important;
+      background-size:14px 14px!important}
     [role="dialog"]:not(.lift-sheet){position:relative}
     .lift-sheet-scrim{position:fixed;inset:0;background:rgba(28,36,49,.45);z-index:80}
     .lift-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;
@@ -711,7 +727,7 @@
 
           <sc-if value="{{ sSecurity }}" hint-placeholder-val="{{ false }}">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
-              <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">SOC 2 Type I</div><div style="font-weight:500;font-size:16px;margin-top:4px;color:#178d46">Report available</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Type II observation period in progress</div></div>
+              <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">SOC 2 Type I</div><div style="font-weight:500;font-size:16px;margin-top:4px;color:#136e37">Report available</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Type II observation period in progress</div></div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Encryption</div><div style="font-weight:500;font-size:16px;margin-top:4px">AES-256 at rest · TLS 1.3</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">AWS us-east-1 · ca-central-1 available</div></div>
               <div style="background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:16px"><div style="font-size:12px;color:rgba(0,0,0,.6)">Model training</div><div style="font-weight:500;font-size:16px;margin-top:4px">Opt-in per org</div><div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:4px">Corrections only · drawings never shared</div></div>
             </div>
@@ -864,7 +880,7 @@
                     <sc-if value="{{ cv.status }}" hint-placeholder-val="{{ true }}">
                     <td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0" onClick="{{ stop }}">
                       <div class="lift-bar" style="display:flex;align-items:center;gap:4px">
-                        <select value="{{ r.status }}" onChange="{{ r.setStatus }}" aria-label="Status for member {{ r.id }}" style="appearance:none;-webkit-appearance:none;border:0;border-bottom:1px dotted rgba(0,0,0,.3);background:transparent;color:{{ r.stFg }};padding:2px 0;font-size:13px;cursor:pointer;font:inherit;font-size:13px">
+                        <select value="{{ r.status }}" onChange="{{ r.setStatus }}" aria-label="Status for member {{ r.id }}" class="lift-status-pill" style="border:1px solid {{ r.stBorder }};background:{{ r.stBg }};color:{{ r.stFg }};cursor:pointer;font:inherit">
                           <option value="added">Added</option><option value="changed">Changed</option><option value="deducted">Deducted</option><option value="same">–</option>
                         </select>
                         <sc-if value="{{ r.overridden }}" hint-placeholder-val="{{ false }}"><div title="Estimator override" style="width:8px;height:8px;border-radius:50%;background:#f7b21c"></div></sc-if>
@@ -963,7 +979,7 @@
                   <div style="font-size:12px;color:rgba(0,0,0,.6)">{{ r.reason }}</div>
                 </div>
                 <div style="font-size:11px;color:rgba(0,0,0,.6);white-space:nowrap">{{ r.sheet }}</div>
-                <div onClick="{{ r.approve }}" role="button" tabIndex="0" title="Mark reviewed" aria-label="Mark {{ r.label }} reviewed" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#178d46;cursor:pointer" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+                <div onClick="{{ r.approve }}" role="button" tabIndex="0" title="Mark reviewed" aria-label="Mark {{ r.label }} reviewed" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#136e37;cursor:pointer" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
               </div>
             </sc-for>
             <sc-if value="{{ reviewEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 16px;text-align:center;color:rgba(0,0,0,.6);font-size:13px">Nothing left to review on this filter.</div></sc-if>
@@ -1239,7 +1255,7 @@
           </div>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;gap:10px;font-size:12px;color:rgba(0,0,0,.7);align-items:center;flex-wrap:wrap;opacity:{{ legendOp }}">
-              <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#178d46;display:inline-block"></span>Added</span>
+              <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#136e37;display:inline-block"></span>Added</span>
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#ef8f00;display:inline-block"></span>Changed</span>
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#c62828;display:inline-block"></span>Deducted</span>
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#5c6bc0;display:inline-block"></span>Unchanged</span>
@@ -1776,7 +1792,7 @@
               </g>
             </sc-if>
             <sc-if value="{{ showRev }}" hint-placeholder-val="{{ true }}">
-              <g stroke="#178d46" stroke-width="1.5" fill="none" opacity=".85" transform="{{ revTransform }}">
+              <g stroke="#136e37" stroke-width="1.5" fill="none" opacity=".85" transform="{{ revTransform }}">
                 <sc-for list="{{ gridX }}" as="g" hint-placeholder-count="6"><line x1="{{ g.x }}" y1="40" x2="{{ g.x }}" y2="660"></line><circle cx="{{ g.x }}" cy="26" r="11"></circle></sc-for>
                 <sc-for list="{{ gridY }}" as="g" hint-placeholder-count="5"><line x1="40" y1="{{ g.y }}" x2="980" y2="{{ g.y }}"></line><circle cx="24" cy="{{ g.y }}" r="11"></circle></sc-for>
                 <sc-for list="{{ alignRevMembers }}" as="m" hint-placeholder-count="20"><line x1="{{ m.x1 }}" y1="{{ m.y1 }}" x2="{{ m.x2 }}" y2="{{ m.y2 }}"></line></sc-for>
@@ -1795,8 +1811,8 @@
           <div style="flex:1;overflow:auto;padding:0 14px 14px;display:flex;flex-direction:column;gap:8px">
             <sc-for list="{{ alignSheets }}" as="s" hint-placeholder-count="4">
               <div onClick="{{ s.click }}" role="button" tabIndex="0" style="border:1.5px solid {{ s.border }};background:{{ s.bg }};border-radius:8px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px">
-                <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="flex:1">{{ s.no }}</span><sc-if value="{{ s.viewed }}" hint-placeholder-val="{{ false }}"><span style="color:#178d46;display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckCircleStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></span></sc-if></div>
-                <div style="height:60px;background:#fff;border:1px solid #e3e8ee;border-radius:3px;position:relative;overflow:hidden"><div style="position:absolute;inset:{{ s.origInset }};border:1px solid #c62828;opacity:.6"></div><div style="position:absolute;inset:{{ s.revInset }};border:1px solid #178d46;opacity:.6"></div></div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="flex:1">{{ s.no }}</span><sc-if value="{{ s.viewed }}" hint-placeholder-val="{{ false }}"><span style="color:#136e37;display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckCircleStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></span></sc-if></div>
+                <div style="height:60px;background:#fff;border:1px solid #e3e8ee;border-radius:3px;position:relative;overflow:hidden"><div style="position:absolute;inset:{{ s.origInset }};border:1px solid #c62828;opacity:.6"></div><div style="position:absolute;inset:{{ s.revInset }};border:1px solid #136e37;opacity:.6"></div></div>
                 <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(0,0,0,.6)"><span>offset {{ s.off }}</span><span style="color:{{ s.scoreFg }};font-weight:500">{{ s.score }}%</span></div>
               </div>
             </sc-for>
@@ -1919,7 +1935,7 @@
                       <div style="display:flex;gap:8px;align-items:center;margin-top:5px;font-size:11.5px;color:rgba(0,0,0,.55)"><span>{{ p.confLabel }}</span><span>·</span><span onClick="{{ p.locate }}" role="button" tabIndex="0" style="color:#0d47a1;cursor:pointer">{{ p.sheet }}</span><span>·</span><span style="font-family:var(--font-mono)">{{ p.tons }}</span></div>
                     </div>
                     <div style="display:flex;gap:4px;flex-shrink:0">
-                      <div onClick="{{ p.accept }}" role="button" tabIndex="0" aria-label="Accept" title="Accept" style="width:28px;height:28px;border-radius:6px;border:1px solid #dbdbdb;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#178d46" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
+                      <div onClick="{{ p.accept }}" role="button" tabIndex="0" aria-label="Accept" title="Accept" style="width:28px;height:28px;border-radius:6px;border:1px solid #dbdbdb;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#136e37" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
                       <div onClick="{{ p.reject }}" role="button" tabIndex="0" aria-label="Reject" title="Reject" style="width:28px;height:28px;border-radius:6px;border:1px solid #dbdbdb;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.55)" style-hover="background:#fdecea"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
                     </div>
                   </div>
@@ -2075,7 +2091,7 @@ class Component extends DCLogic {
   seedFiles() {
     return [
       { name: 'S2 Framing Set — Rev 03', sub: 'Addendum 2 · 8 sheets · 1,284 members', version: 'v3', hasDelta: true, state: 'Ready for review', stateBg: '#e3f2fd', stateFg: '#0d47a1', added: 2, changed: 41, deducted: 1, ready: true },
-      { name: 'S2 Framing Set — Rev 02', sub: 'IFC · 8 sheets · 1,243 members', version: 'v2', hasDelta: false, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#178d46', ready: true },
+      { name: 'S2 Framing Set — Rev 02', sub: 'IFC · 8 sheets · 1,243 members', version: 'v2', hasDelta: false, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#136e37', ready: true },
       { name: 'S3 Details & Sections.pdf', sub: '14 sheets · not in scope', version: 'v1', hasDelta: false, state: 'Complete', stateBg: '#f3f6f9', stateFg: 'rgba(0,0,0,.6)', ready: true },
     ];
   }
@@ -2105,8 +2121,8 @@ class Component extends DCLogic {
         { name: 'S3 Column Schedule.pdf', sub: '2 sheets · 96 members', version: 'v1', hasDelta: false, state: 'Ready for review', stateBg: '#e3f2fd', stateFg: '#0d47a1', ready: true },
       ],
       2: [
-        { name: 'Levels 02–03 Framing — Rev 02', sub: 'Addendum 1 · 8 sheets · 918 members', version: 'v2', hasDelta: true, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#178d46', added: 5, changed: 12, deducted: 3, ready: true },
-        { name: 'Levels 02–03 Framing — Rev 01', sub: 'Bid set · 8 sheets · 909 members', version: 'v1', hasDelta: false, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#178d46', ready: true },
+        { name: 'Levels 02–03 Framing — Rev 02', sub: 'Addendum 1 · 8 sheets · 918 members', version: 'v2', hasDelta: true, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#136e37', added: 5, changed: 12, deducted: 3, ready: true },
+        { name: 'Levels 02–03 Framing — Rev 01', sub: 'Bid set · 8 sheets · 909 members', version: 'v1', hasDelta: false, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#136e37', ready: true },
         { name: 'S5 Connection Details.pdf', sub: '6 sheets · not in scope', version: 'v1', hasDelta: false, state: 'Complete', stateBg: '#f3f6f9', stateFg: 'rgba(0,0,0,.6)', ready: true },
       ],
       3: [],
@@ -2216,7 +2232,7 @@ class Component extends DCLogic {
       const inToM = 0.0254, pxToIn = 2.25;
       const col = hex => new THREE.Color(hex);
       const mats = {}; const mat = (name, hex) => mats[name] || (mats[name] = Object.assign(new THREE.MeshStandardMaterial({ color: col(hex), roughness: .6, metalness: .25 }), { name }));
-      const colorFor = m => s.selectedId === m.id ? ['selected', '#f7b21c'] : hasDelta && s.overlay ? ({ added: ['added', '#178d46'], changed: ['changed', '#ef8f00'], deducted: ['deducted', '#c62828'], same: ['unchanged', '#5c6bc0'] })[m.status] : ({ beam: ['beam', '#3f51b5'], joist: ['joist', '#00897b'], brace: ['brace', '#6a1b9a'], column: ['column', '#1c2431'], misc: ['misc', '#8d6e63'], deck: ['deck', '#ef6c00'] })[m.type] || ['other', '#78909c'];
+      const colorFor = m => s.selectedId === m.id ? ['selected', '#f7b21c'] : hasDelta && s.overlay ? ({ added: ['added', '#136e37'], changed: ['changed', '#ef8f00'], deducted: ['deducted', '#c62828'], same: ['unchanged', '#5c6bc0'] })[m.status] : ({ beam: ['beam', '#3f51b5'], joist: ['joist', '#00897b'], brace: ['brace', '#6a1b9a'], column: ['column', '#1c2431'], misc: ['misc', '#8d6e63'], deck: ['deck', '#ef6c00'] })[m.type] || ['other', '#78909c'];
       const depthIn = label => { const d = String(label).match(/^W(\d+)|^(\d+)K|HSS(\d+)/); return d ? (+(d[1] || d[2] || d[3]) || 12) : 12; };
       const levelsSorted = [...new Set(this.state.levels.map(l => this.levelElev(l.sheets[0] || '')))].sort((a, b) => a - b);
       const nextLevel = z => { const i = levelsSorted.findIndex(v => v > z + 1); return i >= 0 ? levelsSorted[i] : z + 168; };
@@ -2402,9 +2418,9 @@ class Component extends DCLogic {
   fmtWtFt(w) { return this.state.units === 'mm' ? (w * 1.488).toFixed(1) + ' kg/m' : w + ' lb/ft'; }
   tons(lbs) { const v = this.state.units === 'mm' ? lbs * 0.0004536 : lbs / 2000; return v.toFixed(1) + (this.state.units === 'mm' ? ' t' : ' tons'); }
   total(m) { return m.lenIn / 12 * m.wtft; }
-  stColors(s) { return { added: ['#e8f5e9', '#178d46', '#a5d6a7'], changed: ['#fff8e1', '#7a5000', '#ffe082'], deducted: ['#fdecea', '#c62828', '#ef9a9a'], same: ['#f3f6f9', 'rgba(0,0,0,.6)', '#dbdbdb'] }[s]; }
+  stColors(s) { return { added: ['#e8f5e9', '#136e37', '#a5d6a7'], changed: ['#fff8e1', '#7a5000', '#ffe082'], deducted: ['#fdecea', '#c62828', '#ef9a9a'], same: ['#f3f6f9', 'rgba(0,0,0,.6)', '#dbdbdb'] }[s]; }
   stLabel(s) { return { added: 'Added', changed: 'Changed', deducted: 'Deducted', same: 'Unchanged' }[s]; }
-  confColor(c) { return { high: '#178d46', review: '#ef8f00', low: '#c62828' }[c]; }
+  confColor(c) { return { high: '#136e37', review: '#ef8f00', low: '#c62828' }[c]; }
   toast(text, color = '#9aefbc', action, onAction) {
     clearTimeout(this._tt); this.setState({ toast: { text, color, action, onAction } });
     this._tt = setTimeout(() => this.setState({ toast: null }), 4200);
@@ -2564,7 +2580,7 @@ class Component extends DCLogic {
       const left = f.processing ? Math.max(1, Math.round((f.pages - (f.pagesDone || 0)) * 1.5)) : 0;
       const headline = f.processing ? (stageNames[f.stageIdx || 0] + '…') : f.hasDelta ? `${(f.added||0) + (f.changed||0) + (f.deducted||0)} changes · +${f.added||0} −${f.deducted||0} ~${f.changed||0}` : (f.sub || '').split(' · ').slice(-1)[0];
       const revBadge = 'Rev ' + String(parseInt((f.version || 'v1').slice(1))).padStart(2, '0'); const reason = (f.sub || '').split(' · ')[0]; const revMeta = (/sheets|members|uploading/.test(reason) ? 'Bid set' : reason) + ' · ' + (f.issued || ['Aug 30', 'Aug 12', 'Jul 28', 'Jul 3'][i % 4]);
-      return { ...f, pct, revBadge, revMeta, eta: left + '–' + Math.round(left * 1.4) + ' min', headline, headFg: f.hasDelta ? '#7a5000' : 'rgba(0,0,0,.87)', stage: stageNames[f.stageIdx || 0], stages: stageNames.map((n, k) => ({ color: k < (f.stageIdx || 0) ? '#178d46' : k === (f.stageIdx || 0) ? '#1976d2' : '#dbe4ee' })),
+      return { ...f, pct, revBadge, revMeta, eta: left + '–' + Math.round(left * 1.4) + ' min', headline, headFg: f.hasDelta ? '#7a5000' : 'rgba(0,0,0,.87)', stage: stageNames[f.stageIdx || 0], stages: stageNames.map((n, k) => ({ color: k < (f.stageIdx || 0) ? '#136e37' : k === (f.stageIdx || 0) ? '#1976d2' : '#dbe4ee' })),
         menuOpen: s.menuFile === i, z: s.menuFile === i ? 90 : 1, menu: e => { e.stopPropagation(); this.setState({ menuFile: s.menuFile === i ? -1 : i }); },
         open: e => { e.stopPropagation(); this.openFile(i); },
         addVersion: e => { e.stopPropagation(); this.setState({ modal: 'upload', uploadCtx: 'version', menuFile: -1, fileIdx: i }); } };
@@ -2612,7 +2628,7 @@ class Component extends DCLogic {
     const T = v => this.tons(Math.abs(v));
     const tonnage = [
       { label: 'Original', value: T(orig), color: '#fff', dark: 'rgba(0,0,0,.87)', bg: '#fff' },
-      { label: 'Added', value: '+' + T(added), color: '#9aefbc', dark: '#178d46', bg: '#f1faf3' },
+      { label: 'Added', value: '+' + T(added), color: '#9aefbc', dark: '#136e37', bg: '#f1faf3' },
       { label: 'Deducted', value: '−' + T(ded), color: '#ff8a80', dark: '#c62828', bg: '#fdf3f2' },
       { label: 'Changed', value: (chg >= 0 ? '+' : '−') + T(chg), color: '#ffe082', dark: '#7a5000', bg: '#fffbef' },
       { label: 'Net', value: (net >= 0 ? '+' : '−') + T(net), color: '#f7b21c', dark: '#1c2431', bg: '#fff3d6' },
@@ -2626,7 +2642,7 @@ class Component extends DCLogic {
     const canvasMembers = members.filter(inScope).filter(m => m.type !== 'column' && (showTypes.includes(m.type) || s.tab === 'grid') && !(hasDelta && s.changesOnlyCanvas && m.status === 'same')).map(m => {
       const sel = s.selectedId === m.id;
       let stroke = typeColor[m.type], dash = m.type === 'brace' ? '8 4' : 'none', op = s.tab === 'grid' ? .25 : 1;
-      if (hasDelta && s.overlay) stroke = { added: '#178d46', changed: '#ef8f00', deducted: '#c62828', same: '#5c6bc0' }[m.status];
+      if (hasDelta && s.overlay) stroke = { added: '#136e37', changed: '#ef8f00', deducted: '#c62828', same: '#5c6bc0' }[m.status];
       if (m.status === 'deducted' && hasDelta && s.overlay) dash = '4 4';
       if (sel) stroke = '#f7b21c';
       const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2, lw = m.label.length * 5.4 + 8, vert = m.x1 === m.x2;
@@ -2656,7 +2672,7 @@ class Component extends DCLogic {
       ['scope', 'Scope Sweeper', 'SearchStyleOutlined', 'Looks for scope the takeoff does not cover — stairs, rails, embeds, edge angle — and flags what may be missing.'],
       ['bid', 'Bid Readiness', 'ChecklistStyleOutlined', 'Runs the pre-export checks: unconfirmed members, uncalibrated sheets, stale connections, price age.'],
     ];
-    const agentMode = { off: ['Off', 'Never runs', 'rgba(0,0,0,.5)'], suggest: ['Suggest', 'Proposes, waits for you', '#0d47a1'], auto: ['Auto', 'Applies inside your guardrails', '#178d46'] };
+    const agentMode = { off: ['Off', 'Never runs', 'rgba(0,0,0,.5)'], suggest: ['Suggest', 'Proposes, waits for you', '#0d47a1'], auto: ['Auto', 'Applies inside your guardrails', '#136e37'] };
     const lastRun = { review: 'Ran 11:04 · 3 proposals', crosscheck: 'Ran 10:58 · 2 disagreements', delta: 'Ran on Rev 03 · narrative ready', scope: 'Never run', bid: 'Ran 11:12 · 2 blockers' };
     const lowConf = members.filter(m => m.conf !== 'high' && !m.overridden);
     const propSeed = [
@@ -2713,7 +2729,7 @@ class Component extends DCLogic {
 
     // ---- review queue
     const confCounts = { high: 0, review: 0, low: 0 }; members.forEach(m => confCounts[m.conf]++);
-    const confBands = [['high', 'High confidence', '#178d46'], ['review', 'Review recommended', '#ef8f00'], ['low', 'Low confidence', '#c62828']].map(([k, label, fg]) => ({ label, fg, count: confCounts[k], bg: s.confFilter === k ? '#f3f6f9' : '#fff', border: s.confFilter === k ? fg : '#dbdbdb', click: () => this.setState(st => ({ confFilter: st.confFilter === k ? null : k })) }));
+    const confBands = [['high', 'High confidence', '#136e37'], ['review', 'Review recommended', '#ef8f00'], ['low', 'Low confidence', '#c62828']].map(([k, label, fg]) => ({ label, fg, count: confCounts[k], bg: s.confFilter === k ? '#f3f6f9' : '#fff', border: s.confFilter === k ? fg : '#dbdbdb', click: () => this.setState(st => ({ confFilter: st.confFilter === k ? null : k })) }));
     const reasons = { review: 'Label partially occluded by dimension string', low: 'Two candidate labels within 6 in. — pick the right one' };
     let lastSheet = null;
     const reviewSrc = members.filter(m => m.conf !== 'high' && (!s.confFilter || m.conf === s.confFilter)).sort((a, b) => a.sheet.localeCompare(b.sheet) || a.id - b.id);
@@ -2739,14 +2755,14 @@ class Component extends DCLogic {
     const framingDict = [{ code: 'BB', desc: 'Beam to beam, both ends', labor: 'LC-110' }, { code: 'WW', desc: 'Beam to column web, both ends', labor: 'LC-140' }, { code: 'BW', desc: 'Beam to beam / column web', labor: 'LC-125' }, { code: 'WB', desc: 'Column web / beam to beam', labor: 'LC-125' }];
 
     // ---- version modal
-    const modeMeta = { nothing: ['Keep this sheet’s takeoff as-is.', '#f3f6f9', 'rgba(0,0,0,.7)', '#dbdbdb'], transfer: ['Carry previous detections and your edits over. No re-detection.', '#e8f5e9', '#178d46', '#a5d6a7'], reanalyze: ['Fresh detection. Discards your prior edits on this sheet.', '#f3e5f5', '#6a1b9a', '#ce93d8'], compare: ['Detect, then diff against the original → Added / Changed / Deducted.', '#e3f2fd', '#0d47a1', '#90caf9'], new: ['Sheet exists only in the revision. Detect from scratch.', '#fff8e1', '#7a5000', '#ffe082'] };
+    const modeMeta = { nothing: ['Keep this sheet’s takeoff as-is.', '#f3f6f9', 'rgba(0,0,0,.7)', '#dbdbdb'], transfer: ['Carry previous detections and your edits over. No re-detection.', '#e8f5e9', '#136e37', '#a5d6a7'], reanalyze: ['Fresh detection. Discards your prior edits on this sheet.', '#f3e5f5', '#6a1b9a', '#ce93d8'], compare: ['Detect, then diff against the original → Added / Changed / Deducted.', '#e3f2fd', '#0d47a1', '#90caf9'], new: ['Sheet exists only in the revision. Detect from scratch.', '#fff8e1', '#7a5000', '#ffe082'] };
     const pairs = s.pairs.map((p, i) => ({ ...p, i })).sort((a, b) => (a.match < 90) === (b.match < 90) ? a.i - b.i : a.match < 90 ? -1 : 1).map((p) => { const i = p.i; return { ...p, match: p.match + '% match', matchFg: p.match < 90 ? '#c62828' : 'rgba(0,0,0,.6)', leftBg: '#fff', rightBg: p.match < 90 ? '#fff8e1' : '#fff', rightBorder: p.match < 90 ? '#ffe082' : '#dbdbdb', modeDesc: modeMeta[p.mode][0] + (p.mode === p.rec ? ' · Recommended' : ''), modeBg: modeMeta[p.mode][1], modeFg: modeMeta[p.mode][2], modeBorder: modeMeta[p.mode][3], setMode: e => { const v = e.target.value; const edits = members.filter(m => m.sheet === p.cur && (m.overridden || m.manual || m.history.some(x => x.who !== 'AI'))).length; this.setState(st => ({ pairs: st.pairs.map((q, j) => j === i ? { ...q, mode: v } : q) })); if (v === 'reanalyze' && edits) this.toast(`${p.cur} has ${edits} estimator edit${edits > 1 ? 's' : ''} — Reanalyze will discard them`, '#ff8a80', 'Transfer instead', () => this.setState(st => ({ toast: null, pairs: st.pairs.map((q, j) => j === i ? { ...q, mode: 'transfer' } : q) }))); } }; });
     const active = s.pairs.filter(p => p.mode !== 'nothing').length;
     const versionEta = active === 0 ? 'none' : `${Math.round(active * 1)}–${Math.round(active * 2)} min`;
     const versionMix = `${active} of ${s.pairs.length} sheets reanalyzed · ${s.pairs.filter(p => p.mode === 'compare').length} AI comparison`;
 
     // ---- alignment
-    const alignModes = [['orig', 'Original', '#c62828'], ['rev', 'Revision', '#178d46'], ['overlay', 'Overlay', null]].map(([k, label, dot]) => ({ label, dot, bg: s.alignMode === k ? '#1976d2' : '#fff', fg: s.alignMode === k ? '#fff' : 'rgba(0,0,0,.7)', click: () => this.setState({ alignMode: k }) }));
+    const alignModes = [['orig', 'Original', '#c62828'], ['rev', 'Revision', '#136e37'], ['overlay', 'Overlay', null]].map(([k, label, dot]) => ({ label, dot, bg: s.alignMode === k ? '#1976d2' : '#fff', fg: s.alignMode === k ? '#fff' : 'rgba(0,0,0,.7)', click: () => this.setState({ alignMode: k }) }));
     const alignBase = members.filter(m => m.type === 'beam' && m.status !== 'added');
     const alignRevMembers = members.filter(m => m.type === 'beam' && m.status !== 'deducted');
     const alignScore = Math.max(0, Math.round(100 - Math.hypot(s.offX, s.offY) * 1.1 - Math.abs(s.rot) * 6));
@@ -2758,7 +2774,7 @@ class Component extends DCLogic {
       const [ox, oy] = off.split(',').map(Number);
       const dx = Math.max(-6, Math.min(6, Math.round(ox / 7))), dy = Math.max(-5, Math.min(5, Math.round(oy / 2)));
       return { no, off, origInset: px(box), revInset: px([box[0] + dy, box[1] - dx, box[2] - dy, box[3] + dx]),
-        score: sheetScore(off), scoreFg: sheetScore(off) >= 98 ? '#178d46' : '#7a5000', viewed: !!s.viewed[i] || sheetScore(off) >= 98, border: s.alignIdx === i ? '#1976d2' : 'transparent', bg: s.alignIdx === i ? '#e3f2fd' : '#fff', click: () => this.setState(st => ({ alignIdx: i, viewed: { ...st.viewed, [i]: true } })) };
+        score: sheetScore(off), scoreFg: sheetScore(off) >= 98 ? '#136e37' : '#7a5000', viewed: !!s.viewed[i] || sheetScore(off) >= 98, border: s.alignIdx === i ? '#1976d2' : 'transparent', bg: s.alignIdx === i ? '#e3f2fd' : '#fff', click: () => this.setState(st => ({ alignIdx: i, viewed: { ...st.viewed, [i]: true } })) };
     });
     const viewedCount = alignSheets.filter(x => x.viewed).length;
     const allViewed = viewedCount >= alignSheetsSrc.length;
@@ -2775,7 +2791,7 @@ class Component extends DCLogic {
     const prevGroups = {};
     members.filter(m => m.status !== 'added').forEach(m => { const lbl = m.status === 'changed' ? m.prev : m.label; const key = s.bomGroup === 'label' ? lbl : s.bomGroup === 'labelLen' ? lbl + ' × ' + this.fmtLen(m.lenIn) : m.type.charAt(0).toUpperCase() + m.type.slice(1) + 's'; prevGroups[key] = (prevGroups[key] || 0) + (m.lenIn / 12) * (m.status === 'changed' ? this.wtOf(m.prev) : m.wtft); });
     const allKeys = new Set([...Object.keys(groups), ...Object.keys(prevGroups)]);
-    let bomRowsHome = [...allKeys].map(key => { const g = groups[key] || { qty: 0, len: 0, wt: 0 }; const d = g.wt - (prevGroups[key] || 0); return { key, qty: g.qty, len: this.fmtLen(g.len), wt: this.fmtWt(g.wt), d, delta: Math.abs(d) < 1 ? '—' : (d > 0 ? '+' : '−') + this.fmtWt(Math.abs(d)), dFg: Math.abs(d) < 1 ? 'rgba(0,0,0,.6)' : d > 0 ? '#178d46' : '#c62828' }; }).sort((a, b) => (groups[b.key] ? groups[b.key].wt : 0) - (groups[a.key] ? groups[a.key].wt : 0));
+    let bomRowsHome = [...allKeys].map(key => { const g = groups[key] || { qty: 0, len: 0, wt: 0 }; const d = g.wt - (prevGroups[key] || 0); return { key, qty: g.qty, len: this.fmtLen(g.len), wt: this.fmtWt(g.wt), d, delta: Math.abs(d) < 1 ? '—' : (d > 0 ? '+' : '−') + this.fmtWt(Math.abs(d)), dFg: Math.abs(d) < 1 ? 'rgba(0,0,0,.6)' : d > 0 ? '#136e37' : '#c62828' }; }).sort((a, b) => (groups[b.key] ? groups[b.key].wt : 0) - (groups[a.key] ? groups[a.key].wt : 0));
     if (s.bomChangesOnly) bomRowsHome = bomRowsHome.filter(r => Math.abs(r.d) >= 1);
     // ---- reports
     const fmtNow = 'Sep 2, 2026';
@@ -2873,10 +2889,10 @@ class Component extends DCLogic {
     const team = [['Robert Bell', 'robert.bell@kingsteel.com', 'Estimator', 'Active now'], ['Jay Livesay', 'jay.livesay@kingsteel.com', 'Admin', '2 days ago'], ['Troy Ernst', 'troy.ernst@kingsteel.com', 'Project Manager', 'Aug 28'], ['Maya Chen', 'maya.chen@kingsteel.com', 'Reviewer', 'Aug 21']].map(([name, email, role, last]) => ({ name, email, role, last, initials: name.split(' ').map(x => x[0]).join('') }));
     const notifyDefs = [['ready', 'Analysis finished', 'A file or version is ready to review', 'Email + in-app'], ['delta', 'Changes detected', 'AI comparison finished with a change count and net tonnage', 'Email + in-app'], ['review', 'Low-confidence members', 'Members flagged for review after detection', 'In-app'], ['export', 'Export complete', 'BOM or PDF export ready to download', 'In-app'], ['digest', 'Weekly digest', 'Projects, versions and exports across the team', 'Email']];
     const notifyOpts = notifyDefs.map(([k, label, desc, channel]) => ({ label, desc, channel, on: !!s.notify[k], toggle: () => this.setState(st => ({ notify: { ...st.notify, [k]: !st.notify[k] } })) }));
-    const integrations = [['Tekla PowerFab', 'Connected', 'Delta rows post as line-item adjustments.', 'Configure', '#178d46'], ['Bluebeam', 'Connected', 'Marked-up PDF with member IDs opens in Revu.', 'Configure', '#178d46'], ['EJE', 'Not connected', 'Nesting export in EJE column order.', 'Connect', 'rgba(0,0,0,.6)'], ['STRUMIS', 'Not connected', 'Native Estimate Import Wizard file with ± delta rows.', 'Connect', 'rgba(0,0,0,.6)'], ['SDS2 Cost Estimator', 'Not connected', 'Native import plus IFC model handoff to detailing.', 'Connect', 'rgba(0,0,0,.6)'], ['Procore', 'Not connected', 'Attach the change-order pack to a Procore RFI or CO.', 'Connect', 'rgba(0,0,0,.6)'], ['Custom spreadsheet', '1 preset', 'Saved column mapping for your estimating sheet.', 'Edit mapping', 'rgba(0,0,0,.6)']].map(([name, status, desc, action, stFg]) => ({ name, status, desc, action, stFg, click: () => this.toast(name + ' · ' + action.toLowerCase(), '#9aefbc') }));
+    const integrations = [['Tekla PowerFab', 'Connected', 'Delta rows post as line-item adjustments.', 'Configure', '#136e37'], ['Bluebeam', 'Connected', 'Marked-up PDF with member IDs opens in Revu.', 'Configure', '#136e37'], ['EJE', 'Not connected', 'Nesting export in EJE column order.', 'Connect', 'rgba(0,0,0,.6)'], ['STRUMIS', 'Not connected', 'Native Estimate Import Wizard file with ± delta rows.', 'Connect', 'rgba(0,0,0,.6)'], ['SDS2 Cost Estimator', 'Not connected', 'Native import plus IFC model handoff to detailing.', 'Connect', 'rgba(0,0,0,.6)'], ['Procore', 'Not connected', 'Attach the change-order pack to a Procore RFI or CO.', 'Connect', 'rgba(0,0,0,.6)'], ['Custom spreadsheet', '1 preset', 'Saved column mapping for your estimating sheet.', 'Edit mapping', 'rgba(0,0,0,.6)']].map(([name, status, desc, action, stFg]) => ({ name, status, desc, action, stFg, click: () => this.toast(name + ' · ' + action.toLowerCase(), '#9aefbc') }));
 
     // ---- scale
-    const scaleFg = { calibrated: '#178d46', inferred: '#7a5000', unknown: '#c62828' };
+    const scaleFg = { calibrated: '#136e37', inferred: '#7a5000', unknown: '#c62828' };
     const scaleRows = sheetsSrc.map(([no, page, title]) => { const sc = s.sheetScales[no] || ['—', 'none found', 'unknown']; return { no, title, scale: sc[0], source: sc[1], status: sc[2].charAt(0).toUpperCase() + sc[2].slice(1), fg: scaleFg[sc[2]], count: members.filter(m => m.sheet === no).length, on: s.scaleSheet === no, bg: s.scaleSheet === no ? '#e3f2fd' : 'transparent', click: () => this.setState({ scaleSheet: no, activeSheet: no }) }; });
     const scaleCounts = { calibrated: 0, inferred: 0, unknown: 0 }; scaleRows.forEach(r => scaleCounts[r.status.toLowerCase()]++);
     const scaleBands = [['calibrated', 'Calibrated'], ['inferred', 'Inferred — verify'], ['unknown', 'Unknown — blocks export']].map(([k, label]) => ({ label, count: scaleCounts[k], fg: scaleFg[k] }));
@@ -2901,7 +2917,7 @@ class Component extends DCLogic {
       const schedQty = members.filter(m => m.type === s.schedTab && m.status !== 'added' && !m.manual && (m.status === 'changed' ? m.prev : m.label) === size).length;
       const detected = members.filter(m => m.type === s.schedTab && m.status !== 'deducted' && m.label === size).length;
       const changedAway = members.filter(m => m.type === s.schedTab && m.status === 'changed' && m.prev === size).length;
-      let check = 'Matches', fg = '#178d46', note = '';
+      let check = 'Matches', fg = '#136e37', note = '';
       if (schedQty === 0 && detected === 0) { check = 'Not on plans'; fg = 'rgba(0,0,0,.6)'; note = 'Scheduled but no plan callout found'; }
       else if (schedQty === 0 && detected) { check = 'Not scheduled'; fg = '#7a5000'; note = detected + ' plan callout' + (detected > 1 ? 's' : '') + ' with no schedule entry'; }
       else if (changedAway) { check = 'Conflict'; fg = '#c62828'; note = changedAway + ' plan callout' + (changedAway > 1 ? 's' : '') + ' revised away from schedule size'; }
@@ -2956,29 +2972,29 @@ class Component extends DCLogic {
     const epdOptions = Object.entries(epdDefs).map(([value, [label]]) => ({ value, label }));
     const carbonCats = {}; members.filter(m => m.status !== 'deducted').forEach(m => { const c = catOf(m); carbonCats[c] = (carbonCats[c] || 0) + this.total(m) * 0.0004536; });
     const prevCats = {}; members.filter(m => m.status !== 'added').forEach(m => { const c = catOf(m); prevCats[c] = (prevCats[c] || 0) + (m.lenIn / 12) * (m.status === 'changed' ? this.wtOf(m.prev) : m.wtft) * 0.0004536; });
-    const carbonRows = Object.keys(limits).filter(c => carbonCats[c]).map(c => { const t = carbonCats[c], f = factors[c], gwp = t * f / 1000, d = (t - (prevCats[c] || 0)) * f / 1000; return { cat: c, tons: t.toFixed(1) + ' t', factor: f.toLocaleString(), limit: limits[c].toLocaleString(), gwp: gwp.toFixed(1), pass: f <= limits[c], passLabel: f <= limits[c] ? 'Within limit' : 'Over limit', passFg: f <= limits[c] ? '#178d46' : '#c62828', delta: (Math.abs(d) < .05 ? '—' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1)), dFg: Math.abs(d) < .05 ? 'rgba(0,0,0,.6)' : d > 0 ? '#c62828' : '#178d46', _gwp: gwp, _d: d }; });
+    const carbonRows = Object.keys(limits).filter(c => carbonCats[c]).map(c => { const t = carbonCats[c], f = factors[c], gwp = t * f / 1000, d = (t - (prevCats[c] || 0)) * f / 1000; return { cat: c, tons: t.toFixed(1) + ' t', factor: f.toLocaleString(), limit: limits[c].toLocaleString(), gwp: gwp.toFixed(1), pass: f <= limits[c], passLabel: f <= limits[c] ? 'Within limit' : 'Over limit', passFg: f <= limits[c] ? '#136e37' : '#c62828', delta: (Math.abs(d) < .05 ? '—' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1)), dFg: Math.abs(d) < .05 ? 'rgba(0,0,0,.6)' : d > 0 ? '#c62828' : '#136e37', _gwp: gwp, _d: d }; });
     const carbonTotal = carbonRows.reduce((a, r) => a + r._gwp, 0), carbonDelta = carbonRows.reduce((a, r) => a + r._d, 0);
-    const carbonSummary = { total: carbonTotal.toFixed(1) + ' t CO₂e', perTon: members.length ? Math.round(carbonTotal * 1000 / Math.max(.1, Object.values(carbonCats).reduce((a, b) => a + b, 0))).toLocaleString() + ' kg CO₂e / t' : '—', delta: (carbonDelta >= 0 ? '+' : '−') + Math.abs(carbonDelta).toFixed(1) + ' t CO₂e vs previous', deltaFg: carbonDelta > 0 ? '#c62828' : '#178d46', epdName: epdDefs[s.epd][0], overCount: carbonRows.filter(r => !r.pass).length };
+    const carbonSummary = { total: carbonTotal.toFixed(1) + ' t CO₂e', perTon: members.length ? Math.round(carbonTotal * 1000 / Math.max(.1, Object.values(carbonCats).reduce((a, b) => a + b, 0))).toLocaleString() + ' kg CO₂e / t' : '—', delta: (carbonDelta >= 0 ? '+' : '−') + Math.abs(carbonDelta).toFixed(1) + ' t CO₂e vs previous', deltaFg: carbonDelta > 0 ? '#c62828' : '#136e37', epdName: epdDefs[s.epd][0], overCount: carbonRows.filter(r => !r.pass).length };
     // ---- insights (A10, C2, C3)
     const classDefs = [['beam', 'Beams'], ['column', 'Columns'], ['joist', 'Joists'], ['brace', 'Bracing'], ['misc', 'Misc metals'], ['deck', 'Deck']];
-    const scorecard = classDefs.map(([k, label]) => { const ms = members.filter(m => m.type === k); const corrected = ms.filter(m => m.overridden || m.manual).length, pending = ms.filter(m => m.conf !== 'high' && !m.overridden).length, confirmed = ms.length - corrected - pending; const rate = ms.length ? Math.round(100 * corrected / ms.length) : 0; return { label, detected: ms.length, confirmed: Math.max(0, confirmed), corrected, pending, rate: ms.length ? rate + '%' : '—', rateFg: rate > 5 ? '#c62828' : rate > 2 ? '#7a5000' : '#178d46', beta: k === 'misc' || k === 'deck' }; }).filter(r => r.detected);
+    const scorecard = classDefs.map(([k, label]) => { const ms = members.filter(m => m.type === k); const corrected = ms.filter(m => m.overridden || m.manual).length, pending = ms.filter(m => m.conf !== 'high' && !m.overridden).length, confirmed = ms.length - corrected - pending; const rate = ms.length ? Math.round(100 * corrected / ms.length) : 0; return { label, detected: ms.length, confirmed: Math.max(0, confirmed), corrected, pending, rate: ms.length ? rate + '%' : '—', rateFg: rate > 5 ? '#c62828' : rate > 2 ? '#7a5000' : '#136e37', beta: k === 'misc' || k === 'deck' }; }).filter(r => r.detected);
     const overridesTotal = members.filter(m => m.overridden).length, overridesLow = members.filter(m => m.overridden && m.conf !== 'high').length;
     const calib = overridesTotal ? Math.round(100 * overridesLow / overridesTotal) : 74;
-    const scoreSummary = { detected: members.length.toLocaleString(), corrected: overridesTotal + members.filter(m => m.manual).length, calib: calib + '%', calibFg: calib >= 70 ? '#178d46' : '#c62828', calibNote: calib >= 70 ? 'Bands are calibrated (target > 70%)' : 'Below the 70% target — bands need recalibration', shareOptIn: true };
+    const scoreSummary = { detected: members.length.toLocaleString(), corrected: overridesTotal + members.filter(m => m.manual).length, calib: calib + '%', calibFg: calib >= 70 ? '#136e37' : '#c62828', calibNote: calib >= 70 ? 'Bands are calibrated (target > 70%)' : 'Below the 70% target — bands need recalibration', shareOptIn: true };
     const framed = members.filter(m => m.framing), momentN = members.filter(m => (m.moments && m.moments !== '' && m.moments !== '0') || m.framing === 'WW').length;
     const hoursMeasured = framed.length > 8;
     const momentPct = hoursMeasured ? Math.round(100 * momentN / framed.length) : 22;
     const tonsLive = parseFloat(project.tons) || liveAll.reduce((a, m) => a + this.total(m), 0) / 2000 || 1;
     const hrsPerTon = 15.5 + momentPct * 0.28 + (members.filter(m => m.type === 'misc').length ? 1.8 : 0);
     const shopHours = { measured: hoursMeasured, basis: hoursMeasured ? 'Measured from ' + framed.length + ' framed ends on this set' : 'Estimated — run Connections to score this set’s own framing; using your 22% shop average', perTon: hrsPerTon.toFixed(1), range: (hrsPerTon * .9).toFixed(0) + '–' + (hrsPerTon * 1.12).toFixed(0) + ' h / t', total: Math.round(hrsPerTon * tonsLive).toLocaleString() + ' shop hours', momentPct: momentPct + '%', drivers: [['Moment connections', momentPct + '% of framed ends', hoursMeasured ? 'your average 22%' : 'shop average (not yet measured)', momentPct > 22 ? '#c62828' : 'rgba(0,0,0,.6)'], ['Copes', framed.filter(m => m.copes && m.copes !== '0').length + ' pieces coped', 'typical for this tonnage', 'rgba(0,0,0,.6)'], ['Misc metals in scope', members.filter(m => m.type === 'misc').length + ' items', 'adds ~2.5 h / t', '#7a5000'], ['Heavy sections (W27+)', members.filter(m => /^W(27|30|33|36)/.test(m.label)).length + ' members', 'welded splices likely', 'rgba(0,0,0,.6)']].map(([name, value, ref, fg]) => ({ name, value, ref, fg })), profile: [['LC-110 Beam to beam', '1.8 h / pc'], ['LC-140 Beam to column web', '2.6 h / pc'], ['LC-210 Moment connection', '3.4 h / pc'], ['LC-300 Column base', '4.1 h / pc']].map(([code, hrs]) => ({ code, hrs })), source: 'Imported from Tekla PowerFab · 214 jobs · updated Aug 30' };
-    const bidFactors = [['Tonnage class', Math.round(tonsLive) + ' tons', tonsLive < 120 ? 'Inside your 40–400 t sweet spot' : 'Above your median award', tonsLive < 400 ? 82 : 55], ['Connection complexity', momentPct + '% moment', momentPct > 30 ? 'Heavier than your 22% average' : 'Typical for you', momentPct > 30 ? 48 : 80], ['Drawing quality', '6 of 8 sheets vector', '2 raster sheets — review time +20%', 70], ['Scope fit', members.filter(m => m.type === 'misc').length ? 'Structural + misc' : 'Structural only', 'You bid misc on 61% of awards', 76], ['Schedule', 'Bid due Sep 12', '2 estimators free that week', 88]].map(([name, value, note, score]) => ({ name, value, note, score, fg: score >= 75 ? '#178d46' : score >= 55 ? '#7a5000' : '#c62828' }));
+    const bidFactors = [['Tonnage class', Math.round(tonsLive) + ' tons', tonsLive < 120 ? 'Inside your 40–400 t sweet spot' : 'Above your median award', tonsLive < 400 ? 82 : 55], ['Connection complexity', momentPct + '% moment', momentPct > 30 ? 'Heavier than your 22% average' : 'Typical for you', momentPct > 30 ? 48 : 80], ['Drawing quality', '6 of 8 sheets vector', '2 raster sheets — review time +20%', 70], ['Scope fit', members.filter(m => m.type === 'misc').length ? 'Structural + misc' : 'Structural only', 'You bid misc on 61% of awards', 76], ['Schedule', 'Bid due Sep 12', '2 estimators free that week', 88]].map(([name, value, note, score]) => ({ name, value, note, score, fg: score >= 75 ? '#136e37' : score >= 55 ? '#7a5000' : '#c62828' }));
     const bidScore = Math.round(bidFactors.reduce((a, f) => a + f.score, 0) / bidFactors.length);
-    const bidFit = { score: bidScore, verdict: bidScore >= 70 ? 'Bid' : bidScore >= 55 ? 'Bid with caution' : 'No-bid', fg: bidScore >= 70 ? '#178d46' : bidScore >= 55 ? '#7a5000' : '#c62828', bg: bidScore >= 70 ? '#e8f5e9' : bidScore >= 55 ? '#fff8e1' : '#fdecea', factors: bidFactors, winHist: 'Your win rate on comparable sets: 9% (industry 3–5%)', note: 'Scored from a first pass over the set before full takeoff · 4 min' };
+    const bidFit = { score: bidScore, verdict: bidScore >= 70 ? 'Bid' : bidScore >= 55 ? 'Bid with caution' : 'No-bid', fg: bidScore >= 70 ? '#136e37' : bidScore >= 55 ? '#7a5000' : '#c62828', bg: bidScore >= 70 ? '#e8f5e9' : bidScore >= 55 ? '#fff8e1' : '#fdecea', factors: bidFactors, winHist: 'Your win rate on comparable sets: 9% (industry 3–5%)', note: 'Scored from a first pass over the set before full takeoff · 4 min' };
     const insightsTabs = [['accuracy', 'Accuracy scorecard'], ['hours', 'Shop hours'], ['bidfit', 'Bid-fit']].map(([k, label]) => ({ label, on: s.insightsTab === k, bg: s.insightsTab === k ? '#1976d2' : '#fff', fg: s.insightsTab === k ? '#fff' : 'rgba(0,0,0,.6)', click: () => this.setState({ insightsTab: k }) }));
     // ---- price refresh (C8)
     const priceMovers = [['W-shapes (Nucor-Yamato)', '+4.1%', '+$9,400'], ['HSS (Atlas)', '+2.6%', '+$3,100'], ['Plate', '+1.8%', '+$1,700'], ['Joists (SJI)', '0.0%', '—']].map(([item, pct, amt]) => ({ item, pct, amt, fg: pct.startsWith('+') ? '#c62828' : 'rgba(0,0,0,.6)' }));
     // ---- pre-flight (A7)
-    const preflight = [['S2.01', 'Vector', '—', 'Low', 'ok'], ['S2.02', 'Vector', '—', 'Low', 'ok'], ['S2.03', 'Vector', '—', 'Medium', 'ok'], ['S2.04', 'Vector', '—', 'Low', 'ok'], ['S2.14', 'Raster', '200 dpi', 'High', 'ocr'], ['S3.02', 'Vector', '—', 'Low', 'ok'], ['S3.03', 'Vector', '—', 'Low', 'ok'], ['S3.11', 'Raster', '150 dpi', 'High', 'warn']].map(([no, kind, dpi, markup, st]) => ({ no, kind, dpi, markup, route: st === 'ok' ? 'Standard' : st === 'ocr' ? 'OCR path' : 'OCR path · low-res', fg: st === 'ok' ? '#178d46' : st === 'ocr' ? '#7a5000' : '#c62828' }));
+    const preflight = [['S2.01', 'Vector', '—', 'Low', 'ok'], ['S2.02', 'Vector', '—', 'Low', 'ok'], ['S2.03', 'Vector', '—', 'Medium', 'ok'], ['S2.04', 'Vector', '—', 'Low', 'ok'], ['S2.14', 'Raster', '200 dpi', 'High', 'ocr'], ['S3.02', 'Vector', '—', 'Low', 'ok'], ['S3.03', 'Vector', '—', 'Low', 'ok'], ['S3.11', 'Raster', '150 dpi', 'High', 'warn']].map(([no, kind, dpi, markup, st]) => ({ no, kind, dpi, markup, route: st === 'ok' ? 'Standard' : st === 'ocr' ? 'OCR path' : 'OCR path · low-res', fg: st === 'ok' ? '#136e37' : st === 'ocr' ? '#7a5000' : '#c62828' }));
     const preflightSummary = '8 pages · 6 vector · 2 raster routed through OCR · 1 low-resolution (S3.11) — expect lower confidence there';
     // ---- export preview
     const presetName = (presetDefs.find(p => p[0] === s.preset) || [])[1];
@@ -3051,7 +3067,7 @@ class Component extends DCLogic {
       pricingBasis: s.pricingBasis, setBasisProject: () => this.setState({ pricingBasis: 'project' }), setBasisTon: () => this.setState({ pricingBasis: 'ton' }), basisIsProject: s.pricingBasis === 'project', basisIsTon: s.pricingBasis === 'ton', shopPrice: s.pricingBasis === 'project' ? '$450' : '$0.90', shopUnit: s.pricingBasis === 'project' ? 'per active project / month' : 'per ton processed',
       roi, roiSet, roiOut, roiPresets, roiPdf: () => this.toast('ROI one-pager downloaded · PDF', '#9aefbc'),
       basisProjBg: s.pricingBasis === 'project' ? '#1976d2' : '#fff', basisProjFg: s.pricingBasis === 'project' ? '#fff' : 'rgba(0,0,0,.6)', basisTonBg: s.pricingBasis === 'ton' ? '#1976d2' : '#fff', basisTonFg: s.pricingBasis === 'ton' ? '#fff' : 'rgba(0,0,0,.6)',
-      benchRows: [['Beams', 98.6, 98.9, 94.1, 96.2, 1.4], ['Columns', 97.9, 98.4, 92.8, 95.0, 2.1], ['Joists', 97.2, 98.0, 91.5, 94.6, 2.6], ['Bracing', 96.1, 97.3, 89.7, 93.1, 3.4], ['Grids & levels', 99.1, 99.3, 96.0, 97.4, 0.8], ['Misc metals (beta)', 88.4, 91.0, 79.2, 84.5, 7.9]].map(([cls, rv, pv, rs, ps, corr]) => ({ cls, rv: rv.toFixed(1) + '%', pv: pv.toFixed(1) + '%', rs: rs.toFixed(1) + '%', ps: ps.toFixed(1) + '%', sFg: rs < 90 ? '#7a5000' : 'rgba(0,0,0,.87)', corr: corr + '%', barW: Math.min(100, corr * 10), barFg: corr > 5 ? '#c62828' : corr > 2 ? '#ef8f00' : '#178d46' })), epd: s.epd, setEpd: e => this.setState({ epd: e.target.value }), epdOptions, carbonRows, carbonSummary, exportCarbon: () => this.toast('Buy Clean submittal exported · PDF + XLSX', '#9aefbc'),
+      benchRows: [['Beams', 98.6, 98.9, 94.1, 96.2, 1.4], ['Columns', 97.9, 98.4, 92.8, 95.0, 2.1], ['Joists', 97.2, 98.0, 91.5, 94.6, 2.6], ['Bracing', 96.1, 97.3, 89.7, 93.1, 3.4], ['Grids & levels', 99.1, 99.3, 96.0, 97.4, 0.8], ['Misc metals (beta)', 88.4, 91.0, 79.2, 84.5, 7.9]].map(([cls, rv, pv, rs, ps, corr]) => ({ cls, rv: rv.toFixed(1) + '%', pv: pv.toFixed(1) + '%', rs: rs.toFixed(1) + '%', ps: ps.toFixed(1) + '%', sFg: rs < 90 ? '#7a5000' : 'rgba(0,0,0,.87)', corr: corr + '%', barW: Math.min(100, corr * 10), barFg: corr > 5 ? '#c62828' : corr > 2 ? '#ef8f00' : '#136e37' })), epd: s.epd, setEpd: e => this.setState({ epd: e.target.value }), epdOptions, carbonRows, carbonSummary, exportCarbon: () => this.toast('Buy Clean submittal exported · PDF + XLSX', '#9aefbc'),
       insightsTabs, iAccuracy: s.insightsTab === 'accuracy', iHours: s.insightsTab === 'hours', iBidfit: s.insightsTab === 'bidfit', scorecard, scoreSummary, shopHours, bidFit, importProfile: () => this.toast('Shop profile refreshed from PowerFab · 214 jobs', '#9aefbc'),
       priceMovers, repriceBom: () => this.toast('BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date', '#9aefbc'),
       preflight, preflightSummary,
@@ -3061,7 +3077,7 @@ class Component extends DCLogic {
       ruleTemplates: [['AISC shape → grade', 'W → A992 · HSS → A500 Gr. C · L/PL → A36'], ['Framing code → labor code', 'BB → LC-110 · WW → LC-140 · BW → LC-120'], ['Length bands', '< 20 ft Short · 20–40 Std · > 40 Long'], ['Surface area for paint', 'Weight × shape factor → sq ft']].map(([name, desc]) => ({ name, desc, use: () => { this.setState(st => ({ rules: [...st.rules, { on: true, when: name, then: desc, scope: 'Org' }] })); this.toast('Template added', '#9aefbc'); } })),
       sso: s.sso, toggleSso: () => this.setState({ sso: !s.sso }), retention: s.retention, setRetention: e => this.setState({ retention: e.target.value }),
       apiKeyShown: s.apiKeyShown, toggleApiKey: () => this.setState({ apiKeyShown: !s.apiKeyShown }), apiKey: s.apiKeyShown ? 'lift_live_4f8a2c…e91b' : '••••••••••••••••••••', copyKey: () => this.toast('API key copied', '#9aefbc'), newKey: () => this.toast('New key created · shown once', '#9aefbc'),
-      webhooks: [['processing.complete', 'https://kingsteel.internal/hooks/lift', 'Active', '#178d46'], ['version.compared', 'https://kingsteel.internal/hooks/lift', 'Active', '#178d46'], ['export.ready', '—', 'Not set', 'rgba(0,0,0,.6)']].map(([event, url, st, fg]) => ({ event, url, st, fg })),
+      webhooks: [['processing.complete', 'https://kingsteel.internal/hooks/lift', 'Active', '#136e37'], ['version.compared', 'https://kingsteel.internal/hooks/lift', 'Active', '#136e37'], ['export.ready', '—', 'Not set', 'rgba(0,0,0,.6)']].map(([event, url, st, fg]) => ({ event, url, st, fg })),
       settingsNav, settingsTitle: (settingsNavDefs.find(n => n[0] === s.settingsTab) || [])[1], sProfile: s.settingsTab === 'profile', sOrg: s.settingsTab === 'org', sTeam: s.settingsTab === 'team', sNotify: s.settingsTab === 'notify', sIntegrations: s.settingsTab === 'integrations', sRules: s.settingsTab === 'rules', sAgents: s.settingsTab === 'agents', sApi: s.settingsTab === 'api', sSecurity: s.settingsTab === 'security',
       units: s.units, setUnits: e => this.setState({ units: e.target.value }), saveSettings: () => this.toast('Settings saved', '#9aefbc'), inviteMember: () => this.toast('Invitation sent', '#9aefbc'), team, notifyOpts, integrations, closeMenus: () => { if (s.menuFile >= 0 || s.accountOpen || s.jobsOpen) this.setState({ menuFile: -1, accountOpen: false, jobsOpen: false }); },
       homeTabs, projectTons, projectMembers, noFiles: curFiles.length === 0, hDrawings: s.homeTab === 'drawings', hBom: s.homeTab === 'bom', hReports: s.homeTab === 'reports', hActivity: s.homeTab === 'activity', hCarbon: s.homeTab === 'carbon', hInsights: s.homeTab === 'insights',
@@ -3154,11 +3170,11 @@ class Component extends DCLogic {
       // modals
       mUpload: s.modal === 'upload', mVersion: s.modal === 'version', mAlign: s.modal === 'align', closeModal: () => this.setState({ modal: null }),
       uploadTitle: s.uploadCtx === 'version' ? 'Add a version' : 'Upload a PDF', uploadSub: s.uploadCtx === 'version' ? `Revising ${file.name}. Next: pair sheets and choose a reanalysis mode.` : 'Detection starts after upload. Allow 1–2 minutes per sheet.',
-      pickFile: () => this.setState({ picked: true }), picked: s.picked, dropBorder: s.picked ? '#178d46' : '#b8c4d0', dropText: s.picked ? 'S2_Framing_Rev04.pdf · 8 pages · 42 MB' : 'Drag & drop or click to choose a PDF',
+      pickFile: () => this.setState({ picked: true }), picked: s.picked, dropBorder: s.picked ? '#136e37' : '#b8c4d0', dropText: s.picked ? 'S2_Framing_Rev04.pdf · 8 pages · 42 MB' : 'Drag & drop or click to choose a PDF',
       uploadBtn: s.uploadCtx === 'version' ? 'Continue to sheet pairing' : 'Upload & analyze', uploadBtnOp: s.picked ? 1 : .45, submitUpload: () => this.submitUpload(),
       revName: s.revName, setRevName: e => this.setState({ revName: e.target.value }),
       pairs, bulkMode: s.bulkMode, setBulkMode: e => { const v = e.target.value; this.setState(st => ({ bulkMode: v, pairs: st.pairs.map(p => ({ ...p, mode: v === 'rec' ? p.rec : v || p.mode })) })); }, versionEta, versionMix, submitVersion: () => this.submitVersion(),
-      alignModes, alignScore, alignScoreBg: alignScore > 90 ? '#e8f5e9' : '#fff8e1', alignScoreFg: alignScore > 90 ? '#178d46' : '#7a5000',
+      alignModes, alignScore, alignScoreBg: alignScore > 90 ? '#e8f5e9' : '#fff8e1', alignScoreFg: alignScore > 90 ? '#136e37' : '#7a5000',
       offX: s.offX, offY: s.offY, rot: s.rot, setOffX: e => this.setState({ offX: +e.target.value }), setOffY: e => this.setState({ offY: +e.target.value }), setRot: e => this.setState({ rot: +e.target.value }),
       autoAlign: () => { this.setState({ offX: 0, offY: 0, rot: 0 }); this.toast('Auto-aligned · 99% registration', '#9aefbc'); }, applyAll: () => this.toast(`Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets`, '#9aefbc'), resetAlign: () => this.setState({ offX: 44, offY: 8, rot: 0 }),
       alignDown: e => this.alignDown(e), alignKey: e => this.alignKey(e), alignCursor: s.alignDragging ? 'grabbing' : 'grab',
@@ -3195,7 +3211,7 @@ class Component extends DCLogic {
       threadRef: el => { this._thread = el; if (el) el.scrollTop = el.scrollHeight; },
       thread: s.thread.map(t => ({ text: t.text, align: t.who === 'you' ? 'flex-end' : 'flex-start', bg: t.who === 'you' ? '#1c2431' : '#fff', fg: t.who === 'you' ? '#fff' : 'rgba(0,0,0,.87)', border: t.who === 'you' ? '#1c2431' : '#dbdbdb', hasCite: !!(t.cite && t.cite.length), cite: (t.cite || []).map(c => ({ label: c.label, go: () => { if (!c.proposals && !c.roster) this.setState({ copilot: false }); if (c.id != null) this.setState({ screen: 'workspace', panel: 'quantities', selectedId: c.id }); else if (c.sheet) this.setState({ screen: 'workspace', activeSheet: c.sheet }); else if (c.panel) this.setState({ screen: 'workspace', panel: c.panel }); else if (c.insights) this.setState({ screen: 'home', homeTab: 'insights', insightsTab: c.insights }); else if (c.settings) this.setState({ screen: 'settings', settingsTab: c.settings }); else if (c.proposals) this.setState({ copilot: true, copilotTab: 'inbox' }); else if (c.roster) this.setState({ copilot: true, copilotTab: 'roster' }); } })) })),
       copilotPrompts: [['What changed in this revision?', 'delta'], ['Where is my tonnage concentrated?', 'tonnage'], ['What should I check before exporting?', 'bid'], ['Set every HSS to A500 Gr. C', 'rule']].map(([label, key]) => ({ label, click: () => this.askCopilot(label, key) })),
-      pendingCount, pendingTons: (pendingTonsNum >= 0 ? '+' : '−') + Math.abs(pendingTonsNum).toFixed(2) + ' t', pendingTonsFg: pendingTonsNum > 0 ? '#c62828' : '#178d46',
+      pendingCount, pendingTons: (pendingTonsNum >= 0 ? '+' : '−') + Math.abs(pendingTonsNum).toFixed(2) + ' t', pendingTonsFg: pendingTonsNum > 0 ? '#c62828' : '#136e37',
       noProposals: proposalGroups.length === 0, proposalGroups,
       copilotTabs: [['ask', 'Ask'], ['inbox', 'Proposals · ' + pendingCount], ['roster', 'Agents']].map(([k, label]) => ({ label, on: s.copilotTab === k, border: s.copilotTab === k ? '#1976d2' : 'transparent', fg: s.copilotTab === k ? '#0d47a1' : 'rgba(0,0,0,.6)', weight: s.copilotTab === k ? 500 : 400, click: () => this.setState({ copilotTab: k }) })),
       copilotAsk: s.copilotTab === 'ask', aInbox: s.copilotTab === 'inbox', aRoster: s.copilotTab === 'roster',
