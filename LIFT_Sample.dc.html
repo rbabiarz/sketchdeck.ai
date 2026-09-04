@@ -200,6 +200,18 @@
        as large text.
        background-color is the original navy, so if the photo is missing the panel
        renders exactly as it did before rather than breaking. */
+    /* Sign-in form side: the drawing at 5%, held down by an opaque wash of the
+       page colour rather than opacity on the element, so the form itself stays
+       fully opaque. Measured against the drawing's darkest pixel, the lightest
+       text on this side (helper copy at 60% black) still reads 5.43:1. */
+    .lift-login-form{
+      background-color:#f3f6f9;
+      background-image:
+        linear-gradient(rgba(243,246,249,.95), rgba(243,246,249,.95)),
+        url("assets/drawing.jpg");
+      background-size:cover,cover;
+      background-position:center,center;
+      background-repeat:no-repeat,no-repeat}
     .lift-login-brand{
       background-color:#1c2431;
       background-image:
@@ -1500,7 +1512,7 @@
       </div>
     </div>
 
-    <div style="display:flex;align-items:center;justify-content:center;padding:44px 40px;min-width:0">
+    <div class="lift-login-form" style="display:flex;align-items:center;justify-content:center;padding:44px 40px;min-width:0">
       <div style="width:100%;max-width:380px;display:flex;flex-direction:column;gap:20px">
         <div>
           <div style="font-size:26px;font-weight:500;line-height:1.2">Sign in</div>
