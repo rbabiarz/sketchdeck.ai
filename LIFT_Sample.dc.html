@@ -66,6 +66,8 @@
         background-position:right 14px center!important;
         background-size:20px 20px!important;
       }
+      .lift-search{min-height:44px;font-size:16px!important}
+      .lift-search input{font-size:16px!important}
     }
     /* Endpoints, keys and URLs are single unbreakable tokens; without this they
        push their container wider than the screen. */
@@ -110,7 +112,7 @@
       .lift-bar{align-items:center!important;flex-wrap:wrap!important;row-gap:8px!important}
       .lift-bar>select,.lift-bar>input,.lift-bar>button,.lift-bar>label,
       .lift-bar>[role="button"],.lift-bar>[role="tab"],.lift-bar>[role="radio"],
-      .lift-bar>.lift-trigger{
+      .lift-bar>.lift-trigger,.lift-bar>.lift-search{
         min-height:44px!important;box-sizing:border-box!important;
         display:inline-flex!important;align-items:center!important}
       /* Menu triggers that read as dropdowns must match the real selects beside
@@ -773,7 +775,7 @@
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
           <div style="padding:10px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #eee">
             <div class="lift-bar" style="display:flex;gap:8px;align-items:center">
-              <div style="display:flex;align-items:center;gap:6px;border:1px solid #dbdbdb;border-radius:6px;padding:6px 10px;flex:1;color:rgba(0,0,0,.6)">
+              <div class="lift-search" style="display:flex;align-items:center;gap:6px;border:1px solid #dbdbdb;border-radius:6px;padding:6px 10px;flex:1;color:rgba(0,0,0,.6)">
                 <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import>
                 <input value="{{ search }}" onChange="{{ setSearch }}" placeholder="Label, member no, sheet" aria-label="Search members" style="border:0;outline:0;font:inherit;flex:1;color:rgba(0,0,0,.87)">
               </div>
