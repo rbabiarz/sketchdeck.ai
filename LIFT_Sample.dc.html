@@ -52,7 +52,20 @@
       /* 44px touch target; 16px text stops iOS Safari zooming the viewport on focus.
          !important because every select carries its own inline font-size, which would
          otherwise win over this rule. */
-      select{min-height:44px;font-size:16px!important}
+      /* Chrome reserves a fixed slot for the native dropdown arrow and ignores
+         padding-right for it, so the only way to control its inset is to turn the
+         native indicator off and draw our own. Chevron is the Lucide chevron-down
+         path. !important throughout because the inline styles set font-size and a
+         background shorthand, both of which would otherwise win. */
+      select{
+        min-height:44px;font-size:16px!important;
+        -webkit-appearance:none;appearance:none;
+        padding-right:40px!important;
+        background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23454f5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")!important;
+        background-repeat:no-repeat!important;
+        background-position:right 14px center!important;
+        background-size:20px 20px!important;
+      }
     }
     /* Mobile option sheet — replaces the native dropdown below 760px */
     .lift-sheet-scrim{position:fixed;inset:0;background:rgba(28,36,49,.45);z-index:80}
