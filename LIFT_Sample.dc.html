@@ -87,7 +87,35 @@
         height:100%!important;max-height:none!important;
         margin:0!important;border-radius:0!important;
         box-shadow:none!important;overflow:auto!important;
-        padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+        display:flex!important;flex-direction:column!important;
+        /* normalised so the action bar can bleed to the edges by a known amount */
+        padding:20px 16px 0!important}
+      /* Cell padding is clamp(5px,0.7vw,12px), which bottoms out at 5px on a phone
+         and leaves the first column touching the panel edge. Give cells a readable
+         gutter and the outer columns an edge margin that matches the panel. */
+      table td,table th{padding-left:10px!important;padding-right:10px!important}
+      table td:first-child,table th:first-child{padding-left:16px!important}
+      table td:last-child,table th:last-child{padding-right:16px!important}
+      /* Page alignment: a header of ten controls, a canvas beside a 240px panel and
+         a footer row do not fit a phone. Header and footer wrap, the body stacks so
+         the drawing gets the width, and the sheet list becomes a short scroller
+         under it. The round close button keeps its shape. */
+      .lift-align{padding-bottom:0!important}
+      .lift-align-head{flex-wrap:wrap!important;padding:10px 12px!important;gap:8px 10px!important}
+      .lift-align-head input{min-height:44px!important;font-size:16px!important;box-sizing:border-box!important}
+      .lift-align-head [role="button"]:not([aria-label*="Close"]),
+      .lift-align-foot [role="button"]:not([aria-label*="Close"]){
+        min-height:44px!important;display:inline-flex!important;align-items:center!important}
+      /* the empty flex spacer only forces an extra wrap row on a phone */
+      .lift-align-head>div:empty{display:none!important}
+      .lift-align-head,.lift-align-foot{flex-shrink:0!important}
+      .lift-align-body{flex-direction:column!important;min-height:0!important}
+      /* the canvas takes what is left after the sheet list, rather than claiming a
+         viewport fraction that pushed the footer over the list */
+      .lift-align-canvas{flex:1 1 0!important;min-height:180px!important}
+      .lift-align-panel{width:auto!important;flex:0 0 auto!important;max-height:230px!important;
+        border-left:0!important;border-top:1px solid #dbdbdb!important}
+      .lift-align-foot{flex-wrap:wrap!important;padding:10px 12px!important;gap:8px!important}
       /* Popup menus become bottom sheets. The two menus that are already sheets
          are anchored above the nav bar and keep their own positioning. */
       .lift-menu{
@@ -98,7 +126,7 @@
         max-height:72vh!important;overflow:auto!important;
         padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important;
         box-shadow:0 -8px 28px rgba(0,0,0,.18)!important;
-        z-index:81!important}
+        z-index:90!important}
       .lift-menu::before{content:"";display:block;width:36px;height:4px;border-radius:2px;
         background:#dbdbdb;margin:2px auto 8px}
       /* No scrim here. A ::after scrim cannot be stacked reliably: the menu is
@@ -107,6 +135,23 @@
          A real scrim needs the sheet portalled to the body, which is what the
          design system's Drawer does. */
       .lift-menu [role="menuitem"]{min-height:48px;display:flex;align-items:center}
+      /* Dialog actions belong at the bottom edge on a phone, not floating in the
+         middle of the content, and every dialog gets a way out at the top right. */
+      .lift-actions{position:sticky!important;bottom:0!important;
+        margin:auto -16px 0!important;
+        background:#fff!important;border-top:1px solid #dbdbdb!important;
+        padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
+        gap:10px!important;flex-wrap:wrap!important;justify-content:stretch!important}
+      .lift-actions>[role="button"]{flex:1 1 auto!important;min-height:44px!important;
+        display:inline-flex!important;align-items:center!important;justify-content:center!important}
+      /* A sheet can only sit above the page if every ancestor that creates a
+         stacking context is also above it. The menus render inside the sticky
+         header (z-20) and inside panels with their own z-index, which trapped
+         them underneath. Raise whichever ancestor is holding the open sheet. */
+      .lift-header:has(.lift-menu),
+      .lift-nav:has(.lift-menu),
+      .lift-scroll:has(.lift-menu),
+      [style*="z-index"]:has(.lift-menu){z-index:90!important}
       /* Control bars: every interactive control in a toolbar row shares one height
          and one baseline, so a select, a chip and a menu trigger line up. */
       .lift-bar{align-items:center!important;flex-wrap:wrap!important;row-gap:8px!important}
@@ -125,6 +170,7 @@
       .lift-cols>*{grid-column:auto!important;grid-row:auto!important}
     }
     /* Mobile option sheet — replaces the native dropdown below 760px */
+    [role="dialog"]:not(.lift-sheet){position:relative}
     .lift-sheet-scrim{position:fixed;inset:0;background:rgba(28,36,49,.45);z-index:80}
     .lift-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;
       border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);
@@ -480,7 +526,7 @@
                 <div style="font-size:12px;color:rgba(0,0,0,.6);margin-top:2px">{{ f.state }}</div>
               </div>
               <sc-if value="{{ f.menuOpen }}" hint-placeholder-val="{{ false }}">
-                <div class="lift-menu" role="menu" style="position:absolute;right:8px;top:184px;background:#fff;border:1px solid #dbdbdb;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.18);padding:6px;z-index:20;min-width:180px">
+                <div class="lift-menu" role="menu" style="position:absolute;right:8px;top:184px;background:#fff;border:1px solid #dbdbdb;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.18);padding:6px;min-width:180px">
                   <div onClick="{{ f.open }}" role="button" tabIndex="0" style="padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:#f3f6f9">Open</div>
                   <div onClick="{{ f.addVersion }}" role="button" tabIndex="0" style="padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:#f3f6f9">Add version</div>
                   <div style="padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:#f3f6f9">Rename</div>
@@ -739,7 +785,7 @@
       </div>
       <div style="height:1px;background:rgba(255,255,255,.14);margin:6px 8px"></div>
       <sc-for list="{{ rail }}" as="r" hint-placeholder-count="8">
-        <sc-if value="{{ r.divider }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleRailMore }}" role="button" tabIndex="0" aria-expanded="{{ railMore }}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 0 4px;margin-top:6px;border-top:1px solid rgba(255,255,255,.12);font-size:10px;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;color:rgba(255,255,255,.6)">Setup {{ railMoreGlyph }}</div></sc-if>
+        <sc-if value="{{ r.divider }}" hint-placeholder-val="{{ false }}"><div class="lift-bar" onClick="{{ toggleRailMore }}" role="button" tabIndex="0" aria-expanded="{{ railMore }}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 0 4px;margin-top:6px;border-top:1px solid rgba(255,255,255,.12);font-size:10px;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;color:rgba(255,255,255,.6)">Setup {{ railMoreGlyph }}</div></sc-if>
         <sc-if value="{{ r.show }}" hint-placeholder-val="{{ true }}">
         <div onClick="{{ r.click }}" role="button" tabIndex="0" title="{{ r.tip }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:pointer;background:{{ r.bg }};color:{{ r.fg }};position:relative" style-hover="background:rgba(255,255,255,.08)">
           <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ r.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import>
@@ -853,7 +899,7 @@
               <div onClick="{{ clearChecked }}" role="button" tabIndex="0" style="cursor:pointer;color:#f7b21c">Clear</div>
             </div>
           </sc-if>
-          <div style="border-top:1px solid #dbdbdb;padding:10px 16px;display:flex;gap:20px;font-size:12px;color:rgba(0,0,0,.6);background:#fafbfc;align-items:center">
+          <div class="lift-bar" style="border-top:1px solid #dbdbdb;padding:10px 16px;display:flex;gap:20px;font-size:12px;color:rgba(0,0,0,.6);background:#fafbfc;align-items:center">
             <div><span style="font-weight:500;color:rgba(0,0,0,.87)">{{ rowCount }}</span> members{{ selNote }}</div>
             <div style="flex:1"></div>
             <div>Total <span style="font-family:var(--font-mono);font-weight:500;color:rgba(0,0,0,.87)">{{ filtLen }}</span></div>
@@ -889,7 +935,7 @@
           <div style="border:1px solid #dbdbdb;border-radius:8px;overflow:hidden">
             <div style="padding:10px 12px;background:#fafbfc;font-size:12px;font-weight:500;color:rgba(0,0,0,.6);display:flex"><span style="flex:1">Framing code → labor code</span><span style="color:#1976d2;cursor:pointer">Edit dictionary</span></div>
             <sc-for list="{{ framingDict }}" as="d" hint-placeholder-count="4">
-              <div style="display:flex;padding:8px 12px;border-top:1px solid #eee;font-size:13px"><span style="font-family:var(--font-mono);width:48px;font-weight:500">{{ d.code }}</span><span style="flex:1;color:rgba(0,0,0,.7)">{{ d.desc }}</span><span style="font-family:var(--font-mono);color:rgba(0,0,0,.6)">{{ d.labor }}</span></div>
+              <div class="lift-bar" style="display:flex;padding:8px 12px;border-top:1px solid #eee;font-size:13px"><span style="font-family:var(--font-mono);width:48px;font-weight:500">{{ d.code }}</span><span style="flex:1;color:rgba(0,0,0,.7)">{{ d.desc }}</span><span style="font-family:var(--font-mono);color:rgba(0,0,0,.6)">{{ d.labor }}</span></div>
             </sc-for>
           </div>
         </div>
@@ -1017,7 +1063,7 @@
             </table>
             <sc-if value="{{ schedEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:32px;text-align:center;color:rgba(0,0,0,.6);font-size:13px">No conflicts in this schedule.</div></sc-if>
           </div>
-          <div style="border-top:1px solid #dbdbdb;padding:12px 16px;display:flex;gap:10px;align-items:center;background:#fafbfc">
+          <div class="lift-bar" style="border-top:1px solid #dbdbdb;padding:12px 16px;display:flex;gap:10px;align-items:center;background:#fafbfc">
             <div onClick="{{ applySchedule }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Apply schedule values" size="sm" variant="contained" color="primary" hint-size="auto,32px"></x-import></div>
             <div onClick="{{ rereadSchedule }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Re-read from sheet" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
             <div style="font-size:12px;color:rgba(0,0,0,.6)">Applying writes grade, camber and studs onto matched members. Plan labels are kept where they conflict.</div>
@@ -1046,7 +1092,7 @@
             </sc-for>
             <sc-if value="{{ unassignedCount }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#7a5000;padding:4px 2px">{{ unassignedCount }} sheets not assigned to a level: {{ unassignedList }}</div></sc-if>
           </div>
-          <div style="border-top:1px solid #dbdbdb;padding:12px 16px;display:flex;gap:10px;align-items:center;background:#fafbfc">
+          <div class="lift-bar" style="border-top:1px solid #dbdbdb;padding:12px 16px;display:flex;gap:10px;align-items:center;background:#fafbfc">
             <div onClick="{{ addLevel }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add level" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
             <div onClick="{{ autoLevels }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Auto-assign from sheet titles" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div>
             <div style="flex:1"></div>
@@ -1150,7 +1196,7 @@
           <sc-if value="{{ canvasWide }}" hint-placeholder-val="{{ true }}">
           <div role="tablist" aria-label="Member type" style="display:flex;flex-wrap:wrap;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;flex:0 1 auto;min-width:0">
             <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
-              <div onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="height:30px;box-sizing:border-box;padding:0 14px;font-size:12px;font-weight:500;letter-spacing:.5px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};border-right:1px solid #eee;border-top:1px solid #eee;display:flex;gap:6px;align-items:center;white-space:nowrap;flex:0 0 auto">{{ t.label }}<span style="font-size:11px;opacity:.7;font-family:var(--font-mono)">{{ t.count }}</span></div>
+              <div class="lift-bar" onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="height:30px;box-sizing:border-box;padding:0 14px;font-size:12px;font-weight:500;letter-spacing:.5px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};border-right:1px solid #eee;border-top:1px solid #eee;display:flex;gap:6px;align-items:center;white-space:nowrap;flex:0 0 auto">{{ t.label }}<span style="font-size:11px;opacity:.7;font-family:var(--font-mono)">{{ t.count }}</span></div>
             </sc-for>
           </div>
           </sc-if>
@@ -1315,7 +1361,7 @@
                   <div style="font-size:12px;margin-top:8px;color:rgba(0,0,0,.7)">Weight delta <b style="font-family:var(--font-mono)">{{ selected.change.delta }}</b></div>
                 </div>
               </sc-if>
-              <div style="display:flex;gap:8px;border-top:1px solid #eee;padding-top:10px">
+              <div class="lift-bar" style="display:flex;gap:8px;border-top:1px solid #eee;padding-top:10px">
                 <div onClick="{{ startMove }}" role="button" tabIndex="0" aria-pressed="{{ moving }}" aria-disabled="{{ is3d }}" title="{{ moveTip }}" style="flex:1;text-align:center;padding:7px 8px;border-radius:6px;border:1px solid {{ moveBorder }};background:{{ moveBg }};color:{{ moveFg }};font-size:13px;font-weight:500;cursor:{{ moveCursor }}">{{ moveLabel }}</div>
                 <div onClick="{{ deleteSelected }}" role="button" tabIndex="0" style="flex:1;text-align:center;padding:7px 8px;border-radius:6px;border:1px solid #ef9a9a;color:#c62828;font-size:13px;font-weight:500;cursor:pointer" style-hover="background:#fdecea">{{ deleteLabel }}</div>
               </div>
@@ -1600,6 +1646,7 @@
   <sc-if value="{{ mProject }}" hint-placeholder-val="{{ false }}">
     <div  onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(28,36,49,.55);display:flex;align-items:center;justify-content:center;z-index:50">
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="New project" style="width:{{ dlgW }};max-height:90vh;overflow:auto;box-sizing:border-box;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px;display:flex;flex-direction:column;gap:18px" data-screen-label="New project">
+            <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close" class="lift-dlg-close" style="position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
         <div><div style="font-size:20px;font-weight:500">New project</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px">One project per bid. Drawings, revisions, BOM and reports live inside it.</div></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6);grid-column:1 / -1">Project name<input value="{{ np.name }}" onChange="{{ npSet.name }}" placeholder="e.g. Harbor Point Parking Structure" style="border:1px solid {{ npNameBorder }};border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:rgba(0,0,0,.87)"></label>
@@ -1610,7 +1657,7 @@
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(0,0,0,.6);grid-column:1 / -1">Scope<select value="{{ np.scope }}" onChange="{{ npSet.scope }}" style="border:1px solid #dbdbdb;border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:#fff"><option>Main members (beams, columns, joists, bracing)</option><option>Main members + connections</option><option>Full structural package</option></select></label>
         </div>
         <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ np.uploadNext }}" onChange="{{ npSet.uploadNext }}">Upload the first drawing set right after creating</label>
-        <div style="display:flex;justify-content:flex-end;gap:10px">
+        <div class="lift-actions" style="display:flex;justify-content:flex-end;gap:10px">
           <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
           <div onClick="{{ submitProject }}" role="button" tabIndex="0" aria-disabled="{{ npDisabled }}" class="lift-cta" style="cursor:pointer;opacity:{{ npBtnOp }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Create project" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
         </div>
@@ -1621,6 +1668,7 @@
   <sc-if value="{{ mUpload }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(28,36,49,.55);display:flex;align-items:center;justify-content:center;z-index:50">
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="{{ uploadTitle }}" style="width:{{ dlgW }};max-height:90vh;overflow:auto;box-sizing:border-box;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px;display:flex;flex-direction:column;gap:18px" data-screen-label="Upload modal">
+            <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close" class="lift-dlg-close" style="position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
         <div><div style="font-size:20px;font-weight:500">{{ uploadTitle }}</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px">{{ uploadSub }}</div></div>
         <div onClick="{{ pickFile }}" role="button" tabIndex="0" style="border:1.5px dashed {{ dropBorder }};border-radius:10px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#f8fafc;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="border-color:#1976d2">
           <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="UploadFileStyleOutlined" size="40" style="fill:#1976d2" hint-size="40px,40px"></x-import>
@@ -1646,7 +1694,7 @@
           </div>
         </sc-if>
         <label style="display:flex;align-items:center;gap:10px;font-size:13px"><input type="checkbox" defaultChecked="{{ true }}">Email me when analysis finishes</label>
-        <div style="display:flex;justify-content:flex-end;gap:10px">
+        <div class="lift-actions" style="display:flex;justify-content:flex-end;gap:10px">
           <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
           <div onClick="{{ submitUpload }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer;opacity:{{ uploadBtnOp }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ uploadBtn }}" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
         </div>
@@ -1657,6 +1705,7 @@
   <sc-if value="{{ mVersion }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(28,36,49,.55);display:flex;align-items:center;justify-content:center;z-index:50">
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="Create a new version" style="width:{{ dlgWideW }};max-height:88vh;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden" data-screen-label="Create a New Version">
+            <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close" class="lift-dlg-close" style="position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
         <div style="padding:20px 24px 12px;border-bottom:1px solid #eee;display:flex;align-items:flex-start;gap:16px">
           <div style="flex:1"><div style="font-size:20px;font-weight:500">Create a new version</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px">Auto-paired 7 of 8 by sheet number and image similarity · 1 low match flagged first · modes recommended from diff magnitude. Drag to fix a mismatch.</div></div>
           <div class="lift-bar" style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(0,0,0,.6)">Apply to all
@@ -1687,7 +1736,7 @@
             </div>
           </sc-for>
         </div>
-        <div style="padding:14px 24px;border-top:1px solid #eee;display:flex;align-items:center;gap:16px;background:#fafbfc">
+        <div class="lift-bar" style="padding:14px 24px;border-top:1px solid #eee;display:flex;align-items:center;gap:16px;background:#fafbfc">
           <div style="font-size:13px;color:rgba(0,0,0,.7)">Estimated processing <b style="font-family:var(--font-mono)">{{ versionEta }}</b> · {{ versionMix }}</div>
           <div style="flex:1"></div>
           <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
@@ -1698,8 +1747,8 @@
   </sc-if>
 
   <sc-if value="{{ mAlign }}" hint-placeholder-val="{{ false }}">
-    <div role="dialog" aria-modal="true" aria-label="Page alignment" style="position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:50" data-screen-label="Page Alignment">
-      <div style="display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #dbdbdb">
+    <div class="lift-align" role="dialog" aria-modal="true" aria-label="Page alignment" style="position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:50" data-screen-label="Page Alignment">
+      <div class="lift-align-head" style="display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #dbdbdb">
         <div style="font-size:18px;font-weight:500">Page alignment</div>
         <div style="display:flex;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;font-size:13px;font-weight:500">
           <sc-for list="{{ alignModes }}" as="a" hint-placeholder-count="3"><div onClick="{{ a.click }}" role="button" tabIndex="0" style="padding:6px 14px;cursor:pointer;background:{{ a.bg }};color:{{ a.fg }};display:flex;align-items:center;gap:6px;border-right:1px solid #eee"><sc-if value="{{ a.dot }}" hint-placeholder-val="{{ false }}"><span style="width:8px;height:8px;border-radius:50%;background:{{ a.dot }};display:inline-block"></span></sc-if>{{ a.label }}</div></sc-for>
@@ -1716,8 +1765,8 @@
         <div onClick="{{ resetAlign }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Reset" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div>
         <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close page alignment" style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
       </div>
-      <div style="flex:1;display:flex;min-height:0">
-        <div style="flex:1;position:relative;overflow:hidden;background:#fbfcfd">
+      <div class="lift-align-body" style="flex:1;display:flex;min-height:0">
+        <div class="lift-align-canvas" style="flex:1;position:relative;overflow:hidden;background:#fbfcfd">
           <svg ref="{{ alignSvgRef }}" viewBox="{{ alignViewBox }}" onMouseDown="{{ alignDown }}" onKeyDown="{{ alignKey }}" tabIndex="0" role="application" aria-label="Align the revision layer — drag, nudge with the arrow keys, zoom with the scroll wheel" style="width:100%;height:100%;display:block;cursor:{{ alignCursor }};user-select:none">
             <sc-if value="{{ showOrig }}" hint-placeholder-val="{{ true }}">
               <g stroke="#c62828" stroke-width="1.5" fill="none" opacity=".85">
@@ -1741,7 +1790,7 @@
             <div onClick="{{ alignZoomIn }}" role="button" tabIndex="0" aria-label="Zoom in" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AddStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
           </div>
         </div>
-        <div style="width:240px;border-left:1px solid #dbdbdb;display:flex;flex-direction:column;background:#fafbfc">
+        <div class="lift-align-panel" style="width:240px;border-left:1px solid #dbdbdb;display:flex;flex-direction:column;background:#fafbfc">
           <div style="padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(0,0,0,.6)"><span style="flex:1">Reviewed <b>{{ viewedCount }}</b> / {{ pairCount }}</span><div onClick="{{ nextSheet }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Next ›" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div></div>
           <div style="flex:1;overflow:auto;padding:0 14px 14px;display:flex;flex-direction:column;gap:8px">
             <sc-for list="{{ alignSheets }}" as="s" hint-placeholder-count="4">
@@ -1754,7 +1803,7 @@
           </div>
         </div>
       </div>
-      <div style="padding:12px 24px;border-top:1px solid #dbdbdb;display:flex;align-items:center;gap:12px;background:#fff">
+      <div class="lift-bar lift-align-foot" style="padding:12px 24px;border-top:1px solid #dbdbdb;display:flex;align-items:center;gap:12px;background:#fff">
         <div style="font-size:12px;color:rgba(0,0,0,.6)">{{ alignGateNote }}</div>
         <div style="flex:1"></div>
         <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
@@ -2516,7 +2565,7 @@ class Component extends DCLogic {
       const headline = f.processing ? (stageNames[f.stageIdx || 0] + '…') : f.hasDelta ? `${(f.added||0) + (f.changed||0) + (f.deducted||0)} changes · +${f.added||0} −${f.deducted||0} ~${f.changed||0}` : (f.sub || '').split(' · ').slice(-1)[0];
       const revBadge = 'Rev ' + String(parseInt((f.version || 'v1').slice(1))).padStart(2, '0'); const reason = (f.sub || '').split(' · ')[0]; const revMeta = (/sheets|members|uploading/.test(reason) ? 'Bid set' : reason) + ' · ' + (f.issued || ['Aug 30', 'Aug 12', 'Jul 28', 'Jul 3'][i % 4]);
       return { ...f, pct, revBadge, revMeta, eta: left + '–' + Math.round(left * 1.4) + ' min', headline, headFg: f.hasDelta ? '#7a5000' : 'rgba(0,0,0,.87)', stage: stageNames[f.stageIdx || 0], stages: stageNames.map((n, k) => ({ color: k < (f.stageIdx || 0) ? '#178d46' : k === (f.stageIdx || 0) ? '#1976d2' : '#dbe4ee' })),
-        menuOpen: s.menuFile === i, z: s.menuFile === i ? 10 : 1, menu: e => { e.stopPropagation(); this.setState({ menuFile: s.menuFile === i ? -1 : i }); },
+        menuOpen: s.menuFile === i, z: s.menuFile === i ? 90 : 1, menu: e => { e.stopPropagation(); this.setState({ menuFile: s.menuFile === i ? -1 : i }); },
         open: e => { e.stopPropagation(); this.openFile(i); },
         addVersion: e => { e.stopPropagation(); this.setState({ modal: 'upload', uploadCtx: 'version', menuFile: -1, fileIdx: i }); } };
     }).filter(f => !q || f.name.toLowerCase().includes(q));
