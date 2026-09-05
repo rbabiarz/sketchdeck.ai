@@ -1429,6 +1429,9 @@
                   </sc-if>
                 </g>
               </sc-for>
+              <sc-if value="{{ selBracket }}" hint-placeholder-val="{{ false }}">
+                <path d="{{ selBracket.d }}" fill="none" stroke="#f7b21c" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></path>
+              </sc-if>
               <sc-if value="{{ moveHandles }}" hint-placeholder-val="{{ false }}">
                 <circle onMouseDown="{{ moveHandles.downA }}" cx="{{ moveHandles.x1 }}" cy="{{ moveHandles.y1 }}" r="7" fill="#fff" stroke="#f7b21c" stroke-width="3" style="cursor:move"></circle>
                 <circle onMouseDown="{{ moveHandles.downB }}" cx="{{ moveHandles.x2 }}" cy="{{ moveHandles.y2 }}" r="7" fill="#fff" stroke="#f7b21c" stroke-width="3" style="cursor:move"></circle>
@@ -2333,6 +2336,31 @@ class Component extends DCLogic {
     this._focusOnSelect = true;
     this.setState({ selectedId: next.id, tab: next.type === 'brace' ? 'beam' : next.type, panel: this.state.panel || 'flags' });
   }
+  /* Wheel zoom on the drawing, anchored to the pointer: the point under the
+     cursor stays under the cursor, which is what makes zooming feel like
+     moving through the sheet rather than scaling a picture of it. */
+  wheelZoom(e) {
+    if (this.state.view !== '2d') return;
+    e.preventDefault();
+    const s = this.state, r = this._svg.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+    const z = Math.max(0.5, Math.min(4, s.zoom * Math.exp(-e.deltaY * 0.0015)));
+    if (Math.abs(z - s.zoom) < 1e-4) return;
+    cancelAnimationFrame(this._glide);
+    const vbW = 1000 / s.zoom, vbH = 700 / s.zoom;
+    const wx = (1000 - vbW) / 2 - s.panX + u * vbW;
+    const wy = (700 - vbH) / 2 - s.panY + v * vbH;
+    /* Below 1x the view is wider than the sheet, so there is nothing to pan to -
+       the limit collapses to zero and the drawing stays centred. */
+    const w2 = 1000 / z, h2 = 700 / z;
+    const mx = Math.max(0, (1000 - w2) / 2), my = Math.max(0, (700 - h2) / 2);
+    const clamp = (n, lim) => Math.max(-lim, Math.min(lim, n));
+    this.setState({ zoom: z,
+      panX: clamp(mx - wx + u * w2, mx),
+      panY: clamp(my - wy + v * h2, my) });
+  }
+
   /* Bring the selected member into view. Picking it in the drawing already puts
      it under the pointer, so only a selection made from a list focuses. */
   focusMember(id) {
@@ -2407,6 +2435,12 @@ class Component extends DCLogic {
       const key = JSON.stringify([this.state.selectedId, this.state.overlay, this.state.show3dAll, this.state.scope, this.state.sheetSel, this.state.levels, this.allMembers().length, this.state.projectIdx, this.state.fileIdx]);
       if (key !== this._3dKey || prev.view !== '3d') { this._3dKey = key; this.build3d(); }
     }
+    if (this._svg && !this._svg._liftWheel) {
+      /* React routes onWheel through a passive root listener, so preventDefault
+         there is ignored - the page would scroll under the drawing. */
+      this._svg._liftWheel = true;
+      this._svg.addEventListener('wheel', e => this.wheelZoom(e), { passive: false });
+    }
     if (this._svg) { const host = (this._card && this._card.offsetParent) || document.documentElement; const hb = host.getBoundingClientRect(); const scale = (hb.width / (host.offsetWidth || hb.width)) || 1; const b = this._svg.getBoundingClientRect(); const box = { top: (b.top - hb.top) / scale, right: (b.right - hb.left) / scale, rightGap: (hb.right - b.right) / scale }; if (!this._canvasBox || Math.abs(box.right - this._canvasBox.right) > 1 || Math.abs(box.top - this._canvasBox.top) > 1) { this._canvasBox = box; if (!this.state.cardPos && this.state.selectedId) this.forceUpdate(); } }
     if (this.state.selectedId && this.state.selectedId !== prev.selectedId) {
       if (this._focusOnSelect) { this._focusOnSelect = false; this.focusMember(this.state.selectedId); }
@@ -2466,6 +2500,20 @@ class Component extends DCLogic {
         mesh.name = m.type + '_' + m.id; mesh.userData.id = m.id; group.add(mesh);
       });
       levelsSorted.forEach(z => { if (z <= 0) return; const slab = new THREE.Mesh(new THREE.BoxGeometry(toM(920 * pxToIn), toM(1), toM(620 * pxToIn)), Object.assign(new THREE.MeshStandardMaterial({ color: col('#e3e8ee'), transparent: true, opacity: .18, roughness: 1 }), { name: 'level' })); slab.position.set(0, toM(z) + toM(1), 0); slab.name = 'level_' + z; slab.userData.static = true; group.add(slab); });
+      /* Cage the selection so it reads at any orbit. depthTest off keeps it
+         visible when the member sits behind other steel, which is exactly when
+         an amber face is impossible to find. */
+      if (s.selectedId != null) {
+        const selMesh = group.children.find(c => c.userData && c.userData.id === s.selectedId);
+        if (selMesh) {
+          const cage = new THREE.BoxHelper(selMesh, 0xf7b21c);
+          cage.material.depthTest = false;
+          cage.material.transparent = true;
+          cage.renderOrder = 999;
+          cage.userData.static = true;
+          group.add(cage);
+        }
+      }
       // Re-frame only when the model itself changes — a selection keeps the camera.
       // The stage frames itself on its first object, so a missing key never re-frames.
       const shapeKey = JSON.stringify([s.show3dAll, s.scope, Object.keys(s.sheetSel).filter(k => s.sheetSel[k]).sort(), s.levels.map(l => l.name + ':' + l.sheets.join(',')), this.allMembers().length, s.projectIdx, s.fileIdx]);
@@ -2975,6 +3023,22 @@ class Component extends DCLogic {
     const vbW = 1000 / s.zoom, vbH = 700 / s.zoom, vbX = (1000 - vbW) / 2 - s.panX, vbY = (700 - vbH) / 2 - s.panY;
 
     const selM = members.find(m => m.id === s.selectedId);
+    /* A focus bracket around the selection. Amber stroke alone is hard to pick
+       out once the drawing is dense or zoomed, so corners frame it. Everything
+       is divided by zoom to hold a constant weight on screen. */
+    const selBracket = selM ? (() => {
+      const k = 1 / s.zoom, pad = 16 * k, arm = 22 * k;
+      const x1 = Math.min(selM.x1, selM.x2) - pad, x2 = Math.max(selM.x1, selM.x2) + pad;
+      const y1 = Math.min(selM.y1, selM.y2) - pad, y2 = Math.max(selM.y1, selM.y2) + pad;
+      const a = Math.min(arm, (x2 - x1) / 2.2), b = Math.min(arm, (y2 - y1) / 2.2);
+      const r = n => Math.round(n * 10) / 10;
+      return { d: [
+        'M' + r(x1) + ' ' + r(y1 + b) + 'L' + r(x1) + ' ' + r(y1) + 'L' + r(x1 + a) + ' ' + r(y1),
+        'M' + r(x2 - a) + ' ' + r(y1) + 'L' + r(x2) + ' ' + r(y1) + 'L' + r(x2) + ' ' + r(y1 + b),
+        'M' + r(x2) + ' ' + r(y2 - b) + 'L' + r(x2) + ' ' + r(y2) + 'L' + r(x2 - a) + ' ' + r(y2),
+        'M' + r(x1 + a) + ' ' + r(y2) + 'L' + r(x1) + ' ' + r(y2) + 'L' + r(x1) + ' ' + r(y2 - b)
+      ].join(' ') };
+    })() : null;
     const selected = selM ? (() => { const c = this.stColors(selM.status); const dW = selM.status === 'changed' ? (selM.lenIn / 12) * (selM.wtft - this.wtOf(selM.prev)) : 0; return {
       id: selM.id, label: selM.label, statusLabel: hasDelta || selM.manual ? this.stLabel(selM.status) : { high: 'High confidence', review: 'Needs review', low: 'Low confidence' }[selM.conf], stBg: hasDelta ? c[0] : '#f3f6f9', stFg: hasDelta ? c[1] : this.confColor(selM.conf),
       props: [{ k: 'Type', v: selM.type }, { k: 'Length', v: this.fmtLen(selM.lenIn) }, { k: 'Unit weight', v: this.fmtWtFt(selM.wtft) }, { k: 'Total', v: this.fmtWt(this.total(selM)) }, { k: 'Grade', v: selM.grade || 'A992' }, { k: 'Finish', v: selM.finish || '—' }, { k: 'Sheet', v: selM.sheet }, { k: 'Framing', v: selM.framing || '—' }, { k: 'Holes / Copes', v: (selM.holes || '—') + ' / ' + (selM.copes || '—') }],
@@ -3492,7 +3556,7 @@ class Component extends DCLogic {
       ].map(d => ({ ...d, cursor: d.off ? 'default' : 'pointer', op: d.off ? .45 : 1 })))(),
       dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay, s.memberColors].filter(Boolean).length,
       toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', mmColor: s.units === 'mm' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', unitTrack: '#1976d2', unitKnob: s.units === 'ft' ? '2px' : '22px',
-      gridX, gridY, canvasMembers, canvasCols, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
+      gridX, gridY, canvasMembers, canvasCols, selBracket, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
       sheetTitle: s.activeSheet + ' · ' + (sheetsSrc.find(x => x[0] === s.activeSheet) || [])[2], scaleNote: (s.sheetScales[s.activeSheet] || ['—', '', 'unknown'])[2] === 'unknown' ? 'unknown ⚠' : (s.sheetScales[s.activeSheet] || [])[0] + ' (' + (s.sheetScales[s.activeSheet] || [])[2] + ')',
       addLabel: '+ ' + (tabDefs.find(t => t[0] === s.tab) || [])[1].replace(/S$/, ''),
       addMember: () => { const defaults = { beam: 'W18x35', column: 'W14x43', joist: '18K5', brace: 'HSS6x6x3/8', misc: 'Rail HR-2', deck: '1.5B20 deck', grid: 'W18x35' }; this.setState({ adding: true, addStart: null, addCursor: null, selectedId: null, tool: 'select', addLabel: defaults[s.tab] }); },
