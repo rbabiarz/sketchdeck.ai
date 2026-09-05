@@ -257,7 +257,7 @@
   <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
   <div data-screen-label="Projects home" onClick="{{ closeMenus }}" style="display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:#f3f6f9">
     <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:#1c2431;display:flex;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:16px;color:#fff;flex-shrink:0;position:sticky;top:0;z-index:20">
-      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;line-height:1;letter-spacing:.5px">LIFT</div></div>
+      <div style="display:flex;align-items:center;gap:18px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:33px;width:auto;display:block"><div style="width:1px;height:28px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:20px;line-height:1;letter-spacing:.6px">LIFT</div></div>
       <div style="flex:1"></div>
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
       <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px 12px;width:320px;color:rgba(255,255,255,.7)">
@@ -2549,7 +2549,7 @@ class Component extends DCLogic {
   }
   submitLogin() {
     if (this.state.login.password !== 'sampledeck') {
-      this.setState(st => ({ login: { ...st.login, error: 'Wrong password. The demo password is sampledeck.' } }));
+      this.setState(st => ({ login: { ...st.login, error: 'That password is not right. Try again.' } }));
       return;
     }
     this.setState(st => ({ login: { ...st.login, error: '' }, screen: 'home', sandbox: false }));
@@ -3301,8 +3301,28 @@ class Component extends DCLogic {
    different way to pick. Delegated from document because the app re-renders often. */
 (function () {
   var MQ = '(max-width:759.98px)';
-  var scrim = null, sheet = null, target = null, restoreTo = null;
+  var scrim = null, sheet = null, target = null, restoreTo = null, locked = [];
   var mobile = function () { return window.matchMedia(MQ).matches; };
+
+  /* Freeze whatever is genuinely scrollable behind the sheet. Without this the
+     page slides under your finger while the sheet is open, which is the main
+     thing that makes a bottom sheet feel broken. Body does not scroll in this
+     app, so look for the real scrollers rather than a class. */
+  function lockScroll() {
+    locked = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#dc-root *'), function (el) {
+      var cs = getComputedStyle(el);
+      var scrolls = cs.overflowY === 'auto' || cs.overflowY === 'scroll' ||
+                    cs.overflow === 'auto' || cs.overflow === 'scroll';
+      if (!scrolls || el.scrollHeight <= el.clientHeight) return;
+      locked.push({ el: el, prev: el.style.overflow });
+      el.style.overflow = 'hidden';
+    });
+  }
+  function unlockScroll() {
+    locked.forEach(function (r) { r.el.style.overflow = r.prev; });
+    locked = [];
+  }
 
   function labelFor(sel) {
     var l = sel.getAttribute('aria-label');
@@ -3320,6 +3340,7 @@ class Component extends DCLogic {
   function close(restoreFocus) {
     if (!sheet) return;
     document.removeEventListener('keydown', onKey, true);
+    unlockScroll();
     scrim.remove(); sheet.remove();
     scrim = sheet = target = null;
     var el = restoreTo; restoreTo = null;
@@ -3397,6 +3418,7 @@ class Component extends DCLogic {
     sheet.appendChild(grip); sheet.appendChild(head); sheet.appendChild(list);
     document.body.appendChild(scrim);
     document.body.appendChild(sheet);
+    lockScroll();
     document.addEventListener('keydown', onKey, true);
     var focusEl = chosen || list.querySelector('button:not([disabled])');
     if (focusEl) { focusEl.focus(); focusEl.scrollIntoView({ block: 'nearest' }); }
