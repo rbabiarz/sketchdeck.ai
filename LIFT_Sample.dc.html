@@ -56,6 +56,24 @@
       background-position:right 12px center!important;
       background-size:18px 18px!important;
     }
+    /* The panel divider. It occupies 10px so the layout stays tight, but the
+       grab area is widened to 24px with a pseudo-element - a hairline is easy
+       to design and miserable to hit. */
+    .lift-split{
+      flex:0 0 10px;align-self:stretch;position:relative;cursor:col-resize;
+      background:#f3f6f9;border-right:1px solid #dbdbdb;touch-action:none}
+    .lift-split::before{
+      content:'';position:absolute;top:0;bottom:0;left:-7px;right:-7px}
+    /* The grip only shows on approach, so at rest the divider stays quiet. */
+    .lift-split::after{
+      content:'';position:absolute;top:50%;left:50%;width:2px;height:26px;
+      transform:translate(-50%,-50%);border-radius:1px;background:#c3ccd6;
+      opacity:0;transition:opacity .12s ease}
+    .lift-split:hover::after,.lift-split:focus-visible::after{opacity:1}
+    .lift-split:hover,.lift-split:focus-visible{background:#e9eef4}
+    .lift-split:focus-visible{outline:2px solid #1976d2;outline-offset:-2px}
+    @media (prefers-reduced-motion:reduce){.lift-split::after{transition:none}}
+
     /* Editable cells. They read as plain table text until pointed at or focused,
        so the table still scans as data rather than as a wall of form controls. */
     .lift-cell{
@@ -1290,6 +1308,13 @@
 
       <!-- Canvas column -->
       <sc-if value="{{ canvasShow }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ splitOn }}" hint-placeholder-val="{{ true }}">
+        <div class="lift-split" role="separator" aria-orientation="vertical" tabIndex="0"
+          aria-label="Resize the panel · arrow keys to adjust, Home to reset"
+          aria-valuenow="{{ splitNow }}" aria-valuemin="320"
+          onPointerDown="{{ splitDown }}" onKeyDown="{{ splitKey }}" onDoubleClick="{{ splitReset }}"
+          title="Drag to resize · double-click to reset"></div>
+      </sc-if>
       <div style="flex:1 1 0;display:flex;flex-direction:column;min-width:{{ canvasMinW }};min-height:0;background:#fff;overflow-y:auto">
         <sc-if value="{{ sandbox }}" hint-placeholder-val="{{ false }}">
           <div data-screen-label="Sandbox banner" style="display:flex;align-items:center;gap:14px;padding:8px 20px;background:#fff3d6;border-bottom:1px solid #f7b21c;font-size:13px;flex-wrap:wrap">
@@ -2197,7 +2222,7 @@ class Component extends DCLogic {
       np: { name: '', client: '', due: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false,
       membersByProject: { 1: this.variantMembers(members, 1), 2: this.variantMembers(members, 2) },
       modal: null, uploadCtx: 'new', picked: false, revName: '',
-      panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, labels: true, units: 'ft',
+      panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, panelPx: null, labels: true, units: 'ft',
       scope: 'sel', activeSheet: 'S2.03', sheetSel: { 'S2.02': true, 'S2.03': true, 'S2.04': true, 'S3.02': true },
       search: '', typeFilter: 'all', statusFilter: 'all', reviewOnly: false, sortKey: 'id', sortDir: 1,
       members, baseMembers: members, selectedId: null, adding: false, addStart: null, addCursor: null, addLabel: 'W18x35', panX: 0, panY: 0, dragging: false, moving: false, cardPos: null, view: '2d', show3dAll: true,
@@ -2336,6 +2361,56 @@ class Component extends DCLogic {
     this._focusOnSelect = true;
     this.setState({ selectedId: next.id, tab: next.type === 'brace' ? 'beam' : next.type, panel: this.state.panel || 'flags' });
   }
+  /* Drag the divider between the panel and the drawing. Width is tracked in
+     pixels only once the user takes hold of it - until then the two share the
+     space evenly, which is the layout everyone who never touches this gets. */
+  splitDown(e) {
+    if (e.button) return;
+    e.preventDefault();
+    const sp = this.splitSpace(e.currentTarget);
+    const move = ev => this.setState({ panelPx: this.splitClamp(ev.clientX - sp.left, sp) });
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  /* Only the panel and the drawing trade width. The row also holds a fixed
+     column on the right, so budgeting against the whole row would quietly
+     spend space that pane already owns. */
+  splitSpace(sep) {
+    const rowLeft = sep.parentElement.getBoundingClientRect().left;
+    const canvas = sep.nextElementSibling;
+    const right = (canvas || sep.parentElement).getBoundingClientRect().right;
+    return { left: rowLeft, avail: right - rowLeft,
+             gutter: sep.getBoundingClientRect().width || 10 };
+  }
+
+  /* Both sides keep enough room to stay usable - a table that cannot show its
+     columns and a drawing the size of a stamp are both useless. */
+  splitClamp(px, sp) {
+    return Math.round(Math.max(320, Math.min(sp.avail - sp.gutter - 360, px)));
+  }
+
+  /* A pointer-only divider is unusable without a mouse, so it takes the arrows
+     too, and Home hands the layout back to the even split. */
+  splitKey(e) {
+    const step = e.shiftKey ? 96 : 24;
+    if (e.key === 'Home') { e.preventDefault(); this.setState({ panelPx: null }); return; }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const sp = this.splitSpace(e.currentTarget);
+    const now = this.state.panelPx != null ? this.state.panelPx
+      : Math.round((e.currentTarget.previousElementSibling || {}).offsetWidth || sp.avail / 2);
+    this.setState({ panelPx: this.splitClamp(now + (e.key === 'ArrowLeft' ? -step : step), sp) });
+  }
+
   /* Wheel zoom on the drawing, anchored to the pointer: the point under the
      cursor stays under the cursor, which is what makes zooming feel like
      moving through the sheet rather than scaling a picture of it. */
@@ -3507,7 +3582,13 @@ class Component extends DCLogic {
       settingsMoreOpen: s.setMore,
       closeSettingsMore: () => this.setState({ setMore: false }),
       settingsMoreItems: settingsNavDefs.filter(([k]) => !['profile', 'org', 'rules', 'agents'].includes(k)).map(([k, label]) => ({ label, on: s.settingsTab === k, fg: s.settingsTab === k ? '#0d47a1' : 'rgba(0,0,0,.87)', weight: s.settingsTab === k ? 500 : 400, click: () => this.setState({ settingsTab: k, setMore: false }) })),
-      mainDir: mobile || dock ? 'column' : 'row', panelW: s.panelFullscreen || mobile ? '100%' : (dock ? '100%' : 'auto'), panelFlex: s.panelFullscreen || mobile ? '1 1 auto' : (dock ? '0 0 auto' : '1 1 0'), canvasMinW: '0', panelH: s.panelFullscreen || mobile ? '100%' : (dock ? '46%' : '100%'), panelOrder: dock && !mobile ? 2 : 0,
+      /* The divider only makes sense beside the drawing: stacked or fullscreen
+         there is no second pane to trade width with. */
+      splitOn: !mobile && !dock && !s.panelFullscreen && !!s.panel && !!panelTitle,
+      splitNow: s.panelPx == null ? 'auto' : String(s.panelPx),
+      splitDown: e => this.splitDown(e), splitKey: e => this.splitKey(e),
+      splitReset: () => this.setState({ panelPx: null }),
+      mainDir: mobile || dock ? 'column' : 'row', panelW: s.panelFullscreen || mobile ? '100%' : (dock ? '100%' : 'auto'), panelFlex: s.panelFullscreen || mobile ? '1 1 auto' : (dock ? '0 0 auto' : (s.panelPx != null ? '0 0 ' + s.panelPx + 'px' : '1 1 0')), canvasMinW: '0', panelH: s.panelFullscreen || mobile ? '100%' : (dock ? '46%' : '100%'), panelOrder: dock && !mobile ? 2 : 0,
       panelPos: s.panelFullscreen ? 'fixed' : 'static', panelInset: s.panelFullscreen ? (mobile ? 'calc(56px + env(safe-area-inset-top)) 0 calc(64px + env(safe-area-inset-bottom)) 0' : '0') : 'auto', panelZ: s.panelFullscreen ? (mobile ? 15 : 60) : 'auto',
       panelFullscreen: s.panelFullscreen, toggleFullscreen: () => this.setState(st => ({ panelFullscreen: !st.panelFullscreen, copilot: st.panelFullscreen ? st.copilot : false })),
       fsIcon: s.panelFullscreen ? 'FullscreenExitStyleOutlined' : 'FullscreenStyleOutlined', fsTip: s.panelFullscreen ? 'Exit fullscreen' : 'Fullscreen',
