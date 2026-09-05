@@ -209,6 +209,26 @@
       .lift-cols{grid-template-columns:1fr!important;gap:10px!important;align-items:start!important}
       .lift-cols>*{grid-column:auto!important;grid-row:auto!important}
     }
+    /* Route feedback. The prototype has no real latency, so this stages what a
+       real app would show: a progress bar the moment you tap, and a skeleton over
+       the content while the new screen settles. Widths are set from JS, not by a
+       CSS animation, so the bar still reads under the global reduced-motion rule
+       that switches every animation off. */
+    .lift-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;
+      background:#f7b21c;box-shadow:0 0 10px rgba(247,178,28,.55);
+      transition:width .2s ease,opacity .3s ease;pointer-events:none}
+    .lift-skel{position:fixed;z-index:150;background:#f3f6f9;overflow:hidden;
+      display:flex;flex-direction:column;gap:14px;padding:20px 16px;pointer-events:none}
+    .lift-skel-row{display:flex;gap:12px;align-items:center}
+    .lift-skel-b{border-radius:8px;background:#e6eaef;background-image:linear-gradient(90deg,
+      rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 100%);
+      background-size:220% 100%;background-repeat:no-repeat;
+      animation:lift-shimmer 1.25s ease-in-out infinite}
+    @keyframes lift-shimmer{0%{background-position:180% 0}100%{background-position:-80% 0}}
+    /* with motion off the sweep would freeze mid-gradient, so use a flat placeholder */
+    @media (prefers-reduced-motion:reduce){
+      .lift-skel-b{background-image:none!important;background:#e6eaef!important}
+    }
     .lift-login-brand{
       background-color:#1c2431;
       background-image:
@@ -3583,6 +3603,132 @@ class Component extends DCLogic {
   new MutationObserver(sync).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('resize', function () { clampIntoView(managed); sync(); });
   sync();
+}());
+</script>
+<script>
+/* Route feedback: progress bar on tap, skeleton while the screen changes.
+   The bar shows immediately because that is the affordance. The skeleton waits
+   one frame and only appears if the screen signature actually changed, so an
+   ordinary button press does not flash a placeholder over the page. */
+(function () {
+  var bar = null, skel = null, endTimer = null, rampTimer = null;
+
+  function signature() {
+    var scr = [...document.querySelectorAll('[data-screen-label]')]
+      .filter(function (e) { return e.getBoundingClientRect().height > 0; })
+      .map(function (e) { return e.getAttribute('data-screen-label'); }).join('|');
+    var tabs = [...document.querySelectorAll('[aria-selected="true"]')]
+      .map(function (e) { return (e.textContent || '').trim().slice(0, 20); }).join('|');
+    return scr + '::' + tabs;
+  }
+
+  function modalOpen() {
+    return !!document.querySelector('.lift-sheet') ||
+           [...document.querySelectorAll('.lift-menu,[role="dialog"]')]
+             .some(function (e) { return e.getBoundingClientRect().height > 0; });
+  }
+
+  function startBar() {
+    if (!bar) { bar = document.createElement('div'); bar.className = 'lift-progress';
+                bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); }
+    clearTimeout(endTimer); clearTimeout(rampTimer);
+    bar.style.opacity = '1';
+    bar.style.width = '28%';
+    rampTimer = setTimeout(function () { if (bar) bar.style.width = '72%'; }, 120);
+  }
+
+  function endBar() {
+    if (!bar) return;
+    clearTimeout(rampTimer);
+    bar.style.width = '100%';
+    endTimer = setTimeout(function () {
+      if (!bar) return;
+      bar.style.opacity = '0';
+      setTimeout(function () { if (bar) { bar.style.width = '0'; } }, 260);
+    }, 140);
+  }
+
+  /* Sit the skeleton over the content only: below whatever header is on screen,
+     above the bottom nav if there is one. */
+  function contentBox() {
+    var top = 0, bottom = window.innerHeight;
+    var header = [...document.querySelectorAll('.lift-header')].find(function (e) { return e.getBoundingClientRect().height > 0; });
+    var nav = [...document.querySelectorAll('.lift-nav')].find(function (e) { return e.getBoundingClientRect().height > 0; });
+    if (header) top = Math.round(header.getBoundingClientRect().bottom);
+    if (nav) bottom = Math.round(nav.getBoundingClientRect().top);
+    return { top: top, height: Math.max(120, bottom - top) };
+  }
+
+  function block(h, w, r) {
+    var d = document.createElement('div');
+    d.className = 'lift-skel-b';
+    d.style.height = h + 'px';
+    d.style.width = w;
+    if (r) d.style.borderRadius = r;
+    return d;
+  }
+
+  function showSkeleton() {
+    hideSkeleton();
+    var box = contentBox();
+    skel = document.createElement('div');
+    skel.className = 'lift-skel';
+    skel.setAttribute('aria-hidden', 'true');
+    skel.style.left = '0'; skel.style.right = '0';
+    skel.style.top = box.top + 'px';
+    skel.style.height = box.height + 'px';
+
+    skel.appendChild(block(22, '46%'));           // title
+    skel.appendChild(block(12, '66%'));           // subtitle
+    var gap = document.createElement('div'); gap.style.height = '6px'; skel.appendChild(gap);
+    /* fill the region rather than leaving dead space below the placeholder */
+    var cards = Math.max(2, Math.min(8, Math.floor((box.height - 120) / 98)));
+    for (var i = 0; i < cards; i++) {
+      var row = document.createElement('div');
+      row.className = 'lift-skel-row';
+      row.appendChild(block(84, '100%', '10px'));
+      skel.appendChild(row);
+    }
+    document.body.appendChild(skel);
+  }
+
+  function hideSkeleton() { if (skel) { skel.remove(); skel = null; } }
+
+  /* Heavy screens (the canvas, the BOM, settings) do not finish rendering within
+     a couple of frames, so confirming the change first meant the skeleton either
+     arrived after the content or never showed. Show it on the same frame as the
+     tap instead, then poll briefly and pull it straight back if nothing actually
+     navigated. */
+  function isNavTrigger(t) {
+    if (!t) return false;
+    /* Menu items navigate, so they count. Everything else inside an overlay -
+       option rows, checkboxes, the sheet's own buttons - does not. */
+    if (t.closest('.lift-sheet,.lift-menu,[role="dialog"]') &&
+        t.getAttribute('role') !== 'menuitem') return false;
+    if (t.hasAttribute('aria-pressed')) return false;                        // a toggle, not a route
+    if (t.querySelector('input[type=checkbox],input[type=radio]')) return false;
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest
+      ? e.target.closest('[role="tab"],[role="button"],[role="menuitem"],[role="link"]') : null;
+    if (!isNavTrigger(t)) return;
+    var before = signature();
+    startBar();
+    showSkeleton();
+
+    var waited = 0, changed = false;
+    var poll = setInterval(function () {
+      waited += 40;
+      if (!changed && signature() !== before) changed = true;
+      if (changed && waited >= 420) { clearInterval(poll); hideSkeleton(); endBar(); return; }
+      if (!changed && waited >= 260) { clearInterval(poll); hideSkeleton(); endBar(); return; }
+      if (waited >= 900) { clearInterval(poll); hideSkeleton(); endBar(); }
+    }, 40);
+  }, true);
+
+  window.addEventListener('resize', hideSkeleton);
 }());
 </script>
 </body>
