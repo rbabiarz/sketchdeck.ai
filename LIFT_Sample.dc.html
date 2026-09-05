@@ -3347,6 +3347,20 @@ class Component extends DCLogic {
     if (restoreFocus !== false && el && el.isConnected) el.focus();
   }
 
+  /* Opening on pointerdown means the gesture is not finished: lifting the finger
+     still produces a click at that point, and by then the scrim is under it, so
+     the sheet closed the instant it appeared. Swallow that one trailing click.
+     It removes itself on the first click either way, so a genuine tap a moment
+     later is unaffected. */
+  function swallowTrailingClick() {
+    var opened = Date.now();
+    var fn = function (e) {
+      if (Date.now() - opened < 500) { e.stopPropagation(); e.preventDefault(); }
+      document.removeEventListener('click', fn, true);
+    };
+    document.addEventListener('click', fn, true);
+  }
+
   /* React tracks the value on the DOM node, so assigning through the prototype
      setter is what makes it notice the change and fire onChange. */
   function commit(sel, value) {
@@ -3418,6 +3432,7 @@ class Component extends DCLogic {
     sheet.appendChild(grip); sheet.appendChild(head); sheet.appendChild(list);
     document.body.appendChild(scrim);
     document.body.appendChild(sheet);
+    swallowTrailingClick();
     lockScroll();
     document.addEventListener('keydown', onKey, true);
     var focusEl = chosen || list.querySelector('button:not([disabled])');
