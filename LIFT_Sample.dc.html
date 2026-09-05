@@ -56,6 +56,32 @@
       background-position:right 12px center!important;
       background-size:18px 18px!important;
     }
+    /* Editable cells. They read as plain table text until pointed at or focused,
+       so the table still scans as data rather than as a wall of form controls. */
+    .lift-cell{
+      width:100%;min-width:44px;box-sizing:border-box;
+      border:1px solid transparent;border-radius:4px;background:transparent;
+      padding:2px 4px;font-size:inherit;color:inherit;line-height:1.3}
+    .lift-cell:hover{border-color:#dbdbdb;background:#fff}
+    .lift-cell:focus{border-color:#1976d2;background:#fff;outline:none;
+      box-shadow:0 0 0 1px #1976d2}
+    /* The spinner steals width in a narrow numeric cell and offers nothing a
+       keyboard or a drag cannot already do. */
+    .lift-cell[type=number]{-moz-appearance:textfield}
+    .lift-cell[type=number]::-webkit-outer-spin-button,
+    .lift-cell[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    /* Selects keep room for the shared chevron, which only shows on approach. */
+    select.lift-cell-sel{
+      padding-right:22px!important;background-image:none!important;min-height:0}
+    select.lift-cell-sel:hover,select.lift-cell-sel:focus{
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgba(0,0,0,0.55)' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>")!important;
+      background-position:right 4px center!important;background-size:14px 14px!important}
+    .lift-swatch{
+      width:26px;height:20px;padding:0;border:1px solid #dbdbdb;border-radius:3px;
+      background:none;cursor:pointer;vertical-align:middle}
+    .lift-swatch::-webkit-color-swatch-wrapper{padding:1px}
+    .lift-swatch::-webkit-color-swatch{border:none;border-radius:2px}
+
     /* Outlined field: the label sits on the border so the field itself is free to
        show the current value. The label's own background cuts the notch, which
        needs to match whatever surface the field sits on. */
@@ -988,17 +1014,15 @@
                       </div>
                     </td>
                     </sc-if>
-                    <sc-if value="{{ cv.label }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;font-weight:500">{{ r.label }}<sc-if value="{{ r.prev }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:rgba(0,0,0,.6);text-decoration:line-through">{{ r.prev }}</div></sc-if></td></sc-if>
-                    <sc-if value="{{ cv.len }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;text-align:right;white-space:nowrap;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums">{{ r.len }}</td></sc-if>
-                    <sc-if value="{{ cv.wt }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums">{{ r.wt }}</td></sc-if>
-                    <sc-if value="{{ cv.total }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;text-align:right;font-family:var(--font-mono);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums">{{ r.total }}</td></sc-if>
-                    <sc-if value="{{ cv.holes }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;text-align:right;color:rgba(0,0,0,.7)">{{ r.holes }}</td></sc-if>
-                    <sc-if value="{{ cv.copes }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;text-align:right;color:rgba(0,0,0,.7)">{{ r.copes }}</td></sc-if>
-                    <sc-if value="{{ cv.framing }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;color:rgba(0,0,0,.7)">{{ r.framing }}</td></sc-if>
-                    <sc-if value="{{ cv.conf }}" hint-placeholder-val="{{ true }}">
-                    <td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0"><div style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:{{ r.confFg }}"><div style="width:8px;height:8px;border-radius:50%;background:{{ r.confFg }}"></div>{{ r.conf }}</div></td>
-                    </sc-if>
-                    <sc-if value="{{ cv.sheet }}" hint-placeholder-val="{{ true }}"><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;color:rgba(0,0,0,.6);white-space:nowrap">{{ r.sheet }}</td></sc-if>
+                    <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="12">
+                      <td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid #f0f0f0;text-align:{{ c.align }};white-space:nowrap;font-family:{{ c.font }};font-weight:{{ c.weight }};font-variant-numeric:tabular-nums">
+                        <sc-if value="{{ c.isRo }}" hint-placeholder-val="{{ true }}"><span style="color:rgba(0,0,0,.7)">{{ c.value }}</span></sc-if>
+                        <sc-if value="{{ c.isText }}" hint-placeholder-val="{{ false }}"><input class="lift-cell" type="{{ c.type }}" value="{{ c.value }}" onChange="{{ c.set }}" aria-label="{{ c.aria }}" style="text-align:{{ c.align }};font-family:{{ c.font }};font-weight:{{ c.weight }}"></sc-if>
+                        <sc-if value="{{ c.isSel }}" hint-placeholder-val="{{ false }}"><select class="lift-cell lift-cell-sel" value="{{ c.value }}" onChange="{{ c.set }}" aria-label="{{ c.aria }}"><sc-for list="{{ c.options }}" as="o" hint-placeholder-count="3"><option value="{{ o }}">{{ o }}</option></sc-for></select></sc-if>
+                        <sc-if value="{{ c.isColor }}" hint-placeholder-val="{{ false }}"><input class="lift-swatch" type="color" value="{{ c.value }}" onChange="{{ c.set }}" aria-label="{{ c.aria }}"></sc-if>
+                        <sc-if value="{{ c.prev }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:rgba(0,0,0,.6);text-decoration:line-through">{{ c.prev }}</div></sc-if>
+                      </td>
+                    </sc-for>
                   </tr>
                 </sc-for>
               </tbody>
@@ -2546,7 +2570,7 @@ class Component extends DCLogic {
     const wt = { 'W18x35': 35, 'W16x40': 40, 'W21x44': 44, 'W24x55': 55, 'W21x93': 93, 'W14x22': 22, 'W16x26': 26, 'W27x84': 84, 'W24x68': 68, 'W18x46': 46, 'W16x31': 31, 'HSS6x6x3/8': 27.4, 'HSS8x8x3/8': 37.6, 'W12x26': 26, 'W14x43': 43, 'W12x53': 53, '16K4': 7, '18K5': 7.7, '20K6': 8.6 };
     const out = []; let id = 1001; let k = 0;
     const sheetsList = ['S2.02', 'S2.03', 'S2.04'];
-    const push = (m) => { out.push({ id: id++, sheet: 'S2.03', conf: 'high', status: 'same', prev: null, holes: '', copes: '', moments: '', framing: '', studs: 0, history: [], wtft: wt[m.label] || 30, ...m }); };
+    const push = (m) => { const dep = this.depthOf(m.label); out.push({ id: id++, sheet: 'S2.03', conf: 'high', status: 'same', prev: null, holes: '', copes: '', moments: '', framing: '', studs: 0, history: [], wtft: wt[m.label] || 30, qty: 1, camber: '', color: dep % 5 === 2 ? '#2f4fd0' : '#f5d90a', finish: 'Unpainted', grade: 'A992', mhrs: dep < 14 ? 0.5 : 0.75, ...m }); };
     // girders along rows
     for (let r = 0; r < gy.length; r++) for (let c = 0; c < gx.length - 1; c++) {
       const label = beams[(r * 3 + c) % beams.length];
@@ -2595,6 +2619,88 @@ class Component extends DCLogic {
   }
 
   // ---------- helpers ----------
+  /* Nominal depth in inches from the shape name - W18x35 is 18, 16K4 is 16. */
+  depthOf(label) {
+    const d = String(label).match(/^W(\d+)|^(\d+)K|^HSS(\d+)/);
+    return d ? (+(d[1] || d[2] || d[3]) || 12) : 12;
+  }
+  /* Painted perimeter runs with depth; calibrated against the shapes in the
+     production panel (W10 ~2.8, W16 ~4.3 sqft per foot of member). */
+  sqftPerFt(label) { return this.depthOf(label) * 0.27; }
+
+  /* Feet-inches back to inches, so the Length cell round-trips what it shows.
+     Accepts 12'-6", 12' 6, 12.5 and bare inches in mm mode. */
+  parseLen(txt) {
+    const t = String(txt).trim();
+    if (this.state.units === 'mm') { const n = parseFloat(t.replace(/[^\d.]/g, '')); return n > 0 ? n / 25.4 : null; }
+    const fi = t.match(/^(-?[\d.]+)\s*'\s*-?\s*([\d.]+)?/);
+    if (fi) return (+fi[1]) * 12 + (+(fi[2] || 0));
+    const n = parseFloat(t);
+    return n > 0 ? n * 12 : null;
+  }
+
+  /* One descriptor per visible column, in column order. The table renders these
+     rather than a hand-written cell per field, so a new column is a colDefs
+     entry plus an entry here - and every cell is editable the same way. */
+  rowCells(m, cols) {
+    const mm = this.state.units === 'mm';
+    const qty = m.qty || 1, lenFt = m.lenIn / 12;
+    const lbs = lenFt * m.wtft * qty, sqft = lenFt * this.sqftPerFt(m.label) * qty;
+    const cat = lenFt < 20 ? '< 20ft' : lenFt <= 40 ? '20-40 ft' : '> 40ft';
+    const num = v => { const n = parseFloat(v); return isNaN(n) ? undefined : n; };
+    const set = (field, cast) => e => {
+      const v = cast ? cast(e.target.value) : e.target.value;
+      if (v === undefined) return;
+      this.upd(m.id, { [field]: v, manual: true });
+    };
+    const ro = (value, font) => ({ kind: 'ro', value, font: font || 'inherit' });
+    const txt = (value, field, font, weight) => ({ kind: 'text', value: value == null ? '' : value,
+      set: set(field), font: font || 'inherit', weight: weight || 400 });
+    const int = (value, field, min) => ({ kind: 'num', value,
+      set: set(field, v => { const n = num(v); return n === undefined ? undefined : Math.max(min, Math.round(n)); }),
+      font: 'var(--font-mono)', weight: 400 });
+    const dec = (value, field) => ({ kind: 'num', value, set: set(field, num),
+      font: 'var(--font-mono)', weight: 400 });
+    const sel = (value, field, options) => ({ kind: 'sel', value, options, set: set(field),
+      font: 'inherit', weight: 400 });
+
+    const by = {
+      id: ro(m.id, 'var(--font-mono)'),
+      qty: int(qty, 'qty', 1),
+      studs: int(m.studs || 0, 'studs', 0),
+      label: Object.assign(txt(m.label, 'label', 'inherit', 500),
+                           { prev: m.status === 'changed' ? m.prev : null }),
+      len: { kind: 'text', value: this.fmtLen(m.lenIn), font: 'var(--font-mono)', weight: 400,
+             set: e => { const inches = this.parseLen(e.target.value);
+                         if (inches) this.upd(m.id, { lenIn: inches, manual: true }); } },
+      camber: txt(m.camber, 'camber'),
+      color: { kind: 'color', value: m.color || '#f5d90a', set: set('color'), font: 'inherit', weight: 400 },
+      finish: sel(m.finish || 'Unpainted', 'finish', ['Unpainted', 'Primed', 'Galvanized', 'Painted']),
+      grade: sel(m.grade || 'A992', 'grade', ['A992', 'A572-50', 'A36', 'A500-B']),
+      mhrs: dec(m.mhrs == null ? 0 : m.mhrs, 'mhrs'),
+      lencat: ro(cat),
+      wlb: ro(Math.round(lbs).toLocaleString(), 'var(--font-mono)'),
+      wkg: ro(Math.round(lbs * 0.4536).toLocaleString(), 'var(--font-mono)'),
+      sqft: ro(Math.round(sqft).toLocaleString(), 'var(--font-mono)'),
+      sqm: ro(Math.round(sqft * 0.0929).toLocaleString(), 'var(--font-mono)'),
+      wt: dec(mm ? +(m.wtft * 1.488).toFixed(1) : m.wtft, 'wtft'),
+      holes: txt(m.holes, 'holes'),
+      copes: txt(m.copes, 'copes'),
+      framing: txt(m.framing, 'framing'),
+      conf: { kind: 'sel', value: { high: 'High', review: 'Review', low: 'Low' }[m.conf],
+              options: ['High', 'Review', 'Low'], font: 'inherit', weight: 400,
+              set: e => this.upd(m.id, { conf: e.target.value.toLowerCase(), manual: true }) },
+      sheet: ro(m.sheet + ' (p.' + this.pageOf(m.sheet) + ')')
+    };
+    return cols.map(([k, label, align]) => {
+      const c = by[k] || ro('');
+      return Object.assign({ key: k, align: align || 'left', aria: label + ' for member ' + m.id,
+        isRo: c.kind === 'ro', isText: c.kind === 'text' || c.kind === 'num',
+        isSel: c.kind === 'sel', isColor: c.kind === 'color',
+        type: c.kind === 'num' ? 'number' : 'text' }, c);
+    });
+  }
+
   fmtLen(inches) {
     if (this.state.units === 'mm') return Math.round(inches * 25.4).toLocaleString() + ' mm';
     const ft = Math.floor(inches / 12), i = Math.round(inches % 12); return `${ft}'-${i}"`;
@@ -2793,7 +2899,19 @@ class Component extends DCLogic {
     rows = rows.slice().sort((a, b) => { const x = keyFn(a), y = keyFn(b); return (x > y ? 1 : x < y ? -1 : a.id - b.id) * s.sortDir; });
     const cellPad = density === 'compact' ? '5px' : '9px';
     const headPadY = density === 'compact' ? '7px' : '10px';
-    const colDefs = [['id', 'No', 'left'], ...(hasDelta ? [['status', 'Status', 'left']] : []), ['label', 'Label', 'left'], ['len', 'Length', 'right'], ['wt', s.units === 'mm' ? 'kg/m' : 'lb/ft', 'right'], ['total', 'Weight', 'right'], ['holes', 'Holes', 'right'], ['copes', 'Copes', 'right'], ['framing', 'Framing', 'left'], ...(showConf ? [['conf', 'Confidence', 'left']] : []), ['sheet', 'Sheet', 'left']];
+    /* Column order follows the production Quantities panel; the takeoff-specific
+       columns (holes, copes, framing, confidence, sheet) follow it. Anything here
+       shows up in the Columns menu on its own. */
+    const colDefs = [['id', 'Beam No', 'left'], ...(hasDelta ? [['status', 'Status', 'left']] : []),
+      ['qty', 'QTY', 'right'], ['studs', 'Studs', 'right'], ['label', 'Label', 'left'],
+      ['len', s.units === 'mm' ? 'Length (mm)' : 'Length (ft)', 'right'],
+      ['camber', 'Camber', 'left'], ['color', 'Color', 'left'], ['finish', 'Finish', 'left'],
+      ['grade', 'Grade', 'left'], ['mhrs', 'Mhrs/Pc', 'right'], ['lencat', 'Length Category', 'left'],
+      ['wlb', 'Total Weight (lbs)', 'right'], ['wkg', 'Total Weight (kg)', 'right'],
+      ['sqft', 'Surface Area (sqft)', 'right'], ['sqm', 'Surface Area (m2)', 'right'],
+      ['wt', s.units === 'mm' ? 'kg/m' : 'lb/ft', 'right'],
+      ['holes', 'Holes', 'right'], ['copes', 'Copes', 'right'], ['framing', 'Framing', 'left'],
+      ...(showConf ? [['conf', 'Confidence', 'left']] : []), ['sheet', 'Sheet', 'left']];
     const cv = Object.fromEntries(colDefs.map(([k]) => [k, !s.hiddenCols[k]]));
     const padX = density === 'compact' ? 'clamp(4px, 0.5vw, 9px)' : 'clamp(5px, 0.7vw, 12px)';
     const colToggles = colDefs.filter(([k]) => k !== 'id').map(([k, label]) => ({ label, on: !s.hiddenCols[k], toggle: () => this.setState(st => ({ hiddenCols: { ...st.hiddenCols, [k]: !st.hiddenCols[k] }, savedView: 'custom' })) }));
@@ -2804,6 +2922,7 @@ class Component extends DCLogic {
       status: m.status, stBg: c[0], stFg: c[1], stBorder: c[2], overridden: !!m.overridden, conf: { high: 'High', review: 'Review', low: 'Low' }[m.conf], confFg: this.confColor(m.conf),
       bg: s.selectedId === m.id ? '#e3f2fd' : s.checked[m.id] ? '#f3f6f9' : 'transparent', accent: s.selectedId === m.id ? '#1976d2' : 'transparent', isSel: s.selectedId === m.id, checked: !!s.checked[m.id],
       toggleCheck: e => { const on = e.target.checked; this.setState(st => { const c = { ...st.checked }; if (on) c[m.id] = true; else delete c[m.id]; return { checked: c }; }); },
+      cells: this.rowCells(m, colDefs.filter(([k]) => k !== 'status' && k !== 'id' && !s.hiddenCols[k])),
       select: () => { this._focusOnSelect = true; this.setState({ selectedId: m.id }); },
       setStatus: e => { const v = e.target.value; this.upd(m.id, { status: v, overridden: v !== m.status || m.overridden, history: [...m.history, { t: 'now', who: 'R. Bell', what: `Overrode status ${this.stLabel(m.status)} → ${this.stLabel(v)}` }] }); this.setState({ reasonFor: m.id, reasonText: '', selectedId: m.id }); } }; });
     const filtLbs = rows.reduce((a, m) => a + (m.status === 'deducted' ? 0 : this.total(m)), 0);
