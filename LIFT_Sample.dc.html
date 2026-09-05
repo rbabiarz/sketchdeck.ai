@@ -231,6 +231,16 @@
     @media (prefers-reduced-motion:reduce){
       .lift-skel-b{background-image:none!important;background:#e6eaef!important}
     }
+    /* Rail icons answer the pointer before the label does: a 1px lift and a small
+       scale, from the icon's own centre so the label underneath does not move.
+       The item already carries a background change; this is the finer half of it.
+       Movement is dropped entirely under reduced motion, leaving just the wash. */
+    .lift-rail svg{transition:transform .16s cubic-bezier(.2,.6,.3,1)}
+    .lift-rail:hover svg,.lift-rail:focus-visible svg{transform:translateY(-1px) scale(1.07)}
+    .lift-rail:active svg{transform:translateY(0) scale(.97);transition-duration:.08s}
+    @media (prefers-reduced-motion:reduce){
+      .lift-rail svg,.lift-rail:hover svg,.lift-rail:active svg{transform:none!important}
+    }
     .lift-login-brand{
       background-color:#1c2431;
       background-image:
@@ -860,7 +870,7 @@
       <sc-for list="{{ rail }}" as="r" hint-placeholder-count="8">
         <sc-if value="{{ r.divider }}" hint-placeholder-val="{{ false }}"><div class="lift-bar" onClick="{{ toggleRailMore }}" role="button" tabIndex="0" aria-expanded="{{ railMore }}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 0 4px;margin-top:6px;border-top:1px solid rgba(255,255,255,.12);font-size:10px;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;color:rgba(255,255,255,.6)">Setup {{ railMoreGlyph }}</div></sc-if>
         <sc-if value="{{ r.show }}" hint-placeholder-val="{{ true }}">
-        <div onClick="{{ r.click }}" role="button" tabIndex="0" title="{{ r.tip }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:pointer;background:{{ r.bg }};color:{{ r.fg }};position:relative" style-hover="background:rgba(255,255,255,.08)">
+        <div class="lift-rail" onClick="{{ r.click }}" role="button" tabIndex="0" title="{{ r.tip }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:pointer;background:{{ r.bg }};color:{{ r.fg }};position:relative" style-hover="background:rgba(255,255,255,.08)">
           <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ r.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import>
           <div style="font-size:10px;letter-spacing:.4px;text-transform:uppercase;text-align:center;line-height:1.1">{{ r.label }}</div>
           <sc-if value="{{ r.badge }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:4px;right:10px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:#1c2431;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 5px">{{ r.badge }}</div></sc-if>
