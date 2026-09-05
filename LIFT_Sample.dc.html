@@ -220,6 +220,8 @@
     .lift-skel{position:fixed;z-index:150;background:#f3f6f9;overflow:hidden;
       display:flex;flex-direction:column;gap:14px;padding:20px 16px;pointer-events:none}
     .lift-skel-row{display:flex;gap:12px;align-items:center}
+    .lift-skel-card{background:#fff;border:1px solid #e6eaef;border-radius:10px;
+      padding:12px;display:flex;flex-direction:column;gap:10px}
     .lift-skel-b{border-radius:8px;background:#e6eaef;background-image:linear-gradient(90deg,
       rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 100%);
       background-size:220% 100%;background-repeat:no-repeat;
@@ -3628,13 +3630,14 @@ class Component extends DCLogic {
              .some(function (e) { return e.getBoundingClientRect().height > 0; });
   }
 
-  function startBar() {
+  function startBar(hold) {
+    hold = hold || 440;
     if (!bar) { bar = document.createElement('div'); bar.className = 'lift-progress';
                 bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); }
     clearTimeout(endTimer); clearTimeout(rampTimer);
     bar.style.opacity = '1';
-    bar.style.width = '28%';
-    rampTimer = setTimeout(function () { if (bar) bar.style.width = '72%'; }, 120);
+    bar.style.width = '24%';
+    rampTimer = setTimeout(function () { if (bar) bar.style.width = '68%'; }, Math.round(hold * 0.35));
   }
 
   function endBar() {
@@ -3659,16 +3662,109 @@ class Component extends DCLogic {
     return { top: top, height: Math.max(120, bottom - top) };
   }
 
-  function block(h, w, r) {
+  /* ---- skeleton vocabulary ------------------------------------------------
+     b()   one placeholder block
+     row() blocks side by side, for chip rows and stat tiles
+     card()a bordered card with blocks stacked inside it
+     Each screen gets the shape it actually has, so the placeholder predicts the
+     layout instead of dropping the same grey curtain over everything. */
+  function b(h, w, r) {
     var d = document.createElement('div');
     d.className = 'lift-skel-b';
     d.style.height = h + 'px';
-    d.style.width = w;
+    d.style.width = w || '100%';
     if (r) d.style.borderRadius = r;
     return d;
   }
+  function row(kids, gap) {
+    var d = document.createElement('div');
+    d.className = 'lift-skel-row';
+    if (gap) d.style.gap = gap + 'px';
+    kids.forEach(function (k) { d.appendChild(k); });
+    return d;
+  }
+  function card(kids) {
+    var d = document.createElement('div');
+    d.className = 'lift-skel-card';
+    kids.forEach(function (k) { d.appendChild(k); });
+    return d;
+  }
+  function times(n, fn) { var a = []; for (var i = 0; i < n; i++) a.push(fn(i)); return a; }
+  function chips(n) { return row(times(n, function () { return b(28, '72px', '14px'); }), 8); }
+  function tiles(n) { return row(times(n, function () { return b(78, '100%', '8px'); }), 10); }
+  function tableRows(n) { return times(n, function () { return b(34, '100%', '6px'); }); }
 
-  function showSkeleton() {
+  var RECIPES = {
+    /* revision cards: a drawing preview over a title and two meta lines */
+    drawings: function () {
+      return [b(20, '52%')].concat(times(3, function () {
+        return card([b(112, '100%', '6px'), b(14, '58%'), b(11, '42%')]);
+      }));
+    },
+    /* summary card, then priced rows */
+    bom: function () {
+      return [b(20, '38%'), card([b(16, '46%'), row(times(3, function () { return b(40, '100%', '6px'); }), 10)])]
+        .concat(tableRows(7));
+    },
+    /* EPD chips, three headline figures, then the factor table */
+    carbon: function () {
+      return [b(20, '34%'), chips(4), tiles(3)].concat(tableRows(6));
+    },
+    /* tab strip, headline figures, scorecard table */
+    insights: function () {
+      return [b(20, '30%'), chips(3), tiles(3)].concat(tableRows(6));
+    },
+    /* report cards, then the tonnage tiles */
+    reports: function () {
+      return [b(20, '32%')]
+        .concat(times(2, function () { return card([b(14, '54%'), b(11, '76%'), b(11, '40%')]); }))
+        .concat([tiles(3)]);
+    },
+    /* filter chips over narrow log rows, not cards */
+    activity: function () {
+      return [b(20, '30%'), chips(4)].concat(times(9, function () {
+        return row([b(12, '86px'), b(12, '100%')], 12);
+      }));
+    },
+    /* label and field pairs */
+    settings: function () {
+      return [b(20, '44%')].concat(times(5, function () {
+        return card([b(11, '34%'), b(40, '100%', '8px')]);
+      }));
+    },
+    /* toolbar, the sheet itself, then the member rows */
+    canvas: function () {
+      return [row([b(30, '110px', '8px'), b(30, '92px', '8px'), b(30, '78px', '8px')], 8),
+              b(230, '100%', '10px')].concat(tableRows(5));
+    },
+    generic: function () {
+      return [b(20, '46%'), b(12, '64%')].concat(times(3, function () { return b(84, '100%', '10px'); }));
+    }
+  };
+
+  /* Which screen the tap is heading for, read from the control that was pressed. */
+  function recipeFor(t) {
+    var txt = ((t.textContent || '') + ' ' + (t.getAttribute('aria-label') || '')).trim();
+    if (/^Rev\s*\d/.test(txt) || /Page alignment/i.test(txt)) return 'canvas';
+    if (/^BOM\b/.test(txt)) return 'bom';
+    if (/^Carbon\b/.test(txt)) return 'carbon';
+    if (/^Insights\b/.test(txt)) return 'insights';
+    if (/^Reports\b/.test(txt)) return 'reports';
+    if (/^Activity\b/.test(txt)) return 'activity';
+    if (/^Drawings\b/.test(txt) || /Back to projects/i.test(txt)) return 'drawings';
+    if (/Profile|Organization|Rules|Agents|Team|Notifications|Integrations|API|Security|Settings/i.test(txt)) return 'settings';
+    if (t.closest('nav[aria-label="Main"]')) return 'settings';
+    if (t.closest('nav[aria-label="Modules"]')) return 'canvas';
+    return 'generic';
+  }
+
+  /* How long the placeholder holds, by weight of the destination. The canvas
+     carries detection, the sheet list and the quantities table, so it earns a
+     longer beat; a filter list does not. */
+  var HOLD = { canvas: 950, bom: 620, insights: 620, carbon: 600, reports: 560,
+               drawings: 440, activity: 420, settings: 420, generic: 440 };
+
+  function showSkeleton(kind) {
     hideSkeleton();
     var box = contentBox();
     skel = document.createElement('div');
@@ -3677,18 +3773,7 @@ class Component extends DCLogic {
     skel.style.left = '0'; skel.style.right = '0';
     skel.style.top = box.top + 'px';
     skel.style.height = box.height + 'px';
-
-    skel.appendChild(block(22, '46%'));           // title
-    skel.appendChild(block(12, '66%'));           // subtitle
-    var gap = document.createElement('div'); gap.style.height = '6px'; skel.appendChild(gap);
-    /* fill the region rather than leaving dead space below the placeholder */
-    var cards = Math.max(2, Math.min(8, Math.floor((box.height - 120) / 98)));
-    for (var i = 0; i < cards; i++) {
-      var row = document.createElement('div');
-      row.className = 'lift-skel-row';
-      row.appendChild(block(84, '100%', '10px'));
-      skel.appendChild(row);
-    }
+    (RECIPES[kind] || RECIPES.generic)().forEach(function (n) { skel.appendChild(n); });
     document.body.appendChild(skel);
   }
 
@@ -3715,16 +3800,18 @@ class Component extends DCLogic {
       ? e.target.closest('[role="tab"],[role="button"],[role="menuitem"],[role="link"]') : null;
     if (!isNavTrigger(t)) return;
     var before = signature();
-    startBar();
-    showSkeleton();
+    var kind = recipeFor(t);
+    var hold = HOLD[kind] || 440;
+    startBar(hold);
+    showSkeleton(kind);
 
     var waited = 0, changed = false;
     var poll = setInterval(function () {
       waited += 40;
       if (!changed && signature() !== before) changed = true;
-      if (changed && waited >= 420) { clearInterval(poll); hideSkeleton(); endBar(); return; }
+      if (changed && waited >= hold) { clearInterval(poll); hideSkeleton(); endBar(); return; }
       if (!changed && waited >= 260) { clearInterval(poll); hideSkeleton(); endBar(); return; }
-      if (waited >= 900) { clearInterval(poll); hideSkeleton(); endBar(); }
+      if (waited >= hold + 500) { clearInterval(poll); hideSkeleton(); endBar(); }
     }, 40);
   }, true);
 
