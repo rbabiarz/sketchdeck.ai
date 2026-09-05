@@ -241,6 +241,11 @@
     @media (prefers-reduced-motion:reduce){
       .lift-rail svg,.lift-rail:hover svg,.lift-rail:active svg{transform:none!important}
     }
+    .lift-rail[aria-disabled="true"],.lift-nav [aria-disabled="true"],.lift-header [aria-disabled="true"]{
+      cursor:default!important;pointer-events:none}
+    .lift-rail[aria-disabled="true"] svg,.lift-rail[aria-disabled="true"]:hover svg{transform:none!important}
+    .lift-copilot-skel{position:absolute;inset:0;z-index:3;background:#fff;display:flex;flex-direction:column;
+      gap:14px;padding:20px 18px;overflow:hidden;pointer-events:none}
     .lift-login-brand{
       background-color:#1c2431;
       background-image:
@@ -329,7 +334,7 @@
 
     <div class="lift-scroll" style="flex:1;display:flex;min-height:0;overflow:hidden">
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
-      <div style="width:280px;border-right:1px solid #dbdbdb;background:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto">
+      <div class="lift-list-col" style="width:280px;border-right:1px solid #dbdbdb;background:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto">
         <div style="font-size:13px;color:rgba(0,0,0,.6);padding:0 12px 8px">Projects</div>
         <sc-for list="{{ projects }}" as="p" hint-placeholder-count="4">
           <sc-if value="{{ p.groupHead }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:rgba(0,0,0,.6);padding:10px 12px 4px;text-transform:uppercase;letter-spacing:.5px">{{ p.groupHead }}</div></sc-if>
@@ -853,15 +858,15 @@
     <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:#1c2431;display:flex;align-items:center;padding:env(safe-area-inset-top) 8px 0 4px;gap:4px;color:#fff;flex-shrink:0;position:sticky;top:0;z-index:20">
       <div onClick="{{ goHome }}" role="button" tabIndex="0" aria-label="Back to projects" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ArrowBackStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ project.name }}</div><div style="font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fileName }} · {{ versionLabel }}</div></div>
-      <div onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-label="Assistant" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><sc-if value="{{ pendingCount }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#f7b21c;color:#1c2431;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ pendingCount }}</div></sc-if></div>
+      <div onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-label="Assistant" aria-disabled="{{ copilotDisabled }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:{{ copilotDisabled ? 'default' : 'pointer' }};color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><sc-if value="{{ pendingCount }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#f7b21c;color:#1c2431;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ pendingCount }}</div></sc-if></div>
       <div onClick="{{ openHelp }}" role="button" tabIndex="0" aria-label="Help" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HelpOutlineStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
     </div>
     </sc-if>
     <!-- Module rail -->
     <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
     <div style="width:84px;background:#1c2431;display:flex;flex-direction:column;align-items:stretch;padding:10px 6px;gap:2px;flex-shrink:0;color:rgba(255,255,255,.85)">
-      <div onClick="{{ goHome }}" role="button" tabIndex="0" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 12px;cursor:pointer;color:#fff"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><div style="font-size:10px;letter-spacing:.4px;text-transform:uppercase">Home</div></div>
-      <div onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-expanded="{{ copilotOpen }}" title="Assistant · ask about this project (⌘J)" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:pointer;background:{{ railAiBg }};color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.08)">
+      <div class="lift-rail" onClick="{{ goHome }}" role="button" tabIndex="0" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 12px;cursor:pointer;color:#fff"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><div style="font-size:10px;letter-spacing:.4px;text-transform:uppercase">Home</div></div>
+      <div class="lift-rail" onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-expanded="{{ copilotOpen }}" aria-disabled="{{ copilotDisabled }}" title="Assistant · ask about this project (⌘J)" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:{{ copilotDisabled ? 'default' : 'pointer' }};background:{{ railAiBg }};color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.08)">
         <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import>
         <div style="font-size:10px;letter-spacing:.4px;text-transform:uppercase;text-align:center;line-height:1.1">Assistant</div>
         <sc-if value="{{ pendingCount }}" hint-placeholder-val="{{ false }}"><div title="Proposals waiting on you" style="position:absolute;top:4px;right:10px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:#1c2431;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 5px">{{ pendingCount }}</div></sc-if>
@@ -870,7 +875,7 @@
       <sc-for list="{{ rail }}" as="r" hint-placeholder-count="8">
         <sc-if value="{{ r.divider }}" hint-placeholder-val="{{ false }}"><div class="lift-bar" onClick="{{ toggleRailMore }}" role="button" tabIndex="0" aria-expanded="{{ railMore }}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 0 4px;margin-top:6px;border-top:1px solid rgba(255,255,255,.12);font-size:10px;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;color:rgba(255,255,255,.6)">Setup {{ railMoreGlyph }}</div></sc-if>
         <sc-if value="{{ r.show }}" hint-placeholder-val="{{ true }}">
-        <div class="lift-rail" onClick="{{ r.click }}" role="button" tabIndex="0" title="{{ r.tip }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:pointer;background:{{ r.bg }};color:{{ r.fg }};position:relative" style-hover="background:rgba(255,255,255,.08)">
+        <div class="lift-rail" onClick="{{ r.click }}" role="button" tabIndex="0" aria-disabled="{{ r.disabled }}" title="{{ r.tip }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:{{ r.disabled ? 'default' : 'pointer' }};background:{{ r.bg }};color:{{ r.fg }};position:relative" style-hover="background:rgba(255,255,255,.08)">
           <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ r.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import>
           <div style="font-size:10px;letter-spacing:.4px;text-transform:uppercase;text-align:center;line-height:1.1">{{ r.label }}</div>
           <sc-if value="{{ r.badge }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:4px;right:10px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:#1c2431;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 5px">{{ r.badge }}</div></sc-if>
@@ -879,11 +884,11 @@
         </sc-if>
       </sc-for>
       <div style="flex:1"></div>
-      <div onClick="{{ openHelp }}" role="button" tabIndex="0" aria-haspopup="dialog" aria-expanded="{{ helpOpen }}" title="Help · shortcuts, modules, support" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:pointer;background:{{ railHelpBg }};color:{{ railHelpFg }}" style-hover="background:rgba(255,255,255,.08)">
+      <div class="lift-rail" onClick="{{ openHelp }}" role="button" tabIndex="0" aria-haspopup="dialog" aria-expanded="{{ helpOpen }}" aria-disabled="{{ helpDisabled }}" title="Help · shortcuts, modules, support" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:8px;cursor:{{ helpDisabled ? 'default' : 'pointer' }};background:{{ railHelpBg }};color:{{ railHelpFg }}" style-hover="background:rgba(255,255,255,.08)">
         <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HelpOutlineStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import>
         <div style="font-size:10px;letter-spacing:.4px;text-transform:uppercase">Help</div>
       </div>
-      <div onClick="{{ goHome }}" role="button" tabIndex="0" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0;border-radius:8px;cursor:pointer" style-hover="background:rgba(255,255,255,.08)">
+      <div class="lift-rail" onClick="{{ goHome }}" role="button" tabIndex="0" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0;border-radius:8px;cursor:pointer" style-hover="background:rgba(255,255,255,.08)">
         <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="LogoutStyleOutlined" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import>
         <div style="font-size:10px;letter-spacing:.4px;text-transform:uppercase">Logout</div>
       </div>
@@ -897,6 +902,7 @@
         <div style="display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid #eee">
           <div style="font-size:18px;font-weight:500;flex:1">{{ panelTitle }}</div>
           <div onClick="{{ toggleFullscreen }}" role="button" tabIndex="0" title="{{ fsTip }}" aria-label="{{ fsTip }}" aria-pressed="{{ panelFullscreen }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ fsIcon }}" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+          <div onClick="{{ closePanel }}" role="button" tabIndex="0" title="Close {{ panelTitle }}" aria-label="Close {{ panelTitle }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
         </div>
 
         <!-- QUANTITIES -->
@@ -1177,11 +1183,10 @@
             </sc-for>
             <sc-if value="{{ unassignedCount }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#7a5000;padding:4px 2px">{{ unassignedCount }} sheets not assigned to a level: {{ unassignedList }}</div></sc-if>
           </div>
-          <div class="lift-bar" style="border-top:1px solid #dbdbdb;padding:12px 16px;display:flex;gap:10px;align-items:center;background:#fafbfc">
+          <div class="lift-bar" style="border-top:1px solid #dbdbdb;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;row-gap:8px;align-items:center;background:#fafbfc">
             <div onClick="{{ addLevel }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add level" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
             <div onClick="{{ autoLevels }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Auto-assign from sheet titles" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div>
-            <div style="flex:1"></div>
-            <div style="font-size:12px;color:rgba(0,0,0,.6)">Level grouping is available in the BOM and export.</div>
+            <div style="font-size:12px;color:rgba(0,0,0,.6);flex:1 1 210px;min-width:0;text-align:right">Level grouping is available in the BOM and export.</div>
           </div>
         </div>
         </sc-if>
@@ -1313,9 +1318,9 @@
                 <div style="height:1px;background:#eee;margin:4px 0"></div>
                 <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:13px">
                   <span style="flex:1;color:rgba(0,0,0,.6)">Units</span>
-                  <div onClick="{{ toggleUnits }}" role="switch" tabIndex="0" aria-checked="{{ unitsIsMm }}" aria-label="Display units in millimetres" style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none">
+                  <div onClick="{{ toggleUnits }}" role="switch" tabIndex="0" aria-checked="{{ unitsIsMm }}" aria-label="Display units in millimetres" style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;min-height:24px;padding:2px 0">
                     <span style="color:{{ ftColor }};font-weight:500">ft/in</span>
-                    <div style="width:34px;height:18px;border-radius:9px;background:{{ unitTrack }};position:relative;transition:background .2s"><div style="position:absolute;top:2px;left:{{ unitKnob }};width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s"></div></div>
+                    <div style="width:44px;height:24px;border-radius:12px;background:{{ unitTrack }};position:relative;transition:background .2s"><div style="position:absolute;top:2px;left:{{ unitKnob }};width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s"></div></div>
                     <span style="color:{{ mmColor }};font-weight:500">mm</span>
                   </div>
                 </div>
@@ -1512,7 +1517,7 @@
     </sc-if>
     <nav aria-label="Modules" class="lift-nav" style="display:flex;background:#1c2431;flex-shrink:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);position:sticky;bottom:0;z-index:42">
       <sc-for list="{{ mnav }}" as="t" hint-placeholder-count="5">
-        <div onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:{{ t.fg }};border-radius:8px;position:relative"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ t.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><div style="font-size:10px;letter-spacing:.3px;white-space:nowrap">{{ t.label }}</div><sc-if value="{{ t.badge }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:#fff;color:#1c2431;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ t.badge }}</div></sc-if></div>
+        <div onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" aria-disabled="{{ t.disabled }}" tabIndex="0" style="flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:{{ t.disabled ? 'default' : 'pointer' }};color:{{ t.fg }};border-radius:8px;position:relative"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ t.icon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><div style="font-size:10px;letter-spacing:.3px;white-space:nowrap">{{ t.label }}</div><sc-if value="{{ t.badge }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:#fff;color:#1c2431;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ t.badge }}</div></sc-if></div>
       </sc-for>
     </nav>
     </sc-if>
@@ -1833,14 +1838,14 @@
 
   <sc-if value="{{ mAlign }}" hint-placeholder-val="{{ false }}">
     <div class="lift-align" role="dialog" aria-modal="true" aria-label="Page alignment" style="position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:50" data-screen-label="Page Alignment">
-      <div class="lift-align-head" style="display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #dbdbdb">
+      <div class="lift-align-head" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;row-gap:10px;padding:12px 64px 12px 24px;border-bottom:1px solid #dbdbdb">
         <div style="font-size:18px;font-weight:500">Page alignment</div>
-        <div style="display:flex;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;font-size:13px;font-weight:500">
+        <div style="display:flex;flex:0 0 auto;border:1px solid #dbdbdb;border-radius:8px;overflow:hidden;font-size:13px;font-weight:500">
           <sc-for list="{{ alignModes }}" as="a" hint-placeholder-count="3"><div onClick="{{ a.click }}" role="button" tabIndex="0" style="padding:6px 14px;cursor:pointer;background:{{ a.bg }};color:{{ a.fg }};display:flex;align-items:center;gap:6px;border-right:1px solid #eee"><sc-if value="{{ a.dot }}" hint-placeholder-val="{{ false }}"><span style="width:8px;height:8px;border-radius:50%;background:{{ a.dot }};display:inline-block"></span></sc-if>{{ a.label }}</div></sc-for>
         </div>
-        <div style="font-size:12px;padding:5px 10px;border-radius:12px;background:{{ alignScoreBg }};color:{{ alignScoreFg }};font-weight:500">Alignment {{ alignScore }}%</div>
+        <div style="font-size:12px;flex:0 0 auto;white-space:nowrap;padding:5px 10px;border-radius:12px;background:{{ alignScoreBg }};color:{{ alignScoreFg }};font-weight:500">Alignment {{ alignScore }}%</div>
         <div style="flex:1"></div>
-        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(0,0,0,.6)">Offset
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:rgba(0,0,0,.6)">Offset
           <span>X</span><input type="number" value="{{ offX }}" onChange="{{ setOffX }}" aria-label="Offset X" style="width:64px;border:1px solid #dbdbdb;border-radius:6px;padding:5px 8px;font:inherit;font-size:13px">
           <span>Y</span><input type="number" value="{{ offY }}" onChange="{{ setOffY }}" aria-label="Offset Y" style="width:64px;border:1px solid #dbdbdb;border-radius:6px;padding:5px 8px;font:inherit;font-size:13px">
           <span>Rotation</span><input type="number" value="{{ rot }}" onChange="{{ setRot }}" aria-label="Rotation in degrees" style="width:56px;border:1px solid #dbdbdb;border-radius:6px;padding:5px 8px;font:inherit;font-size:13px">°
@@ -1848,7 +1853,7 @@
         <div onClick="{{ autoAlign }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Auto-align" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
         <div onClick="{{ applyAll }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Apply to all" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
         <div onClick="{{ resetAlign }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Reset" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div>
-        <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close page alignment" style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
+        <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close page alignment" style="position:absolute;top:14px;right:16px;z-index:2;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
       </div>
       <div class="lift-align-body" style="flex:1;display:flex;min-height:0">
         <div class="lift-align-canvas" style="flex:1;position:relative;overflow:hidden;background:#fbfcfd">
@@ -1888,7 +1893,7 @@
           </div>
         </div>
       </div>
-      <div class="lift-bar lift-align-foot" style="padding:12px 24px;border-top:1px solid #dbdbdb;display:flex;align-items:center;gap:12px;background:#fff">
+      <div class="lift-bar lift-align-foot" style="padding:12px 24px;border-top:1px solid #dbdbdb;display:flex;flex-wrap:wrap;align-items:center;gap:12px;row-gap:8px;background:#fff">
         <div style="font-size:12px;color:rgba(0,0,0,.6)">{{ alignGateNote }}</div>
         <div style="flex:1"></div>
         <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
@@ -1940,6 +1945,21 @@
   <sc-if value="{{ copilotOpen }}" hint-placeholder-val="{{ false }}">
     <div>
       <div role="dialog" aria-label="Assistant" data-screen-label="Assistant panel" style="position:fixed;right:0;top:{{ copilotTop }};bottom:{{ copilotBot }};width:{{ copilotW }};z-index:67;background:#fff;border-left:1px solid #dbdbdb;box-shadow:-4px 0 20px rgba(0,0,0,.10);display:flex;flex-direction:column">
+        <sc-if value="{{ copilotLoading }}" hint-placeholder-val="{{ false }}">
+          <div class="lift-copilot-skel" aria-hidden="true">
+            <div class="lift-skel-row"><div class="lift-skel-b" style="height:28px;width:28px;border-radius:8px;flex-shrink:0"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="lift-skel-b" style="height:14px;width:42%"></div><div class="lift-skel-b" style="height:11px;width:58%"></div></div></div>
+            <div style="display:flex;gap:8px;padding-bottom:10px;border-bottom:1px solid #eee"><div class="lift-skel-b" style="height:32px;width:68px;border-radius:6px"></div><div class="lift-skel-b" style="height:32px;width:72px;border-radius:6px"></div><div class="lift-skel-b" style="height:32px;width:64px;border-radius:6px"></div></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:12px;padding-top:4px">
+              <div class="lift-skel-b" style="height:72px;width:78%;border-radius:10px;align-self:flex-start"></div>
+              <div class="lift-skel-b" style="height:56px;width:66%;border-radius:10px;align-self:flex-end"></div>
+              <div class="lift-skel-b" style="height:64px;width:74%;border-radius:10px;align-self:flex-start"></div>
+            </div>
+            <div style="border-top:1px solid #eee;padding-top:12px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap"><div class="lift-skel-b" style="height:28px;width:96px;border-radius:14px"></div><div class="lift-skel-b" style="height:28px;width:112px;border-radius:14px"></div></div>
+              <div class="lift-skel-b" style="height:40px;width:100%;border-radius:6px"></div>
+            </div>
+          </div>
+        </sc-if>
         <div style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #eee">
           <div style="width:28px;height:28px;border-radius:8px;background:#1c2431;color:#f7b21c;display:flex;align-items:center;justify-content:center"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
           <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:500">Assistant</div><div style="font-size:11.5px;color:rgba(0,0,0,.6)">{{ copilotScope }}</div></div>
@@ -2143,7 +2163,7 @@ class Component extends DCLogic {
       alignMode: 'overlay', offX: 44, offY: 8, rot: 0, alignIdx: 1, viewed: { 0: true, 1: true },
       toast: null,
       palette: false, paletteQ: '', jobsOpen: false, helpOpen: false, helpTab: 'this', hiddenCols: {},
-      copilot: false, copilotQ: '', copilotTab: 'ask', sheetsOpen: true, dispMenu: false, winW: typeof window !== 'undefined' ? window.innerWidth : 1440, openTrace: null, agentRunning: null,
+      copilot: false, copilotLoading: false, copilotQ: '', copilotTab: 'ask', sheetsOpen: true, dispMenu: false, winW: typeof window !== 'undefined' ? window.innerWidth : 1440, openTrace: null, agentRunning: null,
       autonomy: { review: 'suggest', crosscheck: 'suggest', delta: 'suggest', scope: 'off', bid: 'auto' },
       minConf: 98, maxTons: 2, guardFields: { size: true, status: true, scale: true },
       decided: {},
@@ -2502,8 +2522,16 @@ class Component extends DCLogic {
     this._kd = e => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.setState(st => ({ palette: !st.palette, paletteQ: '' })); return; }
       if (e.key === 'Escape' && this.state.palette) { this.setState({ palette: false }); return; }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); this.setState(st => ({ copilot: !st.copilot, helpOpen: false, jobsOpen: false })); return; }
-      if (e.key === 'Escape' && this.state.copilot) { this.setState({ copilot: false }); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        if (this.state.copilot) { clearTimeout(this._copilotLoadT); this.setState({ copilot: false, copilotLoading: false }); return; }
+        clearTimeout(this._copilotLoadT);
+        const pending = this.state.proposals.filter(p => p.status === 'pending').length;
+        this.setState({ copilot: true, copilotTab: pending ? 'inbox' : 'ask', helpOpen: false, jobsOpen: false, accountOpen: false, copilotLoading: true });
+        this._copilotLoadT = setTimeout(() => this.setState({ copilotLoading: false }), 480);
+        return;
+      }
+      if (e.key === 'Escape' && this.state.copilot) { clearTimeout(this._copilotLoadT); this.setState({ copilot: false, copilotLoading: false }); return; }
       if (e.key === 'Escape' && this.state.jobsOpen) { this.setState({ jobsOpen: false }); return; }
       const typing = e.target && e.target.matches && e.target.matches('input,select,textarea');
       if (!typing && this.state.screen === 'workspace' && !e.metaKey && !e.ctrlKey) {
@@ -2779,7 +2807,7 @@ class Component extends DCLogic {
     const reviewCount = members.filter(m => m.conf !== 'high').length;
     const railDefs = [['quantities', 'QUANTITIES', 'TableChartStyleOutlined', 'Takeoff table for the active member tab'], ['flags', 'REVIEW', 'FlagStyleOutlined', 'Members the AI is not sure about'], ['connections', 'CONNECT.', 'HubStyleOutlined', 'Copes, holes, moments, framing codes'], ['bom', 'BOM', 'ListAltStyleOutlined', 'Grouped bill of materials'], ['export', 'EXPORT', 'FileDownloadStyleOutlined', 'Spreadsheet, PDF and integration presets'], ['scale', 'SCALE', 'StraightenStyleOutlined', 'Calibrate drawing scale per sheet'], ['schedules', 'SCHEDULES', 'ViewListStyleOutlined', 'Read beam and column schedules'], ['levels', 'LEVELS', 'LayersStyleOutlined', 'Assign members to building levels']];
     const setupKeys = ['scale', 'schedules', 'levels'];
-    const rail = railDefs.map(([k, label, icon, tip]) => ({ label, icon, tip, badge: k === 'flags' ? reviewCount : 0, divider: k === 'scale', show: !setupKeys.includes(k) || s.railMore || s.panel === k, dot: k === 'scale' && Object.values(s.sheetScales).some(x => x[2] === 'unknown'), bg: s.panel === k ? 'rgba(247,178,28,.16)' : 'transparent', fg: s.panel === k ? '#f7b21c' : 'rgba(255,255,255,.85)', click: () => this.setState({ panel: s.panel === k ? null : k }) }));
+    const rail = railDefs.map(([k, label, icon, tip]) => { const on = s.panel === k; return { label, icon, tip, badge: k === 'flags' ? reviewCount : 0, divider: k === 'scale', show: !setupKeys.includes(k) || s.railMore || on, dot: k === 'scale' && Object.values(s.sheetScales).some(x => x[2] === 'unknown'), bg: on ? 'rgba(247,178,28,.16)' : 'transparent', fg: on ? '#f7b21c' : 'rgba(255,255,255,.85)', disabled: on, click: () => { if (on) return; this.setState({ panel: k }); } }; });
     const wideTable = ['quantities', 'connections', 'bom'].includes(s.panel);
     // Canvas width is derived from layout state — never measured during render (that loops).
     const mobile = s.winW < 760;
@@ -2788,8 +2816,8 @@ class Component extends DCLogic {
     const canvasW = mobile ? Math.max(280, shellW - 40) : Math.max(280, Math.round(shellW - panelPx - (s.sheetsOpen ? 168 : 40)));
     const mnavDefs = [['canvas', 'Drawing', 'MapStyleOutlined'], ['quantities', 'Quantities', 'TableChartStyleOutlined'], ['flags', 'Review', 'FlagStyleOutlined'], ['bom', 'BOM', 'ListAltStyleOutlined'], ['more', 'More', 'MoreHorizStyleOutlined']];
     const moreKeys = ['connections', 'export', 'scale', 'schedules', 'levels'];
-    const mnav = mnavDefs.map(([k, label, icon]) => { const on = k === 'canvas' ? !s.panel && !s.moreOpen : k === 'more' ? s.moreOpen || moreKeys.includes(s.panel) : s.panel === k && !s.moreOpen; return { label, icon, on, badge: k === 'flags' ? reviewCount : 0, fg: on ? '#f7b21c' : 'rgba(255,255,255,.8)', click: () => k === 'canvas' ? this.setState({ panel: null, moreOpen: false, panelFullscreen: false }) : k === 'more' ? this.setState({ moreOpen: !s.moreOpen }) : this.setState({ panel: k, moreOpen: false, panelFullscreen: false }) }; });
-    const moreItems = railDefs.filter(([k]) => moreKeys.includes(k)).map(([k, label, icon, tip]) => ({ label: label === 'CONNECT.' ? 'Connections' : label[0] + label.slice(1).toLowerCase(), icon, tip, on: s.panel === k, click: () => this.setState({ panel: k, moreOpen: false, panelFullscreen: false }) }));
+    const mnav = mnavDefs.map(([k, label, icon]) => { const on = k === 'canvas' ? !s.panel && !s.moreOpen : k === 'more' ? s.moreOpen || moreKeys.includes(s.panel) : s.panel === k && !s.moreOpen; return { label, icon, on, disabled: on, badge: k === 'flags' ? reviewCount : 0, fg: on ? '#f7b21c' : 'rgba(255,255,255,.8)', click: () => { if (k === 'canvas') { if (on) return; this.setState({ panel: null, moreOpen: false, panelFullscreen: false }); return; } if (k === 'more') { if (s.moreOpen) return; this.setState({ moreOpen: true }); return; } if (on) return; this.setState({ panel: k, moreOpen: false, panelFullscreen: false }); } }; });
+    const moreItems = railDefs.filter(([k]) => moreKeys.includes(k)).map(([k, label, icon, tip]) => ({ label: label === 'CONNECT.' ? 'Connections' : label[0] + label.slice(1).toLowerCase(), icon, tip, on: s.panel === k, click: () => { if (s.panel === k) return; this.setState({ panel: k, moreOpen: false, panelFullscreen: false }); } }));
     const panelTitle = { quantities: 'Quantities', flags: 'Review queue', connections: 'Connections', bom: 'Bill of materials', export: 'Export', scale: 'Scale', schedules: 'Schedules', levels: 'Levels' }[s.panel] || '';
 
     // ---- tabs
@@ -3226,7 +3254,7 @@ class Component extends DCLogic {
         ...(hasDelta ? [{ label: 'Delta overlay', on: s.overlay, off: false, tip: '', toggle: () => this.setState({ overlay: !s.overlay }) }] : []),
       ].map(d => ({ ...d, cursor: d.off ? 'default' : 'pointer', op: d.off ? .45 : 1 })))(),
       dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay].filter(Boolean).length,
-      toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', mmColor: s.units === 'mm' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', unitTrack: '#1976d2', unitKnob: s.units === 'ft' ? '2px' : '18px',
+      toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', mmColor: s.units === 'mm' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', unitTrack: '#1976d2', unitKnob: s.units === 'ft' ? '2px' : '22px',
       gridX, gridY, canvasMembers, canvasCols, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
       sheetTitle: s.activeSheet + ' · ' + (sheetsSrc.find(x => x[0] === s.activeSheet) || [])[2], scaleNote: (s.sheetScales[s.activeSheet] || ['—', '', 'unknown'])[2] === 'unknown' ? 'unknown ⚠' : (s.sheetScales[s.activeSheet] || [])[0] + ' (' + (s.sheetScales[s.activeSheet] || [])[2] + ')',
       addLabel: '+ ' + (tabDefs.find(t => t[0] === s.tab) || [])[1].replace(/S$/, ''),
@@ -3256,7 +3284,10 @@ class Component extends DCLogic {
       nextSheet: () => this.setState(st => { const i = Math.min(alignSheetsSrc.length - 1, st.alignIdx + 1); return { alignIdx: i, viewed: { ...st.viewed, [i]: true } }; }),
       alignGateNote: allViewed ? 'All paired sheets reviewed.' : `Review every paired sheet before submitting — ${alignSheetsSrc.length - viewedCount} left.`, alignSubmitOp: allViewed ? 1 : .45,
       submitAlign: () => { if (!allViewed) return; this.setState({ modal: null }); this.toast('Alignment saved', '#9aefbc'); },
-      copilotOpen: s.copilot, openCopilot: () => this.setState({ copilot: true, copilotTab: pendingCount ? 'inbox' : 'ask', helpOpen: false, jobsOpen: false, accountOpen: false }), closeCopilot: () => this.setState({ copilot: false }),
+      copilotOpen: s.copilot, copilotLoading: s.copilotLoading, copilotDisabled: s.copilot,
+      openCopilot: () => { if (s.copilot) return; clearTimeout(this._copilotLoadT); this.setState({ copilot: true, copilotTab: pendingCount ? 'inbox' : 'ask', helpOpen: false, jobsOpen: false, accountOpen: false, copilotLoading: true }); this._copilotLoadT = setTimeout(() => this.setState({ copilotLoading: false }), 480); },
+      closeCopilot: () => { clearTimeout(this._copilotLoadT); this.setState({ copilot: false, copilotLoading: false }); },
+      helpDisabled: s.helpOpen,
       shellPad: s.copilot && !mobile ? '470px' : '0px',
       copilotTop: mobile ? 'calc(56px + env(safe-area-inset-top))' : '0',
       copilotBot: mobile ? 'calc(64px + env(safe-area-inset-bottom))' : '0',
@@ -3293,7 +3324,7 @@ class Component extends DCLogic {
       agentLog: [['11:12', 'Bid Readiness', 'Flagged 2 blockers before export — 6 unconfirmed members on S3.11, scale not set on S2.14'], ['11:04', 'Review Agent', 'Proposed 3 labels from schedule rows · waiting on R. Bell'], ['10:58', 'Cross-check Agent', '2 disagreements between plan callouts and the column schedule'], ['10:41', 'Delta Auditor', 'Drafted the Rev 03 change-order narrative · net +2.4 tons'], ['09:20', 'Review Agent', 'Auto-applied 14 grade assignments under the A992 rule · inside guardrails']].map(([when, agent, what]) => ({ when, agent, what })),
       autonomyActive,
       cardSuggest: cardSuggestSrc && selM ? { to: cardSuggestSrc.to, why: cardSuggestSrc.why, accept: () => { this.agentPatch([selM.id], { label: cardSuggestSrc.to, conf: 'high' }, 'Agent suggestion accepted: ' + selM.label + ' → ' + cardSuggestSrc.to); this.setState(st => ({ decided: { ...st.decided, ['card' + selM.id]: 'accepted' } })); this.toast('#' + selM.id + ' → ' + cardSuggestSrc.to, '#9aefbc'); }, dismiss: () => this.setState(st => ({ decided: { ...st.decided, ['card' + selM.id]: 'rejected' } })) } : null,
-      helpOpen: s.helpOpen, openHelp: () => this.setState({ helpOpen: true, jobsOpen: false, accountOpen: false }), closeHelp: () => this.setState({ helpOpen: false }),
+      helpOpen: s.helpOpen, openHelp: () => { if (s.helpOpen) return; this.setState({ helpOpen: true, jobsOpen: false, accountOpen: false }); }, closeHelp: () => this.setState({ helpOpen: false }),
       helpLeft: mobile ? '0px' : (s.screen === 'workspace' ? '84px' : '0px'),
       helpBg: s.helpOpen ? '#f3f6f9' : 'transparent', helpFg: s.helpOpen ? '#0d47a1' : 'rgba(0,0,0,.6)',
       helpTabs: [['this', 'This screen'], ['keys', 'Shortcuts'], ['modules', 'Modules'], ['support', 'Support']].map(([k, label]) => ({ label, on: s.helpTab === k, border: s.helpTab === k ? '#1976d2' : 'transparent', fg: s.helpTab === k ? '#0d47a1' : 'rgba(0,0,0,.6)', weight: s.helpTab === k ? 500 : 400, click: () => this.setState({ helpTab: k }) })),
@@ -3635,8 +3666,10 @@ class Component extends DCLogic {
   }
 
   function modalOpen() {
-    return !!document.querySelector('.lift-sheet') ||
-           [...document.querySelectorAll('.lift-menu,[role="dialog"]')]
+    /* The Assistant is a docked panel that also carries role=dialog, so only a
+       dialog that claims the screen - aria-modal - counts as an overlay. */
+    return !!document.querySelector(".lift-sheet") ||
+           [...document.querySelectorAll(".lift-menu,[role='dialog'][aria-modal='true']")]
              .some(function (e) { return e.getBoundingClientRect().height > 0; });
   }
 
@@ -3661,23 +3694,112 @@ class Component extends DCLogic {
     }, 140);
   }
 
-  /* Sit the skeleton over the content only: below whatever header is on screen,
-     above the bottom nav if there is one. */
-  function contentBox() {
+  /* Cover only what is actually being replaced. The nav you pressed tells you
+     where that is: a tab strip swaps the body below it, the rail swaps the panel
+     beside it, a bottom nav swaps everything above it. Only a trigger that
+     belongs to no nav is treated as replacing the whole screen. */
+  function visible(el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+
+  function fullContentBox() {
     var top = 0, bottom = window.innerHeight;
-    var header = [...document.querySelectorAll('.lift-header')].find(function (e) { return e.getBoundingClientRect().height > 0; });
-    var nav = [...document.querySelectorAll('.lift-nav')].find(function (e) { return e.getBoundingClientRect().height > 0; });
+    var header = [...document.querySelectorAll('.lift-header')].find(visible);
+    var nav = [...document.querySelectorAll('.lift-nav')].find(visible);
     if (header) top = Math.round(header.getBoundingClientRect().bottom);
     if (nav) bottom = Math.round(nav.getBoundingClientRect().top);
-    return { top: top, height: Math.max(120, bottom - top) };
+    return { top: top, left: 0, width: window.innerWidth, height: Math.max(120, bottom - top) };
   }
 
-  /* ---- skeleton vocabulary ------------------------------------------------
-     b()   one placeholder block
-     row() blocks side by side, for chip rows and stat tiles
-     card()a bordered card with blocks stacked inside it
-     Each screen gets the shape it actually has, so the placeholder predicts the
-     layout instead of dropping the same grey curtain over everything. */
+  function boxOf(el) {
+    var r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), left: Math.round(r.left),
+             width: Math.round(r.width), height: Math.round(r.height) };
+  }
+
+  /* The docked panel, identified by its own close control, so a panel that is
+     opening or swapping can be told apart from one that is merely resizing. */
+  function openPanel() {
+    var c = [...document.querySelectorAll('[role="button"]')].find(function (e) {
+      var l = e.getAttribute('aria-label') || '';
+      /* The Assistant has its own close control and its own branch above, so it
+         must never be mistaken for the docked panel. */
+      return /^Close /.test(l) && !/alignment|assistant/i.test(l) && visible(e);
+    });
+    if (!c) return null;
+    var el = c.parentElement && c.parentElement.parentElement;
+    if (!el || !visible(el)) return null;
+    return { el: el, title: (c.getAttribute('aria-label') || '').trim() };
+  }
+
+  function regionFor(t) {
+    /* A tab strip, a rail or a bottom nav only swaps the content beside or below
+       it, so cover that and leave the chrome you just pressed alone. */
+    var strip = t.closest('[role="tablist"], nav');
+    if (strip && visible(strip)) {
+      var sr = strip.getBoundingClientRect();
+      var host = strip.closest('.lift-scroll') || strip.parentElement;
+      var hr = (host || document.body).getBoundingClientRect();
+      if (sr.height > sr.width) {                        // the rail: content to its right
+        return { top: Math.round(hr.top), left: Math.round(sr.right),
+                 width: Math.round(hr.right - sr.right), height: Math.round(hr.height) };
+      }
+      if (sr.top > window.innerHeight * 0.6) {           // bottom nav: content above it
+        var top = Math.round(Math.max(hr.top, 0));
+        return { top: top, left: Math.round(hr.left),
+                 width: Math.round(hr.width), height: Math.round(sr.top - top) };
+      }
+      return { top: Math.round(sr.bottom), left: Math.round(hr.left),   // tab strip: below it
+               width: Math.round(hr.width), height: Math.round(hr.bottom - sr.bottom) };
+    }
+
+    /* The project list stays put while the pane beside it swaps, so cover only
+       that pane. Marked explicitly - the workspace uses the same split shape but
+       reloads the narrow side, so shape alone cannot tell them apart. */
+    var listCol = t.closest(".lift-list-col");
+    if (listCol && listCol.nextElementSibling && visible(listCol.nextElementSibling)) {
+      return boxOf(listCol.nextElementSibling);
+    }
+
+    /* Nothing recognisable: let the caller measure what actually changed. */
+    return null;
+  }
+
+  /* The scrolling pane the trigger lives in - the unit whose blocks can change. */
+  function paneOf(t) {
+    var n = t.parentElement;
+    while (n && n !== document.body) {
+      var r = n.getBoundingClientRect();
+      if (/(auto|scroll)/.test(getComputedStyle(n).overflowY) && r.height > 120) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+
+  function snapshot(pane) {
+    return [...pane.children].map(function (c) {
+      var r = c.getBoundingClientRect();
+      return { el: c, top: r.top, h: r.height };
+    });
+  }
+
+  /* Cover only the blocks that appeared or changed height. A Preview button
+     reveals one pane, so that pane is all that should grey out. */
+  function changedBox(pane, before) {
+    if (!pane || !pane.isConnected) return null;
+    var changed = snapshot(pane).filter(function (b) {
+      for (var i = 0; i < before.length; i++) {
+        if (before[i].el === b.el) return Math.abs(before[i].h - b.h) > 8;
+      }
+      return true;                                 // a block that was not there before
+    });
+    if (!changed.length) return null;
+    var pr = pane.getBoundingClientRect();
+    var top = Math.max(Math.min.apply(null, changed.map(function (b) { return b.top; })), pr.top);
+    var bot = Math.min(Math.max.apply(null, changed.map(function (b) { return b.top + b.h; })), pr.bottom);
+    if (bot - top < 40) return null;
+    return { top: Math.round(top), left: Math.round(pr.left),
+             width: Math.round(pr.width), height: Math.round(bot - top) };
+  }
+
   function b(h, w, r) {
     var d = document.createElement('div');
     d.className = 'lift-skel-b';
@@ -3774,13 +3896,13 @@ class Component extends DCLogic {
   var HOLD = { canvas: 950, bom: 620, insights: 620, carbon: 600, reports: 560,
                drawings: 440, activity: 420, settings: 420, generic: 440 };
 
-  function showSkeleton(kind) {
+  function showSkeleton(kind, box) {
     hideSkeleton();
-    var box = contentBox();
     skel = document.createElement('div');
     skel.className = 'lift-skel';
     skel.setAttribute('aria-hidden', 'true');
-    skel.style.left = '0'; skel.style.right = '0';
+    skel.style.left = box.left + 'px';
+    skel.style.width = box.width + 'px';
     skel.style.top = box.top + 'px';
     skel.style.height = box.height + 'px';
     (RECIPES[kind] || RECIPES.generic)().forEach(function (n) { skel.appendChild(n); });
@@ -3796,28 +3918,122 @@ class Component extends DCLogic {
      navigated. */
   function isNavTrigger(t) {
     if (!t) return false;
+    if (t.getAttribute('aria-disabled') === 'true') return false;
     /* Menu items navigate, so they count. Everything else inside an overlay -
        option rows, checkboxes, the sheet's own buttons - does not. */
     if (t.closest('.lift-sheet,.lift-menu,[role="dialog"]') &&
         t.getAttribute('role') !== 'menuitem') return false;
     if (t.hasAttribute('aria-pressed')) return false;                        // a toggle, not a route
+    if (t.hasAttribute('aria-haspopup')) return false;                       // opens a menu, not a page
+    if (t.closest('.lift-bar')) return false;          // a toolbar filters the view, never routes
+    /* Closing reveals what is already rendered behind it, so it never loads. */
+    if (/^close\b/i.test((t.getAttribute('aria-label') || t.getAttribute('title') || ''))) return false;
+    if (t.hasAttribute('aria-checked')) return false;  // switch, checkbox, radio: a toggle
     if (t.querySelector('input[type=checkbox],input[type=radio]')) return false;
     return true;
   }
 
+  function isAssistantTrigger(t) {
+    var s = ((t.getAttribute('aria-label') || '') + ' ' + (t.getAttribute('title') || '') + ' ' + (t.textContent || '')).trim();
+    return /Assistant/i.test(s);
+  }
+
+  /* Signing in swaps the whole application in, so cover the viewport - but only
+     once the sign-in screen has actually gone, so a rejected password never
+     flashes a loader. */
+  function signInLoad() {
+    setTimeout(function () {
+      if (document.querySelector('[data-screen-label="Sign in"]')) return;
+      startBar(900);
+      showSkeleton('generic', { top: 0, left: 0,
+                                width: window.innerWidth, height: window.innerHeight });
+      setTimeout(function () { hideSkeleton(); endBar(); }, 900);
+    }, 120);
+  }
+
+  /* Enter in the password field signs in too. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.target && e.target.closest && e.target.closest('[data-screen-label="Sign in"]')) signInLoad();
+  }, true);
+
   document.addEventListener('click', function (e) {
+    /* a select opens a sheet; the click only reaches a role=button because the
+       table row it sits in carries one */
+    if (e.target && e.target.closest && e.target.closest('select,input,label')) return;
     var t = e.target && e.target.closest
       ? e.target.closest('[role="tab"],[role="button"],[role="menuitem"],[role="link"]') : null;
     if (!isNavTrigger(t)) return;
+    if (t.closest('[data-screen-label="Sign in"]')) { signInLoad(); return; }
+    /* The Assistant docks a panel of its own. Cover that panel once it exists -
+       the screen beside it is only resizing, not reloading - and cover nothing
+       at all when the click is closing the panel. */
+    if (isAssistantTrigger(t) && t.closest('.lift-rail,.lift-header')) {
+      setTimeout(function () {
+        var p = [...document.querySelectorAll('[role="dialog"]')].find(function (e) {
+          return /Assistant/i.test(e.getAttribute('aria-label') || '') && visible(e);
+        });
+        if (!p) return;                 // the click closed the panel: nothing loads
+        startBar(420);
+        showSkeleton('generic', boxOf(p));
+        setTimeout(function () { hideSkeleton(); endBar(); }, 430);
+      }, 90);
+      return;
+    }
     var before = signature();
     var kind = recipeFor(t);
     var hold = HOLD[kind] || 440;
+
+    /* A rail tile opens, swaps or closes the docked panel. Cover it only when it
+       is genuinely opening or swapping - the same panel resized is not loading,
+       and a panel being closed is not loading either. */
+    if (t.closest('.lift-rail')) {
+      var pb = openPanel();
+      var waited = 0;
+      var tick = setInterval(function () {
+        waited += 60;
+        var pa = openPanel();
+        /* A panel opening from closed takes a few frames to mount, so keep
+           looking until one appears that is not the one we started with. */
+        if (pa && !(pb && pb.el === pa.el && pb.title === pa.title)) {
+          clearInterval(tick);
+          startBar(hold);
+          showSkeleton(kind, boxOf(pa.el));
+          setTimeout(function () { hideSkeleton(); endBar(); }, hold);
+          return;
+        }
+        if (waited >= 420) clearInterval(tick);      // closed, or only resized
+      }, 60);
+      return;
+    }
+
+    var region = regionFor(t);
+
+    /* Not a nav we recognise: wait a beat, then either the screen changed - in
+       which case the whole content box is fair - or only some blocks did, and
+       those blocks are all that should grey out. Nothing changed, nothing shown. */
+    if (!region) {
+      var pane = paneOf(t);
+      var snap = pane ? snapshot(pane) : null;
+      setTimeout(function () {
+        var box = signature() !== before ? fullContentBox()
+                                         : (pane ? changedBox(pane, snap) : null);
+        if (!box) return;
+        startBar(hold);
+        showSkeleton(kind, box);
+        setTimeout(function () { hideSkeleton(); endBar(); }, hold);
+      }, 90);
+      return;
+    }
+
     startBar(hold);
-    showSkeleton(kind);
+    showSkeleton(kind, region);
 
     var waited = 0, changed = false;
     var poll = setInterval(function () {
       waited += 40;
+      /* if the tap turned out to open a sheet or menu, this was never a route */
+      if (modalOpen()) { clearInterval(poll); hideSkeleton(); endBar(); return; }
       if (!changed && signature() !== before) changed = true;
       if (changed && waited >= hold) { clearInterval(poll); hideSkeleton(); endBar(); return; }
       if (!changed && waited >= 260) { clearInterval(poll); hideSkeleton(); endBar(); return; }
