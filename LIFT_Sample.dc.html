@@ -1034,6 +1034,8 @@
               <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}"><select onChange="{{ bulkStatus }}" value="" aria-label="Set status for selected" style="border:0;border-radius:4px;padding:5px 8px;font-size:12px"><option value="">Set status…</option><option value="added">Added</option><option value="changed">Changed</option><option value="deducted">Deducted</option><option value="same">Unchanged</option></select></sc-if>
               <select onChange="{{ bulkGrade }}" value="" aria-label="Set grade for selected" style="border:0;border-radius:4px;padding:5px 8px;font-size:12px"><option value="">Set grade…</option><option>A992</option><option>A572 Gr. 50</option><option>A36</option><option>A500 Gr. C</option></select>
               <select onChange="{{ bulkFinish }}" value="" aria-label="Set finish for selected" style="border:0;border-radius:4px;padding:5px 8px;font-size:12px"><option value="">Set finish…</option><option>None</option><option>Primed</option><option>Galvanized</option><option>Painted</option></select>
+              <select onChange="{{ bulkColor }}" value="" aria-label="Set colour for selected" style="border:0;border-radius:4px;padding:5px 8px;font-size:12px"><option value="">Set colour…</option><sc-for list="{{ colorOptions }}" as="o" hint-placeholder-count="7"><option value="{{ o.hex }}">{{ o.name }}</option></sc-for></select>
+              <input type="color" class="lift-swatch" onChange="{{ bulkColorCustom }}" aria-label="Set a custom colour for selected" title="Custom colour">
               <div onClick="{{ bulkReviewed }}" role="button" tabIndex="0" style="padding:5px 10px;border-radius:4px;background:rgba(255,255,255,.12);cursor:pointer">Mark reviewed</div>
               <div onClick="{{ bulkDelete }}" role="button" tabIndex="0" style="padding:5px 10px;border-radius:4px;background:rgba(255,255,255,.12);cursor:pointer;color:#ff8a80">Delete</div>
               <div style="flex:1"></div>
@@ -2192,7 +2194,7 @@ class Component extends DCLogic {
       np: { name: '', client: '', due: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false,
       membersByProject: { 1: this.variantMembers(members, 1), 2: this.variantMembers(members, 2) },
       modal: null, uploadCtx: 'new', picked: false, revName: '',
-      panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, labels: true, units: 'ft',
+      panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, labels: true, units: 'ft',
       scope: 'sel', activeSheet: 'S2.03', sheetSel: { 'S2.02': true, 'S2.03': true, 'S2.04': true, 'S3.02': true },
       search: '', typeFilter: 'all', statusFilter: 'all', reviewOnly: false, sortKey: 'id', sortDir: 1,
       members, baseMembers: members, selectedId: null, adding: false, addStart: null, addCursor: null, addLabel: 'W18x35', panX: 0, panY: 0, dragging: false, moving: false, cardPos: null, view: '2d', show3dAll: true,
@@ -2441,7 +2443,7 @@ class Component extends DCLogic {
       const inToM = 0.0254, pxToIn = 2.25;
       const col = hex => new THREE.Color(hex);
       const mats = {}; const mat = (name, hex) => mats[name] || (mats[name] = Object.assign(new THREE.MeshStandardMaterial({ color: col(hex), roughness: .6, metalness: .25 }), { name }));
-      const colorFor = m => s.selectedId === m.id ? ['selected', '#f7b21c'] : hasDelta && s.overlay ? ({ added: ['added', '#136e37'], changed: ['changed', '#ef8f00'], deducted: ['deducted', '#c62828'], same: ['unchanged', '#5c6bc0'] })[m.status] : ({ beam: ['beam', '#3f51b5'], joist: ['joist', '#00897b'], brace: ['brace', '#6a1b9a'], column: ['column', '#1c2431'], misc: ['misc', '#8d6e63'], deck: ['deck', '#ef6c00'] })[m.type] || ['other', '#78909c'];
+      const colorFor = m => s.selectedId === m.id ? ['selected', '#f7b21c'] : s.memberColors ? ['c' + String(m.color || '').replace('#', ''), m.color || '#3f51b5'] : hasDelta && s.overlay ? ({ added: ['added', '#136e37'], changed: ['changed', '#ef8f00'], deducted: ['deducted', '#c62828'], same: ['unchanged', '#5c6bc0'] })[m.status] : ({ beam: ['beam', '#3f51b5'], joist: ['joist', '#00897b'], brace: ['brace', '#6a1b9a'], column: ['column', '#1c2431'], misc: ['misc', '#8d6e63'], deck: ['deck', '#ef6c00'] })[m.type] || ['other', '#78909c'];
       const depthIn = label => { const d = String(label).match(/^W(\d+)|^(\d+)K|HSS(\d+)/); return d ? (+(d[1] || d[2] || d[3]) || 12) : 12; };
       const levelsSorted = [...new Set(this.state.levels.map(l => this.levelElev(l.sheets[0] || '')))].sort((a, b) => a - b);
       const nextLevel = z => { const i = levelsSorted.findIndex(v => v > z + 1); return i >= 0 ? levelsSorted[i] : z + 168; };
@@ -2619,6 +2621,14 @@ class Component extends DCLogic {
   }
 
   // ---------- helpers ----------
+  /* Named colours the takeoff can be organised by - shop, sequence, paint. Any
+     hex is allowed per member; these are just the ones worth naming. */
+  palette() {
+    return [['Yellow', '#f5d90a'], ['Blue', '#2f4fd0'], ['Green', '#1e9e57'],
+            ['Orange', '#ef8f00'], ['Red', '#d5432f'], ['Purple', '#7b4bc9'],
+            ['Grey', '#9aa4b0']];
+  }
+
   /* Nominal depth in inches from the shape name - W18x35 is 18, 16K4 is 16. */
   depthOf(label) {
     const d = String(label).match(/^W(\d+)|^(\d+)K|^HSS(\d+)/);
@@ -2954,13 +2964,14 @@ class Component extends DCLogic {
     const canvasMembers = members.filter(inScope).filter(m => m.type !== 'column' && (showTypes.includes(m.type) || s.tab === 'grid') && !(hasDelta && s.changesOnlyCanvas && m.status === 'same')).map(m => {
       const sel = s.selectedId === m.id;
       let stroke = typeColor[m.type], dash = m.type === 'brace' ? '8 4' : 'none', op = s.tab === 'grid' ? .25 : 1;
+      if (s.memberColors) stroke = m.color || typeColor[m.type];
       if (hasDelta && s.overlay) stroke = { added: '#136e37', changed: '#ef8f00', deducted: '#c62828', same: '#5c6bc0' }[m.status];
       if (m.status === 'deducted' && hasDelta && s.overlay) dash = '4 4';
       if (sel) stroke = '#f7b21c';
       const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2, lw = m.label.length * 5.4 + 8, vert = m.x1 === m.x2;
       return { ...m, stroke, sw: sel ? 5 : m.type === 'column' ? 2 : 3, dash, op, showLabel: s.labels && (m.type !== 'brace' || true) && s.tab !== 'grid', lx: vert ? cx + 5 : cx - lw / 2, ly: vert ? cy - 7 : cy - 18, lw, ltx: vert ? cx + 5 + lw / 2 : cx, lty: vert ? cy + 3 : cy - 8, lbg: sel ? '#f7b21c' : '#fff', lfg: '#1c2431', select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } };
     });
-    const canvasCols = members.filter(inScope).filter(m => m.type === 'column').map(m => { const sel = s.selectedId === m.id; const on = s.tab === 'column'; return { x: m.x1 - 6, y: m.y1 - 6, down: e => { if (s.moving && sel) this.moveDown(e, 'body'); }, fill: sel ? '#f7b21c' : on ? '#1c2431' : '#fff', stroke: on ? '#1c2431' : '#8a97a6', sw: on ? 1.5 : 1, select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } }; });
+    const canvasCols = members.filter(inScope).filter(m => m.type === 'column').map(m => { const sel = s.selectedId === m.id; const on = s.tab === 'column'; return { x: m.x1 - 6, y: m.y1 - 6, down: e => { if (s.moving && sel) this.moveDown(e, 'body'); }, fill: sel ? '#f7b21c' : s.memberColors ? (m.color || '#fff') : on ? '#1c2431' : '#fff', stroke: on ? '#1c2431' : '#8a97a6', sw: on ? 1.5 : 1, select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } }; });
     const vbW = 1000 / s.zoom, vbH = 700 / s.zoom, vbX = (1000 - vbW) / 2 - s.panX, vbY = (700 - vbH) / 2 - s.panY;
 
     const selM = members.find(m => m.id === s.selectedId);
@@ -3322,6 +3333,11 @@ class Component extends DCLogic {
       bulkStatus: e => { const v = e.target.value; if (v) bulkApply({ status: v, overridden: true }, 'Status set to ' + this.stLabel(v)); },
       bulkGrade: e => { const v = e.target.value; if (v) bulkApply({ grade: v }, 'Grade set to ' + v); },
       bulkFinish: e => { const v = e.target.value; if (v) bulkApply({ finish: v }, 'Finish set to ' + v); },
+      colorOptions: this.palette().map(([name, hex]) => ({ name, hex })),
+      bulkColor: e => { const v = e.target.value; if (!v) return;
+        const named = this.palette().find(([, hex]) => hex === v);
+        bulkApply({ color: v }, 'Colour set to ' + (named ? named[0] : v)); },
+      bulkColorCustom: e => bulkApply({ color: e.target.value }, 'Colour set to ' + e.target.value),
       bulkReviewed: () => bulkApply({ conf: 'high' }, 'Marked reviewed'),
       bulkDelete: () => { const ids = checkedIds; this.setState(st => { const f = list => list.filter(m => !(ids.includes(m.id) && m.manual)).map(m => ids.includes(m.id) && !m.manual ? { ...m, status: 'deducted', overridden: true, history: [...m.history, { t: 'now', who: 'R. Bell', what: 'Deleted (marked Deducted)' }] } : m); return st.projectIdx === 0 ? { members: f(st.members), checked: {}, selectedId: null } : { membersByProject: { ...st.membersByProject, [st.projectIdx]: f(st.membersByProject[st.projectIdx] || []) }, checked: {}, selectedId: null }; }); this.toast(`${ids.length} members deleted · manual ones removed, detected ones marked Deducted`, '#9aefbc'); },
       reasonOpen: s.reasonFor && selM && s.reasonFor === selM.id, reasonText: s.reasonText, setReasonText: e => this.setState({ reasonText: e.target.value }),
@@ -3466,9 +3482,15 @@ class Component extends DCLogic {
       dispOptions: (() => [
         { label: 'Member labels', on: s.view === '2d' && s.labels, off: s.view === '3d', tip: s.view === '3d' ? 'Member labels are 2D only' : '', toggle: () => this.setState({ labels: !s.labels }) },
         ...(hasDelta ? [{ label: 'Changes only', on: s.changesOnlyCanvas, off: false, tip: '', toggle: () => this.setState({ changesOnlyCanvas: !s.changesOnlyCanvas }) }] : []),
-        ...(hasDelta ? [{ label: 'Delta overlay', on: s.overlay, off: false, tip: '', toggle: () => this.setState({ overlay: !s.overlay }) }] : []),
+        ...(hasDelta ? [{ label: 'Delta overlay', on: s.overlay, off: false, tip: '',
+          toggle: () => this.setState({ overlay: !s.overlay, memberColors: s.overlay ? s.memberColors : false }) }] : []),
+        /* Delta overlay and member colours both want the stroke, so turning one
+           on releases the other rather than silently doing nothing. */
+        { label: 'Member colours', on: s.memberColors, off: false,
+          tip: 'Colour the drawing by the Color column',
+          toggle: () => this.setState({ memberColors: !s.memberColors, overlay: s.memberColors ? s.overlay : false }) },
       ].map(d => ({ ...d, cursor: d.off ? 'default' : 'pointer', op: d.off ? .45 : 1 })))(),
-      dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay].filter(Boolean).length,
+      dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay, s.memberColors].filter(Boolean).length,
       toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', mmColor: s.units === 'mm' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', unitTrack: '#1976d2', unitKnob: s.units === 'ft' ? '2px' : '22px',
       gridX, gridY, canvasMembers, canvasCols, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
       sheetTitle: s.activeSheet + ' · ' + (sheetsSrc.find(x => x[0] === s.activeSheet) || [])[2], scaleNote: (s.sheetScales[s.activeSheet] || ['—', '', 'unknown'])[2] === 'unknown' ? 'unknown ⚠' : (s.sheetScales[s.activeSheet] || [])[0] + ' (' + (s.sheetScales[s.activeSheet] || [])[2] + ')',
