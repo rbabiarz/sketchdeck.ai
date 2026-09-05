@@ -3891,7 +3891,7 @@ class Component extends DCLogic {
    one frame and only appears if the screen signature actually changed, so an
    ordinary button press does not flash a placeholder over the page. */
 (function () {
-  var bar = null, skel = null, endTimer = null, rampTimer = null;
+  var bar = null, skel = null, endTimer = null, rampTimer = null, fadeTimer = null;
 
   function signature() {
     var scr = [...document.querySelectorAll('[data-screen-label]')]
@@ -3910,24 +3910,46 @@ class Component extends DCLogic {
              .some(function (e) { return e.getBoundingClientRect().height > 0; });
   }
 
+  function clearBarTimers() { clearTimeout(rampTimer); clearTimeout(endTimer); clearTimeout(fadeTimer); }
+
+  /* Reset without a transition, so a restart never animates down from the width
+     the previous cycle left behind. */
+  function resetBar() {
+    bar.style.transition = 'none';
+    bar.style.width = '0';
+    void bar.offsetHeight;
+    bar.style.transition = '';
+  }
+
   function startBar(hold) {
     hold = hold || 440;
     if (!bar) { bar = document.createElement('div'); bar.className = 'lift-progress';
                 bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); }
-    clearTimeout(endTimer); clearTimeout(rampTimer);
+    clearBarTimers();
+    /* Paint the opening stretch with the transition still off. On a heavy screen
+       the main thread blocks right after this, and an animated 0 -> 24% would
+       never get a frame to advance in - the bar simply never appeared. */
+    bar.style.transition = 'none';
+    bar.style.width = '0';
+    void bar.offsetHeight;
     bar.style.opacity = '1';
     bar.style.width = '24%';
+    void bar.offsetHeight;
+    bar.style.transition = '';
     rampTimer = setTimeout(function () { if (bar) bar.style.width = '68%'; }, Math.round(hold * 0.35));
   }
 
+  /* Run to full, fade, then clear. Every step holds a handle, because the next
+     startBar has to be able to cancel a fade that is still in flight - an
+     uncancellable one used to strand the bar on screen at full width. */
   function endBar() {
     if (!bar) return;
-    clearTimeout(rampTimer);
+    clearBarTimers();
     bar.style.width = '100%';
     endTimer = setTimeout(function () {
       if (!bar) return;
       bar.style.opacity = '0';
-      setTimeout(function () { if (bar) { bar.style.width = '0'; } }, 260);
+      fadeTimer = setTimeout(function () { if (bar) resetBar(); }, 300);
     }, 140);
   }
 
@@ -4257,6 +4279,9 @@ class Component extends DCLogic {
       var pane = paneOf(t);
       var snap = pane ? snapshot(pane) : null;
       setTimeout(function () {
+        /* A dialog carries its own screen label, so opening one reads as a screen
+           change. It is not one - the page underneath is still there. */
+        if (modalOpen()) return;
         var box = signature() !== before ? fullContentBox()
                                          : (pane ? changedBox(pane, snap) : null);
         if (!box) return;
