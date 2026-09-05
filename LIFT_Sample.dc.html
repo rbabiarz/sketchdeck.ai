@@ -71,6 +71,10 @@
       opacity:0;transition:opacity .12s ease}
     .lift-split:hover::after,.lift-split:focus-visible::after{opacity:1}
     .lift-split:hover,.lift-split:focus-visible{background:#e9eef4}
+    /* Stacked: the same divider turned on its side. */
+    .lift-split-h{flex:0 0 10px;cursor:row-resize;border-right:0;border-bottom:1px solid #dbdbdb}
+    .lift-split-h::before{left:0;right:0;top:-7px;bottom:-7px}
+    .lift-split-h::after{width:26px;height:2px}
     .lift-split:focus-visible{outline:2px solid #1976d2;outline-offset:-2px}
     @media (prefers-reduced-motion:reduce){.lift-split::after{transition:none}}
 
@@ -965,12 +969,14 @@
     </div>
     </sc-if>
 
-    <div style="flex:1;display:flex;flex-direction:{{ mainDir }};min-width:0;min-height:0">
+    <div style="flex:1;display:flex;min-width:0;min-height:0">
+      <div style="flex:1;display:flex;flex-direction:{{ mainDir }};min-width:0;min-height:0">
       <!-- Slide-over panel -->
       <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ true }}">
       <div style="width:{{ panelW }};height:{{ panelH }};background:#fff;border-right:1px solid #dbdbdb;border-top:1px solid #dbdbdb;display:flex;flex-direction:column;flex:{{ panelFlex }};min-width:0;min-height:0;order:{{ panelOrder }};position:{{ panelPos }};inset:{{ panelInset }};z-index:{{ panelZ }}">
         <div style="display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid #eee">
           <div style="font-size:18px;font-weight:500;flex:1">{{ panelTitle }}</div>
+          <div onClick="{{ toggleDock }}" role="button" tabIndex="0" title="{{ dockTip }}" aria-label="{{ dockTip }}" aria-pressed="{{ dockOn }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ dockIcon }}" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
           <div onClick="{{ toggleFullscreen }}" role="button" tabIndex="0" title="{{ fsTip }}" aria-label="{{ fsTip }}" aria-pressed="{{ panelFullscreen }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ fsIcon }}" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
           <div onClick="{{ closePanel }}" role="button" tabIndex="0" title="Close {{ panelTitle }}" aria-label="Close {{ panelTitle }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
         </div>
@@ -1309,9 +1315,9 @@
       <!-- Canvas column -->
       <sc-if value="{{ canvasShow }}" hint-placeholder-val="{{ true }}">
       <sc-if value="{{ splitOn }}" hint-placeholder-val="{{ true }}">
-        <div class="lift-split" role="separator" aria-orientation="vertical" tabIndex="0"
+        <div class="{{ splitClass }}" style="order:{{ splitOrder }}" role="separator" aria-orientation="{{ splitDir }}" tabIndex="0"
           aria-label="Resize the panel · arrow keys to adjust, Home to reset"
-          aria-valuenow="{{ splitNow }}" aria-valuemin="320"
+          aria-valuenow="{{ splitNow }}" aria-valuemin="180"
           onPointerDown="{{ splitDown }}" onKeyDown="{{ splitKey }}" onDoubleClick="{{ splitReset }}"
           title="Drag to resize · double-click to reset"></div>
       </sc-if>
@@ -1550,6 +1556,7 @@
       </div>
       </sc-if>
 
+      </div>
       <!-- Page strip -->
       <sc-if value="{{ sheetsShow }}" hint-placeholder-val="{{ true }}">
       <div style="width:{{ sheetsW }};border-left:1px solid #dbdbdb;background:#fafbfc;display:flex;flex-direction:column;flex-shrink:0;order:3">
@@ -2222,7 +2229,7 @@ class Component extends DCLogic {
       np: { name: '', client: '', due: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false,
       membersByProject: { 1: this.variantMembers(members, 1), 2: this.variantMembers(members, 2) },
       modal: null, uploadCtx: 'new', picked: false, revName: '',
-      panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, panelPx: null, labels: true, units: 'ft',
+      panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, panelPx: null, panelPy: null, panelDock: null, labels: true, units: 'ft',
       scope: 'sel', activeSheet: 'S2.03', sheetSel: { 'S2.02': true, 'S2.03': true, 'S2.04': true, 'S3.02': true },
       search: '', typeFilter: 'all', statusFilter: 'all', reviewOnly: false, sortKey: 'id', sortDir: 1,
       members, baseMembers: members, selectedId: null, adding: false, addStart: null, addCursor: null, addLabel: 'W18x35', panX: 0, panY: 0, dragging: false, moving: false, cardPos: null, view: '2d', show3dAll: true,
@@ -2368,7 +2375,9 @@ class Component extends DCLogic {
     if (e.button) return;
     e.preventDefault();
     const sp = this.splitSpace(e.currentTarget);
-    const move = ev => this.setState({ panelPx: this.splitClamp(ev.clientX - sp.left, sp) });
+    const move = ev => this.setState(sp.vertical
+      ? { panelPx: this.splitClamp(ev.clientX - sp.start, sp) }
+      : { panelPy: this.splitClamp(ev.clientY - sp.start, sp) });
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
@@ -2385,30 +2394,37 @@ class Component extends DCLogic {
      column on the right, so budgeting against the whole row would quietly
      spend space that pane already owns. */
   splitSpace(sep) {
-    const rowLeft = sep.parentElement.getBoundingClientRect().left;
-    const canvas = sep.nextElementSibling;
-    const right = (canvas || sep.parentElement).getBoundingClientRect().right;
-    return { left: rowLeft, avail: right - rowLeft,
-             gutter: sep.getBoundingClientRect().width || 10 };
+    const vertical = sep.getAttribute('aria-orientation') !== 'horizontal';
+    const row = sep.parentElement.getBoundingClientRect();
+    const other = (sep.nextElementSibling || sep.parentElement).getBoundingClientRect();
+    const r = sep.getBoundingClientRect();
+    return vertical
+      ? { vertical, start: row.left, avail: other.right - row.left, gutter: r.width || 10, floor: 360 }
+      : { vertical, start: row.top, avail: other.bottom - row.top, gutter: r.height || 10, floor: 220 };
   }
 
   /* Both sides keep enough room to stay usable - a table that cannot show its
      columns and a drawing the size of a stamp are both useless. */
   splitClamp(px, sp) {
-    return Math.round(Math.max(320, Math.min(sp.avail - sp.gutter - 360, px)));
+    const min = sp.vertical ? 320 : 180;
+    return Math.round(Math.max(min, Math.min(sp.avail - sp.gutter - sp.floor, px)));
   }
 
   /* A pointer-only divider is unusable without a mouse, so it takes the arrows
      too, and Home hands the layout back to the even split. */
   splitKey(e) {
     const step = e.shiftKey ? 96 : 24;
-    if (e.key === 'Home') { e.preventDefault(); this.setState({ panelPx: null }); return; }
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
+    if (e.key === 'Home') { e.preventDefault(); this.setState({ panelPx: null, panelPy: null }); return; }
     const sp = this.splitSpace(e.currentTarget);
-    const now = this.state.panelPx != null ? this.state.panelPx
-      : Math.round((e.currentTarget.previousElementSibling || {}).offsetWidth || sp.avail / 2);
-    this.setState({ panelPx: this.splitClamp(now + (e.key === 'ArrowLeft' ? -step : step), sp) });
+    const back = sp.vertical ? 'ArrowLeft' : 'ArrowUp', fwd = sp.vertical ? 'ArrowRight' : 'ArrowDown';
+    if (e.key !== back && e.key !== fwd) return;
+    e.preventDefault();
+    const prev = e.currentTarget.previousElementSibling || {};
+    const cur = sp.vertical ? this.state.panelPx : this.state.panelPy;
+    const now = cur != null ? cur
+      : Math.round((sp.vertical ? prev.offsetWidth : prev.offsetHeight) || sp.avail / 2);
+    const next = this.splitClamp(now + (e.key === back ? -step : step), sp);
+    this.setState(sp.vertical ? { panelPx: next } : { panelPy: next });
   }
 
   /* Wheel zoom on the drawing, anchored to the pointer: the point under the
@@ -2993,7 +3009,8 @@ class Component extends DCLogic {
     const s = this.state, P = this.props;
     const density = P.density ?? (typeof window !== 'undefined' && window.innerWidth < 1600 ? 'compact' : 'comfortable');
     const showConf = P.showConfidence ?? true;
-    const dock = (P.panelLayout ?? 'side') === 'bottom';
+    /* The preference seeds it; the header button owns it from then on. */
+    const dock = s.panelDock != null ? s.panelDock : (P.panelLayout ?? 'side') === 'bottom';
     const curFiles = this.curFiles();
     const file = curFiles[s.fileIdx] || curFiles[0] || { name: '—', version: 'v1', hasDelta: false };
     const hasDelta = !!file.hasDelta;
@@ -3584,11 +3601,19 @@ class Component extends DCLogic {
       settingsMoreItems: settingsNavDefs.filter(([k]) => !['profile', 'org', 'rules', 'agents'].includes(k)).map(([k, label]) => ({ label, on: s.settingsTab === k, fg: s.settingsTab === k ? '#0d47a1' : 'rgba(0,0,0,.87)', weight: s.settingsTab === k ? 500 : 400, click: () => this.setState({ settingsTab: k, setMore: false }) })),
       /* The divider only makes sense beside the drawing: stacked or fullscreen
          there is no second pane to trade width with. */
-      splitOn: !mobile && !dock && !s.panelFullscreen && !!s.panel && !!panelTitle,
-      splitNow: s.panelPx == null ? 'auto' : String(s.panelPx),
+      splitOn: !mobile && !s.panelFullscreen && !!s.panel && !!panelTitle,
+      splitDir: dock ? 'horizontal' : 'vertical',
+      splitClass: dock ? 'lift-split lift-split-h' : 'lift-split',
+      splitNow: dock ? (s.panelPy == null ? 'auto' : String(s.panelPy))
+                     : (s.panelPx == null ? 'auto' : String(s.panelPx)),
+      dockOn: dock,
+      splitOrder: dock && !mobile ? 1 : 0,
+      dockTip: dock ? 'Place the panel beside the drawing' : 'Stack the panel under the drawing',
+      dockIcon: dock ? 'VerticalSplitStyleOutlined' : 'HorizontalSplitStyleOutlined',
+      toggleDock: () => this.setState({ panelDock: !dock, panelPx: null, panelPy: null }),
       splitDown: e => this.splitDown(e), splitKey: e => this.splitKey(e),
       splitReset: () => this.setState({ panelPx: null }),
-      mainDir: mobile || dock ? 'column' : 'row', panelW: s.panelFullscreen || mobile ? '100%' : (dock ? '100%' : 'auto'), panelFlex: s.panelFullscreen || mobile ? '1 1 auto' : (dock ? '0 0 auto' : (s.panelPx != null ? '0 0 ' + s.panelPx + 'px' : '1 1 0')), canvasMinW: '0', panelH: s.panelFullscreen || mobile ? '100%' : (dock ? '46%' : '100%'), panelOrder: dock && !mobile ? 2 : 0,
+      mainDir: mobile || dock ? 'column' : 'row', panelW: s.panelFullscreen || mobile ? '100%' : (dock ? '100%' : 'auto'), panelFlex: s.panelFullscreen || mobile ? '1 1 auto' : (dock ? '0 0 auto' : (s.panelPx != null ? '0 0 ' + s.panelPx + 'px' : '1 1 0')), canvasMinW: '0', panelH: s.panelFullscreen || mobile ? '100%' : (dock ? (s.panelPy != null ? s.panelPy + 'px' : '46%') : '100%'), panelOrder: dock && !mobile ? 2 : 0,
       panelPos: s.panelFullscreen ? 'fixed' : 'static', panelInset: s.panelFullscreen ? (mobile ? 'calc(56px + env(safe-area-inset-top)) 0 calc(64px + env(safe-area-inset-bottom)) 0' : '0') : 'auto', panelZ: s.panelFullscreen ? (mobile ? 15 : 60) : 'auto',
       panelFullscreen: s.panelFullscreen, toggleFullscreen: () => this.setState(st => ({ panelFullscreen: !st.panelFullscreen, copilot: st.panelFullscreen ? st.copilot : false })),
       fsIcon: s.panelFullscreen ? 'FullscreenExitStyleOutlined' : 'FullscreenStyleOutlined', fsTip: s.panelFullscreen ? 'Exit fullscreen' : 'Fullscreen',
