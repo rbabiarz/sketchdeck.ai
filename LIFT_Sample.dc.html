@@ -56,6 +56,22 @@
       background-position:right 12px center!important;
       background-size:18px 18px!important;
     }
+    /* Outlined field: the label sits on the border so the field itself is free to
+       show the current value. The label's own background cuts the notch, which
+       needs to match whatever surface the field sits on. */
+    .lift-field{position:relative;display:inline-block}
+    .lift-field>select{
+      width:100%;border:1px solid #dbdbdb;border-radius:8px;
+      padding:14px 12px 13px;font-size:14px;color:rgba(0,0,0,.87);
+      background-color:#fff;line-height:1.2}
+    .lift-field>label{
+      position:absolute;top:0;left:9px;transform:translateY(-50%);
+      padding:0 4px;background:#fff;line-height:1;
+      font-size:12px;color:rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+    .lift-field:focus-within>select{
+      border-color:#1976d2;box-shadow:inset 0 0 0 1px #1976d2;outline:none}
+    .lift-field:focus-within>label{color:#1976d2}
+
     @media (max-width:759.98px){
       /* 44px touch target; 16px text stops iOS Safari zoom on focus. Chevron inset
          overrides inherit from the global select rule. !important because inline
@@ -146,6 +162,16 @@
         gap:10px!important;flex-wrap:wrap!important;justify-content:stretch!important}
       .lift-actions>[role="button"]{flex:1 1 auto!important;min-height:44px!important;
         display:inline-flex!important;align-items:center!important;justify-content:center!important}
+      /* The version footer carries a sentence of context as well as its actions.
+         On a phone the sentence takes its own row so the buttons keep a real
+         touch target and stay where a thumb expects them - bottom right. */
+      .lift-version-foot{flex-wrap:wrap!important;justify-content:flex-end!important;
+        gap:10px!important;row-gap:12px!important;
+        padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important}
+      .lift-version-foot>div:first-child{flex:1 1 100%!important}
+      .lift-version-foot>[role="button"]{min-height:44px!important;
+        display:inline-flex!important;align-items:center!important;justify-content:center!important}
+
       /* A sheet can only sit above the page if every ancestor that creates a
          stacking context is also above it. The menus render inside the sticky
          header (z-20) and inside panels with their own z-index, which trapped
@@ -859,7 +885,7 @@
       <div onClick="{{ goHome }}" role="button" tabIndex="0" aria-label="Back to projects" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ArrowBackStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ project.name }}</div><div style="font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fileName }} · {{ versionLabel }}</div></div>
       <div onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-label="Assistant" aria-disabled="{{ copilotDisabled }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:{{ copilotDisabled ? 'default' : 'pointer' }};color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><sc-if value="{{ pendingCount }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#f7b21c;color:#1c2431;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ pendingCount }}</div></sc-if></div>
-      <div onClick="{{ openHelp }}" role="button" tabIndex="0" aria-label="Help" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HelpOutlineStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
+      <div onClick="{{ openHelp }}" role="button" tabIndex="0" aria-label="Help" aria-disabled="{{ helpDisabled }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:{{ helpDisabled ? 'default' : 'pointer' }};color:#fff" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HelpOutlineStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
     </div>
     </sc-if>
     <!-- Module rail -->
@@ -1047,7 +1073,7 @@
           <div style="flex:1;overflow:auto;min-height:0;padding:0 8px 8px">
             <sc-for list="{{ reviewRows }}" as="r" hint-placeholder-count="6">
               <sc-if value="{{ r.sheetHead }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(0,0,0,.6);padding:10px 10px 4px"><span style="font-weight:500;color:rgba(0,0,0,.87)">{{ r.sheetHead }}</span><span>{{ r.sheetCount }} to review</span></div></sc-if>
-              <div onClick="{{ r.select }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:8px;cursor:pointer;background:{{ r.bg }};border:1px solid transparent" style-hover="background:#f3f6f9">
+              <div onClick="{{ r.select }}" role="button" tabIndex="0" data-mid="{{ r.id }}" style="display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:8px;cursor:pointer;background:{{ r.bg }};border:1px solid transparent" style-hover="background:#f3f6f9">
                 <div style="width:8px;height:8px;border-radius:50%;background:{{ r.confFg }};flex-shrink:0"></div>
                 <div style="flex:1;min-width:0">
                   <div style="font-weight:500;font-size:13px">{{ r.label }} <span style="font-family:var(--font-mono);font-size:11px;color:rgba(0,0,0,.6);font-weight:400">#{{ r.id }}</span></div>
@@ -1798,11 +1824,11 @@
             <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close" class="lift-dlg-close" style="position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(0,0,0,.6)" style-hover="background:#f3f6f9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
         <div style="padding:20px 24px 12px;border-bottom:1px solid #eee;display:flex;align-items:flex-start;gap:16px">
           <div style="flex:1"><div style="font-size:20px;font-weight:500">Create a new version</div><div style="font-size:13px;color:rgba(0,0,0,.6);margin-top:4px">Auto-paired 7 of 8 by sheet number and image similarity · 1 low match flagged first · modes recommended from diff magnitude. Drag to fix a mismatch.</div></div>
-          <div class="lift-bar" style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(0,0,0,.6)">Apply to all
-            <select value="{{ bulkMode }}" onChange="{{ setBulkMode }}" aria-label="Apply reanalysis mode to all sheets" style="border:1px solid #dbdbdb;border-radius:6px;padding:5px 8px;font-size:12px;background:#fff"><option value="">Choose…</option><option value="nothing">Do nothing</option><option value="transfer">Transfer markups</option><option value="reanalyze">Reanalyze</option><option value="compare">AI comparison</option><option value="rec">Use recommendations</option></select>
-          </div>
         </div>
         <div style="flex:1;overflow:auto;padding:8px 24px">
+          <div style="display:flex;justify-content:flex-end;padding:2px 0 10px">
+            <div class="lift-field" style="width:220px"><select value="{{ bulkMode }}" onChange="{{ setBulkMode }}" id="lift-bulkmode" ><option value="">Choose…</option><option value="nothing">Do nothing</option><option value="transfer">Transfer markups</option><option value="reanalyze">Reanalyze</option><option value="compare">AI comparison</option><option value="rec">Use recommendations</option></select><label for="lift-bulkmode">Apply to all</label></div>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 40px 1fr 220px;gap:12px;padding:8px 0;font-size:12px;color:rgba(0,0,0,.6);position:sticky;top:0;background:#fff"><div>Current sheets</div><div></div><div>Revised sheets</div><div>Reanalysis</div></div>
           <sc-for list="{{ pairs }}" as="p" hint-placeholder-count="5">
             <div style="display:grid;grid-template-columns:1fr 40px 1fr 220px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f0">
@@ -1818,18 +1844,17 @@
                 <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">{{ p.rev }}</div><div style="font-size:11px;color:rgba(0,0,0,.6)">{{ p.revTitle }}</div></div>
               </div>
               <div>
-                <select value="{{ p.mode }}" onChange="{{ p.setMode }}" aria-label="Reanalysis mode for {{ p.cur }}" style="width:100%;border:1px solid {{ p.modeBorder }};background:{{ p.modeBg }};color:{{ p.modeFg }};border-radius:8px;padding:8px 10px;font-size:13px;font-weight:500;appearance:auto">
+                <select value="{{ p.mode }}" onChange="{{ p.setMode }}" aria-label="Reanalysis mode for {{ p.cur }}" style="width:100%;border:1px solid {{ p.modeBorder }};background:{{ p.modeBg }};color:{{ p.modeFg }};border-radius:8px;padding:8px 10px;font-size:13px;font-weight:500">
                   <option value="nothing">Do nothing</option><option value="transfer">Transfer markups</option><option value="reanalyze">Reanalyze</option><option value="compare">AI comparison</option><option value="new">New sheet</option>
                 </select>
-                <div style="font-size:11px;color:rgba(0,0,0,.6);margin-top:4px;line-height:1.35">{{ p.modeDesc }}</div>
+                <div style="font-size:11px;color:rgba(0,0,0,.6);margin-top:4px;line-height:1.35;min-height:45px">{{ p.modeDesc }}</div>
               </div>
             </div>
           </sc-for>
         </div>
-        <div class="lift-bar" style="padding:14px 24px;border-top:1px solid #eee;display:flex;align-items:center;gap:16px;background:#fafbfc">
+        <div class="lift-bar lift-version-foot" style="padding:14px 24px;border-top:1px solid #eee;display:flex;align-items:center;gap:16px;background:#fafbfc">
           <div style="font-size:13px;color:rgba(0,0,0,.7)">Estimated processing <b style="font-family:var(--font-mono)">{{ versionEta }}</b> · {{ versionMix }}</div>
-          <div style="flex:1"></div>
-          <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
+          <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer;margin-left:auto"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
           <div onClick="{{ submitVersion }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Create version" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
         </div>
       </div>
@@ -2279,9 +2304,78 @@ class Component extends DCLogic {
     if (!flagged.length) return;
     const i = flagged.findIndex(m => m.id === this.state.selectedId);
     const next = flagged[(i + dir + flagged.length) % flagged.length];
+    this._focusOnSelect = true;
     this.setState({ selectedId: next.id, tab: next.type === 'brace' ? 'beam' : next.type, panel: this.state.panel || 'flags' });
   }
-  componentDidUpdate(_, prev) {
+  /* Bring the selected member into view. Picking it in the drawing already puts
+     it under the pointer, so only a selection made from a list focuses. */
+  focusMember(id) {
+    const m = this.allMembers().find(x => x.id === id);
+    if (!m) return;
+    if (this.state.view === '3d') { this.focus3d(id); return; }
+    const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2;
+    /* Fit the member with room to see what it frames into, inside the zoom
+       range the zoom buttons already use. */
+    const w = Math.abs(m.x2 - m.x1), h = Math.abs(m.y2 - m.y1);
+    const z = Math.max(1, Math.min(4, Math.min(1000 / (w + 260), 700 / (h + 220))));
+    /* Keep the frame on the drawing: a member near an edge shifts off-centre
+       rather than panning empty paper into view. */
+    const mx = (1000 - 1000 / z) / 2, my = (700 - 700 / z) / 2;
+    const clamp = (v, lim) => Math.max(-lim, Math.min(lim, v));
+    this.glideTo(z, clamp(500 - cx, mx), clamp(350 - cy, my));
+  }
+
+  /* Ease the viewBox across so the jump reads as travel, not a cut. */
+  glideTo(z, px, py) {
+    const s = this.state, from = { z: s.zoom, px: s.panX, py: s.panY };
+    cancelAnimationFrame(this._glide);
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { this.setState({ zoom: z, panX: px, panY: py }); return; }
+    const t0 = performance.now(), dur = 260;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      this.setState({ zoom: from.z + (z - from.z) * e,
+                      panX: from.px + (px - from.px) * e,
+                      panY: from.py + (py - from.py) * e });
+      if (k < 1) this._glide = requestAnimationFrame(step);
+    };
+    this._glide = requestAnimationFrame(step);
+  }
+
+  /* Keep the current viewing angle and dolly in - re-orbiting on every pick
+     would lose the reader's sense of where they are in the model. */
+  focus3d(id) {
+    const st = this._stage, THREE = this._THREE;
+    if (!st || !THREE || !st._camera || !st._controls || !this._group) return;
+    const mesh = this._group.children.find(c => c.userData && c.userData.id === id);
+    if (!mesh) return;
+    const box = new THREE.Box3().setFromObject(mesh);
+    const c = box.getCenter(new THREE.Vector3());
+    const dist = Math.max(box.getSize(new THREE.Vector3()).length() * 2.2, 1.2);
+    const cam = st._camera, ctr = st._controls;
+    const dir = cam.position.clone().sub(ctr.target).normalize();
+    const toPos = c.clone().add(dir.multiplyScalar(dist));
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { ctr.target.copy(c); cam.position.copy(toPos); ctr.update(); return; }
+    const fromPos = cam.position.clone(), fromTgt = ctr.target.clone();
+    cancelAnimationFrame(this._glide3d);
+    const t0 = performance.now(), dur = 320;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      cam.position.lerpVectors(fromPos, toPos, e);
+      ctr.target.lerpVectors(fromTgt, c, e);
+      ctr.update();
+      if (k < 1) this._glide3d = requestAnimationFrame(step);
+    };
+    this._glide3d = requestAnimationFrame(step);
+  }
+
+  componentDidUpdate(_) {
+    /* The runtime passes prevProps only, so previous state has to be kept here -
+       reading a second argument threw and killed the rest of this method. */
+    const prev = this._prevState || {};
+    this._prevState = { selectedId: this.state.selectedId, view: this.state.view,
+                        palette: this.state.palette };
     if (this._thread && this.state.copilot) { const n = this.state.thread.length + (this.state.copilotThinking ? 0.5 : 0); if (n !== this._threadN) { this._threadN = n; this._thread.scrollTop = this._thread.scrollHeight; } }
     if (this.state.view === '3d') {
       const key = JSON.stringify([this.state.selectedId, this.state.overlay, this.state.show3dAll, this.state.scope, this.state.sheetSel, this.state.levels, this.allMembers().length, this.state.projectIdx, this.state.fileIdx]);
@@ -2289,6 +2383,7 @@ class Component extends DCLogic {
     }
     if (this._svg) { const host = (this._card && this._card.offsetParent) || document.documentElement; const hb = host.getBoundingClientRect(); const scale = (hb.width / (host.offsetWidth || hb.width)) || 1; const b = this._svg.getBoundingClientRect(); const box = { top: (b.top - hb.top) / scale, right: (b.right - hb.left) / scale, rightGap: (hb.right - b.right) / scale }; if (!this._canvasBox || Math.abs(box.right - this._canvasBox.right) > 1 || Math.abs(box.top - this._canvasBox.top) > 1) { this._canvasBox = box; if (!this.state.cardPos && this.state.selectedId) this.forceUpdate(); } }
     if (this.state.selectedId && this.state.selectedId !== prev.selectedId) {
+      if (this._focusOnSelect) { this._focusOnSelect = false; this.focusMember(this.state.selectedId); }
       const row = document.querySelector('tr[data-mid="' + this.state.selectedId + '"]');
       const box = row && row.closest('[style*="overflow"]');
       if (row && box) { const r = row.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 40 || r.bottom > b.bottom) box.scrollTop += r.top - b.top - b.height / 2; }
@@ -2314,6 +2409,7 @@ class Component extends DCLogic {
   build3d() {
     const stage = this._stage; if (!stage) return;
     stage.ready.then(({ THREE }) => {
+      this._THREE = THREE;
       if (this.state.view !== '3d' || !this._stage) return;
       const s = this.state, hasDelta = !!(this.curFiles()[s.fileIdx] || {}).hasDelta;
       const members = this.allMembers().filter(m => s.show3dAll || s.scope === 'all' || s.sheetSel[m.sheet]);
@@ -2708,7 +2804,7 @@ class Component extends DCLogic {
       status: m.status, stBg: c[0], stFg: c[1], stBorder: c[2], overridden: !!m.overridden, conf: { high: 'High', review: 'Review', low: 'Low' }[m.conf], confFg: this.confColor(m.conf),
       bg: s.selectedId === m.id ? '#e3f2fd' : s.checked[m.id] ? '#f3f6f9' : 'transparent', accent: s.selectedId === m.id ? '#1976d2' : 'transparent', isSel: s.selectedId === m.id, checked: !!s.checked[m.id],
       toggleCheck: e => { const on = e.target.checked; this.setState(st => { const c = { ...st.checked }; if (on) c[m.id] = true; else delete c[m.id]; return { checked: c }; }); },
-      select: () => this.setState({ selectedId: m.id }),
+      select: () => { this._focusOnSelect = true; this.setState({ selectedId: m.id }); },
       setStatus: e => { const v = e.target.value; this.upd(m.id, { status: v, overridden: v !== m.status || m.overridden, history: [...m.history, { t: 'now', who: 'R. Bell', what: `Overrode status ${this.stLabel(m.status)} → ${this.stLabel(v)}` }] }); this.setState({ reasonFor: m.id, reasonText: '', selectedId: m.id }); } }; });
     const filtLbs = rows.reduce((a, m) => a + (m.status === 'deducted' ? 0 : this.total(m)), 0);
     const filtIn = rows.reduce((a, m) => a + m.lenIn, 0);
@@ -2830,7 +2926,7 @@ class Component extends DCLogic {
     const reasons = { review: 'Label partially occluded by dimension string', low: 'Two candidate labels within 6 in. — pick the right one' };
     let lastSheet = null;
     const reviewSrc = members.filter(m => m.conf !== 'high' && (!s.confFilter || m.conf === s.confFilter)).sort((a, b) => a.sheet.localeCompare(b.sheet) || a.id - b.id);
-    const reviewRows = reviewSrc.map(m => ({ sheetHead: m.sheet !== lastSheet ? (lastSheet = m.sheet) : null, sheetCount: reviewSrc.filter(x => x.sheet === m.sheet).length, id: m.id, label: m.label, sheet: m.sheet, confFg: this.confColor(m.conf), reason: m.status === 'added' ? 'New in revision — confirm it is structural' : reasons[m.conf], bg: s.selectedId === m.id ? '#e3f2fd' : 'transparent', select: () => this.setState({ selectedId: m.id, tab: m.type === 'brace' ? 'beam' : m.type }), approve: e => { e.stopPropagation(); const prevConf = m.conf; this.upd(m.id, { conf: 'high', history: [...m.history, { t: 'now', who: 'R. Bell', what: 'Marked reviewed' }] }); this.toast(`#${m.id} marked reviewed`, '#9aefbc', 'Undo', () => { this.upd(m.id, { conf: prevConf, history: m.history }); this.setState({ toast: null }); }); } }));
+    const reviewRows = reviewSrc.map(m => ({ sheetHead: m.sheet !== lastSheet ? (lastSheet = m.sheet) : null, sheetCount: reviewSrc.filter(x => x.sheet === m.sheet).length, id: m.id, label: m.label, sheet: m.sheet, confFg: this.confColor(m.conf), reason: m.status === 'added' ? 'New in revision — confirm it is structural' : reasons[m.conf], bg: s.selectedId === m.id ? '#e3f2fd' : 'transparent', select: () => { this._focusOnSelect = true; this.setState({ selectedId: m.id, tab: m.type === 'brace' ? 'beam' : m.type }); }, approve: e => { e.stopPropagation(); const prevConf = m.conf; this.upd(m.id, { conf: 'high', history: [...m.history, { t: 'now', who: 'R. Bell', what: 'Marked reviewed' }] }); this.toast(`#${m.id} marked reviewed`, '#9aefbc', 'Undo', () => { this.upd(m.id, { conf: prevConf, history: m.history }); this.setState({ toast: null }); }); } }));
 
     // ---- BOM
     const live = members.filter(m => m.status !== 'deducted');
@@ -3961,6 +4057,10 @@ class Component extends DCLogic {
     /* a select opens a sheet; the click only reaches a role=button because the
        table row it sits in carries one */
     if (e.target && e.target.closest && e.target.closest('select,input,label')) return;
+    /* Selecting a member - a table row, a review row, or a shape in the drawing -
+       only moves a highlight. Everything it touches is already on screen. */
+    if (e.target && e.target.closest &&
+        e.target.closest('[data-mid],svg[role="img"]')) return;
     var t = e.target && e.target.closest
       ? e.target.closest('[role="tab"],[role="button"],[role="menuitem"],[role="link"]') : null;
     if (!isNavTrigger(t)) return;
