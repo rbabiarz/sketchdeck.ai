@@ -77,6 +77,14 @@
       --accent:#1976d2;
       --accent-soft:#e3f2fd;
       --accent-ink:#0d47a1;
+      /* Semantic tints. Each is a surface plus the ink that sits on it, so the
+         pair can be re-cut for dark instead of a pastel being dropped on it. */
+      --canvas-bg:#fbfcfd;      /* the surround the drawing sheet sits on */
+      --on-paper:rgba(0,0,0,.75); /* chips floating on the light sheet */
+      --ok-bg:#e8f5e9;   --ok-fg:#136e37;   --ok-line:#a5d6a7;
+      --warn-bg:#fff8e1; --warn-fg:#7a5000; --warn-line:#ffe082;
+      --bad-bg:#fdecea;  --bad-fg:#c62828;  --bad-line:#ef9a9a;
+      --alt-bg:#f3e5f5;  --alt-fg:#6a1b9a;  --alt-line:#ce93d8;
     }
     [data-theme="dark"]{
       --app-bg:#0d1117;
@@ -95,6 +103,14 @@
       --accent:#63a4ff;
       --accent-soft:#16324f;
       --accent-ink:#bcd9ff;
+      /* Tints are re-cut, not dimmed: a dark ground with a light ink, each ink
+         kept above 4.5:1 on its own tint. */
+      --canvas-bg:#0f141a;
+      --on-paper:rgba(0,0,0,.75);  /* the sheet stays light, so this does too */
+      --ok-bg:#10271a;   --ok-fg:#6ee7a0;   --ok-line:#1f5233;
+      --warn-bg:#2c2412; --warn-fg:#f2c66a; --warn-line:#5a4a1e;
+      --bad-bg:#2c1717;  --bad-fg:#ff9a90;  --bad-line:#5c2828;
+      --alt-bg:#241a2e;  --alt-fg:#d7a8f0;  --alt-line:#4a3560;
     }
     /* The drawing is ink on paper; keep the sheet light so the linework reads. */
     [data-theme="dark"] svg[role="img"]{background:#f7f8fa}
@@ -435,7 +451,7 @@
         <sc-if value="{{ accountOpen }}" hint-placeholder-val="{{ false }}">
           <div class="lift-menu" role="menu" style="position:absolute;right:0;top:40px;width:260px;background:var(--surface);color:var(--text-1);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;z-index:30">
             <div style="padding:10px 12px 12px;border-bottom:1px solid var(--line-soft);display:flex;gap:10px;align-items:center">
-              <div style="width:36px;height:36px;border-radius:50%;background:#e3f2fd;color:#0d47a1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">RB</div>
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">RB</div>
               <div style="min-width:0"><div style="font-weight:500;font-size:14px">Robert Bell</div><div style="font-size:12px;color:var(--text-2)">Estimator · King Steel Inc.</div></div>
             </div>
             <sc-for list="{{ accountItems }}" as="a" hint-placeholder-count="4">
@@ -492,7 +508,7 @@
         <sc-if value="{{ hBom }}" hint-placeholder-val="{{ false }}">
         <div data-screen-label="Project BOM" style="display:flex;flex-direction:column;gap:16px">
           <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-            <div style="flex:1;min-width:260px"><div style="font-weight:500">Material price refresh</div><div style="font-size:13px;color:var(--text-2);margin-top:2px">Nucor-Yamato list reissued Aug 28. Exposure on this BOM since bid date <b style="color:#c62828;font-weight:500">+$14,200 (+3.1%)</b>. Escalation clause language is ready to paste.</div></div>
+            <div style="flex:1;min-width:260px"><div style="font-weight:500">Material price refresh</div><div style="font-size:13px;color:var(--text-2);margin-top:2px">Nucor-Yamato list reissued Aug 28. Exposure on this BOM since bid date <b style="color:var(--bad-fg);font-weight:500">+$14,200 (+3.1%)</b>. Escalation clause language is ready to paste.</div></div>
             <div style="display:flex;gap:16px">
               <sc-for list="{{ priceMovers }}" as="m" hint-placeholder-count="4"><div style="font-size:12px"><div style="color:var(--text-2)">{{ m.item }}</div><div style="font-family:var(--font-mono);font-weight:500;color:{{ m.fg }}">{{ m.pct }} · {{ m.amt }}</div></div></sc-for>
             </div>
@@ -570,7 +586,7 @@
             <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto">
               <table style="border-collapse:collapse;width:100%;font-size:13px">
                 <thead style="box-shadow:inset 0 -1px 0 #dbdbdb"><tr><th scope="col" style="text-align:left;padding:10px 16px;font-weight:500;color:var(--text-2)">Class</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:var(--text-2)">Detected</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:var(--text-2)">Confirmed</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:var(--text-2)">Corrected</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:var(--text-2)">Pending review</th><th scope="col" style="text-align:right;padding:10px 16px;font-weight:500;color:var(--text-2)">Correction rate</th></tr></thead>
-                <tbody><sc-for list="{{ scorecard }}" as="r" hint-placeholder-count="4"><tr><td style="padding:10px 16px;border-top:1px solid var(--line-softer);font-weight:500">{{ r.label }}<sc-if value="{{ r.beta }}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;font-size:10px;font-weight:500;border:1px solid #7a5000;color:#7a5000;border-radius:3px;padding:1px 5px;letter-spacing:.4px">BETA</span></sc-if></td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.detected }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.confirmed }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.corrected }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.pending }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono);font-weight:500;color:{{ r.rateFg }}">{{ r.rate }}</td></tr></sc-for></tbody>
+                <tbody><sc-for list="{{ scorecard }}" as="r" hint-placeholder-count="4"><tr><td style="padding:10px 16px;border-top:1px solid var(--line-softer);font-weight:500">{{ r.label }}<sc-if value="{{ r.beta }}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;font-size:10px;font-weight:500;border:1px solid var(--warn-fg);color:var(--warn-fg);border-radius:3px;padding:1px 5px;letter-spacing:.4px">BETA</span></sc-if></td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.detected }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.confirmed }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.corrected }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ r.pending }}</td><td style="padding:10px 16px;border-top:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono);font-weight:500;color:{{ r.rateFg }}">{{ r.rate }}</td></tr></sc-for></tbody>
               </table>
             </div>
             <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-3)"><input type="checkbox" defaultChecked="{{ true }}">Contribute anonymised scorecard to the published accuracy benchmark (opt-in; your drawings never leave the project)</label>
@@ -676,7 +692,7 @@
                 <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-2)">{{ a.when }}</div>
                 <div style="width:24px;height:24px;border-radius:50%;background:{{ a.avBg }};color:{{ a.avFg }};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500">{{ a.initials }}</div>
                 <div><span style="font-weight:500">{{ a.who }}</span> {{ a.what }}<sc-if value="{{ a.detail }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--text-2);margin-top:2px;font-family:var(--font-mono)">{{ a.detail }}</div></sc-if></div>
-                <sc-if value="{{ a.link }}" hint-placeholder-val="{{ false }}"><div onClick="{{ a.go }}" role="button" tabIndex="0" style="font-size:12px;color:#0d47a1;cursor:pointer;white-space:nowrap">{{ a.link }}</div></sc-if>
+                <sc-if value="{{ a.link }}" hint-placeholder-val="{{ false }}"><div onClick="{{ a.go }}" role="button" tabIndex="0" style="font-size:12px;color:var(--accent-ink);cursor:pointer;white-space:nowrap">{{ a.link }}</div></sc-if>
               </div>
             </sc-for>
           </div>
@@ -701,8 +717,8 @@
               <div onClick="{{ f.open }}" role="button" tabIndex="0" style="height:140px;background:var(--surface-2);border-bottom:1px solid #eef1f4;border-radius:12px 12px 0 0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer">
                 <sc-if value="{{ f.processing }}" hint-placeholder-val="{{ false }}">
                   <div style="width:100%;padding:0 24px;display:flex;flex-direction:column;gap:10px">
-                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2)"><span style="font-weight:500;color:#1976d2">{{ f.stage }}</span><span>{{ f.pagesDone }} / {{ f.pages }} pages</span></div>
-                    <div style="height:6px;border-radius:3px;background:#dbe4ee;overflow:hidden"><div style="height:100%;background:#1976d2;width:{{ f.pct }}%;transition:width .3s"></div></div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2)"><span style="font-weight:500;color:var(--accent)">{{ f.stage }}</span><span>{{ f.pagesDone }} / {{ f.pages }} pages</span></div>
+                    <div style="height:6px;border-radius:3px;background:#dbe4ee;overflow:hidden"><div style="height:100%;background:var(--accent);width:{{ f.pct }}%;transition:width .3s"></div></div>
                     <div style="display:flex;gap:6px;font-size:11px;color:var(--text-2)">
                       <sc-for list="{{ f.stages }}" as="s" hint-placeholder-count="5"><div style="flex:1;height:3px;border-radius:2px;background:{{ s.color }}"></div></sc-for>
                     </div>
@@ -736,7 +752,7 @@
                   <div onClick="{{ f.addVersion }}" role="button" tabIndex="0" style="padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:var(--surface-2)">Add version</div>
                   <div style="padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:var(--surface-2)">Rename</div>
                   <div style="height:1px;background:#eee;margin:4px 0"></div>
-                  <div style="padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px;color:#c62828" style-hover="background:#fdecea">Delete</div>
+                  <div style="padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--bad-fg)" style-hover="background:#fdecea">Delete</div>
                 </div>
               </sc-if>
             </div>
@@ -779,7 +795,7 @@
 
           <sc-if value="{{ sProfile }}" hint-placeholder-val="{{ true }}">
             <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:16px">
-              <div style="display:flex;gap:16px;align-items:center"><div style="width:56px;height:56px;border-radius:50%;background:#e3f2fd;color:#0d47a1;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">RB</div><div><div style="font-weight:500;font-size:16px">Robert Bell</div><div style="font-size:13px;color:var(--text-2)">robert.bell@kingsteel.com · Estimator</div></div></div>
+              <div style="display:flex;gap:16px;align-items:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">RB</div><div><div style="font-weight:500;font-size:16px">Robert Bell</div><div style="font-size:13px;color:var(--text-2)">robert.bell@kingsteel.com · Estimator</div></div></div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Full name<input defaultValue="Robert Bell" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Email<input defaultValue="robert.bell@kingsteel.com" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
@@ -817,7 +833,7 @@
               <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line-soft)"><div style="font-size:13px;color:var(--text-2);flex:1">4 members · King Steel Inc.</div><div onClick="{{ inviteMember }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Invite" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div></div>
               <sc-for list="{{ team }}" as="t" hint-placeholder-count="4">
                 <div class="lift-cols" style="display:grid;grid-template-columns:32px 1fr 160px 120px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-softer);font-size:13px">
-                  <div style="width:28px;height:28px;border-radius:50%;background:#e3f2fd;color:#0d47a1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500">{{ t.initials }}</div>
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500">{{ t.initials }}</div>
                   <div><div style="font-weight:500">{{ t.name }}</div><div style="font-size:12px;color:var(--text-2)">{{ t.email }}</div></div>
                   <select defaultValue="{{ t.role }}" aria-label="Role for {{ t.name }}" style="border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;background:var(--surface)"><option>Admin</option><option>Estimator</option><option>Reviewer</option><option>Project Manager</option><option>Viewer</option></select>
                   <div style="font-size:12px;color:var(--text-2)">{{ t.last }}</div>
@@ -916,7 +932,7 @@
 
           <sc-if value="{{ sSecurity }}" hint-placeholder-val="{{ false }}">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
-              <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px"><div style="font-size:12px;color:var(--text-2)">SOC 2 Type I</div><div style="font-weight:500;font-size:16px;margin-top:4px;color:#136e37">Report available</div><div style="font-size:12px;color:var(--text-2);margin-top:4px">Type II observation period in progress</div></div>
+              <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px"><div style="font-size:12px;color:var(--text-2)">SOC 2 Type I</div><div style="font-weight:500;font-size:16px;margin-top:4px;color:var(--ok-fg)">Report available</div><div style="font-size:12px;color:var(--text-2);margin-top:4px">Type II observation period in progress</div></div>
               <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px"><div style="font-size:12px;color:var(--text-2)">Encryption</div><div style="font-weight:500;font-size:16px;margin-top:4px">AES-256 at rest · TLS 1.3</div><div style="font-size:12px;color:var(--text-2);margin-top:4px">AWS us-east-1 · ca-central-1 available</div></div>
               <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px"><div style="font-size:12px;color:var(--text-2)">Model training</div><div style="font-weight:500;font-size:16px;margin-top:4px">Opt-in per org</div><div style="font-size:12px;color:var(--text-2);margin-top:4px">Corrections only · drawings never shared</div></div>
             </div>
@@ -1063,7 +1079,7 @@
                 <tr>
                   <th scope="col" style="padding:8px {{ padX }} 8px 16px;width:32px;text-align:left;vertical-align:middle"><input type="checkbox" checked="{{ allChecked }}" onChange="{{ toggleAll }}" aria-label="Select all visible members" style="margin:0;display:block"></th>
                   <sc-for list="{{ cols }}" as="col" hint-placeholder-count="8">
-                    <th scope="col" aria-sort="{{ col.ariaSort }}" onClick="{{ col.sort }}" tabIndex="0" style="text-align:{{ col.align }};padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap;cursor:pointer;user-select:none">{{ col.label }}<span style="color:#1976d2">{{ col.arrow }}</span></th>
+                    <th scope="col" aria-sort="{{ col.ariaSort }}" onClick="{{ col.sort }}" tabIndex="0" style="text-align:{{ col.align }};padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap;cursor:pointer;user-select:none">{{ col.label }}<span style="color:var(--accent)">{{ col.arrow }}</span></th>
                   </sc-for>
                 </tr>
               </thead>
@@ -1133,7 +1149,7 @@
           </div>
           <div>
             <div style="font-size:13px;color:var(--text-2);margin-bottom:8px">Sheets</div>
-            <div style="display:flex;gap:8px"><div style="font-size:12px;padding:5px 12px;border-radius:14px;background:#e3f2fd;color:#0d47a1;font-weight:500">Selected pages ({{ selCount }})</div><div style="font-size:12px;padding:5px 12px;border-radius:14px;border:1px solid var(--line);color:var(--text-2)">All pages (8)</div></div>
+            <div style="display:flex;gap:8px"><div style="font-size:12px;padding:5px 12px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);font-weight:500">Selected pages ({{ selCount }})</div><div style="font-size:12px;padding:5px 12px;border-radius:14px;border:1px solid var(--line);color:var(--text-2)">All pages (8)</div></div>
           </div>
           <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-3)"><input type="checkbox" defaultChecked="{{ true }}">Keep my manual edits (do not overwrite user-entered values)</label>
           <div style="display:flex;align-items:center;gap:12px">
@@ -1141,10 +1157,10 @@
             <div style="font-size:12px;color:var(--text-2)">{{ connNote }}</div>
           </div>
           <sc-if value="{{ connRunning }}" hint-placeholder-val="{{ false }}">
-            <div style="height:6px;border-radius:3px;background:#dbe4ee;overflow:hidden"><div style="height:100%;background:#1976d2;width:{{ connPct }}%;transition:width .2s"></div></div>
+            <div style="height:6px;border-radius:3px;background:#dbe4ee;overflow:hidden"><div style="height:100%;background:var(--accent);width:{{ connPct }}%;transition:width .2s"></div></div>
           </sc-if>
           <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
-            <div style="padding:10px 12px;background:var(--surface-3);font-size:12px;font-weight:500;color:var(--text-2);display:flex"><span style="flex:1">Framing code → labor code</span><span style="color:#1976d2;cursor:pointer">Edit dictionary</span></div>
+            <div style="padding:10px 12px;background:var(--surface-3);font-size:12px;font-weight:500;color:var(--text-2);display:flex"><span style="flex:1">Framing code → labor code</span><span style="color:var(--accent);cursor:pointer">Edit dictionary</span></div>
             <sc-for list="{{ framingDict }}" as="d" hint-placeholder-count="4">
               <div class="lift-bar" style="display:flex;padding:8px 12px;border-top:1px solid var(--line-soft);font-size:13px"><span style="font-family:var(--font-mono);width:48px;font-weight:500">{{ d.code }}</span><span style="flex:1;color:var(--text-3)">{{ d.desc }}</span><span style="font-family:var(--font-mono);color:var(--text-2)">{{ d.labor }}</span></div>
             </sc-for>
@@ -1174,7 +1190,7 @@
                   <div style="font-size:12px;color:var(--text-2)">{{ r.reason }}</div>
                 </div>
                 <div style="font-size:11px;color:var(--text-2);white-space:nowrap">{{ r.sheet }}</div>
-                <div onClick="{{ r.approve }}" role="button" tabIndex="0" title="Mark reviewed" aria-label="Mark {{ r.label }} reviewed" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#136e37;cursor:pointer" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+                <div onClick="{{ r.approve }}" role="button" tabIndex="0" title="Mark reviewed" aria-label="Mark {{ r.label }} reviewed" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ok-fg);cursor:pointer" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
               </div>
             </sc-for>
             <sc-if value="{{ reviewEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 16px;text-align:center;color:var(--text-2);font-size:13px">Nothing left to review on this filter.</div></sc-if>
@@ -1255,7 +1271,7 @@
             <div style="flex:1"></div>
             <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer"><input type="checkbox" checked="{{ schedConflictsOnly }}" onChange="{{ toggleSchedConflicts }}">Conflicts only</label>
           </div>
-          <div style="padding:8px 16px;font-size:12px;color:var(--text-2);display:flex;gap:16px"><span>Source <b>{{ schedSource }}</b></span><span>{{ schedRowCount }} marks</span><span style="color:#c62828">{{ schedConflictCount }} conflicts</span></div>
+          <div style="padding:8px 16px;font-size:12px;color:var(--text-2);display:flex;gap:16px"><span>Source <b>{{ schedSource }}</b></span><span>{{ schedRowCount }} marks</span><span style="color:var(--bad-fg)">{{ schedConflictCount }} conflicts</span></div>
           <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
             <table style="border-collapse:collapse;width:100%;font-size:13px">
               <thead style="position:sticky;top:0;background:var(--surface);box-shadow:inset 0 -1px 0 #dbdbdb"><tr>
@@ -1301,7 +1317,7 @@
                 </div>
               </div>
             </sc-for>
-            <sc-if value="{{ unassignedCount }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#7a5000;padding:4px 2px">{{ unassignedCount }} sheets not assigned to a level: {{ unassignedList }}</div></sc-if>
+            <sc-if value="{{ unassignedCount }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--warn-fg);padding:4px 2px">{{ unassignedCount }} sheets not assigned to a level: {{ unassignedList }}</div></sc-if>
           </div>
           <div class="lift-bar" style="border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;row-gap:8px;align-items:center;background:var(--surface-3)">
             <div onClick="{{ addLevel }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add level" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
@@ -1328,7 +1344,7 @@
             <div style="font-size:13px;color:var(--text-2);margin-bottom:8px">Export preset</div>
             <div style="display:flex;flex-direction:column">
               <sc-for list="{{ presets }}" as="p" hint-placeholder-count="4">
-                <label onClick="{{ p.click }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;cursor:pointer" style-hover="background:var(--surface-2)"><input type="radio" checked="{{ p.on }}" readOnly="{{ true }}" style="margin:0;accent-color:#1976d2"><span style="font-size:13px;flex:1">{{ p.name }}</span><span style="font-size:12px;color:var(--text-2)">{{ p.desc }}</span></label>
+                <label onClick="{{ p.click }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;cursor:pointer" style-hover="background:var(--surface-2)"><input type="radio" checked="{{ p.on }}" readOnly="{{ true }}" style="margin:0;accent-color:var(--accent)"><span style="font-size:13px;flex:1">{{ p.name }}</span><span style="font-size:12px;color:var(--text-2)">{{ p.desc }}</span></label>
               </sc-for>
             </div>
           </div>
@@ -1340,7 +1356,7 @@
               </sc-for>
             </div>
           </div>
-          <details style="border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px"><summary style="cursor:pointer;color:#0d47a1">Preview first rows ({{ presetName }})</summary>
+          <details style="border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px"><summary style="cursor:pointer;color:var(--accent-ink)">Preview first rows ({{ presetName }})</summary>
             <table style="border-collapse:collapse;width:100%;font-size:12px;margin-top:8px;font-family:var(--font-mono)">
               <thead><tr><th style="text-align:left;padding:4px 6px;color:var(--text-2);font-weight:500">ID</th><th style="text-align:left;padding:4px 6px;color:var(--text-2);font-weight:500">Sheet</th><th style="text-align:right;padding:4px 6px;color:var(--text-2);font-weight:500">Qty</th><th style="text-align:left;padding:4px 6px;color:var(--text-2);font-weight:500">Shape</th><th style="text-align:right;padding:4px 6px;color:var(--text-2);font-weight:500">Weight</th><th style="text-align:left;padding:4px 6px;color:var(--text-2);font-weight:500">Status</th></tr></thead>
               <tbody><sc-for list="{{ previewRows }}" as="p" hint-placeholder-count="6"><tr><td style="padding:3px 6px;border-top:1px solid var(--line-softer)">{{ p.id }}</td><td style="padding:3px 6px;border-top:1px solid var(--line-softer)">{{ p.sheet }}</td><td style="padding:3px 6px;border-top:1px solid var(--line-softer);text-align:right">{{ p.qty }}</td><td style="padding:3px 6px;border-top:1px solid var(--line-softer)">{{ p.shape }}</td><td style="padding:3px 6px;border-top:1px solid var(--line-softer);text-align:right">{{ p.wt }}</td><td style="padding:3px 6px;border-top:1px solid var(--line-softer)">{{ p.status }}</td></tr></sc-for></tbody>
@@ -1382,7 +1398,7 @@
         </sc-if>
         <div style="display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:12px 20px 0;flex-wrap:wrap">
           <div style="min-width:0;flex:0 1 auto">
-            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)"><span onClick="{{ goHome }}" style="cursor:pointer;color:#1976d2">{{ project.name }}</span><span>›</span><span>{{ fileName }}</span><span>·</span><span>{{ versionLabel }}</span></div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)"><span onClick="{{ goHome }}" style="cursor:pointer;color:var(--accent)">{{ project.name }}</span><span>›</span><span>{{ fileName }}</span><span>·</span><span>{{ versionLabel }}</span></div>
             <div style="font-size:20px;font-weight:500;line-height:1.2;margin-top:2px">Confirm detection</div>
           </div>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
@@ -1400,7 +1416,7 @@
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div onClick="{{ openAlignment }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);color:var(--text-3);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)">Page alignment</div>
           </sc-if>
-          <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleJobs }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:16px;border:1px solid var(--line);cursor:pointer;font-size:12px;flex-shrink:0;white-space:nowrap"><span style="width:10px;height:10px;border:2px solid #dbe4ee;border-top-color:#1976d2;border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing</div></sc-if>
+          <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleJobs }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:16px;border:1px solid var(--line);cursor:pointer;font-size:12px;flex-shrink:0;white-space:nowrap"><span style="width:10px;height:10px;border:2px solid #dbe4ee;border-top-color:var(--accent);border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing</div></sc-if>
           </div>
         </div>
 
@@ -1456,9 +1472,9 @@
           </div>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;gap:10px;font-size:12px;color:var(--text-3);align-items:center;flex-wrap:wrap;opacity:{{ legendOp }}">
-              <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#136e37;display:inline-block"></span>Added</span>
+              <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:var(--ok-fg);display:inline-block"></span>Added</span>
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#ef8f00;display:inline-block"></span>Changed</span>
-              <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#c62828;display:inline-block"></span>Deducted</span>
+              <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:var(--bad-fg);display:inline-block"></span>Deducted</span>
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#5c6bc0;display:inline-block"></span>Unchanged</span>
             </div>
           </sc-if>
@@ -1466,7 +1482,7 @@
         </div>
 
         <!-- Canvas -->
-        <div style="flex:1 1 0;margin:0 20px 16px;border:1px solid #cfd8e3;border-radius:8px;position:relative;overflow:hidden;background:#fbfcfd;min-height:240px;cursor:{{ cursor }}">
+        <div style="flex:1 1 0;margin:0 20px 16px;border:1px solid #cfd8e3;border-radius:8px;position:relative;overflow:hidden;background:var(--canvas-bg);min-height:240px;cursor:{{ cursor }}">
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <div style="position:absolute;inset:0">
               <three-d-stage ref="{{ stageRef }}" name="lift-takeoff" background="#fbfcfd" hide-note="true"></three-d-stage>
@@ -1559,12 +1575,12 @@
               </div>
               <sc-if value="{{ cardSuggest }}" hint-placeholder-val="{{ false }}">
                 <div style="border:1px solid #cfe3f7;background:#f4f9ff;border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:7px">
-                  <div style="display:flex;gap:7px;align-items:flex-start"><span aria-hidden="true" style="color:#0d47a1;display:flex;flex-shrink:0;margin-top:1px"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="14" style="fill:currentColor" hint-size="14px,14px"></x-import></span><div style="font-size:12px;line-height:1.45"><b style="font-weight:500">Suggested: {{ cardSuggest.to }}</b><div style="color:var(--text-3);margin-top:2px">{{ cardSuggest.why }}</div></div></div>
+                  <div style="display:flex;gap:7px;align-items:flex-start"><span aria-hidden="true" style="color:var(--accent-ink);display:flex;flex-shrink:0;margin-top:1px"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="14" style="fill:currentColor" hint-size="14px,14px"></x-import></span><div style="font-size:12px;line-height:1.45"><b style="font-weight:500">Suggested: {{ cardSuggest.to }}</b><div style="color:var(--text-3);margin-top:2px">{{ cardSuggest.why }}</div></div></div>
                   <div style="display:flex;gap:6px;justify-content:flex-end"><div onClick="{{ cardSuggest.dismiss }}" role="button" tabIndex="0" style="font-size:12px;color:var(--text-2);cursor:pointer;padding:4px 8px">Dismiss</div><div onClick="{{ cardSuggest.accept }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Accept" size="sm" variant="contained" color="primary" hint-size="auto,30px"></x-import></div></div>
                 </div>
               </sc-if>
               <sc-if value="{{ reasonOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #ffe082;background:#fff8e1;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px">
+                <div style="border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px">
                   <div style="font-size:12px;font-weight:500">Why did you change the status?</div>
                   <input value="{{ reasonText }}" onChange="{{ setReasonText }}" placeholder="Optional — e.g. member remains on architectural set" aria-label="Override reason" style="border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;font-size:13px">
                   <div style="display:flex;gap:8px;justify-content:flex-end"><div onClick="{{ skipReason }}" role="button" tabIndex="0" style="cursor:pointer;font-size:13px;color:var(--text-2);padding:6px 8px">Skip</div><div onClick="{{ saveReason }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Save" size="sm" variant="contained" color="primary" hint-size="auto,32px"></x-import></div></div>
@@ -1583,7 +1599,7 @@
               </sc-if>
               <div class="lift-bar" style="display:flex;gap:8px;border-top:1px solid var(--line-soft);padding-top:10px">
                 <div onClick="{{ startMove }}" role="button" tabIndex="0" aria-pressed="{{ moving }}" aria-disabled="{{ is3d }}" title="{{ moveTip }}" style="flex:1;text-align:center;padding:7px 8px;border-radius:6px;border:1px solid {{ moveBorder }};background:{{ moveBg }};color:{{ moveFg }};font-size:13px;font-weight:500;cursor:{{ moveCursor }}">{{ moveLabel }}</div>
-                <div onClick="{{ deleteSelected }}" role="button" tabIndex="0" style="flex:1;text-align:center;padding:7px 8px;border-radius:6px;border:1px solid #ef9a9a;color:#c62828;font-size:13px;font-weight:500;cursor:pointer" style-hover="background:#fdecea">{{ deleteLabel }}</div>
+                <div onClick="{{ deleteSelected }}" role="button" tabIndex="0" style="flex:1;text-align:center;padding:7px 8px;border-radius:6px;border:1px solid var(--bad-line);color:var(--bad-fg);font-size:13px;font-weight:500;cursor:pointer" style-hover="background:#fdecea">{{ deleteLabel }}</div>
               </div>
               <div style="border-top:1px solid var(--line-soft);padding-top:10px;font-size:11px;color:var(--text-2);display:flex;flex-direction:column;gap:4px">
                 <sc-for list="{{ selected.history }}" as="h" hint-placeholder-count="2"><div style="display:flex;gap:8px"><span style="font-family:var(--font-mono);color:var(--text-2)">{{ h.t }}</span><span>{{ h.who }}</span><span style="flex:1;color:var(--text-1)">{{ h.what }}</span></div></sc-for>
@@ -1593,7 +1609,7 @@
 
           <div style="position:absolute;left:14px;right:14px;bottom:{{ bandBottom }};z-index:6;display:flex;align-items:center;gap:10px;pointer-events:none">
             <div style="flex:1 1 0;min-width:0"></div>
-            <div style="flex:0 1 auto;min-width:0;font-size:11px;color:var(--text-2);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sheetTitle }} · scale {{ scaleNote }}</div>
+            <div style="flex:0 1 auto;min-width:0;font-size:11px;color:var(--on-paper);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sheetTitle }} · scale {{ scaleNote }}</div>
             <div onClick="{{ addMember }}" role="button" tabIndex="0" title="{{ addTip }}" aria-disabled="{{ is3d }}" class="lift-cta" style="cursor:pointer;flex-shrink:0;pointer-events:auto;opacity:{{ addOp }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ addLabel }}" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
           </div>
         </div>
@@ -1623,9 +1639,9 @@
               </div>
               <div style="display:flex;gap:4px;margin-top:6px;align-items:center">
                 <div style="font-size:10px;color:var(--text-2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.title }}</div>
-                <sc-if value="{{ s.review }}" hint-placeholder-val="{{ false }}"><div title="Members needing review" style="font-size:10px;color:#7a5000">{{ s.review }} to review</div></sc-if>
-                <sc-if value="{{ s.raster }}" hint-placeholder-val="{{ false }}"><div title="Raster sheet · OCR path · lower confidence" style="font-size:9px;font-weight:500;border:1px solid #7a5000;color:#7a5000;border-radius:3px;padding:0 3px">OCR</div></sc-if>
-                <sc-if value="{{ s.scaleUnknown }}" hint-placeholder-val="{{ false }}"><div title="Scale not calibrated" style="width:8px;height:8px;border-radius:50%;background:#c62828"></div></sc-if>
+                <sc-if value="{{ s.review }}" hint-placeholder-val="{{ false }}"><div title="Members needing review" style="font-size:10px;color:var(--warn-fg)">{{ s.review }} to review</div></sc-if>
+                <sc-if value="{{ s.raster }}" hint-placeholder-val="{{ false }}"><div title="Raster sheet · OCR path · lower confidence" style="font-size:9px;font-weight:500;border:1px solid var(--warn-fg);color:var(--warn-fg);border-radius:3px;padding:0 3px">OCR</div></sc-if>
+                <sc-if value="{{ s.scaleUnknown }}" hint-placeholder-val="{{ false }}"><div title="Scale not calibrated" style="width:8px;height:8px;border-radius:50%;background:var(--bad-fg)"></div></sc-if>
               </div>
             </div>
           </sc-for>
@@ -1685,8 +1701,8 @@
         </div>
 
         <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
-          <div role="alert" style="display:flex;gap:10px;align-items:flex-start;background:#fdecea;border:1px solid #f5c6c2;border-radius:8px;padding:10px 12px;font-size:13px;color:#8c1d18;line-height:1.5">
-            <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ErrorOutlineStyleOutlined" size="18" style="fill:#c62828;flex-shrink:0" hint-size="18px,18px"></x-import>
+          <div role="alert" style="display:flex;gap:10px;align-items:flex-start;background:var(--bad-bg);border:1px solid #f5c6c2;border-radius:8px;padding:10px 12px;font-size:13px;color:#8c1d18;line-height:1.5">
+            <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ErrorOutlineStyleOutlined" size="18" style="fill:var(--bad-fg);flex-shrink:0" hint-size="18px,18px"></x-import>
             <span>{{ loginError }}</span>
           </div>
         </sc-if>
@@ -1695,7 +1711,7 @@
           <label for="lift-login-pw">Password</label>
           <div style="position:relative;display:flex;align-items:center">
             <input id="lift-login-pw" value="{{ login.password }}" onChange="{{ loginSet.password }}" onKeyDown="{{ loginKey }}" type="{{ loginPwType }}" autoComplete="current-password" placeholder="Your password" style="flex:1;min-width:0;border:1px solid {{ loginBorder }};border-radius:6px;padding:11px 62px 11px 12px;font:inherit;font-size:14px;color:var(--text-1);background:var(--surface)">
-            <button type="button" onClick="{{ toggleLoginPw }}" style="position:absolute;right:8px;border:0;background:transparent;padding:4px 4px;font:inherit;font-size:12px;font-weight:500;color:#1976d2;cursor:pointer">{{ loginPwToggle }}</button>
+            <button type="button" onClick="{{ toggleLoginPw }}" style="position:absolute;right:8px;border:0;background:transparent;padding:4px 4px;font:inherit;font-size:12px;font-weight:500;color:var(--accent);cursor:pointer">{{ loginPwToggle }}</button>
           </div>
         </div>
 
@@ -1732,10 +1748,10 @@
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Estimating system<select value="{{ signup.mis }}" onChange="{{ signupSet.mis }}" style="border:1px solid var(--line);border-radius:6px;padding:9px 12px;font:inherit;font-size:14px;color:var(--text-1);background:var(--surface)"><option>Tekla PowerFab</option><option>STRUMIS</option><option>SDS2</option><option>FabTrol (migrating)</option><option>Excel</option><option>Other</option></select></label>
         </div>
         <div onClick="{{ createAccount }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer;align-self:flex-start"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Create free account" size="lg" variant="contained" color="primary" hint-size="auto,42px"></x-import></div>
-        <div style="font-size:12px;color:var(--text-2)">Multi-estimator shop? <span onClick="{{ goPricing }}" role="link" tabIndex="0" style="color:#1976d2;cursor:pointer">See Shop and Enterprise tiers</span>.</div>
+        <div style="font-size:12px;color:var(--text-2)">Multi-estimator shop? <span onClick="{{ goPricing }}" role="link" tabIndex="0" style="color:var(--accent);cursor:pointer">See Shop and Enterprise tiers</span>.</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:16px">
-        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;background:var(--chrome);color:var(--on-chrome);border-color:#1c2431;gap:14px">
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;background:var(--chrome);color:var(--on-chrome);border-color:var(--text-1);gap:14px">
           <div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#f7b21c;font-weight:500">Instant sandbox</div>
           <div style="font-size:22px;font-weight:500;line-height:1.25">Open a finished takeoff in 60 seconds</div>
           <div style="font-size:14px;color:rgba(255,255,255,.75);text-wrap:pretty">A licensed sample set — Riverside Distribution Center, 8 sheets, two revisions — already detected and compared. Nothing to upload, no data-security review, no sales call.</div>
@@ -1779,7 +1795,7 @@
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px">
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-weight:500">Add-ons</div><div style="font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.6">Reviewer seat · Change-order pack for GCs · Estimating-services plan (multi-client workspaces, white-label exports)</div></div>
-        <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-weight:500">Payback</div><div style="font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.6">Customers report 50–95% less time per takeoff. Run your own numbers in the <span onClick="{{ goRoi }}" role="link" tabIndex="0" style="color:#1976d2;cursor:pointer">ROI calculator</span>.</div></div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-weight:500">Payback</div><div style="font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.6">Customers report 50–95% less time per takeoff. Run your own numbers in the <span onClick="{{ goRoi }}" role="link" tabIndex="0" style="color:var(--accent);cursor:pointer">ROI calculator</span>.</div></div>
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-weight:500">Metric and international</div><div style="font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.6">AISC, CISC, Eurocode and AS4100 section libraries · ft/in or mm on every plan</div></div>
       </div>
       <div style="font-size:12px;color:var(--text-2)">Prices shown are proposed tiers for review, not published rates.</div>
@@ -1802,25 +1818,25 @@
     <div style="max-width:1100px;width:100%;margin:0 auto;padding:48px 40px;display:flex;flex-direction:column;gap:24px">
       <div><div style="font-size:30px;font-weight:500;line-height:1.15">How many more bids can the same team send?</div><div style="font-size:15px;color:var(--text-2);margin-top:8px;text-wrap:pretty">Every LIFT customer story is a capacity story. Enter your shop's numbers; the one-page PDF is for the owner.</div></div>
       <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-2)">Pre-fill from a case study
-        <sc-for list="{{ roiPresets }}" as="p" hint-placeholder-count="3"><div onClick="{{ p.click }}" role="button" tabIndex="0" style="padding:6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;white-space:nowrap;color:var(--text-1)" style-hover="border-color:#1976d2">{{ p.name }}</div></sc-for>
+        <sc-for list="{{ roiPresets }}" as="p" hint-placeholder-count="3"><div onClick="{{ p.click }}" role="button" tabIndex="0" style="padding:6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;white-space:nowrap;color:var(--text-1)" style-hover="border-color:var(--accent)">{{ p.name }}</div></sc-for>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px">
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px;gap:18px">
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Hours per takeoff today</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.hours }} h</b></div><input type="range" min="1" max="40" value="{{ roi.hours }}" onChange="{{ roiSet.hours }}" style="accent-color:#1976d2"></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Bids per month</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.bids }}</b></div><input type="range" min="1" max="60" value="{{ roi.bids }}" onChange="{{ roiSet.bids }}" style="accent-color:#1976d2"></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Loaded estimator rate</span><b style="font-family:var(--font-mono);font-weight:500">${{ roi.rate }} / h</b></div><input type="range" min="35" max="90" value="{{ roi.rate }}" onChange="{{ roiSet.rate }}" style="accent-color:#1976d2"></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Win rate</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.win }}%</b></div><input type="range" min="1" max="20" value="{{ roi.win }}" onChange="{{ roiSet.win }}" style="accent-color:#1976d2"></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Gross profit per awarded job</span><b style="font-family:var(--font-mono);font-weight:500">${{ roi.gp }}</b></div><input type="range" min="2000" max="120000" step="1000" value="{{ roi.gp }}" onChange="{{ roiSet.gp }}" style="accent-color:#1976d2"></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Takeoff time reduction scenario</span><b style="font-family:var(--font-mono);font-weight:500">{{ roiOut.cutLabel }}</b></div><input type="range" min="40" max="80" step="20" value="{{ roi.cut }}" onChange="{{ roiSet.cut }}" style="accent-color:#1976d2"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-2)"><span>40% conservative</span><span>60% typical</span><span>80% reported</span></div></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Hours per takeoff today</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.hours }} h</b></div><input type="range" min="1" max="40" value="{{ roi.hours }}" onChange="{{ roiSet.hours }}" style="accent-color:var(--accent)"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Bids per month</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.bids }}</b></div><input type="range" min="1" max="60" value="{{ roi.bids }}" onChange="{{ roiSet.bids }}" style="accent-color:var(--accent)"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Loaded estimator rate</span><b style="font-family:var(--font-mono);font-weight:500">${{ roi.rate }} / h</b></div><input type="range" min="35" max="90" value="{{ roi.rate }}" onChange="{{ roiSet.rate }}" style="accent-color:var(--accent)"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Win rate</span><b style="font-family:var(--font-mono);font-weight:500">{{ roi.win }}%</b></div><input type="range" min="1" max="20" value="{{ roi.win }}" onChange="{{ roiSet.win }}" style="accent-color:var(--accent)"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Gross profit per awarded job</span><b style="font-family:var(--font-mono);font-weight:500">${{ roi.gp }}</b></div><input type="range" min="2000" max="120000" step="1000" value="{{ roi.gp }}" onChange="{{ roiSet.gp }}" style="accent-color:var(--accent)"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Takeoff time reduction scenario</span><b style="font-family:var(--font-mono);font-weight:500">{{ roiOut.cutLabel }}</b></div><input type="range" min="40" max="80" step="20" value="{{ roi.cut }}" onChange="{{ roiSet.cut }}" style="accent-color:var(--accent)"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-2)"><span>40% conservative</span><span>60% typical</span><span>80% reported</span></div></label>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px">
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
             <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:var(--text-2)">Estimator hours freed</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ roiOut.hoursSaved }}</div></div>
-            <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:var(--text-2)">Extra bids from the same team</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px;color:#0d47a1">{{ roiOut.extraBids }}</div></div>
+            <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:var(--text-2)">Extra bids from the same team</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px;color:var(--accent-ink)">{{ roiOut.extraBids }}</div></div>
             <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:var(--text-2)">Expected extra awards</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ roiOut.extraWins }}</div></div>
             <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px"><div style="font-size:12px;color:var(--text-2)">Labor value of freed hours</div><div style="font-size:24px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ roiOut.laborValue }}</div></div>
           </div>
-          <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--chrome);color:var(--on-chrome);border-color:#1c2431;display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1"><div style="font-size:12px;color:rgba(255,255,255,.7)">Additional gross profit</div><div style="font-size:30px;font-weight:500;font-family:var(--font-mono);color:#f7b21c;margin-top:4px">{{ roiOut.extraGp }}</div></div><div><div style="font-size:12px;color:rgba(255,255,255,.7)">Payback on Shop plan</div><div style="font-size:20px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ roiOut.payback }}</div></div></div>
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--chrome);color:var(--on-chrome);border-color:var(--text-1);display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1"><div style="font-size:12px;color:rgba(255,255,255,.7)">Additional gross profit</div><div style="font-size:30px;font-weight:500;font-family:var(--font-mono);color:#f7b21c;margin-top:4px">{{ roiOut.extraGp }}</div></div><div><div style="font-size:12px;color:rgba(255,255,255,.7)">Payback on Shop plan</div><div style="font-size:20px;font-weight:500;font-family:var(--font-mono);margin-top:4px">{{ roiOut.payback }}</div></div></div>
           <div style="display:flex;gap:10px"><div onClick="{{ roiPdf }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Download one-page PDF" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div><div onClick="{{ goSignup }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Try it on the sandbox" size="md" variant="outlined" color="primary" hint-size="auto,36px"></x-import></div></div>
           <div style="font-size:12px;color:var(--text-2);line-height:1.5">Method: freed hours are reinvested in more bids at your current hours-per-bid; awards = extra bids × win rate; payback compares annual extra gross profit to a Shop plan at one active project. Defaults follow SketchDeck's published ROI framework (3–5% win rate, $48–56/h).</div>
         </div>
@@ -1891,7 +1907,7 @@
       <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="{{ uploadTitle }}" style="width:{{ dlgW }};max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--surface);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px;display:flex;flex-direction:column;gap:18px" data-screen-label="Upload modal">
             <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close" class="lift-dlg-close" style="position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
         <div><div style="font-size:20px;font-weight:500">{{ uploadTitle }}</div><div style="font-size:13px;color:var(--text-2);margin-top:4px">{{ uploadSub }}</div></div>
-        <div onClick="{{ pickFile }}" role="button" tabIndex="0" style="border:1.5px dashed {{ dropBorder }};border-radius:10px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#f8fafc;cursor:pointer;color:var(--text-2)" style-hover="border-color:#1976d2">
+        <div onClick="{{ pickFile }}" role="button" tabIndex="0" style="border:1.5px dashed {{ dropBorder }};border-radius:10px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#f8fafc;cursor:pointer;color:var(--text-2)" style-hover="border-color:var(--accent)">
           <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="UploadFileStyleOutlined" size="40" style="fill:#1976d2" hint-size="40px,40px"></x-import>
           <div style="font-weight:500;color:var(--text-1)">{{ dropText }}</div>
           <div style="font-size:12px">PDF, up to 500 pages</div>
@@ -1986,7 +2002,7 @@
         <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close page alignment" style="position:absolute;top:14px;right:16px;z-index:2;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
       </div>
       <div class="lift-align-body" style="flex:1;display:flex;min-height:0">
-        <div class="lift-align-canvas" style="flex:1;position:relative;overflow:hidden;background:#fbfcfd">
+        <div class="lift-align-canvas" style="flex:1;position:relative;overflow:hidden;background:var(--canvas-bg)">
           <svg ref="{{ alignSvgRef }}" viewBox="{{ alignViewBox }}" onMouseDown="{{ alignDown }}" onKeyDown="{{ alignKey }}" tabIndex="0" role="application" aria-label="Align the revision layer — drag, nudge with the arrow keys, zoom with the scroll wheel" style="width:100%;height:100%;display:block;cursor:{{ alignCursor }};user-select:none">
             <sc-if value="{{ showOrig }}" hint-placeholder-val="{{ true }}">
               <g stroke="#c62828" stroke-width="1.5" fill="none" opacity=".85">
@@ -2015,8 +2031,8 @@
           <div style="flex:1;overflow:auto;padding:0 14px 14px;display:flex;flex-direction:column;gap:8px">
             <sc-for list="{{ alignSheets }}" as="s" hint-placeholder-count="4">
               <div onClick="{{ s.click }}" role="button" tabIndex="0" style="border:1.5px solid {{ s.border }};background:{{ s.bg }};border-radius:8px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px">
-                <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="flex:1">{{ s.no }}</span><sc-if value="{{ s.viewed }}" hint-placeholder-val="{{ false }}"><span style="color:#136e37;display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckCircleStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></span></sc-if></div>
-                <div style="height:60px;background:var(--surface);border:1px solid #e3e8ee;border-radius:3px;position:relative;overflow:hidden"><div style="position:absolute;inset:{{ s.origInset }};border:1px solid #c62828;opacity:.6"></div><div style="position:absolute;inset:{{ s.revInset }};border:1px solid #136e37;opacity:.6"></div></div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="flex:1">{{ s.no }}</span><sc-if value="{{ s.viewed }}" hint-placeholder-val="{{ false }}"><span style="color:var(--ok-fg);display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckCircleStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></span></sc-if></div>
+                <div style="height:60px;background:var(--surface);border:1px solid #e3e8ee;border-radius:3px;position:relative;overflow:hidden"><div style="position:absolute;inset:{{ s.origInset }};border:1px solid var(--bad-fg);opacity:.6"></div><div style="position:absolute;inset:{{ s.revInset }};border:1px solid var(--ok-fg);opacity:.6"></div></div>
                 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-2)"><span>offset {{ s.off }}</span><span style="color:{{ s.scoreFg }};font-weight:500">{{ s.score }}%</span></div>
               </div>
             </sc-for>
@@ -2062,7 +2078,7 @@
         <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="2">
           <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
             <div style="display:flex;justify-content:space-between"><span style="font-weight:500">{{ j.name }}</span><span style="color:var(--text-2)">{{ j.project }}</span></div>
-            <div style="height:6px;border-radius:3px;background:#dbe4ee;overflow:hidden"><div style="height:100%;background:#1976d2;width:{{ j.pct }}%;transition:width .3s"></div></div>
+            <div style="height:6px;border-radius:3px;background:#dbe4ee;overflow:hidden"><div style="height:100%;background:var(--accent);width:{{ j.pct }}%;transition:width .3s"></div></div>
             <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2)"><span>{{ j.stage }} · {{ j.pagesDone }} / {{ j.pages }} pages</span><span>{{ j.eta }}</span></div>
           </div>
         </sc-for>
@@ -2108,20 +2124,20 @@
               <sc-if value="{{ t.hasCite }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex;gap:6px;flex-wrap:wrap;max-width:88%">
                   <sc-for list="{{ t.cite }}" as="c" hint-placeholder-count="3">
-                    <div onClick="{{ c.go }}" role="button" tabIndex="0" style="font-size:11.5px;font-family:var(--font-mono);border:1px solid #cfe3f7;background:#f4f9ff;color:#0d47a1;border-radius:12px;padding:3px 9px;cursor:pointer" style-hover="background:#e3f2fd">{{ c.label }}</div>
+                    <div onClick="{{ c.go }}" role="button" tabIndex="0" style="font-size:11.5px;font-family:var(--font-mono);border:1px solid #cfe3f7;background:#f4f9ff;color:var(--accent-ink);border-radius:12px;padding:3px 9px;cursor:pointer" style-hover="background:#e3f2fd">{{ c.label }}</div>
                   </sc-for>
                 </div>
               </sc-if>
             </div>
           </sc-for>
           <sc-if value="{{ copilotThinking }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--text-2)"><span style="width:11px;height:11px;border:2px solid #dbe4ee;border-top-color:#1976d2;border-radius:50%;animation:lift-spin 1s linear infinite"></span>Reading the set…</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--text-2)"><span style="width:11px;height:11px;border:2px solid #dbe4ee;border-top-color:var(--accent);border-radius:50%;animation:lift-spin 1s linear infinite"></span>Reading the set…</div>
           </sc-if>
         </div>
         <div style="border-top:1px solid var(--line-soft);padding:12px 18px;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <sc-for list="{{ copilotPrompts }}" as="p" hint-placeholder-count="4">
-              <div onClick="{{ p.click }}" role="button" tabIndex="0" style="font-size:11.5px;border:1px solid var(--line);border-radius:14px;padding:5px 11px;cursor:pointer;color:var(--text-1);background:var(--surface)" style-hover="border-color:#1976d2;color:#0d47a1">{{ p.label }}</div>
+              <div onClick="{{ p.click }}" role="button" tabIndex="0" style="font-size:11.5px;border:1px solid var(--line);border-radius:14px;padding:5px 11px;cursor:pointer;color:var(--text-1);background:var(--surface)" style-hover="border-color:var(--accent);color:#0d47a1">{{ p.label }}</div>
             </sc-for>
           </div>
           <div style="display:flex;gap:8px;align-items:flex-end">
@@ -2144,22 +2160,22 @@
                 <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:{{ g.headBg }};border-bottom:1px solid var(--line-soft)">
                   <div style="width:26px;height:26px;border-radius:7px;background:var(--chrome);color:#f7b21c;display:flex;align-items:center;justify-content:center;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ g.icon }}" size="15" style="fill:currentColor" hint-size="15px,15px"></x-import></div>
                   <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">{{ g.agent }}</div><div style="font-size:11.5px;color:var(--text-2)">{{ g.meta }}</div></div>
-                  <div onClick="{{ g.acceptAll }}" role="button" tabIndex="0" style="font-size:12px;color:#0d47a1;cursor:pointer;padding:4px 8px;border-radius:6px" style-hover="background:#e3f2fd">Accept group</div>
+                  <div onClick="{{ g.acceptAll }}" role="button" tabIndex="0" style="font-size:12px;color:var(--accent-ink);cursor:pointer;padding:4px 8px;border-radius:6px" style-hover="background:#e3f2fd">Accept group</div>
                 </div>
                 <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="3">
                   <div style="padding:10px 12px;border-bottom:1px solid var(--line-softer);display:flex;gap:10px;align-items:flex-start">
                     <div style="flex:1;min-width:0">
-                      <div style="font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap"><span onClick="{{ p.locate }}" role="button" tabIndex="0" style="font-family:var(--font-mono);font-size:11.5px;color:#0d47a1;cursor:pointer;text-decoration:underline">#{{ p.memberId }}</span><span style="color:var(--text-2);text-decoration:line-through">{{ p.from }}</span><span aria-hidden="true" style="color:var(--text-muted)">→</span><span style="font-weight:500">{{ p.to }}</span></div>
+                      <div style="font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap"><span onClick="{{ p.locate }}" role="button" tabIndex="0" style="font-family:var(--font-mono);font-size:11.5px;color:var(--accent-ink);cursor:pointer;text-decoration:underline">#{{ p.memberId }}</span><span style="color:var(--text-2);text-decoration:line-through">{{ p.from }}</span><span aria-hidden="true" style="color:var(--text-muted)">→</span><span style="font-weight:500">{{ p.to }}</span></div>
                       <div style="font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.45">{{ p.why }}</div>
-                      <div style="display:flex;gap:8px;align-items:center;margin-top:5px;font-size:11.5px;color:var(--text-2)"><span>{{ p.confLabel }}</span><span>·</span><span onClick="{{ p.locate }}" role="button" tabIndex="0" style="color:#0d47a1;cursor:pointer">{{ p.sheet }}</span><span>·</span><span style="font-family:var(--font-mono)">{{ p.tons }}</span></div>
+                      <div style="display:flex;gap:8px;align-items:center;margin-top:5px;font-size:11.5px;color:var(--text-2)"><span>{{ p.confLabel }}</span><span>·</span><span onClick="{{ p.locate }}" role="button" tabIndex="0" style="color:var(--accent-ink);cursor:pointer">{{ p.sheet }}</span><span>·</span><span style="font-family:var(--font-mono)">{{ p.tons }}</span></div>
                     </div>
                     <div style="display:flex;gap:4px;flex-shrink:0">
-                      <div onClick="{{ p.accept }}" role="button" tabIndex="0" aria-label="Accept" title="Accept" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#136e37" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
+                      <div onClick="{{ p.accept }}" role="button" tabIndex="0" aria-label="Accept" title="Accept" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ok-fg)" style-hover="background:#e8f5e9"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
                       <div onClick="{{ p.reject }}" role="button" tabIndex="0" aria-label="Reject" title="Reject" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:#fdecea"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
                     </div>
                   </div>
                 </sc-for>
-                <div onClick="{{ g.toggleTrace }}" role="button" tabIndex="0" aria-expanded="{{ g.traceOpen }}" style="padding:8px 12px;font-size:12px;color:#0d47a1;cursor:pointer" style-hover="background:var(--surface-2)">{{ g.traceLabel }}</div>
+                <div onClick="{{ g.toggleTrace }}" role="button" tabIndex="0" aria-expanded="{{ g.traceOpen }}" style="padding:8px 12px;font-size:12px;color:var(--accent-ink);cursor:pointer" style-hover="background:var(--surface-2)">{{ g.traceLabel }}</div>
                 <sc-if value="{{ g.traceOpen }}" hint-placeholder-val="{{ false }}">
                   <div style="padding:0 12px 12px 12px;display:flex;flex-direction:column;gap:6px">
                     <sc-for list="{{ g.trace }}" as="t" hint-placeholder-count="4">
@@ -2189,7 +2205,7 @@
                 <div onClick="{{ a.run }}" role="button" tabIndex="0" style="cursor:pointer;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ a.runLabel }}" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div>
               </div>
             </sc-for>
-            <div onClick="{{ goAgentSettings }}" role="button" tabIndex="0" style="font-size:13px;color:#0d47a1;cursor:pointer;padding:4px 0">Autonomy and guardrails →</div>
+            <div onClick="{{ goAgentSettings }}" role="button" tabIndex="0" style="font-size:13px;color:var(--accent-ink);cursor:pointer;padding:4px 0">Autonomy and guardrails →</div>
           </div>
         </sc-if>
       </div>
@@ -2211,7 +2227,7 @@
         </div>
         <div style="flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:18px">
           <sc-if value="{{ helpThis }}" hint-placeholder-val="{{ true }}">
-            <div style="background:#e3f2fd;border-radius:8px;padding:14px 16px"><div style="font-weight:500;font-size:14px;color:#0d47a1">{{ helpContext.title }}</div><div style="font-size:13px;color:var(--text-1);margin-top:4px;line-height:1.55;text-wrap:pretty">{{ helpContext.body }}</div></div>
+            <div style="background:var(--accent-soft);border-radius:8px;padding:14px 16px"><div style="font-weight:500;font-size:14px;color:var(--accent-ink)">{{ helpContext.title }}</div><div style="font-size:13px;color:var(--text-1);margin-top:4px;line-height:1.55;text-wrap:pretty">{{ helpContext.body }}</div></div>
             <div style="display:flex;flex-direction:column;gap:10px">
               <sc-for list="{{ helpContext.steps }}" as="st" hint-placeholder-count="4">
                 <div style="display:flex;gap:10px;align-items:flex-start"><span style="width:20px;height:20px;border-radius:50%;background:var(--chrome);color:var(--on-chrome);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">{{ st.n }}</span><div><div style="font-size:13px;font-weight:500">{{ st.title }}</div><div style="font-size:12.5px;color:var(--text-2);line-height:1.5">{{ st.desc }}</div></div></div>
@@ -2231,7 +2247,7 @@
           </sc-if>
           <sc-if value="{{ helpModules }}" hint-placeholder-val="{{ false }}">
             <sc-for list="{{ helpRail }}" as="r" hint-placeholder-count="8">
-              <div onClick="{{ r.click }}" role="button" tabIndex="0" style="display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--line-soft);border-radius:8px;cursor:pointer" style-hover="border-color:#1976d2;background:#f8fafc">
+              <div onClick="{{ r.click }}" role="button" tabIndex="0" style="display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--line-soft);border-radius:8px;cursor:pointer" style-hover="border-color:var(--accent);background:#f8fafc">
                 <div style="width:32px;height:32px;border-radius:8px;background:var(--chrome);color:#f7b21c;display:flex;align-items:center;justify-content:center;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ r.icon }}" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
                 <div><div style="font-size:13px;font-weight:500">{{ r.label }}</div><div style="font-size:12.5px;color:var(--text-2);line-height:1.5">{{ r.tip }}</div></div>
               </div>
@@ -2240,7 +2256,7 @@
           <sc-if value="{{ helpSupport }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:12px">
               <sc-for list="{{ helpLinks }}" as="l" hint-placeholder-count="4">
-                <div onClick="{{ l.click }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:8px;cursor:pointer" style-hover="border-color:#1976d2;background:#f8fafc"><div style="flex:1"><div style="font-size:13px;font-weight:500">{{ l.label }}</div><div style="font-size:12.5px;color:var(--text-2)">{{ l.desc }}</div></div><span style="color:var(--text-muted)">›</span></div>
+                <div onClick="{{ l.click }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:8px;cursor:pointer" style-hover="border-color:var(--accent);background:#f8fafc"><div style="flex:1"><div style="font-size:13px;font-weight:500">{{ l.label }}</div><div style="font-size:12.5px;color:var(--text-2)">{{ l.desc }}</div></div><span style="color:var(--text-muted)">›</span></div>
               </sc-for>
               <div style="background:var(--surface-2);border-radius:8px;padding:14px 16px;font-size:12.5px;color:var(--text-3);line-height:1.6">Include the project and sheet number when you write in — support can open the exact version you are looking at. Median first reply is under two hours during business days.</div>
               <div style="font-size:12px;color:var(--text-2);font-family:var(--font-mono)">{{ helpBuild }}</div>
@@ -2309,9 +2325,9 @@ class Component extends DCLogic {
   // ---------- seed data ----------
   seedFiles() {
     return [
-      { name: 'S2 Framing Set — Rev 03', sub: 'Addendum 2 · 8 sheets · 1,284 members', version: 'v3', hasDelta: true, state: 'Ready for review', stateBg: '#e3f2fd', stateFg: '#0d47a1', added: 2, changed: 41, deducted: 1, ready: true },
-      { name: 'S2 Framing Set — Rev 02', sub: 'IFC · 8 sheets · 1,243 members', version: 'v2', hasDelta: false, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#136e37', ready: true },
-      { name: 'S3 Details & Sections.pdf', sub: '14 sheets · not in scope', version: 'v1', hasDelta: false, state: 'Complete', stateBg: '#f3f6f9', stateFg: 'rgba(0,0,0,.6)', ready: true },
+      { name: 'S2 Framing Set — Rev 03', sub: 'Addendum 2 · 8 sheets · 1,284 members', version: 'v3', hasDelta: true, state: 'Ready for review', stateBg: 'var(--accent-soft)', stateFg: 'var(--accent-ink)', added: 2, changed: 41, deducted: 1, ready: true },
+      { name: 'S2 Framing Set — Rev 02', sub: 'IFC · 8 sheets · 1,243 members', version: 'v2', hasDelta: false, state: 'Exported', stateBg: 'var(--ok-bg)', stateFg: 'var(--ok-fg)', ready: true },
+      { name: 'S3 Details & Sections.pdf', sub: '14 sheets · not in scope', version: 'v1', hasDelta: false, state: 'Complete', stateBg: 'var(--surface-2)', stateFg: 'var(--text-2)', ready: true },
     ];
   }
   seedProjects() {
@@ -2336,13 +2352,13 @@ class Component extends DCLogic {
     return {
       0: this.seedFiles(),
       1: [
-        { name: 'Roof Framing — Rev 01', sub: 'IFC · 3 sheets · 412 members', version: 'v1', hasDelta: false, state: 'In review', stateBg: '#e3f2fd', stateFg: '#0d47a1', ready: true },
-        { name: 'S3 Column Schedule.pdf', sub: '2 sheets · 96 members', version: 'v1', hasDelta: false, state: 'Ready for review', stateBg: '#e3f2fd', stateFg: '#0d47a1', ready: true },
+        { name: 'Roof Framing — Rev 01', sub: 'IFC · 3 sheets · 412 members', version: 'v1', hasDelta: false, state: 'In review', stateBg: 'var(--accent-soft)', stateFg: 'var(--accent-ink)', ready: true },
+        { name: 'S3 Column Schedule.pdf', sub: '2 sheets · 96 members', version: 'v1', hasDelta: false, state: 'Ready for review', stateBg: 'var(--accent-soft)', stateFg: 'var(--accent-ink)', ready: true },
       ],
       2: [
-        { name: 'Levels 02–03 Framing — Rev 02', sub: 'Addendum 1 · 8 sheets · 918 members', version: 'v2', hasDelta: true, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#136e37', added: 5, changed: 12, deducted: 3, ready: true },
-        { name: 'Levels 02–03 Framing — Rev 01', sub: 'Bid set · 8 sheets · 909 members', version: 'v1', hasDelta: false, state: 'Exported', stateBg: '#e8f5e9', stateFg: '#136e37', ready: true },
-        { name: 'S5 Connection Details.pdf', sub: '6 sheets · not in scope', version: 'v1', hasDelta: false, state: 'Complete', stateBg: '#f3f6f9', stateFg: 'rgba(0,0,0,.6)', ready: true },
+        { name: 'Levels 02–03 Framing — Rev 02', sub: 'Addendum 1 · 8 sheets · 918 members', version: 'v2', hasDelta: true, state: 'Exported', stateBg: 'var(--ok-bg)', stateFg: 'var(--ok-fg)', added: 5, changed: 12, deducted: 3, ready: true },
+        { name: 'Levels 02–03 Framing — Rev 01', sub: 'Bid set · 8 sheets · 909 members', version: 'v1', hasDelta: false, state: 'Exported', stateBg: 'var(--ok-bg)', stateFg: 'var(--ok-fg)', ready: true },
+        { name: 'S5 Connection Details.pdf', sub: '6 sheets · not in scope', version: 'v1', hasDelta: false, state: 'Complete', stateBg: 'var(--surface-2)', stateFg: 'var(--text-2)', ready: true },
       ],
       3: [],
     };
@@ -2908,9 +2924,9 @@ class Component extends DCLogic {
   fmtWtFt(w) { return this.state.units === 'mm' ? (w * 1.488).toFixed(1) + ' kg/m' : w + ' lb/ft'; }
   tons(lbs) { const v = this.state.units === 'mm' ? lbs * 0.0004536 : lbs / 2000; return v.toFixed(1) + (this.state.units === 'mm' ? ' t' : ' tons'); }
   total(m) { return m.lenIn / 12 * m.wtft; }
-  stColors(s) { return { added: ['#e8f5e9', '#136e37', '#a5d6a7'], changed: ['#fff8e1', '#7a5000', '#ffe082'], deducted: ['#fdecea', '#c62828', '#ef9a9a'], same: ['#f3f6f9', 'rgba(0,0,0,.6)', '#dbdbdb'] }[s]; }
+  stColors(s) { return { added: ['var(--ok-bg)', 'var(--ok-fg)', 'var(--ok-line)'], changed: ['var(--warn-bg)', 'var(--warn-fg)', 'var(--warn-line)'], deducted: ['var(--bad-bg)', 'var(--bad-fg)', 'var(--bad-line)'], same: ['var(--surface-2)', 'var(--text-2)', 'var(--line)'] }[s]; }
   stLabel(s) { return { added: 'Added', changed: 'Changed', deducted: 'Deducted', same: 'Unchanged' }[s]; }
-  confColor(c) { return { high: '#136e37', review: '#ef8f00', low: '#c62828' }[c]; }
+  confColor(c) { return { high: 'var(--ok-fg)', review: '#ef8f00', low: 'var(--bad-fg)' }[c]; }
   toast(text, color = '#9aefbc', action, onAction) {
     clearTimeout(this._tt); this.setState({ toast: { text, color, action, onAction } });
     this._tt = setTimeout(() => this.setState({ toast: null }), 4200);
@@ -2969,7 +2985,7 @@ class Component extends DCLogic {
         const files = (s.filesByProject[pid] || []).slice(); const f = { ...files[idx] };
         f.pagesDone = Math.min(f.pages, (f.pagesDone || 0) + 1);
         f.stageIdx = f.pagesDone < 2 ? 1 : f.pagesDone < f.pages - 2 ? 2 : f.pagesDone < f.pages ? 3 : 4;
-        if (f.pagesDone >= f.pages) { f.processing = false; f.ready = true; f.state = 'Ready for review'; f.stateBg = '#e3f2fd'; f.stateFg = '#0d47a1'; clearInterval(this._pi); setTimeout(() => this.toast(`${f.name} is ready`, '#9aefbc', 'Open', () => this.openFile(idx)), 100); }
+        if (f.pagesDone >= f.pages) { f.processing = false; f.ready = true; f.state = 'Ready for review'; f.stateBg = 'var(--accent-soft)'; f.stateFg = 'var(--accent-ink)'; clearInterval(this._pi); setTimeout(() => this.toast(`${f.name} is ready`, '#9aefbc', 'Open', () => this.openFile(idx)), 100); }
         files[idx] = f; return { filesByProject: { ...s.filesByProject, [pid]: files } };
       });
     }, 700);
@@ -3039,7 +3055,7 @@ class Component extends DCLogic {
   submitVersion() {
     const n = this.state.pairs.filter(p => p.mode !== 'nothing').length;
     const files = this.curFiles().slice();
-    files.unshift({ name: 'S2 Framing Set — Rev 04', sub: (this.state.revName || 'ASI-07') + ' · 8 sheets', version: 'v4', hasDelta: true, state: 'Processing', stateBg: '#fff8e1', stateFg: '#7a5000', processing: true, pages: n * 2, pagesDone: 0, stageIdx: 0, added: 0, changed: 0, deducted: 0 });
+    files.unshift({ name: 'S2 Framing Set — Rev 04', sub: (this.state.revName || 'ASI-07') + ' · 8 sheets', version: 'v4', hasDelta: true, state: 'Processing', stateBg: 'var(--warn-bg)', stateFg: 'var(--warn-fg)', processing: true, pages: n * 2, pagesDone: 0, stageIdx: 0, added: 0, changed: 0, deducted: 0 });
     this.setFiles(files); this.setState({ modal: null, fileIdx: 0 });
     this.toast('New version created · processing ' + n + ' sheets', '#9aefbc');
     this.startProcessing(0, n * 2);
@@ -3048,7 +3064,7 @@ class Component extends DCLogic {
     if (!this.state.picked) return;
     if (this.state.uploadCtx === 'version') { this.setState({ modal: 'version', picked: false }); return; }
     const files = this.curFiles().slice();
-    files.unshift({ name: 'Warehouse_Structural_IFC.pdf', sub: '12 sheets · uploading', version: 'v1', hasDelta: false, state: 'Processing', stateBg: '#fff8e1', stateFg: '#7a5000', processing: true, pages: 12, pagesDone: 0, stageIdx: 0 });
+    files.unshift({ name: 'Warehouse_Structural_IFC.pdf', sub: '12 sheets · uploading', version: 'v1', hasDelta: false, state: 'Processing', stateBg: 'var(--warn-bg)', stateFg: 'var(--warn-fg)', processing: true, pages: 12, pagesDone: 0, stageIdx: 0 });
     this.setFiles(files); this.setState(st => ({ modal: null, picked: false, projects: st.projects.map((p, i) => i === st.projectIdx && p.state === 'Draft' ? { ...p, state: 'Processing', meta: 'Rev 01 · processing' } : p) }));
     this.toast('Warehouse_Structural_IFC.pdf uploaded · AI analysis started', '#9aefbc');
     this.startProcessing(0, 12);
@@ -3071,7 +3087,7 @@ class Component extends DCLogic {
     const q = s.homeSearch.toLowerCase();
     const groupOf = p => /Exported|Complete|Archived/.test(p.state) ? 'Complete' : 'Active';
     let lastGroup = null;
-    const projects = projectsSrc.map((p, i) => ({ ...p, idx: i })).sort((a, b) => (groupOf(a) === groupOf(b) ? a.idx - b.idx : groupOf(a) === 'Active' ? -1 : 1)).map(p => { const g = groupOf(p); const head = g !== lastGroup ? g : null; lastGroup = g; const i = p.idx; return { ...p, groupHead: head, bg: i === s.projectIdx ? '#f3f6f9' : 'transparent', border: i === s.projectIdx ? '#f7b21c' : 'transparent', select: () => this.setState({ projectIdx: i, menuFile: -1, fileIdx: 0, selectedId: null, reportPreview: null, connDone: false, checked: {} }) }; }).filter(p => !q || p.name.toLowerCase().includes(q));
+    const projects = projectsSrc.map((p, i) => ({ ...p, idx: i })).sort((a, b) => (groupOf(a) === groupOf(b) ? a.idx - b.idx : groupOf(a) === 'Active' ? -1 : 1)).map(p => { const g = groupOf(p); const head = g !== lastGroup ? g : null; lastGroup = g; const i = p.idx; return { ...p, groupHead: head, bg: i === s.projectIdx ? 'var(--surface-2)' : 'transparent', border: i === s.projectIdx ? '#f7b21c' : 'transparent', select: () => this.setState({ projectIdx: i, menuFile: -1, fileIdx: 0, selectedId: null, reportPreview: null, connDone: false, checked: {} }) }; }).filter(p => !q || p.name.toLowerCase().includes(q));
     const project = projectsSrc[s.projectIdx];
     const stageNames = ['Uploading', 'Processing', 'Analyzing', 'Detecting', 'Ready'];
     const files = curFiles.map((f, i) => {
@@ -3079,7 +3095,7 @@ class Component extends DCLogic {
       const left = f.processing ? Math.max(1, Math.round((f.pages - (f.pagesDone || 0)) * 1.5)) : 0;
       const headline = f.processing ? (stageNames[f.stageIdx || 0] + '…') : f.hasDelta ? `${(f.added||0) + (f.changed||0) + (f.deducted||0)} changes · +${f.added||0} −${f.deducted||0} ~${f.changed||0}` : (f.sub || '').split(' · ').slice(-1)[0];
       const revBadge = 'Rev ' + String(parseInt((f.version || 'v1').slice(1))).padStart(2, '0'); const reason = (f.sub || '').split(' · ')[0]; const revMeta = (/sheets|members|uploading/.test(reason) ? 'Bid set' : reason) + ' · ' + (f.issued || ['Aug 30', 'Aug 12', 'Jul 28', 'Jul 3'][i % 4]);
-      return { ...f, pct, revBadge, revMeta, eta: left + '–' + Math.round(left * 1.4) + ' min', headline, headFg: f.hasDelta ? '#7a5000' : 'rgba(0,0,0,.87)', stage: stageNames[f.stageIdx || 0], stages: stageNames.map((n, k) => ({ color: k < (f.stageIdx || 0) ? '#136e37' : k === (f.stageIdx || 0) ? '#1976d2' : '#dbe4ee' })),
+      return { ...f, pct, revBadge, revMeta, eta: left + '–' + Math.round(left * 1.4) + ' min', headline, headFg: f.hasDelta ? 'var(--warn-fg)' : 'var(--text-1)', stage: stageNames[f.stageIdx || 0], stages: stageNames.map((n, k) => ({ color: k < (f.stageIdx || 0) ? 'var(--ok-fg)' : k === (f.stageIdx || 0) ? 'var(--accent)' : '#dbe4ee' })),
         menuOpen: s.menuFile === i, z: s.menuFile === i ? 90 : 1, menu: e => { e.stopPropagation(); this.setState({ menuFile: s.menuFile === i ? -1 : i }); },
         open: e => { e.stopPropagation(); this.openFile(i); },
         addVersion: e => { e.stopPropagation(); this.setState({ modal: 'upload', uploadCtx: 'version', menuFile: -1, fileIdx: i }); } };
@@ -3120,7 +3136,7 @@ class Component extends DCLogic {
     const rowVals = rows.map(m => { const c = this.stColors(m.status); return {
       id: m.id, label: m.label, prev: m.status === 'changed' ? m.prev : null, len: this.fmtLen(m.lenIn), wt: this.fmtWtFt(m.wtft), total: this.fmtWt(this.total(m)), holes: m.holes, copes: m.copes, framing: m.framing, sheet: m.sheet + ' (p.' + this.pageOf(m.sheet) + ')',
       status: m.status, stBg: c[0], stFg: c[1], stBorder: c[2], overridden: !!m.overridden, conf: { high: 'High', review: 'Review', low: 'Low' }[m.conf], confFg: this.confColor(m.conf),
-      bg: s.selectedId === m.id ? '#e3f2fd' : s.checked[m.id] ? '#f3f6f9' : 'transparent', accent: s.selectedId === m.id ? '#1976d2' : 'transparent', isSel: s.selectedId === m.id, checked: !!s.checked[m.id],
+      bg: s.selectedId === m.id ? 'var(--accent-soft)' : s.checked[m.id] ? 'var(--surface-2)' : 'transparent', accent: s.selectedId === m.id ? 'var(--accent)' : 'transparent', isSel: s.selectedId === m.id, checked: !!s.checked[m.id],
       toggleCheck: e => { const on = e.target.checked; this.setState(st => { const c = { ...st.checked }; if (on) c[m.id] = true; else delete c[m.id]; return { checked: c }; }); },
       cells: this.rowCells(m, colDefs.filter(([k]) => k !== 'status' && k !== 'id' && !s.hiddenCols[k])),
       select: () => { this._focusOnSelect = true; this.setState({ selectedId: m.id }); },
@@ -3129,7 +3145,7 @@ class Component extends DCLogic {
     const filtIn = rows.reduce((a, m) => a + m.lenIn, 0);
     const counts = { all: 0, added: 0, changed: 0, deducted: 0, same: 0 };
     members.forEach(m => { counts.all++; counts[m.status]++; });
-    const statusChips = (hasDelta ? [['all', 'All'], ['added', 'Added'], ['changed', 'Changed'], ['deducted', 'Deducted'], ['same', 'Unchanged']] : [['all', 'All']]).map(([k, l]) => { const on = s.statusFilter === k; const c = k === 'all' ? ['#e3f2fd', '#0d47a1', '#90caf9'] : this.stColors(k); return { label: `${l} ${counts[k]}`, click: () => this.setState({ statusFilter: k }), bg: on ? c[0] : '#fff', fg: on ? c[1] : 'rgba(0,0,0,.6)', border: on ? c[2] : '#dbdbdb' }; });
+    const statusChips = (hasDelta ? [['all', 'All'], ['added', 'Added'], ['changed', 'Changed'], ['deducted', 'Deducted'], ['same', 'Unchanged']] : [['all', 'All']]).map(([k, l]) => { const on = s.statusFilter === k; const c = k === 'all' ? ['var(--accent-soft)', 'var(--accent-ink)', 'var(--accent)'] : this.stColors(k); return { label: `${l} ${counts[k]}`, click: () => this.setState({ statusFilter: k }), bg: on ? c[0] : 'var(--surface)', fg: on ? c[1] : 'var(--text-2)', border: on ? c[2] : '#dbdbdb' }; });
 
     // ---- tonnage
     const sum = f => members.filter(f).reduce((a, m) => a + this.total(m), 0);
@@ -3139,11 +3155,11 @@ class Component extends DCLogic {
     const net = added - ded + chg;
     const T = v => this.tons(Math.abs(v));
     const tonnage = [
-      { label: 'Original', value: T(orig), color: '#fff', dark: 'rgba(0,0,0,.87)', bg: '#fff' },
-      { label: 'Added', value: '+' + T(added), color: '#9aefbc', dark: '#136e37', bg: '#f1faf3' },
-      { label: 'Deducted', value: '−' + T(ded), color: '#ff8a80', dark: '#c62828', bg: '#fdf3f2' },
-      { label: 'Changed', value: (chg >= 0 ? '+' : '−') + T(chg), color: '#ffe082', dark: '#7a5000', bg: '#fffbef' },
-      { label: 'Net', value: (net >= 0 ? '+' : '−') + T(net), color: '#f7b21c', dark: '#1c2431', bg: '#fff3d6' },
+      { label: 'Original', value: T(orig), color: 'var(--surface)', dark: 'var(--text-1)', bg: 'var(--surface)' },
+      { label: 'Added', value: '+' + T(added), color: '#9aefbc', dark: 'var(--ok-fg)', bg: '#f1faf3' },
+      { label: 'Deducted', value: '−' + T(ded), color: '#ff8a80', dark: 'var(--bad-fg)', bg: '#fdf3f2' },
+      { label: 'Changed', value: (chg >= 0 ? '+' : '−') + T(chg), color: 'var(--warn-line)', dark: 'var(--warn-fg)', bg: '#fffbef' },
+      { label: 'Net', value: (net >= 0 ? '+' : '−') + T(net), color: '#f7b21c', dark: 'var(--text-1)', bg: '#fff3d6' },
     ];
 
     // ---- canvas
@@ -3159,7 +3175,7 @@ class Component extends DCLogic {
       if (m.status === 'deducted' && hasDelta && s.overlay) dash = '4 4';
       if (sel) stroke = '#f7b21c';
       const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2, lw = m.label.length * 5.4 + 8, vert = m.x1 === m.x2;
-      return { ...m, stroke, sw: sel ? 5 : m.type === 'column' ? 2 : 3, dash, op, showLabel: s.labels && (m.type !== 'brace' || true) && s.tab !== 'grid', lx: vert ? cx + 5 : cx - lw / 2, ly: vert ? cy - 7 : cy - 18, lw, ltx: vert ? cx + 5 + lw / 2 : cx, lty: vert ? cy + 3 : cy - 8, lbg: sel ? '#f7b21c' : '#fff', lfg: '#1c2431', select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } };
+      return { ...m, stroke, sw: sel ? 5 : m.type === 'column' ? 2 : 3, dash, op, showLabel: s.labels && (m.type !== 'brace' || true) && s.tab !== 'grid', lx: vert ? cx + 5 : cx - lw / 2, ly: vert ? cy - 7 : cy - 18, lw, ltx: vert ? cx + 5 + lw / 2 : cx, lty: vert ? cy + 3 : cy - 8, lbg: sel ? '#f7b21c' : 'var(--surface)', lfg: '#1c2431', select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } };
     });
     const canvasCols = members.filter(inScope).filter(m => m.type === 'column').map(m => { const sel = s.selectedId === m.id; const on = s.tab === 'column'; return { x: m.x1 - 6, y: m.y1 - 6, down: e => { if (s.moving && sel) this.moveDown(e, 'body'); }, fill: sel ? '#f7b21c' : s.memberColors ? (m.color || '#fff') : on ? '#1c2431' : '#fff', stroke: on ? '#1c2431' : '#8a97a6', sw: on ? 1.5 : 1, select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } }; });
     const vbW = 1000 / s.zoom, vbH = 700 / s.zoom, vbX = (1000 - vbW) / 2 - s.panX, vbY = (700 - vbH) / 2 - s.panY;
@@ -3182,14 +3198,14 @@ class Component extends DCLogic {
       ].join(' ') };
     })() : null;
     const selected = selM ? (() => { const c = this.stColors(selM.status); const dW = selM.status === 'changed' ? (selM.lenIn / 12) * (selM.wtft - this.wtOf(selM.prev)) : 0; return {
-      id: selM.id, label: selM.label, statusLabel: hasDelta || selM.manual ? this.stLabel(selM.status) : { high: 'High confidence', review: 'Needs review', low: 'Low confidence' }[selM.conf], stBg: hasDelta ? c[0] : '#f3f6f9', stFg: hasDelta ? c[1] : this.confColor(selM.conf),
+      id: selM.id, label: selM.label, statusLabel: hasDelta || selM.manual ? this.stLabel(selM.status) : { high: 'High confidence', review: 'Needs review', low: 'Low confidence' }[selM.conf], stBg: hasDelta ? c[0] : 'var(--surface-2)', stFg: hasDelta ? c[1] : this.confColor(selM.conf),
       props: [{ k: 'Type', v: selM.type }, { k: 'Length', v: this.fmtLen(selM.lenIn) }, { k: 'Unit weight', v: this.fmtWtFt(selM.wtft) }, { k: 'Total', v: this.fmtWt(this.total(selM)) }, { k: 'Grade', v: selM.grade || 'A992' }, { k: 'Finish', v: selM.finish || '—' }, { k: 'Sheet', v: selM.sheet }, { k: 'Framing', v: selM.framing || '—' }, { k: 'Holes / Copes', v: (selM.holes || '—') + ' / ' + (selM.copes || '—') }],
       change: selM.status === 'changed' ? { before: selM.prev, after: selM.label, delta: (dW >= 0 ? '+' : '−') + this.fmtWt(Math.abs(dW)) } : null,
       history: [{ t: '10:31', who: 'AI', what: 'Detected · ' + { high: 'high', review: 'moderate', low: 'low' }[selM.conf] + ' confidence' }, ...selM.history] }; })() : null;
 
     // ---- sheets strip
     const sheetsSrc = [['S2.01', 1, 'Foundation plan'], ['S2.02', 2, 'Level 02 framing'], ['S2.03', 3, 'Level 03 framing'], ['S2.04', 4, 'Roof framing'], ['S2.14', 5, 'Braced frames'], ['S3.02', 6, 'Column schedule'], ['S3.03', 7, 'Beam schedule'], ['S3.11', 8, 'Typical details']];
-    const sheets = sheetsSrc.map(([no, page, title]) => ({ no, page, title, selected: !!s.sheetSel[no], border: s.activeSheet === no ? '#1976d2' : 'transparent', bg: s.activeSheet === no ? '#e3f2fd' : '#fff',
+    const sheets = sheetsSrc.map(([no, page, title]) => ({ no, page, title, selected: !!s.sheetSel[no], border: s.activeSheet === no ? 'var(--accent)' : 'transparent', bg: s.activeSheet === no ? 'var(--accent-soft)' : 'var(--surface)',
       review: members.filter(m => m.sheet === no && m.conf !== 'high').length || 0, raster: !!s.raster[no], scaleUnknown: (s.sheetScales[no] || [])[2] === 'unknown',
       click: () => this.setState({ activeSheet: no }), toggle: e => { e.stopPropagation(); this.setState(st => ({ sheetSel: { ...st.sheetSel, [no]: !st.sheetSel[no] } })); } }));
 
@@ -3201,7 +3217,7 @@ class Component extends DCLogic {
       ['scope', 'Scope Sweeper', 'SearchStyleOutlined', 'Looks for scope the takeoff does not cover — stairs, rails, embeds, edge angle — and flags what may be missing.'],
       ['bid', 'Bid Readiness', 'ChecklistStyleOutlined', 'Runs the pre-export checks: unconfirmed members, uncalibrated sheets, stale connections, price age.'],
     ];
-    const agentMode = { off: ['Off', 'Never runs', 'rgba(0,0,0,.5)'], suggest: ['Suggest', 'Proposes, waits for you', '#0d47a1'], auto: ['Auto', 'Applies inside your guardrails', '#136e37'] };
+    const agentMode = { off: ['Off', 'Never runs', 'var(--text-muted)'], suggest: ['Suggest', 'Proposes, waits for you', 'var(--accent-ink)'], auto: ['Auto', 'Applies inside your guardrails', 'var(--ok-fg)'] };
     const lastRun = { review: 'Ran 11:04 · 3 proposals', crosscheck: 'Ran 10:58 · 2 disagreements', delta: 'Ran on Rev 03 · narrative ready', scope: 'Never run', bid: 'Ran 11:12 · 2 blockers' };
     const lowConf = members.filter(m => m.conf !== 'high' && !m.overridden);
     const propSeed = [
@@ -3217,7 +3233,7 @@ class Component extends DCLogic {
       if (!items.length) return null;
       const [agent, icon, trace] = groupMeta[key];
       return {
-        agent, icon, meta: items.length + (items.length === 1 ? ' proposal' : ' proposals') + ' · ' + agentMode[s.autonomy[key]][0].toLowerCase() + ' mode', border: '#dbdbdb', headBg: '#fafbfc',
+        agent, icon, meta: items.length + (items.length === 1 ? ' proposal' : ' proposals') + ' · ' + agentMode[s.autonomy[key]][0].toLowerCase() + ' mode', border: '#dbdbdb', headBg: 'var(--surface-3)',
         traceOpen: s.openTrace === key, traceLabel: s.openTrace === key ? 'Hide how it got here' : 'Show how it got here',
         toggleTrace: () => this.setState({ openTrace: s.openTrace === key ? null : key }),
         trace: trace.map((step, i) => ({ n: (i + 1) + '.', step })),
@@ -3254,15 +3270,15 @@ class Component extends DCLogic {
 
     // ---- tabs
     const tabDefs = [['beam', 'BEAMS'], ['column', 'COLUMNS'], ['joist', 'JOISTS'], ['brace', 'BRACING'], ['misc', 'MISC METALS'], ['deck', 'DECK'], ['grid', 'GRIDS']];
-    const tabs = tabDefs.map(([k, l]) => ({ key: k, label: l, on: s.tab === k, count: k === 'grid' ? 11 : members.filter(inScope).filter(m => m.type === k).length, bg: s.tab === k ? '#1976d2' : '#fff', fg: s.tab === k ? '#fff' : 'rgba(0,0,0,.6)', click: () => this.setState({ tab: k, typeFilter: 'all' }) }));
+    const tabs = tabDefs.map(([k, l]) => ({ key: k, label: l, on: s.tab === k, count: k === 'grid' ? 11 : members.filter(inScope).filter(m => m.type === k).length, bg: s.tab === k ? 'var(--accent)' : 'var(--surface)', fg: s.tab === k ? 'var(--surface)' : 'var(--text-2)', click: () => this.setState({ tab: k, typeFilter: 'all' }) }));
 
     // ---- review queue
     const confCounts = { high: 0, review: 0, low: 0 }; members.forEach(m => confCounts[m.conf]++);
-    const confBands = [['high', 'High confidence', '#136e37'], ['review', 'Review recommended', '#ef8f00'], ['low', 'Low confidence', '#c62828']].map(([k, label, fg]) => ({ label, fg, count: confCounts[k], bg: s.confFilter === k ? '#f3f6f9' : '#fff', border: s.confFilter === k ? fg : '#dbdbdb', click: () => this.setState(st => ({ confFilter: st.confFilter === k ? null : k })) }));
+    const confBands = [['high', 'High confidence', 'var(--ok-fg)'], ['review', 'Review recommended', '#ef8f00'], ['low', 'Low confidence', 'var(--bad-fg)']].map(([k, label, fg]) => ({ label, fg, count: confCounts[k], bg: s.confFilter === k ? 'var(--surface-2)' : 'var(--surface)', border: s.confFilter === k ? fg : '#dbdbdb', click: () => this.setState(st => ({ confFilter: st.confFilter === k ? null : k })) }));
     const reasons = { review: 'Label partially occluded by dimension string', low: 'Two candidate labels within 6 in. — pick the right one' };
     let lastSheet = null;
     const reviewSrc = members.filter(m => m.conf !== 'high' && (!s.confFilter || m.conf === s.confFilter)).sort((a, b) => a.sheet.localeCompare(b.sheet) || a.id - b.id);
-    const reviewRows = reviewSrc.map(m => ({ sheetHead: m.sheet !== lastSheet ? (lastSheet = m.sheet) : null, sheetCount: reviewSrc.filter(x => x.sheet === m.sheet).length, id: m.id, label: m.label, sheet: m.sheet, confFg: this.confColor(m.conf), reason: m.status === 'added' ? 'New in revision — confirm it is structural' : reasons[m.conf], bg: s.selectedId === m.id ? '#e3f2fd' : 'transparent', select: () => { this._focusOnSelect = true; this.setState({ selectedId: m.id, tab: m.type === 'brace' ? 'beam' : m.type }); }, approve: e => { e.stopPropagation(); const prevConf = m.conf; this.upd(m.id, { conf: 'high', history: [...m.history, { t: 'now', who: 'R. Bell', what: 'Marked reviewed' }] }); this.toast(`#${m.id} marked reviewed`, '#9aefbc', 'Undo', () => { this.upd(m.id, { conf: prevConf, history: m.history }); this.setState({ toast: null }); }); } }));
+    const reviewRows = reviewSrc.map(m => ({ sheetHead: m.sheet !== lastSheet ? (lastSheet = m.sheet) : null, sheetCount: reviewSrc.filter(x => x.sheet === m.sheet).length, id: m.id, label: m.label, sheet: m.sheet, confFg: this.confColor(m.conf), reason: m.status === 'added' ? 'New in revision — confirm it is structural' : reasons[m.conf], bg: s.selectedId === m.id ? 'var(--accent-soft)' : 'transparent', select: () => { this._focusOnSelect = true; this.setState({ selectedId: m.id, tab: m.type === 'brace' ? 'beam' : m.type }); }, approve: e => { e.stopPropagation(); const prevConf = m.conf; this.upd(m.id, { conf: 'high', history: [...m.history, { t: 'now', who: 'R. Bell', what: 'Marked reviewed' }] }); this.toast(`#${m.id} marked reviewed`, '#9aefbc', 'Undo', () => { this.upd(m.id, { conf: prevConf, history: m.history }); this.setState({ toast: null }); }); } }));
 
     // ---- BOM
     const live = members.filter(m => m.status !== 'deducted');
@@ -3284,14 +3300,14 @@ class Component extends DCLogic {
     const framingDict = [{ code: 'BB', desc: 'Beam to beam, both ends', labor: 'LC-110' }, { code: 'WW', desc: 'Beam to column web, both ends', labor: 'LC-140' }, { code: 'BW', desc: 'Beam to beam / column web', labor: 'LC-125' }, { code: 'WB', desc: 'Column web / beam to beam', labor: 'LC-125' }];
 
     // ---- version modal
-    const modeMeta = { nothing: ['Keep this sheet’s takeoff as-is.', '#f3f6f9', 'rgba(0,0,0,.7)', '#dbdbdb'], transfer: ['Carry previous detections and your edits over. No re-detection.', '#e8f5e9', '#136e37', '#a5d6a7'], reanalyze: ['Fresh detection. Discards your prior edits on this sheet.', '#f3e5f5', '#6a1b9a', '#ce93d8'], compare: ['Detect, then diff against the original → Added / Changed / Deducted.', '#e3f2fd', '#0d47a1', '#90caf9'], new: ['Sheet exists only in the revision. Detect from scratch.', '#fff8e1', '#7a5000', '#ffe082'] };
-    const pairs = s.pairs.map((p, i) => ({ ...p, i })).sort((a, b) => (a.match < 90) === (b.match < 90) ? a.i - b.i : a.match < 90 ? -1 : 1).map((p) => { const i = p.i; return { ...p, match: p.match + '% match', matchFg: p.match < 90 ? '#c62828' : 'rgba(0,0,0,.6)', leftBg: '#fff', rightBg: p.match < 90 ? '#fff8e1' : '#fff', rightBorder: p.match < 90 ? '#ffe082' : '#dbdbdb', modeDesc: modeMeta[p.mode][0] + (p.mode === p.rec ? ' · Recommended' : ''), modeBg: modeMeta[p.mode][1], modeFg: modeMeta[p.mode][2], modeBorder: modeMeta[p.mode][3], setMode: e => { const v = e.target.value; const edits = members.filter(m => m.sheet === p.cur && (m.overridden || m.manual || m.history.some(x => x.who !== 'AI'))).length; this.setState(st => ({ pairs: st.pairs.map((q, j) => j === i ? { ...q, mode: v } : q) })); if (v === 'reanalyze' && edits) this.toast(`${p.cur} has ${edits} estimator edit${edits > 1 ? 's' : ''} — Reanalyze will discard them`, '#ff8a80', 'Transfer instead', () => this.setState(st => ({ toast: null, pairs: st.pairs.map((q, j) => j === i ? { ...q, mode: 'transfer' } : q) }))); } }; });
+    const modeMeta = { nothing: ['Keep this sheet’s takeoff as-is.', 'var(--surface-2)', 'var(--text-3)', '#dbdbdb'], transfer: ['Carry previous detections and your edits over. No re-detection.', 'var(--ok-bg)', 'var(--ok-fg)', 'var(--ok-line)'], reanalyze: ['Fresh detection. Discards your prior edits on this sheet.', 'var(--alt-bg)', 'var(--alt-fg)', 'var(--alt-line)'], compare: ['Detect, then diff against the original → Added / Changed / Deducted.', 'var(--accent-soft)', 'var(--accent-ink)', '#90caf9'], new: ['Sheet exists only in the revision. Detect from scratch.', 'var(--warn-bg)', 'var(--warn-fg)', 'var(--warn-line)'] };
+    const pairs = s.pairs.map((p, i) => ({ ...p, i })).sort((a, b) => (a.match < 90) === (b.match < 90) ? a.i - b.i : a.match < 90 ? -1 : 1).map((p) => { const i = p.i; return { ...p, match: p.match + '% match', matchFg: p.match < 90 ? 'var(--bad-fg)' : 'var(--text-2)', leftBg: 'var(--surface)', rightBg: p.match < 90 ? 'var(--warn-bg)' : 'var(--surface)', rightBorder: p.match < 90 ? 'var(--warn-line)' : '#dbdbdb', modeDesc: modeMeta[p.mode][0] + (p.mode === p.rec ? ' · Recommended' : ''), modeBg: modeMeta[p.mode][1], modeFg: modeMeta[p.mode][2], modeBorder: modeMeta[p.mode][3], setMode: e => { const v = e.target.value; const edits = members.filter(m => m.sheet === p.cur && (m.overridden || m.manual || m.history.some(x => x.who !== 'AI'))).length; this.setState(st => ({ pairs: st.pairs.map((q, j) => j === i ? { ...q, mode: v } : q) })); if (v === 'reanalyze' && edits) this.toast(`${p.cur} has ${edits} estimator edit${edits > 1 ? 's' : ''} — Reanalyze will discard them`, '#ff8a80', 'Transfer instead', () => this.setState(st => ({ toast: null, pairs: st.pairs.map((q, j) => j === i ? { ...q, mode: 'transfer' } : q) }))); } }; });
     const active = s.pairs.filter(p => p.mode !== 'nothing').length;
     const versionEta = active === 0 ? 'none' : `${Math.round(active * 1)}–${Math.round(active * 2)} min`;
     const versionMix = `${active} of ${s.pairs.length} sheets reanalyzed · ${s.pairs.filter(p => p.mode === 'compare').length} AI comparison`;
 
     // ---- alignment
-    const alignModes = [['orig', 'Original', '#c62828'], ['rev', 'Revision', '#136e37'], ['overlay', 'Overlay', null]].map(([k, label, dot]) => ({ label, dot, bg: s.alignMode === k ? '#1976d2' : '#fff', fg: s.alignMode === k ? '#fff' : 'rgba(0,0,0,.7)', click: () => this.setState({ alignMode: k }) }));
+    const alignModes = [['orig', 'Original', 'var(--bad-fg)'], ['rev', 'Revision', 'var(--ok-fg)'], ['overlay', 'Overlay', null]].map(([k, label, dot]) => ({ label, dot, bg: s.alignMode === k ? 'var(--accent)' : 'var(--surface)', fg: s.alignMode === k ? 'var(--surface)' : 'var(--text-3)', click: () => this.setState({ alignMode: k }) }));
     const alignBase = members.filter(m => m.type === 'beam' && m.status !== 'added');
     const alignRevMembers = members.filter(m => m.type === 'beam' && m.status !== 'deducted');
     const alignScore = Math.max(0, Math.round(100 - Math.hypot(s.offX, s.offY) * 1.1 - Math.abs(s.rot) * 6));
@@ -3303,7 +3319,7 @@ class Component extends DCLogic {
       const [ox, oy] = off.split(',').map(Number);
       const dx = Math.max(-6, Math.min(6, Math.round(ox / 7))), dy = Math.max(-5, Math.min(5, Math.round(oy / 2)));
       return { no, off, origInset: px(box), revInset: px([box[0] + dy, box[1] - dx, box[2] - dy, box[3] + dx]),
-        score: sheetScore(off), scoreFg: sheetScore(off) >= 98 ? '#136e37' : '#7a5000', viewed: !!s.viewed[i] || sheetScore(off) >= 98, border: s.alignIdx === i ? '#1976d2' : 'transparent', bg: s.alignIdx === i ? '#e3f2fd' : '#fff', click: () => this.setState(st => ({ alignIdx: i, viewed: { ...st.viewed, [i]: true } })) };
+        score: sheetScore(off), scoreFg: sheetScore(off) >= 98 ? 'var(--ok-fg)' : 'var(--warn-fg)', viewed: !!s.viewed[i] || sheetScore(off) >= 98, border: s.alignIdx === i ? 'var(--accent)' : 'transparent', bg: s.alignIdx === i ? 'var(--accent-soft)' : 'var(--surface)', click: () => this.setState(st => ({ alignIdx: i, viewed: { ...st.viewed, [i]: true } })) };
     });
     const viewedCount = alignSheets.filter(x => x.viewed).length;
     const allViewed = viewedCount >= alignSheetsSrc.length;
@@ -3313,14 +3329,14 @@ class Component extends DCLogic {
     const liveAll = members.filter(m => m.status !== 'deducted');
     const projectTons = members.length ? this.tons(liveAll.reduce((a, m) => a + this.total(m), 0)) : '—';
     const projectMembers = members.length ? liveAll.length.toLocaleString() : '—';
-    const homeTabs = homeTabDefs.map(([k, label]) => ({ label, on: s.homeTab === k, border: s.homeTab === k ? '#1976d2' : 'transparent', fg: s.homeTab === k ? '#0d47a1' : 'rgba(0,0,0,.6)', weight: s.homeTab === k ? 500 : 400, click: () => this.setState({ homeTab: k, menuFile: -1 }) }));
+    const homeTabs = homeTabDefs.map(([k, label]) => ({ label, on: s.homeTab === k, border: s.homeTab === k ? 'var(--accent)' : 'transparent', fg: s.homeTab === k ? 'var(--accent-ink)' : 'var(--text-2)', weight: s.homeTab === k ? 500 : 400, click: () => this.setState({ homeTab: k, menuFile: -1 }) }));
     const bomVersions = curFiles.filter(f => f.ready).map(f => ({ value: f.version + '|' + f.name, label: f.name + ' · ' + f.version + (f.hasDelta ? ' · delta' : '') }));
     if (!bomVersions.length) bomVersions.push({ value: '', label: 'No processed drawings yet' });
     // previous-version weights per group for the Δ column
     const prevGroups = {};
     members.filter(m => m.status !== 'added').forEach(m => { const lbl = m.status === 'changed' ? m.prev : m.label; const key = s.bomGroup === 'label' ? lbl : s.bomGroup === 'labelLen' ? lbl + ' × ' + this.fmtLen(m.lenIn) : m.type.charAt(0).toUpperCase() + m.type.slice(1) + 's'; prevGroups[key] = (prevGroups[key] || 0) + (m.lenIn / 12) * (m.status === 'changed' ? this.wtOf(m.prev) : m.wtft); });
     const allKeys = new Set([...Object.keys(groups), ...Object.keys(prevGroups)]);
-    let bomRowsHome = [...allKeys].map(key => { const g = groups[key] || { qty: 0, len: 0, wt: 0 }; const d = g.wt - (prevGroups[key] || 0); return { key, qty: g.qty, len: this.fmtLen(g.len), wt: this.fmtWt(g.wt), d, delta: Math.abs(d) < 1 ? '—' : (d > 0 ? '+' : '−') + this.fmtWt(Math.abs(d)), dFg: Math.abs(d) < 1 ? 'rgba(0,0,0,.6)' : d > 0 ? '#136e37' : '#c62828' }; }).sort((a, b) => (groups[b.key] ? groups[b.key].wt : 0) - (groups[a.key] ? groups[a.key].wt : 0));
+    let bomRowsHome = [...allKeys].map(key => { const g = groups[key] || { qty: 0, len: 0, wt: 0 }; const d = g.wt - (prevGroups[key] || 0); return { key, qty: g.qty, len: this.fmtLen(g.len), wt: this.fmtWt(g.wt), d, delta: Math.abs(d) < 1 ? '—' : (d > 0 ? '+' : '−') + this.fmtWt(Math.abs(d)), dFg: Math.abs(d) < 1 ? 'var(--text-2)' : d > 0 ? 'var(--ok-fg)' : 'var(--bad-fg)' }; }).sort((a, b) => (groups[b.key] ? groups[b.key].wt : 0) - (groups[a.key] ? groups[a.key].wt : 0));
     if (s.bomChangesOnly) bomRowsHome = bomRowsHome.filter(r => Math.abs(r.d) >= 1);
     // ---- reports
     const fmtNow = 'Sep 2, 2026';
@@ -3395,9 +3411,9 @@ class Component extends DCLogic {
     ];
     const firstDelta = curFiles.findIndex(f => f.hasDelta);
     const actFilterDefs = [['all', 'All'], ['ai', 'AI'], ['edit', 'Estimator edits'], ['version', 'Versions & uploads'], ['export', 'Exports & reports']];
-    const activityFilters = actFilterDefs.map(([k, label]) => ({ label, on: s.activityFilter === k, bg: s.activityFilter === k ? '#e3f2fd' : 'transparent', fg: s.activityFilter === k ? '#0d47a1' : 'rgba(0,0,0,.6)', click: () => this.setState({ activityFilter: k }) }));
+    const activityFilters = actFilterDefs.map(([k, label]) => ({ label, on: s.activityFilter === k, bg: s.activityFilter === k ? 'var(--accent-soft)' : 'transparent', fg: s.activityFilter === k ? 'var(--accent-ink)' : 'var(--text-2)', click: () => this.setState({ activityFilter: k }) }));
     const actMatch = (kind) => s.activityFilter === 'all' || s.activityFilter === kind || (s.activityFilter === 'version' && kind === 'upload');
-    const activity = actDefs.filter(a => actMatch(a[4])).map(([when, who, what, detail, kind, link]) => ({ when, who, what, detail, link, initials: who === 'AI' ? 'AI' : who.split(/[. ]+/).filter(Boolean).map(x => x[0]).join('').slice(0, 2), avBg: who === 'AI' ? '#1c2431' : '#e3f2fd', avFg: who === 'AI' ? '#fff' : '#0d47a1',
+    const activity = actDefs.filter(a => actMatch(a[4])).map(([when, who, what, detail, kind, link]) => ({ when, who, what, detail, link, initials: who === 'AI' ? 'AI' : who.split(/[. ]+/).filter(Boolean).map(x => x[0]).join('').slice(0, 2), avBg: who === 'AI' ? '#1c2431' : 'var(--accent-soft)', avFg: who === 'AI' ? 'var(--surface)' : 'var(--accent-ink)',
       go: () => { if (link === 'Open export') this.setState({ screen: 'workspace', fileIdx: 0, panel: 'export' }); else if (link === 'Locate') this.setState({ screen: 'workspace', fileIdx: 0, panel: 'quantities', selectedId: members[18] ? members[18].id : null }); else if (link === 'Review changes') this.setState({ screen: 'workspace', fileIdx: 0, panel: 'quantities', statusFilter: 'all', sortKey: 'status', sortDir: 1 }); else this.toast('Report downloaded', '#9aefbc'); } }));
 
     // ---- account & settings
@@ -3414,15 +3430,15 @@ class Component extends DCLogic {
       { label: 'Help & support', meta: '', click: () => { this.setState({ accountOpen: false }); this.toast('Support responds within hours · support@sketchdeck.ai', '#9aefbc'); } },
     ];
     const settingsNavDefs = [['profile', 'Profile & preferences'], ['org', 'Organization'], ['rules', 'Automation rules'], ['agents', 'Agents & autonomy'], ['team', 'Team & roles'], ['notify', 'Notifications'], ['integrations', 'Integrations'], ['api', 'API & MCP'], ['security', 'Security']];
-    const settingsNav = settingsNavDefs.map(([k, label]) => ({ label, on: s.settingsTab === k, border: s.settingsTab === k ? '#1976d2' : 'transparent', bg: s.settingsTab === k ? '#e3f2fd' : 'transparent', fg: s.settingsTab === k ? '#0d47a1' : 'rgba(0,0,0,.87)', weight: s.settingsTab === k ? 500 : 400, click: () => this.setState({ settingsTab: k }) }));
+    const settingsNav = settingsNavDefs.map(([k, label]) => ({ label, on: s.settingsTab === k, border: s.settingsTab === k ? 'var(--accent)' : 'transparent', bg: s.settingsTab === k ? 'var(--accent-soft)' : 'transparent', fg: s.settingsTab === k ? 'var(--accent-ink)' : 'var(--text-1)', weight: s.settingsTab === k ? 500 : 400, click: () => this.setState({ settingsTab: k }) }));
     const team = [['Robert Bell', 'robert.bell@kingsteel.com', 'Estimator', 'Active now'], ['Jay Livesay', 'jay.livesay@kingsteel.com', 'Admin', '2 days ago'], ['Troy Ernst', 'troy.ernst@kingsteel.com', 'Project Manager', 'Aug 28'], ['Maya Chen', 'maya.chen@kingsteel.com', 'Reviewer', 'Aug 21']].map(([name, email, role, last]) => ({ name, email, role, last, initials: name.split(' ').map(x => x[0]).join('') }));
     const notifyDefs = [['ready', 'Analysis finished', 'A file or version is ready to review', 'Email + in-app'], ['delta', 'Changes detected', 'AI comparison finished with a change count and net tonnage', 'Email + in-app'], ['review', 'Low-confidence members', 'Members flagged for review after detection', 'In-app'], ['export', 'Export complete', 'BOM or PDF export ready to download', 'In-app'], ['digest', 'Weekly digest', 'Projects, versions and exports across the team', 'Email']];
     const notifyOpts = notifyDefs.map(([k, label, desc, channel]) => ({ label, desc, channel, on: !!s.notify[k], toggle: () => this.setState(st => ({ notify: { ...st.notify, [k]: !st.notify[k] } })) }));
-    const integrations = [['Tekla PowerFab', 'Connected', 'Delta rows post as line-item adjustments.', 'Configure', '#136e37'], ['Bluebeam', 'Connected', 'Marked-up PDF with member IDs opens in Revu.', 'Configure', '#136e37'], ['EJE', 'Not connected', 'Nesting export in EJE column order.', 'Connect', 'rgba(0,0,0,.6)'], ['STRUMIS', 'Not connected', 'Native Estimate Import Wizard file with ± delta rows.', 'Connect', 'rgba(0,0,0,.6)'], ['SDS2 Cost Estimator', 'Not connected', 'Native import plus IFC model handoff to detailing.', 'Connect', 'rgba(0,0,0,.6)'], ['Procore', 'Not connected', 'Attach the change-order pack to a Procore RFI or CO.', 'Connect', 'rgba(0,0,0,.6)'], ['Custom spreadsheet', '1 preset', 'Saved column mapping for your estimating sheet.', 'Edit mapping', 'rgba(0,0,0,.6)']].map(([name, status, desc, action, stFg]) => ({ name, status, desc, action, stFg, click: () => this.toast(name + ' · ' + action.toLowerCase(), '#9aefbc') }));
+    const integrations = [['Tekla PowerFab', 'Connected', 'Delta rows post as line-item adjustments.', 'Configure', 'var(--ok-fg)'], ['Bluebeam', 'Connected', 'Marked-up PDF with member IDs opens in Revu.', 'Configure', 'var(--ok-fg)'], ['EJE', 'Not connected', 'Nesting export in EJE column order.', 'Connect', 'var(--text-2)'], ['STRUMIS', 'Not connected', 'Native Estimate Import Wizard file with ± delta rows.', 'Connect', 'var(--text-2)'], ['SDS2 Cost Estimator', 'Not connected', 'Native import plus IFC model handoff to detailing.', 'Connect', 'var(--text-2)'], ['Procore', 'Not connected', 'Attach the change-order pack to a Procore RFI or CO.', 'Connect', 'var(--text-2)'], ['Custom spreadsheet', '1 preset', 'Saved column mapping for your estimating sheet.', 'Edit mapping', 'var(--text-2)']].map(([name, status, desc, action, stFg]) => ({ name, status, desc, action, stFg, click: () => this.toast(name + ' · ' + action.toLowerCase(), '#9aefbc') }));
 
     // ---- scale
-    const scaleFg = { calibrated: '#136e37', inferred: '#7a5000', unknown: '#c62828' };
-    const scaleRows = sheetsSrc.map(([no, page, title]) => { const sc = s.sheetScales[no] || ['—', 'none found', 'unknown']; return { no, title, scale: sc[0], source: sc[1], status: sc[2].charAt(0).toUpperCase() + sc[2].slice(1), fg: scaleFg[sc[2]], count: members.filter(m => m.sheet === no).length, on: s.scaleSheet === no, bg: s.scaleSheet === no ? '#e3f2fd' : 'transparent', click: () => this.setState({ scaleSheet: no, activeSheet: no }) }; });
+    const scaleFg = { calibrated: 'var(--ok-fg)', inferred: 'var(--warn-fg)', unknown: 'var(--bad-fg)' };
+    const scaleRows = sheetsSrc.map(([no, page, title]) => { const sc = s.sheetScales[no] || ['—', 'none found', 'unknown']; return { no, title, scale: sc[0], source: sc[1], status: sc[2].charAt(0).toUpperCase() + sc[2].slice(1), fg: scaleFg[sc[2]], count: members.filter(m => m.sheet === no).length, on: s.scaleSheet === no, bg: s.scaleSheet === no ? 'var(--accent-soft)' : 'transparent', click: () => this.setState({ scaleSheet: no, activeSheet: no }) }; });
     const scaleCounts = { calibrated: 0, inferred: 0, unknown: 0 }; scaleRows.forEach(r => scaleCounts[r.status.toLowerCase()]++);
     const scaleBands = [['calibrated', 'Calibrated'], ['inferred', 'Inferred — verify'], ['unknown', 'Unknown — blocks export']].map(([k, label]) => ({ label, count: scaleCounts[k], fg: scaleFg[k] }));
     const scaleSelSrc = sheetsSrc.find(x => x[0] === s.scaleSheet) || sheetsSrc[0];
@@ -3437,7 +3453,7 @@ class Component extends DCLogic {
     const colSched = [['C1', 'W14x43', 'A992', "0'-0\" to +28'-0\"", '', 20], ['C2', 'W12x53', 'A992', "0'-0\" to +42'-0\"", '', 10], ['C3', 'W14x61', 'A992', "0'-0\" to +42'-0\"", '', 0]];
     const braceSched = [['BR1', 'HSS6x6x3/8', 'A500 Gr. C', '—', '', 2], ['BR2', 'HSS8x8x3/8', 'A500 Gr. C', '—', '', 2]];
     const schedTabDefs = [['beam', 'Beam schedule', 'S3.03', beamSched], ['column', 'Column schedule', 'S3.02', colSched], ['brace', 'Brace schedule', 'S2.14', braceSched]];
-    const schedTabs = schedTabDefs.map(([k, label]) => ({ label, on: s.schedTab === k, bg: s.schedTab === k ? '#e3f2fd' : 'transparent', fg: s.schedTab === k ? '#0d47a1' : 'rgba(0,0,0,.6)', click: () => this.setState({ schedTab: k }) }));
+    const schedTabs = schedTabDefs.map(([k, label]) => ({ label, on: s.schedTab === k, bg: s.schedTab === k ? 'var(--accent-soft)' : 'transparent', fg: s.schedTab === k ? 'var(--accent-ink)' : 'var(--text-2)', click: () => this.setState({ schedTab: k }) }));
     const schedDef = schedTabDefs.find(t => t[0] === s.schedTab);
     const schedCols = s.schedTab === 'beam' ? [['Mark', 'left'], ['Size', 'left'], ['Grade', 'left'], ['Camber', 'left'], ['Studs', 'right'], ['Check', 'left']] : s.schedTab === 'column' ? [['Mark', 'left'], ['Size', 'left'], ['Grade', 'left'], ['Extent', 'left'], ['', 'right'], ['Check', 'left']] : [['Mark', 'left'], ['Size', 'left'], ['Grade', 'left'], ['Finish', 'left'], ['', 'right'], ['Check', 'left']];
     const schedCols2 = schedCols.map(([label, align]) => ({ label, align }));
@@ -3446,11 +3462,11 @@ class Component extends DCLogic {
       const schedQty = members.filter(m => m.type === s.schedTab && m.status !== 'added' && !m.manual && (m.status === 'changed' ? m.prev : m.label) === size).length;
       const detected = members.filter(m => m.type === s.schedTab && m.status !== 'deducted' && m.label === size).length;
       const changedAway = members.filter(m => m.type === s.schedTab && m.status === 'changed' && m.prev === size).length;
-      let check = 'Matches', fg = '#136e37', note = '';
-      if (schedQty === 0 && detected === 0) { check = 'Not on plans'; fg = 'rgba(0,0,0,.6)'; note = 'Scheduled but no plan callout found'; }
-      else if (schedQty === 0 && detected) { check = 'Not scheduled'; fg = '#7a5000'; note = detected + ' plan callout' + (detected > 1 ? 's' : '') + ' with no schedule entry'; }
-      else if (changedAway) { check = 'Conflict'; fg = '#c62828'; note = changedAway + ' plan callout' + (changedAway > 1 ? 's' : '') + ' revised away from schedule size'; }
-      else if (detected !== schedQty && schedQty) { check = 'Count differs'; fg = '#7a5000'; note = 'Schedule ' + schedQty + ' · detected ' + detected; }
+      let check = 'Matches', fg = 'var(--ok-fg)', note = '';
+      if (schedQty === 0 && detected === 0) { check = 'Not on plans'; fg = 'var(--text-2)'; note = 'Scheduled but no plan callout found'; }
+      else if (schedQty === 0 && detected) { check = 'Not scheduled'; fg = 'var(--warn-fg)'; note = detected + ' plan callout' + (detected > 1 ? 's' : '') + ' with no schedule entry'; }
+      else if (changedAway) { check = 'Conflict'; fg = 'var(--bad-fg)'; note = changedAway + ' plan callout' + (changedAway > 1 ? 's' : '') + ' revised away from schedule size'; }
+      else if (detected !== schedQty && schedQty) { check = 'Count differs'; fg = 'var(--warn-fg)'; note = 'Schedule ' + schedQty + ' · detected ' + detected; }
       return { mark, size, a, b: s.schedTab === 'beam' ? b : b, qty: s.schedTab === 'beam' ? (studs || '—') : (detected || '—'), check, fg, note, isConflict: check === 'Conflict' || check === 'Count differs' || check === 'Not scheduled', bg: 'transparent', click: () => this.setState({ tab: s.schedTab, typeFilter: 'all', search: size, panel: 'quantities' }) };
     });
     const schedConflictCount = schedRows.filter(r => r.isConflict).length;
@@ -3484,7 +3500,7 @@ class Component extends DCLogic {
     // ---- jobs
     const jobs = Object.entries(s.filesByProject).flatMap(([pid, fs]) => fs.filter(f => f.processing).map(f => ({ name: f.name, project: (projectsSrc[+pid] || {}).name, pct: Math.round(100 * (f.pagesDone || 0) / f.pages), stage: stageNames[f.stageIdx || 0], pagesDone: f.pagesDone || 0, pages: f.pages, eta: Math.max(1, Math.round((f.pages - (f.pagesDone || 0)) * 1.5)) + '–' + Math.round(Math.max(1, (f.pages - (f.pagesDone || 0)) * 1.5) * 1.4) + ' min' })));
     // ---- setup steps
-    const setupSteps = [['Upload the drawing set', 'PDF, any page count. Detection starts on upload.', () => this.setState({ modal: 'upload', uploadCtx: 'new', picked: false })], ['Confirm detection', 'Review beams, columns, joists and bracing sheet by sheet.', null], ['Run connections', 'Copes, holes, moments and framing codes with labor codes.', null], ['Export', 'PowerFab, Bluebeam, Excel or a custom mapping.', null]].map(([title, desc, fn], i) => ({ n: i + 1, title, desc, op: i === 0 ? 1 : .55, ring: i === 0 ? '#1976d2' : '#dbdbdb', fill: i === 0 ? '#1976d2' : '#fff', numFg: i === 0 ? '#fff' : 'rgba(0,0,0,.6)', run: fn || (() => this.toast('Upload a drawing set first', '#9aefbc')) }));
+    const setupSteps = [['Upload the drawing set', 'PDF, any page count. Detection starts on upload.', () => this.setState({ modal: 'upload', uploadCtx: 'new', picked: false })], ['Confirm detection', 'Review beams, columns, joists and bracing sheet by sheet.', null], ['Run connections', 'Copes, holes, moments and framing codes with labor codes.', null], ['Export', 'PowerFab, Bluebeam, Excel or a custom mapping.', null]].map(([title, desc, fn], i) => ({ n: i + 1, title, desc, op: i === 0 ? 1 : .55, ring: i === 0 ? 'var(--accent)' : '#dbdbdb', fill: i === 0 ? 'var(--accent)' : '#fff', numFg: i === 0 ? '#fff' : 'var(--text-2)', run: fn || (() => this.toast('Upload a drawing set first', '#9aefbc')) }));
     // ---- bulk
     const checkedIds = Object.keys(s.checked).map(Number);
     const bulkApply = (patch, what) => { this.setState(st => { const key = st.projectIdx === 0 ? 'members' : null; const mapFn = m => checkedIds.includes(m.id) ? { ...m, ...(typeof patch === 'function' ? patch(m) : patch), history: [...m.history, { t: 'now', who: 'R. Bell', what }] } : m; return key ? { members: st.members.map(mapFn) } : { membersByProject: { ...st.membersByProject, [st.projectIdx]: (st.membersByProject[st.projectIdx] || []).map(mapFn) } }; }); this.toast(`${checkedIds.length} members · ${what}`, '#9aefbc'); };
@@ -3501,29 +3517,29 @@ class Component extends DCLogic {
     const epdOptions = Object.entries(epdDefs).map(([value, [label]]) => ({ value, label }));
     const carbonCats = {}; members.filter(m => m.status !== 'deducted').forEach(m => { const c = catOf(m); carbonCats[c] = (carbonCats[c] || 0) + this.total(m) * 0.0004536; });
     const prevCats = {}; members.filter(m => m.status !== 'added').forEach(m => { const c = catOf(m); prevCats[c] = (prevCats[c] || 0) + (m.lenIn / 12) * (m.status === 'changed' ? this.wtOf(m.prev) : m.wtft) * 0.0004536; });
-    const carbonRows = Object.keys(limits).filter(c => carbonCats[c]).map(c => { const t = carbonCats[c], f = factors[c], gwp = t * f / 1000, d = (t - (prevCats[c] || 0)) * f / 1000; return { cat: c, tons: t.toFixed(1) + ' t', factor: f.toLocaleString(), limit: limits[c].toLocaleString(), gwp: gwp.toFixed(1), pass: f <= limits[c], passLabel: f <= limits[c] ? 'Within limit' : 'Over limit', passFg: f <= limits[c] ? '#136e37' : '#c62828', delta: (Math.abs(d) < .05 ? '—' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1)), dFg: Math.abs(d) < .05 ? 'rgba(0,0,0,.6)' : d > 0 ? '#c62828' : '#136e37', _gwp: gwp, _d: d }; });
+    const carbonRows = Object.keys(limits).filter(c => carbonCats[c]).map(c => { const t = carbonCats[c], f = factors[c], gwp = t * f / 1000, d = (t - (prevCats[c] || 0)) * f / 1000; return { cat: c, tons: t.toFixed(1) + ' t', factor: f.toLocaleString(), limit: limits[c].toLocaleString(), gwp: gwp.toFixed(1), pass: f <= limits[c], passLabel: f <= limits[c] ? 'Within limit' : 'Over limit', passFg: f <= limits[c] ? 'var(--ok-fg)' : 'var(--bad-fg)', delta: (Math.abs(d) < .05 ? '—' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1)), dFg: Math.abs(d) < .05 ? 'var(--text-2)' : d > 0 ? 'var(--bad-fg)' : 'var(--ok-fg)', _gwp: gwp, _d: d }; });
     const carbonTotal = carbonRows.reduce((a, r) => a + r._gwp, 0), carbonDelta = carbonRows.reduce((a, r) => a + r._d, 0);
-    const carbonSummary = { total: carbonTotal.toFixed(1) + ' t CO₂e', perTon: members.length ? Math.round(carbonTotal * 1000 / Math.max(.1, Object.values(carbonCats).reduce((a, b) => a + b, 0))).toLocaleString() + ' kg CO₂e / t' : '—', delta: (carbonDelta >= 0 ? '+' : '−') + Math.abs(carbonDelta).toFixed(1) + ' t CO₂e vs previous', deltaFg: carbonDelta > 0 ? '#c62828' : '#136e37', epdName: epdDefs[s.epd][0], overCount: carbonRows.filter(r => !r.pass).length };
+    const carbonSummary = { total: carbonTotal.toFixed(1) + ' t CO₂e', perTon: members.length ? Math.round(carbonTotal * 1000 / Math.max(.1, Object.values(carbonCats).reduce((a, b) => a + b, 0))).toLocaleString() + ' kg CO₂e / t' : '—', delta: (carbonDelta >= 0 ? '+' : '−') + Math.abs(carbonDelta).toFixed(1) + ' t CO₂e vs previous', deltaFg: carbonDelta > 0 ? 'var(--bad-fg)' : 'var(--ok-fg)', epdName: epdDefs[s.epd][0], overCount: carbonRows.filter(r => !r.pass).length };
     // ---- insights (A10, C2, C3)
     const classDefs = [['beam', 'Beams'], ['column', 'Columns'], ['joist', 'Joists'], ['brace', 'Bracing'], ['misc', 'Misc metals'], ['deck', 'Deck']];
-    const scorecard = classDefs.map(([k, label]) => { const ms = members.filter(m => m.type === k); const corrected = ms.filter(m => m.overridden || m.manual).length, pending = ms.filter(m => m.conf !== 'high' && !m.overridden).length, confirmed = ms.length - corrected - pending; const rate = ms.length ? Math.round(100 * corrected / ms.length) : 0; return { label, detected: ms.length, confirmed: Math.max(0, confirmed), corrected, pending, rate: ms.length ? rate + '%' : '—', rateFg: rate > 5 ? '#c62828' : rate > 2 ? '#7a5000' : '#136e37', beta: k === 'misc' || k === 'deck' }; }).filter(r => r.detected);
+    const scorecard = classDefs.map(([k, label]) => { const ms = members.filter(m => m.type === k); const corrected = ms.filter(m => m.overridden || m.manual).length, pending = ms.filter(m => m.conf !== 'high' && !m.overridden).length, confirmed = ms.length - corrected - pending; const rate = ms.length ? Math.round(100 * corrected / ms.length) : 0; return { label, detected: ms.length, confirmed: Math.max(0, confirmed), corrected, pending, rate: ms.length ? rate + '%' : '—', rateFg: rate > 5 ? 'var(--bad-fg)' : rate > 2 ? 'var(--warn-fg)' : 'var(--ok-fg)', beta: k === 'misc' || k === 'deck' }; }).filter(r => r.detected);
     const overridesTotal = members.filter(m => m.overridden).length, overridesLow = members.filter(m => m.overridden && m.conf !== 'high').length;
     const calib = overridesTotal ? Math.round(100 * overridesLow / overridesTotal) : 74;
-    const scoreSummary = { detected: members.length.toLocaleString(), corrected: overridesTotal + members.filter(m => m.manual).length, calib: calib + '%', calibFg: calib >= 70 ? '#136e37' : '#c62828', calibNote: calib >= 70 ? 'Bands are calibrated (target > 70%)' : 'Below the 70% target — bands need recalibration', shareOptIn: true };
+    const scoreSummary = { detected: members.length.toLocaleString(), corrected: overridesTotal + members.filter(m => m.manual).length, calib: calib + '%', calibFg: calib >= 70 ? 'var(--ok-fg)' : 'var(--bad-fg)', calibNote: calib >= 70 ? 'Bands are calibrated (target > 70%)' : 'Below the 70% target — bands need recalibration', shareOptIn: true };
     const framed = members.filter(m => m.framing), momentN = members.filter(m => (m.moments && m.moments !== '' && m.moments !== '0') || m.framing === 'WW').length;
     const hoursMeasured = framed.length > 8;
     const momentPct = hoursMeasured ? Math.round(100 * momentN / framed.length) : 22;
     const tonsLive = parseFloat(project.tons) || liveAll.reduce((a, m) => a + this.total(m), 0) / 2000 || 1;
     const hrsPerTon = 15.5 + momentPct * 0.28 + (members.filter(m => m.type === 'misc').length ? 1.8 : 0);
-    const shopHours = { measured: hoursMeasured, basis: hoursMeasured ? 'Measured from ' + framed.length + ' framed ends on this set' : 'Estimated — run Connections to score this set’s own framing; using your 22% shop average', perTon: hrsPerTon.toFixed(1), range: (hrsPerTon * .9).toFixed(0) + '–' + (hrsPerTon * 1.12).toFixed(0) + ' h / t', total: Math.round(hrsPerTon * tonsLive).toLocaleString() + ' shop hours', momentPct: momentPct + '%', drivers: [['Moment connections', momentPct + '% of framed ends', hoursMeasured ? 'your average 22%' : 'shop average (not yet measured)', momentPct > 22 ? '#c62828' : 'rgba(0,0,0,.6)'], ['Copes', framed.filter(m => m.copes && m.copes !== '0').length + ' pieces coped', 'typical for this tonnage', 'rgba(0,0,0,.6)'], ['Misc metals in scope', members.filter(m => m.type === 'misc').length + ' items', 'adds ~2.5 h / t', '#7a5000'], ['Heavy sections (W27+)', members.filter(m => /^W(27|30|33|36)/.test(m.label)).length + ' members', 'welded splices likely', 'rgba(0,0,0,.6)']].map(([name, value, ref, fg]) => ({ name, value, ref, fg })), profile: [['LC-110 Beam to beam', '1.8 h / pc'], ['LC-140 Beam to column web', '2.6 h / pc'], ['LC-210 Moment connection', '3.4 h / pc'], ['LC-300 Column base', '4.1 h / pc']].map(([code, hrs]) => ({ code, hrs })), source: 'Imported from Tekla PowerFab · 214 jobs · updated Aug 30' };
-    const bidFactors = [['Tonnage class', Math.round(tonsLive) + ' tons', tonsLive < 120 ? 'Inside your 40–400 t sweet spot' : 'Above your median award', tonsLive < 400 ? 82 : 55], ['Connection complexity', momentPct + '% moment', momentPct > 30 ? 'Heavier than your 22% average' : 'Typical for you', momentPct > 30 ? 48 : 80], ['Drawing quality', '6 of 8 sheets vector', '2 raster sheets — review time +20%', 70], ['Scope fit', members.filter(m => m.type === 'misc').length ? 'Structural + misc' : 'Structural only', 'You bid misc on 61% of awards', 76], ['Schedule', 'Bid due Sep 12', '2 estimators free that week', 88]].map(([name, value, note, score]) => ({ name, value, note, score, fg: score >= 75 ? '#136e37' : score >= 55 ? '#7a5000' : '#c62828' }));
+    const shopHours = { measured: hoursMeasured, basis: hoursMeasured ? 'Measured from ' + framed.length + ' framed ends on this set' : 'Estimated — run Connections to score this set’s own framing; using your 22% shop average', perTon: hrsPerTon.toFixed(1), range: (hrsPerTon * .9).toFixed(0) + '–' + (hrsPerTon * 1.12).toFixed(0) + ' h / t', total: Math.round(hrsPerTon * tonsLive).toLocaleString() + ' shop hours', momentPct: momentPct + '%', drivers: [['Moment connections', momentPct + '% of framed ends', hoursMeasured ? 'your average 22%' : 'shop average (not yet measured)', momentPct > 22 ? 'var(--bad-fg)' : 'var(--text-2)'], ['Copes', framed.filter(m => m.copes && m.copes !== '0').length + ' pieces coped', 'typical for this tonnage', 'var(--text-2)'], ['Misc metals in scope', members.filter(m => m.type === 'misc').length + ' items', 'adds ~2.5 h / t', 'var(--warn-fg)'], ['Heavy sections (W27+)', members.filter(m => /^W(27|30|33|36)/.test(m.label)).length + ' members', 'welded splices likely', 'var(--text-2)']].map(([name, value, ref, fg]) => ({ name, value, ref, fg })), profile: [['LC-110 Beam to beam', '1.8 h / pc'], ['LC-140 Beam to column web', '2.6 h / pc'], ['LC-210 Moment connection', '3.4 h / pc'], ['LC-300 Column base', '4.1 h / pc']].map(([code, hrs]) => ({ code, hrs })), source: 'Imported from Tekla PowerFab · 214 jobs · updated Aug 30' };
+    const bidFactors = [['Tonnage class', Math.round(tonsLive) + ' tons', tonsLive < 120 ? 'Inside your 40–400 t sweet spot' : 'Above your median award', tonsLive < 400 ? 82 : 55], ['Connection complexity', momentPct + '% moment', momentPct > 30 ? 'Heavier than your 22% average' : 'Typical for you', momentPct > 30 ? 48 : 80], ['Drawing quality', '6 of 8 sheets vector', '2 raster sheets — review time +20%', 70], ['Scope fit', members.filter(m => m.type === 'misc').length ? 'Structural + misc' : 'Structural only', 'You bid misc on 61% of awards', 76], ['Schedule', 'Bid due Sep 12', '2 estimators free that week', 88]].map(([name, value, note, score]) => ({ name, value, note, score, fg: score >= 75 ? 'var(--ok-fg)' : score >= 55 ? 'var(--warn-fg)' : 'var(--bad-fg)' }));
     const bidScore = Math.round(bidFactors.reduce((a, f) => a + f.score, 0) / bidFactors.length);
-    const bidFit = { score: bidScore, verdict: bidScore >= 70 ? 'Bid' : bidScore >= 55 ? 'Bid with caution' : 'No-bid', fg: bidScore >= 70 ? '#136e37' : bidScore >= 55 ? '#7a5000' : '#c62828', bg: bidScore >= 70 ? '#e8f5e9' : bidScore >= 55 ? '#fff8e1' : '#fdecea', factors: bidFactors, winHist: 'Your win rate on comparable sets: 9% (industry 3–5%)', note: 'Scored from a first pass over the set before full takeoff · 4 min' };
-    const insightsTabs = [['accuracy', 'Accuracy scorecard'], ['hours', 'Shop hours'], ['bidfit', 'Bid-fit']].map(([k, label]) => ({ label, on: s.insightsTab === k, bg: s.insightsTab === k ? '#1976d2' : '#fff', fg: s.insightsTab === k ? '#fff' : 'rgba(0,0,0,.6)', click: () => this.setState({ insightsTab: k }) }));
+    const bidFit = { score: bidScore, verdict: bidScore >= 70 ? 'Bid' : bidScore >= 55 ? 'Bid with caution' : 'No-bid', fg: bidScore >= 70 ? 'var(--ok-fg)' : bidScore >= 55 ? 'var(--warn-fg)' : 'var(--bad-fg)', bg: bidScore >= 70 ? 'var(--ok-bg)' : bidScore >= 55 ? 'var(--warn-bg)' : 'var(--bad-bg)', factors: bidFactors, winHist: 'Your win rate on comparable sets: 9% (industry 3–5%)', note: 'Scored from a first pass over the set before full takeoff · 4 min' };
+    const insightsTabs = [['accuracy', 'Accuracy scorecard'], ['hours', 'Shop hours'], ['bidfit', 'Bid-fit']].map(([k, label]) => ({ label, on: s.insightsTab === k, bg: s.insightsTab === k ? 'var(--accent)' : 'var(--surface)', fg: s.insightsTab === k ? 'var(--surface)' : 'var(--text-2)', click: () => this.setState({ insightsTab: k }) }));
     // ---- price refresh (C8)
-    const priceMovers = [['W-shapes (Nucor-Yamato)', '+4.1%', '+$9,400'], ['HSS (Atlas)', '+2.6%', '+$3,100'], ['Plate', '+1.8%', '+$1,700'], ['Joists (SJI)', '0.0%', '—']].map(([item, pct, amt]) => ({ item, pct, amt, fg: pct.startsWith('+') ? '#c62828' : 'rgba(0,0,0,.6)' }));
+    const priceMovers = [['W-shapes (Nucor-Yamato)', '+4.1%', '+$9,400'], ['HSS (Atlas)', '+2.6%', '+$3,100'], ['Plate', '+1.8%', '+$1,700'], ['Joists (SJI)', '0.0%', '—']].map(([item, pct, amt]) => ({ item, pct, amt, fg: pct.startsWith('+') ? 'var(--bad-fg)' : 'var(--text-2)' }));
     // ---- pre-flight (A7)
-    const preflight = [['S2.01', 'Vector', '—', 'Low', 'ok'], ['S2.02', 'Vector', '—', 'Low', 'ok'], ['S2.03', 'Vector', '—', 'Medium', 'ok'], ['S2.04', 'Vector', '—', 'Low', 'ok'], ['S2.14', 'Raster', '200 dpi', 'High', 'ocr'], ['S3.02', 'Vector', '—', 'Low', 'ok'], ['S3.03', 'Vector', '—', 'Low', 'ok'], ['S3.11', 'Raster', '150 dpi', 'High', 'warn']].map(([no, kind, dpi, markup, st]) => ({ no, kind, dpi, markup, route: st === 'ok' ? 'Standard' : st === 'ocr' ? 'OCR path' : 'OCR path · low-res', fg: st === 'ok' ? '#136e37' : st === 'ocr' ? '#7a5000' : '#c62828' }));
+    const preflight = [['S2.01', 'Vector', '—', 'Low', 'ok'], ['S2.02', 'Vector', '—', 'Low', 'ok'], ['S2.03', 'Vector', '—', 'Medium', 'ok'], ['S2.04', 'Vector', '—', 'Low', 'ok'], ['S2.14', 'Raster', '200 dpi', 'High', 'ocr'], ['S3.02', 'Vector', '—', 'Low', 'ok'], ['S3.03', 'Vector', '—', 'Low', 'ok'], ['S3.11', 'Raster', '150 dpi', 'High', 'warn']].map(([no, kind, dpi, markup, st]) => ({ no, kind, dpi, markup, route: st === 'ok' ? 'Standard' : st === 'ocr' ? 'OCR path' : 'OCR path · low-res', fg: st === 'ok' ? 'var(--ok-fg)' : st === 'ocr' ? 'var(--warn-fg)' : 'var(--bad-fg)' }));
     const preflightSummary = '8 pages · 6 vector · 2 raster routed through OCR · 1 low-resolution (S3.11) — expect lower confidence there';
     // ---- export preview
     const presetName = (presetDefs.find(p => p[0] === s.preset) || [])[1];
@@ -3554,9 +3570,9 @@ class Component extends DCLogic {
       popOut: () => this.popOut(),
       toolOp: s.view === '3d' ? .4 : 1, toolPE: s.view === '3d' ? 'none' : 'auto', toolTip: s.view === '3d' ? 'Drag to orbit · scroll to zoom in 3D' : 'Pan, select and zoom',
       addOp: s.view === '3d' ? .4 : 1, addTip: s.view === '3d' ? 'Switch to 2D to add a member' : 'Add a member by clicking two points', bandBottom: '12px', is2d: s.view === '2d', is3d: s.view === '3d', set2d: () => this.setState({ view: '2d' }), set3d: () => this.setState({ view: '3d', adding: false, calibrating: false, moving: false }),
-      v2dBg: s.view === '2d' ? '#1976d2' : '#fff', v2dFg: s.view === '2d' ? '#fff' : 'rgba(0,0,0,.6)', v3dBg: s.view === '3d' ? '#1976d2' : '#fff', v3dFg: s.view === '3d' ? '#fff' : 'rgba(0,0,0,.6)',
+      v2dBg: s.view === '2d' ? 'var(--accent)' : 'var(--surface)', v2dFg: s.view === '2d' ? 'var(--surface)' : 'var(--text-2)', v3dBg: s.view === '3d' ? 'var(--accent)' : 'var(--surface)', v3dFg: s.view === '3d' ? 'var(--surface)' : 'var(--text-2)',
       stageRef: el => { if (el !== this._stage) { this._stage = el; this._pick = null; this._3dKey = null; this._3dShapeKey = null; if (el) setTimeout(() => this.build3d(), 0); } }, show3dAll: s.show3dAll, toggle3dAll: () => this.setState({ show3dAll: !s.show3dAll }),
-      moving: s.moving && s.view === '2d', moveLabel: s.view === '3d' ? 'Move / resize (2D only)' : s.moving ? 'Done moving' : 'Move / resize', moveBorder: s.view === '3d' ? '#dbdbdb' : s.moving ? '#f7b21c' : '#90caf9', moveBg: s.view === '3d' ? '#f3f6f9' : s.moving ? '#fff8e1' : '#fff', moveFg: s.view === '3d' ? 'rgba(0,0,0,.45)' : '#0d47a1', moveCursor: s.view === '3d' ? 'not-allowed' : 'pointer', moveTip: s.view === '3d' ? 'Switch to 2D to move or resize members on the drawing' : 'Drag ends to resize or the body to move',
+      moving: s.moving && s.view === '2d', moveLabel: s.view === '3d' ? 'Move / resize (2D only)' : s.moving ? 'Done moving' : 'Move / resize', moveBorder: s.view === '3d' ? '#dbdbdb' : s.moving ? '#f7b21c' : '#90caf9', moveBg: s.view === '3d' ? 'var(--surface-2)' : s.moving ? 'var(--warn-bg)' : 'var(--surface)', moveFg: s.view === '3d' ? 'var(--text-muted)' : 'var(--accent-ink)', moveCursor: s.view === '3d' ? 'not-allowed' : 'pointer', moveTip: s.view === '3d' ? 'Switch to 2D to move or resize members on the drawing' : 'Drag ends to resize or the body to move',
       startMove: () => { if (s.view === '3d') { this.toast('Switch to 2D to move or resize members', '#9aefbc', 'Go to 2D', () => this.setState({ view: '2d', moving: true, toast: null })); return; } this.setState(st => ({ moving: !st.moving, tool: 'select', adding: false, calibrating: false })); }, stopMove: () => this.setState({ moving: false }),
       deleteLabel: selM && selM.manual ? 'Delete' : 'Delete (mark Deducted)', deleteSelected: () => selM && this.deleteMember(selM.id),
       moveHandles: s.moving && s.view === '2d' && selM && selM.type !== 'column' ? { x1: selM.x1, y1: selM.y1, x2: selM.x2, y2: selM.y2, downA: e => this.moveDown(e, 'a'), downB: e => this.moveDown(e, 'b'), downBody: e => this.moveDown(e, 'body') } : null,
@@ -3597,11 +3613,11 @@ class Component extends DCLogic {
       createAccount: () => { if (!s.signup.email.includes('@')) { this.toast('Enter a work email', '#ff8a80'); return; } this.setState({ screen: 'home', sandbox: false }); this.toast('Account created · 3 sheets free, no card', '#9aefbc'); },
       openSandbox: () => this.setState({ screen: 'workspace', sandbox: true, projectIdx: 0, fileIdx: 0, panel: 'quantities', tab: 'beam' }),
       sandbox: s.sandbox, exitSandbox: () => this.setState({ screen: 'signup', sandbox: false }),
-      sandboxSteps: [['quantities', 'Confirm detection'], ['connections', 'Run connections'], ['export', 'Export']].map(([k, label], i) => ({ n: i + 1, label, on: s.panel === k ? '#fff' : 'transparent', done: k === 'quantities' ? s.panel !== 'quantities' : k === 'connections' ? s.connDone : false, click: () => this.setState({ panel: k }) })),
+      sandboxSteps: [['quantities', 'Confirm detection'], ['connections', 'Run connections'], ['export', 'Export']].map(([k, label], i) => ({ n: i + 1, label, on: s.panel === k ? 'var(--surface)' : 'transparent', done: k === 'quantities' ? s.panel !== 'quantities' : k === 'connections' ? s.connDone : false, click: () => this.setState({ panel: k }) })),
       pricingBasis: s.pricingBasis, setBasisProject: () => this.setState({ pricingBasis: 'project' }), setBasisTon: () => this.setState({ pricingBasis: 'ton' }), basisIsProject: s.pricingBasis === 'project', basisIsTon: s.pricingBasis === 'ton', shopPrice: s.pricingBasis === 'project' ? '$450' : '$0.90', shopUnit: s.pricingBasis === 'project' ? 'per active project / month' : 'per ton processed',
       roi, roiSet, roiOut, roiPresets, roiPdf: () => this.toast('ROI one-pager downloaded · PDF', '#9aefbc'),
-      basisProjBg: s.pricingBasis === 'project' ? '#1976d2' : '#fff', basisProjFg: s.pricingBasis === 'project' ? '#fff' : 'rgba(0,0,0,.6)', basisTonBg: s.pricingBasis === 'ton' ? '#1976d2' : '#fff', basisTonFg: s.pricingBasis === 'ton' ? '#fff' : 'rgba(0,0,0,.6)',
-      benchRows: [['Beams', 98.6, 98.9, 94.1, 96.2, 1.4], ['Columns', 97.9, 98.4, 92.8, 95.0, 2.1], ['Joists', 97.2, 98.0, 91.5, 94.6, 2.6], ['Bracing', 96.1, 97.3, 89.7, 93.1, 3.4], ['Grids & levels', 99.1, 99.3, 96.0, 97.4, 0.8], ['Misc metals (beta)', 88.4, 91.0, 79.2, 84.5, 7.9]].map(([cls, rv, pv, rs, ps, corr]) => ({ cls, rv: rv.toFixed(1) + '%', pv: pv.toFixed(1) + '%', rs: rs.toFixed(1) + '%', ps: ps.toFixed(1) + '%', sFg: rs < 90 ? '#7a5000' : 'rgba(0,0,0,.87)', corr: corr + '%', barW: Math.min(100, corr * 10), barFg: corr > 5 ? '#c62828' : corr > 2 ? '#ef8f00' : '#136e37' })), epd: s.epd, setEpd: e => this.setState({ epd: e.target.value }), epdOptions, carbonRows, carbonSummary, exportCarbon: () => this.toast('Buy Clean submittal exported · PDF + XLSX', '#9aefbc'),
+      basisProjBg: s.pricingBasis === 'project' ? 'var(--accent)' : 'var(--surface)', basisProjFg: s.pricingBasis === 'project' ? 'var(--surface)' : 'var(--text-2)', basisTonBg: s.pricingBasis === 'ton' ? 'var(--accent)' : 'var(--surface)', basisTonFg: s.pricingBasis === 'ton' ? 'var(--surface)' : 'var(--text-2)',
+      benchRows: [['Beams', 98.6, 98.9, 94.1, 96.2, 1.4], ['Columns', 97.9, 98.4, 92.8, 95.0, 2.1], ['Joists', 97.2, 98.0, 91.5, 94.6, 2.6], ['Bracing', 96.1, 97.3, 89.7, 93.1, 3.4], ['Grids & levels', 99.1, 99.3, 96.0, 97.4, 0.8], ['Misc metals (beta)', 88.4, 91.0, 79.2, 84.5, 7.9]].map(([cls, rv, pv, rs, ps, corr]) => ({ cls, rv: rv.toFixed(1) + '%', pv: pv.toFixed(1) + '%', rs: rs.toFixed(1) + '%', ps: ps.toFixed(1) + '%', sFg: rs < 90 ? 'var(--warn-fg)' : 'var(--text-1)', corr: corr + '%', barW: Math.min(100, corr * 10), barFg: corr > 5 ? 'var(--bad-fg)' : corr > 2 ? '#ef8f00' : 'var(--ok-fg)' })), epd: s.epd, setEpd: e => this.setState({ epd: e.target.value }), epdOptions, carbonRows, carbonSummary, exportCarbon: () => this.toast('Buy Clean submittal exported · PDF + XLSX', '#9aefbc'),
       insightsTabs, iAccuracy: s.insightsTab === 'accuracy', iHours: s.insightsTab === 'hours', iBidfit: s.insightsTab === 'bidfit', scorecard, scoreSummary, shopHours, bidFit, importProfile: () => this.toast('Shop profile refreshed from PowerFab · 214 jobs', '#9aefbc'),
       priceMovers, repriceBom: () => this.toast('BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date', '#9aefbc'),
       preflight, preflightSummary,
@@ -3611,7 +3627,7 @@ class Component extends DCLogic {
       ruleTemplates: [['AISC shape → grade', 'W → A992 · HSS → A500 Gr. C · L/PL → A36'], ['Framing code → labor code', 'BB → LC-110 · WW → LC-140 · BW → LC-120'], ['Length bands', '< 20 ft Short · 20–40 Std · > 40 Long'], ['Surface area for paint', 'Weight × shape factor → sq ft']].map(([name, desc]) => ({ name, desc, use: () => { this.setState(st => ({ rules: [...st.rules, { on: true, when: name, then: desc, scope: 'Org' }] })); this.toast('Template added', '#9aefbc'); } })),
       sso: s.sso, toggleSso: () => this.setState({ sso: !s.sso }), retention: s.retention, setRetention: e => this.setState({ retention: e.target.value }),
       apiKeyShown: s.apiKeyShown, toggleApiKey: () => this.setState({ apiKeyShown: !s.apiKeyShown }), apiKey: s.apiKeyShown ? 'lift_live_4f8a2c…e91b' : '••••••••••••••••••••', copyKey: () => this.toast('API key copied', '#9aefbc'), newKey: () => this.toast('New key created · shown once', '#9aefbc'),
-      webhooks: [['processing.complete', 'https://kingsteel.internal/hooks/lift', 'Active', '#136e37'], ['version.compared', 'https://kingsteel.internal/hooks/lift', 'Active', '#136e37'], ['export.ready', '—', 'Not set', 'rgba(0,0,0,.6)']].map(([event, url, st, fg]) => ({ event, url, st, fg })),
+      webhooks: [['processing.complete', 'https://kingsteel.internal/hooks/lift', 'Active', 'var(--ok-fg)'], ['version.compared', 'https://kingsteel.internal/hooks/lift', 'Active', 'var(--ok-fg)'], ['export.ready', '—', 'Not set', 'var(--text-2)']].map(([event, url, st, fg]) => ({ event, url, st, fg })),
       settingsNav, settingsTitle: (settingsNavDefs.find(n => n[0] === s.settingsTab) || [])[1], sProfile: s.settingsTab === 'profile', sOrg: s.settingsTab === 'org', sTeam: s.settingsTab === 'team', sNotify: s.settingsTab === 'notify', sIntegrations: s.settingsTab === 'integrations', sRules: s.settingsTab === 'rules', sAgents: s.settingsTab === 'agents', sApi: s.settingsTab === 'api', sSecurity: s.settingsTab === 'security',
       units: s.units, setUnits: e => this.setState({ units: e.target.value }), saveSettings: () => this.toast('Settings saved', '#9aefbc'), inviteMember: () => this.toast('Invitation sent', '#9aefbc'), team, notifyOpts, integrations, closeMenus: () => { if (s.menuFile >= 0 || s.accountOpen || s.jobsOpen) this.setState({ menuFile: -1, accountOpen: false, jobsOpen: false }); },
       homeTabs, projectTons, projectMembers, noFiles: curFiles.length === 0, hDrawings: s.homeTab === 'drawings', hBom: s.homeTab === 'bom', hReports: s.homeTab === 'reports', hActivity: s.homeTab === 'activity', hCarbon: s.homeTab === 'carbon', hInsights: s.homeTab === 'insights',
@@ -3624,7 +3640,7 @@ class Component extends DCLogic {
       openUpload: () => this.setState({ modal: 'upload', uploadCtx: 'new', picked: false }),
       openNewProject: () => this.setState({ modal: 'project', npTouched: false, accountOpen: false, menuFile: -1 }),
       mProject: s.modal === 'project', np: s.np, npSet: Object.fromEntries(['name', 'client', 'due', 'estimator', 'units', 'scope', 'uploadNext'].map(k => [k, e => { const v = k === 'uploadNext' ? e.target.checked : e.target.value; this.setState(st => ({ np: { ...st.np, [k]: v } })); }])),
-      npNameBorder: s.npTouched && !s.np.name.trim() ? '#c62828' : '#dbdbdb', npDisabled: !s.np.name.trim(), npBtnOp: s.np.name.trim() ? 1 : .45, submitProject: () => this.submitProject(),
+      npNameBorder: s.npTouched && !s.np.name.trim() ? 'var(--bad-fg)' : '#dbdbdb', npDisabled: !s.np.name.trim(), npBtnOp: s.np.name.trim() ? 1 : .45, submitProject: () => this.submitProject(),
       goHome: () => this.setState({ screen: 'home', menuFile: -1, accountOpen: false }),
       fileName: file.name, versionLabel: file.version + (hasDelta ? ' · vs ' + (curFiles.find(f => f.version === 'v' + (parseInt(file.version.slice(1)) - 1)) || { version: 'previous' }).version : ''),
       hasDelta, rail, wideTable, panelOpen: !!s.panel && panelTitle, panelTitle, closePanel: () => this.setState({ panel: null, panelFullscreen: false }),
@@ -3648,7 +3664,7 @@ class Component extends DCLogic {
       })(),
       settingsMoreOpen: s.setMore,
       closeSettingsMore: () => this.setState({ setMore: false }),
-      settingsMoreItems: settingsNavDefs.filter(([k]) => !['profile', 'org', 'rules', 'agents'].includes(k)).map(([k, label]) => ({ label, on: s.settingsTab === k, fg: s.settingsTab === k ? '#0d47a1' : 'rgba(0,0,0,.87)', weight: s.settingsTab === k ? 500 : 400, click: () => this.setState({ settingsTab: k, setMore: false }) })),
+      settingsMoreItems: settingsNavDefs.filter(([k]) => !['profile', 'org', 'rules', 'agents'].includes(k)).map(([k, label]) => ({ label, on: s.settingsTab === k, fg: s.settingsTab === k ? 'var(--accent-ink)' : 'var(--text-1)', weight: s.settingsTab === k ? 500 : 400, click: () => this.setState({ settingsTab: k, setMore: false }) })),
       /* The divider only makes sense beside the drawing: stacked or fullscreen
          there is no second pane to trade width with. */
       splitOn: !mobile && !s.panelFullscreen && !!s.panel && !!panelTitle,
@@ -3682,14 +3698,14 @@ class Component extends DCLogic {
       tonnage, presets, exportOpts, unitsLabel: s.units === 'ft' ? 'ft · lb' : 'mm · kg',
       doExportBom: () => scaleCounts.unknown > 0 && s.scope === 'all' ? this.toast(`${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only`, '#ff8a80', 'Open Scale', () => this.setState({ panel: 'scale' })) : this.toast(`BOM exported (${presetDefs.find(p => p[0] === s.preset)[1]})`, '#9aefbc'),
       doExportPdf: () => this.toast('PDF exported', '#9aefbc'),
-      scopeSelBg: s.scope === 'sel' ? '#1976d2' : '#fff', scopeSelFg: s.scope === 'sel' ? '#fff' : 'rgba(0,0,0,.6)', scopeAllBg: s.scope === 'all' ? '#1976d2' : '#fff', scopeAllFg: s.scope === 'all' ? '#fff' : 'rgba(0,0,0,.6)',
+      scopeSelBg: s.scope === 'sel' ? 'var(--accent)' : 'var(--surface)', scopeSelFg: s.scope === 'sel' ? 'var(--surface)' : 'var(--text-2)', scopeAllBg: s.scope === 'all' ? 'var(--accent)' : 'var(--surface)', scopeAllFg: s.scope === 'all' ? 'var(--surface)' : 'var(--text-2)',
       setScopeSel: () => this.setState({ scope: 'sel' }), setScopeAll: () => this.setState({ scope: 'all' }), scopeIsSel: s.scope === 'sel', scopeIsAll: s.scope === 'all', selCount: Object.values(s.sheetSel).filter(Boolean).length,
       tabs, setToolPan: () => this.setState({ tool: 'pan' }), setToolSel: () => this.setState({ tool: 'select' }),
-      panBg: s.tool === 'pan' ? '#e3f2fd' : '#fff', panFg: s.tool === 'pan' ? '#0d47a1' : 'rgba(0,0,0,.6)', selBg: s.tool === 'select' ? '#e3f2fd' : '#fff', selFg: s.tool === 'select' ? '#0d47a1' : 'rgba(0,0,0,.6)',
+      panBg: s.tool === 'pan' ? 'var(--accent-soft)' : 'var(--surface)', panFg: s.tool === 'pan' ? 'var(--accent-ink)' : 'var(--text-2)', selBg: s.tool === 'select' ? 'var(--accent-soft)' : 'var(--surface)', selFg: s.tool === 'select' ? 'var(--accent-ink)' : 'var(--text-2)',
       cursor: s.adding || s.calibrating ? 'crosshair' : s.dragging ? 'grabbing' : s.tool === 'pan' ? 'grab' : 'default',
       zoomPct: Math.round(s.zoom * 100) + '%', zoomIn: () => this.setState({ zoom: Math.min(4, s.zoom * 1.25) }), zoomOut: () => this.setState({ zoom: Math.max(.5, s.zoom / 1.25) }), zoomFit: () => this.setState({ zoom: 1, panX: 0, panY: 0 }),
       viewBox: `${vbX} ${vbY} ${vbW} ${vbH}`,
-      overlayOn: s.underlay, toggleOverlay: () => this.setState({ underlay: !s.underlay }), ovBorder: s.underlay ? '#90caf9' : '#dbdbdb', ovBg: s.underlay ? '#e3f2fd' : '#fff', ovFg: s.underlay ? '#0d47a1' : 'rgba(0,0,0,.7)',
+      overlayOn: s.underlay, toggleOverlay: () => this.setState({ underlay: !s.underlay }), ovBorder: s.underlay ? '#90caf9' : '#dbdbdb', ovBg: s.underlay ? 'var(--accent-soft)' : 'var(--surface)', ovFg: s.underlay ? 'var(--accent-ink)' : 'var(--text-3)',
       openAlignment: () => this.setState({ modal: 'align' }),
       labelsOn: s.labels, toggleLabels: () => this.setState({ labels: !s.labels }),
       underlayOn: s.underlay,
@@ -3701,7 +3717,7 @@ class Component extends DCLogic {
         const fit = (v, span, box) => Math.max(-(box - span), Math.min(0, v));
         return { x: fit([0, -120, -260, -90, -320, -180, -40, -240][k], 1000, w), y: fit([0, -40, -110, -180, -60, -150, -90, -20][k], 700, h), w, h };
       })(),
-      dispMenu: s.dispMenu, dispBg: s.dispMenu ? '#f3f6f9' : '#fff',
+      dispMenu: s.dispMenu, dispBg: s.dispMenu ? 'var(--surface-2)' : 'var(--surface)',
       toggleDispMenu: () => this.setState({ dispMenu: !s.dispMenu }), closeDispMenu: () => this.setState({ dispMenu: false }),
       dispOptions: (() => [
         { label: 'Member labels', on: s.view === '2d' && s.labels, off: s.view === '3d', tip: s.view === '3d' ? 'Member labels are 2D only' : '', toggle: () => this.setState({ labels: !s.labels }) },
@@ -3715,7 +3731,7 @@ class Component extends DCLogic {
           toggle: () => this.setState({ memberColors: !s.memberColors, overlay: s.memberColors ? s.overlay : false }) },
       ].map(d => ({ ...d, cursor: d.off ? 'default' : 'pointer', op: d.off ? .45 : 1 })))(),
       dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay, s.memberColors].filter(Boolean).length,
-      toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', mmColor: s.units === 'mm' ? 'rgba(0,0,0,.87)' : 'rgba(0,0,0,.6)', unitTrack: '#1976d2', unitKnob: s.units === 'ft' ? '2px' : '22px',
+      toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'var(--text-1)' : 'var(--text-2)', mmColor: s.units === 'mm' ? 'var(--text-1)' : 'var(--text-2)', unitTrack: 'var(--accent)', unitKnob: s.units === 'ft' ? '2px' : '22px',
       gridX, gridY, canvasMembers, canvasCols, selBracket, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
       sheetTitle: s.activeSheet + ' · ' + (sheetsSrc.find(x => x[0] === s.activeSheet) || [])[2], scaleNote: (s.sheetScales[s.activeSheet] || ['—', '', 'unknown'])[2] === 'unknown' ? 'unknown ⚠' : (s.sheetScales[s.activeSheet] || [])[0] + ' (' + (s.sheetScales[s.activeSheet] || [])[2] + ')',
       addLabel: '+ ' + (tabDefs.find(t => t[0] === s.tab) || [])[1].replace(/S$/, ''),
@@ -3728,11 +3744,11 @@ class Component extends DCLogic {
       // modals
       mUpload: s.modal === 'upload', mVersion: s.modal === 'version', mAlign: s.modal === 'align', closeModal: () => this.setState({ modal: null }),
       uploadTitle: s.uploadCtx === 'version' ? 'Add a version' : 'Upload a PDF', uploadSub: s.uploadCtx === 'version' ? `Revising ${file.name}. Next: pair sheets and choose a reanalysis mode.` : 'Detection starts after upload. Allow 1–2 minutes per sheet.',
-      pickFile: () => this.setState({ picked: true }), picked: s.picked, dropBorder: s.picked ? '#136e37' : '#b8c4d0', dropText: s.picked ? 'S2_Framing_Rev04.pdf · 8 pages · 42 MB' : 'Drag & drop or click to choose a PDF',
+      pickFile: () => this.setState({ picked: true }), picked: s.picked, dropBorder: s.picked ? 'var(--ok-fg)' : '#b8c4d0', dropText: s.picked ? 'S2_Framing_Rev04.pdf · 8 pages · 42 MB' : 'Drag & drop or click to choose a PDF',
       uploadBtn: s.uploadCtx === 'version' ? 'Continue to sheet pairing' : 'Upload & analyze', uploadBtnOp: s.picked ? 1 : .45, submitUpload: () => this.submitUpload(),
       revName: s.revName, setRevName: e => this.setState({ revName: e.target.value }),
       pairs, bulkMode: s.bulkMode, setBulkMode: e => { const v = e.target.value; this.setState(st => ({ bulkMode: v, pairs: st.pairs.map(p => ({ ...p, mode: v === 'rec' ? p.rec : v || p.mode })) })); }, versionEta, versionMix, submitVersion: () => this.submitVersion(),
-      alignModes, alignScore, alignScoreBg: alignScore > 90 ? '#e8f5e9' : '#fff8e1', alignScoreFg: alignScore > 90 ? '#136e37' : '#7a5000',
+      alignModes, alignScore, alignScoreBg: alignScore > 90 ? 'var(--ok-bg)' : 'var(--warn-bg)', alignScoreFg: alignScore > 90 ? 'var(--ok-fg)' : 'var(--warn-fg)',
       offX: s.offX, offY: s.offY, rot: s.rot, setOffX: e => this.setState({ offX: +e.target.value }), setOffY: e => this.setState({ offY: +e.target.value }), setRot: e => this.setState({ rot: +e.target.value }),
       autoAlign: () => { this.setState({ offX: 0, offY: 0, rot: 0 }); this.toast('Auto-aligned · 99% registration', '#9aefbc'); }, applyAll: () => this.toast(`Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets`, '#9aefbc'), resetAlign: () => this.setState({ offX: 44, offY: 8, rot: 0 }),
       alignDown: e => this.alignDown(e), alignKey: e => this.alignKey(e), alignCursor: s.alignDragging ? 'grabbing' : 'grab',
@@ -3763,23 +3779,23 @@ class Component extends DCLogic {
       sheetsLabel: s.sheetsOpen ? 'Hide the sheets panel' : 'Show the sheets panel',
       sheetsHeadPad: s.sheetsOpen ? '8px 6px 6px 12px' : '8px 0 6px',
       toggleSheets: () => this.setState({ sheetsOpen: !s.sheetsOpen }),
-      copilotBg: s.copilot ? '#1c2431' : '#fff', copilotFg: s.copilot ? '#fff' : '#1c2431', copilotBorder: s.copilot ? '#1c2431' : '#dbdbdb',
+      copilotBg: s.copilot ? '#1c2431' : 'var(--surface)', copilotFg: s.copilot ? 'var(--surface)' : '#1c2431', copilotBorder: s.copilot ? '#1c2431' : '#dbdbdb',
       copilotScope: 'Grounded in ' + project.name + ' · ' + (curFiles[s.fileIdx] || {}).version + ' · ' + members.length + ' members, 8 sheets',
       copilotQ: s.copilotQ, setCopilotQ: e => this.setState({ copilotQ: e.target.value }),
       copilotKey: e => { if (e.key === 'Enter') this.askCopilot(); },
       askCopilot: () => this.askCopilot(),
       copilotThinking: s.copilotThinking,
       threadRef: el => { this._thread = el; if (el) el.scrollTop = el.scrollHeight; },
-      thread: s.thread.map(t => ({ text: t.text, align: t.who === 'you' ? 'flex-end' : 'flex-start', bg: t.who === 'you' ? '#1c2431' : '#fff', fg: t.who === 'you' ? '#fff' : 'rgba(0,0,0,.87)', border: t.who === 'you' ? '#1c2431' : '#dbdbdb', hasCite: !!(t.cite && t.cite.length), cite: (t.cite || []).map(c => ({ label: c.label, go: () => { if (!c.proposals && !c.roster) this.setState({ copilot: false }); if (c.id != null) this.setState({ screen: 'workspace', panel: 'quantities', selectedId: c.id }); else if (c.sheet) this.setState({ screen: 'workspace', activeSheet: c.sheet }); else if (c.panel) this.setState({ screen: 'workspace', panel: c.panel }); else if (c.insights) this.setState({ screen: 'home', homeTab: 'insights', insightsTab: c.insights }); else if (c.settings) this.setState({ screen: 'settings', settingsTab: c.settings }); else if (c.proposals) this.setState({ copilot: true, copilotTab: 'inbox' }); else if (c.roster) this.setState({ copilot: true, copilotTab: 'roster' }); } })) })),
+      thread: s.thread.map(t => ({ text: t.text, align: t.who === 'you' ? 'flex-end' : 'flex-start', bg: t.who === 'you' ? '#1c2431' : 'var(--surface)', fg: t.who === 'you' ? 'var(--surface)' : 'var(--text-1)', border: t.who === 'you' ? '#1c2431' : '#dbdbdb', hasCite: !!(t.cite && t.cite.length), cite: (t.cite || []).map(c => ({ label: c.label, go: () => { if (!c.proposals && !c.roster) this.setState({ copilot: false }); if (c.id != null) this.setState({ screen: 'workspace', panel: 'quantities', selectedId: c.id }); else if (c.sheet) this.setState({ screen: 'workspace', activeSheet: c.sheet }); else if (c.panel) this.setState({ screen: 'workspace', panel: c.panel }); else if (c.insights) this.setState({ screen: 'home', homeTab: 'insights', insightsTab: c.insights }); else if (c.settings) this.setState({ screen: 'settings', settingsTab: c.settings }); else if (c.proposals) this.setState({ copilot: true, copilotTab: 'inbox' }); else if (c.roster) this.setState({ copilot: true, copilotTab: 'roster' }); } })) })),
       copilotPrompts: [['What changed in this revision?', 'delta'], ['Where is my tonnage concentrated?', 'tonnage'], ['What should I check before exporting?', 'bid'], ['Set every HSS to A500 Gr. C', 'rule']].map(([label, key]) => ({ label, click: () => this.askCopilot(label, key) })),
-      pendingCount, pendingTons: (pendingTonsNum >= 0 ? '+' : '−') + Math.abs(pendingTonsNum).toFixed(2) + ' t', pendingTonsFg: pendingTonsNum > 0 ? '#c62828' : '#136e37',
+      pendingCount, pendingTons: (pendingTonsNum >= 0 ? '+' : '−') + Math.abs(pendingTonsNum).toFixed(2) + ' t', pendingTonsFg: pendingTonsNum > 0 ? 'var(--bad-fg)' : 'var(--ok-fg)',
       noProposals: proposalGroups.length === 0, proposalGroups,
-      copilotTabs: [['ask', 'Ask'], ['inbox', 'Proposals · ' + pendingCount], ['roster', 'Agents']].map(([k, label]) => ({ label, on: s.copilotTab === k, border: s.copilotTab === k ? '#1976d2' : 'transparent', fg: s.copilotTab === k ? '#0d47a1' : 'rgba(0,0,0,.6)', weight: s.copilotTab === k ? 500 : 400, click: () => this.setState({ copilotTab: k }) })),
+      copilotTabs: [['ask', 'Ask'], ['inbox', 'Proposals · ' + pendingCount], ['roster', 'Agents']].map(([k, label]) => ({ label, on: s.copilotTab === k, border: s.copilotTab === k ? 'var(--accent)' : 'transparent', fg: s.copilotTab === k ? 'var(--accent-ink)' : 'var(--text-2)', weight: s.copilotTab === k ? 500 : 400, click: () => this.setState({ copilotTab: k }) })),
       copilotAsk: s.copilotTab === 'ask', aInbox: s.copilotTab === 'inbox', aRoster: s.copilotTab === 'roster',
       agentRoster: agentDefs.map(([k, name, icon, does]) => ({ name, icon, does, mode: agentMode[s.autonomy[k]][0], modeFg: agentMode[s.autonomy[k]][2], last: lastRun[k], runLabel: s.agentRunning === k ? 'Running…' : 'Run', run: () => { if (s.autonomy[k] === 'off') { this.toast(name + ' is off · turn it on in Settings', '#ff8a80', 'Settings', () => this.setState({ screen: 'settings', settingsTab: 'agents', toast: null })); return; } this.setState({ agentRunning: k }); setTimeout(() => this.setState({ agentRunning: null, copilotTab: 'inbox' }), 1400); setTimeout(() => this.toast(name + ' finished · ' + (k === 'review' ? '3 proposals' : k === 'crosscheck' ? '2 disagreements' : k === 'bid' ? '2 blockers before export' : 'narrative ready') + ' waiting on you', '#9aefbc'), 1500); } })),
       goAgentSettings: () => this.setState({ screen: 'settings', settingsTab: 'agents', copilot: false }),
       acceptAllProposals: () => { proposalGroups.forEach(g => g.acceptAll()); },
-      autonomyRows: agentDefs.map(([k, name, icon, does]) => ({ name, does, modes: ['off', 'suggest', 'auto'].map(mk => ({ label: agentMode[mk][0], tip: agentMode[mk][1], on: s.autonomy[k] === mk, bg: s.autonomy[k] === mk ? '#1976d2' : '#fff', fg: s.autonomy[k] === mk ? '#fff' : 'rgba(0,0,0,.6)', click: () => this.setState(st => ({ autonomy: { ...st.autonomy, [k]: mk } })) })) })),
+      autonomyRows: agentDefs.map(([k, name, icon, does]) => ({ name, does, modes: ['off', 'suggest', 'auto'].map(mk => ({ label: agentMode[mk][0], tip: agentMode[mk][1], on: s.autonomy[k] === mk, bg: s.autonomy[k] === mk ? 'var(--accent)' : 'var(--surface)', fg: s.autonomy[k] === mk ? 'var(--surface)' : 'var(--text-2)', click: () => this.setState(st => ({ autonomy: { ...st.autonomy, [k]: mk } })) })) })),
       minConf: s.minConf, setMinConf: e => this.setState({ minConf: +e.target.value }), maxTons: s.maxTons, setMaxTons: e => this.setState({ maxTons: +e.target.value }),
       guardToggles: [['size', 'Member size'], ['status', 'Delta status'], ['scale', 'Drawing scale']].map(([k, label]) => ({ label, on: s.guardFields[k], toggle: () => this.setState(st => ({ guardFields: { ...st.guardFields, [k]: !st.guardFields[k] } })) })),
       agentLog: [['11:12', 'Bid Readiness', 'Flagged 2 blockers before export — 6 unconfirmed members on S3.11, scale not set on S2.14'], ['11:04', 'Review Agent', 'Proposed 3 labels from schedule rows · waiting on R. Bell'], ['10:58', 'Cross-check Agent', '2 disagreements between plan callouts and the column schedule'], ['10:41', 'Delta Auditor', 'Drafted the Rev 03 change-order narrative · net +2.4 tons'], ['09:20', 'Review Agent', 'Auto-applied 14 grade assignments under the A992 rule · inside guardrails']].map(([when, agent, what]) => ({ when, agent, what })),
@@ -3787,8 +3803,8 @@ class Component extends DCLogic {
       cardSuggest: cardSuggestSrc && selM ? { to: cardSuggestSrc.to, why: cardSuggestSrc.why, accept: () => { this.agentPatch([selM.id], { label: cardSuggestSrc.to, conf: 'high' }, 'Agent suggestion accepted: ' + selM.label + ' → ' + cardSuggestSrc.to); this.setState(st => ({ decided: { ...st.decided, ['card' + selM.id]: 'accepted' } })); this.toast('#' + selM.id + ' → ' + cardSuggestSrc.to, '#9aefbc'); }, dismiss: () => this.setState(st => ({ decided: { ...st.decided, ['card' + selM.id]: 'rejected' } })) } : null,
       helpOpen: s.helpOpen, openHelp: () => { if (s.helpOpen) return; this.setState({ helpOpen: true, jobsOpen: false, accountOpen: false }); }, closeHelp: () => this.setState({ helpOpen: false }),
       helpLeft: mobile ? '0px' : (s.screen === 'workspace' ? '84px' : '0px'),
-      helpBg: s.helpOpen ? '#f3f6f9' : 'transparent', helpFg: s.helpOpen ? '#0d47a1' : 'rgba(0,0,0,.6)',
-      helpTabs: [['this', 'This screen'], ['keys', 'Shortcuts'], ['modules', 'Modules'], ['support', 'Support']].map(([k, label]) => ({ label, on: s.helpTab === k, border: s.helpTab === k ? '#1976d2' : 'transparent', fg: s.helpTab === k ? '#0d47a1' : 'rgba(0,0,0,.6)', weight: s.helpTab === k ? 500 : 400, click: () => this.setState({ helpTab: k }) })),
+      helpBg: s.helpOpen ? 'var(--surface-2)' : 'transparent', helpFg: s.helpOpen ? 'var(--accent-ink)' : 'var(--text-2)',
+      helpTabs: [['this', 'This screen'], ['keys', 'Shortcuts'], ['modules', 'Modules'], ['support', 'Support']].map(([k, label]) => ({ label, on: s.helpTab === k, border: s.helpTab === k ? 'var(--accent)' : 'transparent', fg: s.helpTab === k ? 'var(--accent-ink)' : 'var(--text-2)', weight: s.helpTab === k ? 500 : 400, click: () => this.setState({ helpTab: k }) })),
       helpThis: s.helpTab === 'this', helpKeys: s.helpTab === 'keys', helpModules: s.helpTab === 'modules', helpSupport: s.helpTab === 'support',
       helpContext: hasDelta ? {
         title: 'Confirming a revision', body: 'LIFT compared ' + revNow + ' against ' + revPrev + '. Your job is the changed members and the ' + reviewCount + ' the AI is unsure about — not every outline.',
