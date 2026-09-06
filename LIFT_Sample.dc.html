@@ -1496,9 +1496,6 @@
             <div onClick="{{ set3d }}" role="tab" aria-selected="{{ is3d }}" tabIndex="0" title="Extrudes detected members using the Levels elevations" style="display:flex;align-items:center;padding:0 12px;cursor:pointer;background:{{ v3dBg }};color:{{ v3dFg }};border-left:1px solid var(--line-soft)">3D</div>
           </div>
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
-            <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
-          </sc-if>
-          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <div style="position:relative;flex-shrink:0">
               <div class="lift-trigger" onClick="{{ toggleDlMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dlMenu }}" aria-disabled="{{ dlOff }}" title="{{ dlTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dlBg }};color:var(--text-1);cursor:{{ dlCursor }};opacity:{{ dlOp }};font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FileDownloadStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Download<span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
               <sc-if value="{{ dlMenu }}" hint-placeholder-val="{{ false }}">
@@ -1509,6 +1506,9 @@
                 </div>
               </sc-if>
             </div>
+          </sc-if>
+          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
           </sc-if>
           <!-- The orbit hint reads as a caption on the controls, so it follows them. -->
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
