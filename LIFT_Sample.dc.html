@@ -1330,9 +1330,9 @@
           <div style="padding:14px 16px;border-bottom:1px solid var(--line-soft);font-size:13px;color:var(--text-2);line-height:1.5">Sheets are assigned to building levels so tonnage can be grouped by floor and columns get a level-to-level length. Levels were read from the elevation on S3.02.</div>
           <div style="flex:1;overflow:auto;min-height:0;padding:8px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr));gap:8px;align-content:start">
             <sc-for list="{{ levels }}" as="l" hint-placeholder-count="5">
-              <div class="lift-colhost" style="border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden">
+              <div class="lift-colhost" style="border:1px solid var(--line);border-radius:8px;background:var(--surface);height:fit-content">
                 <div class="lift-cols" style="display:grid;grid-template-columns:1fr 120px 110px 110px;gap:12px;align-items:center;padding:10px 14px">
-                  <div><input value="{{ l.name }}" onChange="{{ l.rename }}" aria-label="Level name" style="border:0;border-bottom:1px dotted var(--text-muted);background:transparent;font:inherit;font-weight:500;font-size:14px;color:var(--text-1);padding:2px 0;width:100%"></div>
+                  <div style="min-width:0"><input value="{{ l.name }}" onChange="{{ l.rename }}" aria-label="Level name" style="border:0;border-bottom:1px dotted var(--text-muted);background:transparent;font:inherit;font-weight:500;font-size:14px;color:var(--text-1);padding:2px 0;width:100%"></div>
                   <div style="font-size:12px;color:var(--text-2)">Elev. <span style="font-family:var(--font-mono);color:var(--text-1)">{{ l.elev }}</span></div>
                   <div style="font-size:12px;color:var(--text-2);text-align:right"><span style="font-family:var(--font-mono);color:var(--text-1)">{{ l.count }}</span> members</div>
                   <div style="font-size:13px;font-family:var(--font-mono);font-weight:500;text-align:right">{{ l.tons }}</div>
@@ -1422,7 +1422,7 @@
             <div onClick="{{ exitSandbox }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Exit" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div>
           </div>
         </sc-if>
-        <div style="display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:12px 20px 0;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:12px 20px;flex-wrap:wrap">
           <div style="min-width:0;flex:0 1 auto">
             <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)"><span onClick="{{ goHome }}" style="cursor:pointer;color:var(--accent)">{{ project.name }}</span><span>›</span><span>{{ fileName }}</span><span>·</span><span>{{ versionLabel }}</span></div>
             <div style="font-size:20px;font-weight:500;line-height:1.2;margin-top:2px">Confirm detection</div>
@@ -1434,7 +1434,7 @@
               </sc-for>
             </div>
           </sc-if>
-          <div style="flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:16px;min-width:0">
+          <div style="flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:14px;min-width:0">
             <div style="display:flex;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px;font-weight:500;flex-shrink:0">
             <div onClick="{{ setScopeSel }}" role="button" tabIndex="0" aria-pressed="{{ scopeIsSel }}" style="display:flex;align-items:center;padding:0 14px;cursor:pointer;white-space:nowrap;background:{{ scopeSelBg }};color:{{ scopeSelFg }}">Selected pages · {{ selCount }}</div>
             <div onClick="{{ setScopeAll }}" role="button" tabIndex="0" aria-pressed="{{ scopeIsAll }}" style="display:flex;align-items:center;padding:0 14px;cursor:pointer;white-space:nowrap;background:{{ scopeAllBg }};color:{{ scopeAllFg }}">All pages · 8</div>
@@ -1443,10 +1443,7 @@
             <div onClick="{{ openAlignment }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);color:var(--text-3);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)">Page alignment</div>
           </sc-if>
           <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleJobs }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:16px;border:1px solid var(--line);cursor:pointer;font-size:12px;flex-shrink:0;white-space:nowrap"><span style="width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing</div></sc-if>
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap">
+          <!-- The canvas controls share the alignment row and wrap with it. -->
           <sc-if value="{{ tabsNarrow }}" hint-placeholder-val="{{ false }}">
             <select value="{{ tab }}" onChange="{{ setTabSel }}" aria-label="Member type" style="height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:12px;font-weight:500;background:var(--surface);max-width:170px;flex-shrink:0">
               <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7"><option value="{{ t.key }}">{{ t.label }} · {{ t.count }}</option></sc-for>
@@ -1476,10 +1473,6 @@
             <div onClick="{{ set2d }}" role="tab" aria-selected="{{ is2d }}" tabIndex="0" style="display:flex;align-items:center;padding:0 12px;cursor:pointer;background:{{ v2dBg }};color:{{ v2dFg }}">2D</div>
             <div onClick="{{ set3d }}" role="tab" aria-selected="{{ is3d }}" tabIndex="0" title="Extrudes detected members using the Levels elevations" style="display:flex;align-items:center;padding:0 12px;cursor:pointer;background:{{ v3dBg }};color:{{ v3dFg }};border-left:1px solid var(--line-soft)">3D</div>
           </div>
-          <!-- 3D has its own controls: the pan/select/zoom group above drives the SVG only. -->
-          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
-            <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;font-size:12px;color:var(--text-3);white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ViewInArStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Drag to orbit</span>
-          </sc-if>
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
           </sc-if>
@@ -1518,6 +1511,10 @@
               </div>
             </sc-if>
           </div>
+          <!-- The orbit hint reads as a caption on the controls, so it follows them. -->
+          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
+            <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;font-size:12px;color:var(--text-3);white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ViewInArStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Drag to orbit</span>
+          </sc-if>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;gap:10px;font-size:12px;color:var(--text-3);align-items:center;flex-wrap:wrap;opacity:{{ legendOp }}">
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:var(--ok-fg);display:inline-block"></span>Added</span>
@@ -1526,9 +1523,8 @@
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:#5c6bc0;display:inline-block"></span>Unchanged</span>
             </div>
           </sc-if>
-          <div style="flex:1"></div>
+          </div>
         </div>
-
         <!-- Canvas -->
         <div style="flex:1 1 0;margin:0 20px 16px;border:1px solid var(--line);border-radius:8px;position:relative;overflow:hidden;background:var(--canvas-bg);min-height:240px;cursor:{{ cursor }}">
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
