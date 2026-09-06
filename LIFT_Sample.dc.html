@@ -536,7 +536,10 @@
             <div style="font-size:24px;font-weight:500;line-height:1.2">{{ project.name }}</div>
             <div style="font-size:13px;color:var(--text-2);margin-top:6px">{{ project.desc }} · {{ project.tons }} tons · {{ project.members }} members · {{ project.estimator }}</div>
           </div>
-          <div onClick="{{ openUpload }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Upload PDF" size="md" variant="outlined" color="primary" hint-size="auto,36px"></x-import></div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+            <div onClick="{{ openEditProject }}" role="button" tabIndex="0" title="Edit project details" aria-label="Edit project details" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Edit" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
+            <div onClick="{{ openUpload }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Upload PDF" size="md" variant="outlined" color="primary" hint-size="auto,36px"></x-import></div>
+          </div>
         </div>
 
         <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
@@ -1962,21 +1965,24 @@
   <!-- ===================== MODALS ===================== -->
   <sc-if value="{{ mProject }}" hint-placeholder-val="{{ false }}">
     <div  onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(28,36,49,.55);display:flex;align-items:center;justify-content:center;z-index:50">
-      <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="New project" style="width:{{ dlgW }};max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--surface);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px;display:flex;flex-direction:column;gap:18px" data-screen-label="New project">
+      <div onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="{{ npTitle }}" style="width:{{ dlgW }};max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--surface);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px;display:flex;flex-direction:column;gap:18px" data-screen-label="New project">
             <div onClick="{{ closeModal }}" role="button" tabIndex="0" aria-label="Close" class="lift-dlg-close" style="position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
-        <div><div style="font-size:20px;font-weight:500">New project</div><div style="font-size:13px;color:var(--text-2);margin-top:4px">One project per bid. Drawings, revisions, BOM and reports live inside it.</div></div>
+        <div><div style="font-size:20px;font-weight:500">{{ npTitle }}</div><div style="font-size:13px;color:var(--text-2);margin-top:4px">{{ npSub }}</div></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);grid-column:1 / -1">Project name<input value="{{ np.name }}" onChange="{{ npSet.name }}" placeholder="e.g. Harbor Point Parking Structure" style="border:1px solid {{ npNameBorder }};border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);grid-column:1 / -1">Summary<input value="{{ np.desc }}" onChange="{{ npSet.desc }}" placeholder="Left blank, this is built from the client and bid date" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Client / engineer<input value="{{ np.client }}" onChange="{{ npSet.client }}" placeholder="Engineer of record" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Bid due<input type="date" value="{{ np.due }}" onChange="{{ npSet.due }}" style="border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Estimator<select value="{{ np.estimator }}" onChange="{{ npSet.estimator }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option>R. Bell</option><option>J. Livesay</option><option>M. Chen</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Units<select value="{{ np.units }}" onChange="{{ npSet.units }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option value="ft">ft/in · lb</option><option value="mm">mm · kg</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);grid-column:1 / -1">Scope<select value="{{ np.scope }}" onChange="{{ npSet.scope }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option>Main members (beams, columns, joists, bracing)</option><option>Main members + connections</option><option>Full structural package</option></select></label>
         </div>
+        <sc-if value="{{ npIsNew }}" hint-placeholder-val="{{ true }}">
         <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ np.uploadNext }}" onChange="{{ npSet.uploadNext }}">Upload the first drawing set right after creating</label>
+        </sc-if>
         <div class="lift-actions" style="display:flex;justify-content:flex-end;gap:10px">
           <div onClick="{{ closeModal }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Cancel" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
-          <div onClick="{{ submitProject }}" role="button" tabIndex="0" aria-disabled="{{ npDisabled }}" class="lift-cta" style="cursor:pointer;opacity:{{ npBtnOp }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Create project" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
+          <div onClick="{{ submitProject }}" role="button" tabIndex="0" aria-disabled="{{ npDisabled }}" class="lift-cta" style="cursor:pointer;opacity:{{ npBtnOp }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ npCta }}" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
         </div>
       </div>
     </div>
@@ -2366,7 +2372,7 @@ class Component extends DCLogic {
       screen: 'login', loginAbout: false, login: { email: '', password: '', show: false, remember: true, error: '' }, homeTab: 'drawings', accountOpen: false, settingsTab: 'profile', notify: { ready: true, delta: true, review: false, export: true, digest: false }, projectIdx: 0, fileIdx: 0, menuFile: -1, homeSearch: '', bomVersion: 'v3', bomChangesOnly: false, reportPreview: null, activityFilter: 'all',
       filesByProject: this.seedFilesByProject(),
       projects: this.seedProjects(),
-      np: { name: '', client: '', due: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false,
+      np: { name: '', client: '', due: '', desc: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false, editIdx: null,
       membersByProject: { 1: this.variantMembers(members, 1), 2: this.variantMembers(members, 2) },
       modal: null, uploadCtx: 'new', picked: false, revName: '',
       panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, panelPx: null, panelPy: null, panelDock: null, theme: 'light', labels: true, units: 'ft',
@@ -2412,20 +2418,38 @@ class Component extends DCLogic {
   }
   seedProjects() {
     return [
-      { name: 'Riverside Distribution Center', meta: 'Rev 03 · Addendum 2 · updated 2h ago', state: 'Revision available', desc: 'Structural steel package · Vigilant Engineering · bid due Sep 12', tons: '428.6', members: '1,284', estimator: 'R. Bell' },
-      { name: "O'Neill Car Dealership", meta: 'Rev 01 · updated yesterday', state: 'In review', desc: 'Roof framing · Parsons Engineering', tons: '96.2', members: '412', estimator: 'R. Bell' },
-      { name: 'Tacoma Learning Center', meta: 'Exported · Aug 28', state: 'Exported', desc: 'Levels 02–03 framing · Mithun / PCS', tons: '311.0', members: '918', estimator: 'J. Livesay' },
-      { name: 'Maccabee Warehouse Ph. 2', meta: 'Draft · no drawings yet', state: 'Draft', desc: 'Awaiting IFC set', tons: '—', members: '—', estimator: 'R. Bell' },
+      { name: 'Riverside Distribution Center', meta: 'Rev 03 · Addendum 2 · updated 2h ago', state: 'Revision available', desc: 'Structural steel package · Vigilant Engineering · bid due Sep 12', tons: '428.6', members: '1,284', estimator: 'R. Bell', client: 'Vigilant Engineering', due: '2026-09-12', units: 'ft', scope: 'Main members + connections' },
+      { name: "O'Neill Car Dealership", meta: 'Rev 01 · updated yesterday', state: 'In review', desc: 'Roof framing · Parsons Engineering', tons: '96.2', members: '412', estimator: 'R. Bell', client: 'Parsons Engineering', due: '', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)' },
+      { name: 'Tacoma Learning Center', meta: 'Exported · Aug 28', state: 'Exported', desc: 'Levels 02–03 framing · Mithun / PCS', tons: '311.0', members: '918', estimator: 'J. Livesay', client: 'Mithun / PCS', due: '', units: 'ft', scope: 'Full structural package' },
+      { name: 'Maccabee Warehouse Ph. 2', meta: 'Draft · no drawings yet', state: 'Draft', desc: 'Awaiting IFC set', tons: '—', members: '—', estimator: 'R. Bell', client: '', due: '', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)' },
     ];
   }
+  /* Summary is free text so seeded wording survives an edit; when it is blank
+     we fall back to composing it from client and bid date, as creation always did. */
+  projDesc(np) {
+    if (np.desc.trim()) return np.desc.trim();
+    const due = np.due ? new Date(np.due + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
+    return [np.client.trim(), due ? 'bid due ' + due : null].filter(Boolean).join(' · ') || 'No drawings yet';
+  }
+  saveProject() {
+    const { np, editIdx } = this.state;
+    if (!np.name.trim()) { this.setState({ npTouched: true }); return; }
+    const patch = { name: np.name.trim(), desc: this.projDesc(np), estimator: np.estimator,
+                    client: np.client, due: np.due, units: np.units, scope: np.scope };
+    this.setState(st => ({
+      projects: st.projects.map((p, i) => i === editIdx ? { ...p, ...patch } : p),
+      units: np.units, modal: null, editIdx: null, npTouched: false,
+    }));
+    this.toast('Project "' + patch.name + '" updated', '#9aefbc');
+  }
   submitProject() {
+    if (this.state.editIdx != null) return this.saveProject();
     const np = this.state.np;
     if (!np.name.trim()) { this.setState({ npTouched: true }); return; }
-    const due = np.due ? new Date(np.due + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
-    const desc = [np.client.trim(), due ? 'bid due ' + due : null].filter(Boolean).join(' · ') || 'No drawings yet';
-    const proj = { name: np.name.trim(), meta: 'Draft · created just now', state: 'Draft', desc, tons: '—', members: '—', estimator: np.estimator };
+    const desc = this.projDesc(np);
+    const proj = { name: np.name.trim(), meta: 'Draft · created just now', state: 'Draft', desc, tons: '—', members: '—', estimator: np.estimator, client: np.client, due: np.due, units: np.units, scope: np.scope };
     const idx = this.state.projects.length;
-    this.setState(s => ({ projects: [...s.projects, proj], filesByProject: { ...s.filesByProject, [idx]: [] }, projectIdx: idx, fileIdx: 0, homeTab: 'drawings', units: np.units, modal: np.uploadNext ? 'upload' : null, uploadCtx: 'new', picked: false, np: { ...np, name: '', client: '', due: '' }, npTouched: false }));
+    this.setState(s => ({ projects: [...s.projects, proj], filesByProject: { ...s.filesByProject, [idx]: [] }, projectIdx: idx, fileIdx: 0, homeTab: 'drawings', units: np.units, modal: np.uploadNext ? 'upload' : null, uploadCtx: 'new', picked: false, np: { ...np, name: '', client: '', due: '', desc: '' }, npTouched: false, editIdx: null }));
     this.toast('Project "' + proj.name + '" created', '#9aefbc');
   }
   seedFilesByProject() {
@@ -3751,8 +3775,21 @@ class Component extends DCLogic {
       homeSearch: s.homeSearch, setHomeSearch: e => this.setState({ homeSearch: e.target.value }),
       projects, project, files,
       openUpload: () => this.setState({ modal: 'upload', uploadCtx: 'new', picked: false }),
-      openNewProject: () => this.setState({ modal: 'project', npTouched: false, accountOpen: false, menuFile: -1 }),
-      mProject: s.modal === 'project', np: s.np, npSet: Object.fromEntries(['name', 'client', 'due', 'estimator', 'units', 'scope', 'uploadNext'].map(k => [k, e => { const v = k === 'uploadNext' ? e.target.checked : e.target.value; this.setState(st => ({ np: { ...st.np, [k]: v } })); }])),
+      openNewProject: () => this.setState(st => ({ modal: 'project', editIdx: null, npTouched: false, accountOpen: false, menuFile: -1,
+        np: { ...st.np, name: '', client: '', due: '', desc: '' } })),
+      /* Editing loads the project into the same form, so one dialog serves both. */
+      openEditProject: () => this.setState(st => { const p = st.projects[st.projectIdx] || {};
+        return { modal: 'project', editIdx: st.projectIdx, npTouched: false, accountOpen: false, menuFile: -1,
+          np: { name: p.name || '', client: p.client || '', due: p.due || '', desc: p.desc || '',
+                estimator: p.estimator || 'R. Bell', units: p.units || 'ft',
+                scope: p.scope || 'Main members (beams, columns, joists, bracing)', uploadNext: false } }; }),
+      npIsEdit: s.editIdx != null,
+      npIsNew: s.editIdx == null,
+      npTitle: s.editIdx != null ? 'Edit project' : 'New project',
+      npSub: s.editIdx != null ? 'Changes apply to this project only. Drawings and revisions are untouched.'
+                               : 'One project per bid. Drawings, revisions, BOM and reports live inside it.',
+      npCta: s.editIdx != null ? 'Save changes' : 'Create project',
+      mProject: s.modal === 'project', np: s.np, npSet: Object.fromEntries(['name', 'client', 'due', 'desc', 'estimator', 'units', 'scope', 'uploadNext'].map(k => [k, e => { const v = k === 'uploadNext' ? e.target.checked : e.target.value; this.setState(st => ({ np: { ...st.np, [k]: v } })); }])),
       npNameBorder: s.npTouched && !s.np.name.trim() ? 'var(--bad-fg)' : 'var(--line)', npDisabled: !s.np.name.trim(), npBtnOp: s.np.name.trim() ? 1 : .45, submitProject: () => this.submitProject(),
       goHome: () => this.setState({ screen: 'home', menuFile: -1, accountOpen: false }),
       fileName: file.name, versionLabel: file.version + (hasDelta ? ' · vs ' + (curFiles.find(f => f.version === 'v' + (parseInt(file.version.slice(1)) - 1)) || { version: 'previous' }).version : ''),
