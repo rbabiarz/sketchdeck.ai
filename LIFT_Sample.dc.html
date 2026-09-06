@@ -75,7 +75,7 @@
       --text-muted:rgba(0,0,0,.45);
       --chrome:#1c2431;        /* rail and header, dark in both themes */
       --on-chrome:#fff;        /* text on that navy - never inverts */
-      --accent:#1976d2;
+      --accent:#1565c0;
       --accent-soft:#e3f2fd;
       --accent-ink:#0d47a1; --accent-line:#cfe3f7;
       --hatch:#d7dcf3;
@@ -444,6 +444,24 @@
     select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){background-color:var(--surface);color:var(--text-1)}
     option{background-color:var(--surface);color:var(--text-1)}
     /* The chevron is baked into a data URI, so dark needs its own copy. */
+    :root{
+      --primary-main:var(--accent);
+      --primary-dark:var(--accent-ink);
+      --primary-states-outlinedborder:rgba(21,101,192,.5);
+      --primary-states-hover:rgba(21,101,192,.04);
+      --primary-states-selected:rgba(21,101,192,.08);
+      --primary-states-focus:rgba(21,101,192,.12);
+      --primary-states-focusvisible:rgba(21,101,192,.3);
+    }
+    :root[data-theme="dark"]{
+      --primary-main:var(--accent);
+      --primary-dark:var(--accent-ink);
+      --primary-states-outlinedborder:rgba(99,164,255,.5);
+      --primary-states-hover:rgba(99,164,255,.08);
+      --primary-states-selected:rgba(99,164,255,.16);
+      --primary-states-focus:rgba(99,164,255,.12);
+      --primary-states-focusvisible:rgba(99,164,255,.3);
+    }
     [data-theme="dark"] select{
       background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.65)' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>")!important}
     [data-theme="dark"] select.lift-cell-sel:hover,
