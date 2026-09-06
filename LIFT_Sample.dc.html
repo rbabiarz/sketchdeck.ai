@@ -1071,17 +1071,16 @@
         <sc-if value="{{ pQuant }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
           <div style="padding:10px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line-soft)">
-              <div class="lift-bar" style="display:flex;gap:8px;row-gap:8px;flex-wrap:wrap;align-items:center">
-              <div class="lift-search" style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;flex:0 1 200px;min-width:110px;color:var(--text-2)">
+              <div class="lift-bar" style="display:flex;gap:8px;row-gap:8px;flex-wrap:wrap;align-items:center;width:100%;box-sizing:border-box">
+              <div class="lift-search" style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;flex:1 1 140px;min-width:110px;color:var(--text-2)">
                 <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import>
                 <input value="{{ search }}" onChange="{{ setSearch }}" placeholder="Label, member no, sheet" aria-label="Search members" style="border:0;outline:0;font:inherit;flex:1;color:var(--text-1)">
               </div>
               <select value="{{ typeFilter }}" onChange="{{ setTypeFilter }}" aria-label="Filter by member type" style="border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;background:var(--surface)">
                 <option value="all">All types</option><option value="beam">Beams</option><option value="column">Columns</option><option value="joist">Joists</option><option value="brace">Bracing</option><option value="misc">Misc metals</option><option value="deck">Deck</option>
               </select>
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer"><input type="checkbox" checked="{{ reviewOnly }}" onChange="{{ toggleReviewOnly }}">Needs review</label>
               <select value="{{ savedView }}" onChange="{{ setSavedView }}" aria-label="Saved view" style="border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px;background:var(--surface)"><option value="default">View: Default</option><option value="estimator">View: Estimator</option><option value="connections">View: Connections</option><option value="changeorder">View: Change order</option><option value="custom">View: Custom</option><option value="save">Save current as view…</option></select>
-              <div style="position:relative">
+              <div style="position:relative;margin-left:auto;flex-shrink:0">
                 <div class="lift-trigger" onClick="{{ toggleColMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ colMenu }}" style="font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:var(--surface);color:var(--text-3)">Columns ▾</div>
                 <sc-if value="{{ colMenu }}" hint-placeholder-val="{{ false }}">
                   <div onClick="{{ cancelColMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
@@ -1091,6 +1090,7 @@
                   </div>
                 </sc-if>
               </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer"><input type="checkbox" checked="{{ reviewOnly }}" onChange="{{ toggleReviewOnly }}">Needs review</label>
             </div>
             <div class="lift-bar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <sc-for list="{{ statusChips }}" as="c" hint-placeholder-count="4">
@@ -1441,6 +1441,9 @@
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div onClick="{{ openAlignment }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);color:var(--text-3);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)">Page alignment</div>
           </sc-if>
+          <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
+            <div onClick="{{ toggleOverlay }}" role="button" tabIndex="0" aria-pressed="{{ overlayOn }}" title="Toggle drawing underlay" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid {{ ovBorder }};background:{{ ovBg }};color:{{ ovFg }};cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CompareStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Overlay</div>
+          </sc-if>
           <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleJobs }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:16px;border:1px solid var(--line);cursor:pointer;font-size:12px;flex-shrink:0;white-space:nowrap"><span style="width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing</div></sc-if>
           <!-- The canvas controls share the alignment row and wrap with it. -->
           <sc-if value="{{ tabsNarrow }}" hint-placeholder-val="{{ false }}">
@@ -1475,21 +1478,6 @@
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
           </sc-if>
-          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
-            <div style="position:relative;flex-shrink:0">
-              <div class="lift-trigger" onClick="{{ toggleDlMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dlMenu }}" aria-disabled="{{ dlOff }}" title="{{ dlTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dlBg }};color:var(--text-1);cursor:{{ dlCursor }};opacity:{{ dlOp }};font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FileDownloadStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Download<span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
-              <sc-if value="{{ dlMenu }}" hint-placeholder-val="{{ false }}">
-                <div onClick="{{ closeDlMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
-                <div class="lift-menu" data-no-nav="true" role="menu" aria-label="Download model" style="position:absolute;left:0;top:36px;z-index:30;width:180px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
-                  <div onClick="{{ exportObj }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">OBJ + MTL</div>
-                  <div onClick="{{ exportGlb }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">GLB</div>
-                </div>
-              </sc-if>
-            </div>
-          </sc-if>
-          <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
-            <div onClick="{{ toggleOverlay }}" role="button" tabIndex="0" aria-pressed="{{ overlayOn }}" title="Toggle drawing underlay" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid {{ ovBorder }};background:{{ ovBg }};color:{{ ovFg }};cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CompareStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Overlay</div>
-          </sc-if>
           <div style="position:relative;flex-shrink:0">
             <div class="lift-trigger" onClick="{{ toggleDispMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dispMenu }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dispBg }};color:var(--text-1);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)">Display<span style="font-size:11px;color:var(--text-2);font-family:var(--font-mono)">{{ dispCount }}</span><span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
             <sc-if value="{{ dispMenu }}" hint-placeholder-val="{{ false }}">
@@ -1510,6 +1498,18 @@
               </div>
             </sc-if>
           </div>
+          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
+            <div style="position:relative;flex-shrink:0">
+              <div class="lift-trigger" onClick="{{ toggleDlMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dlMenu }}" aria-disabled="{{ dlOff }}" title="{{ dlTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dlBg }};color:var(--text-1);cursor:{{ dlCursor }};opacity:{{ dlOp }};font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FileDownloadStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Download<span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
+              <sc-if value="{{ dlMenu }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ closeDlMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
+                <div class="lift-menu" data-no-nav="true" role="menu" aria-label="Download model" style="position:absolute;left:0;top:36px;z-index:30;width:180px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
+                  <div onClick="{{ exportObj }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">OBJ + MTL</div>
+                  <div onClick="{{ exportGlb }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">GLB</div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
           <!-- The orbit hint reads as a caption on the controls, so it follows them. -->
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;font-size:12px;color:var(--text-3);white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ViewInArStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Drag to orbit</span>
