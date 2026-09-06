@@ -2446,13 +2446,17 @@ class Component extends DCLogic {
      we fall back to composing it from client and bid date, as creation always did. */
   /* The DS Button renders props.startIcon inside its slot, so the icon has to be
      a React node, not an attribute string. */
-  dsIcon(name, fill, size) {
+  dsIcon(name, color, size) {
     const DS = typeof window !== 'undefined' && window.MUIKitV9DS_f62e60;
     if (!DS || !DS.Icon || typeof React === 'undefined') return null;
     /* The Button paints its icon slot with --primary-contrasttext whatever the
-       variant, which is white - correct on a contained button, invisible on an
-       outlined one. Painting the svg itself overrides the slot. */
-    return React.createElement(DS.Icon, { name, size: size || 20, style: { fill: fill || 'currentColor' } });
+       variant - white, which is right on a contained button and invisible on an
+       outlined one. Setting fill on the <svg> does not reach the shape: the
+       <path> carries fill="currentColor" as a presentation attribute, so it
+       overrides the inherited fill and resolves against `color` instead. Set
+       colour, not fill, and let currentColor pick it up. */
+    return React.createElement(DS.Icon, { name, size: size || 20,
+      style: { color: color || 'currentColor', fill: color || 'currentColor' } });
   }
   projDesc(np) {
     if (np.desc.trim()) return np.desc.trim();
