@@ -450,50 +450,55 @@
   <!-- ===================== HOME ===================== -->
   <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
   <div data-screen-label="Projects home" onClick="{{ closeMenus }}" style="display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--surface-2)">
-    <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:var(--chrome);display:flex;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:16px;color:var(--on-chrome);flex-shrink:0;position:sticky;top:0;z-index:20">
+    <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:var(--chrome);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:16px;color:var(--on-chrome);flex-shrink:0;position:sticky;top:0;z-index:20">
       <div style="display:flex;align-items:center;gap:18px"><div style="font-weight:500;font-size:20px;line-height:1;letter-spacing:.6px">LIFT</div></div>
-      <div style="flex:1"></div>
-      <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
-      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px 12px;width:320px;color:rgba(255,255,255,.7)">
-        <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="18" style="fill:rgba(255,255,255,.7)" hint-size="18px,18px"></x-import>
-        <input value="{{ homeSearch }}" onChange="{{ setHomeSearch }}" onFocus="{{ openPalette }}" placeholder="Search or type a command" aria-label="Search or type a command" style="background:transparent;border:0;outline:0;color:var(--on-chrome);font:inherit;flex:1">
-        <span style="font-size:11px;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:1px 5px">⌘K</span>
-      </div>
-      </sc-if>
-       <div onClick="{{ toggleTheme }}" role="button" tabIndex="0" title="{{ themeTip }}" aria-label="{{ themeTip }}" aria-pressed="{{ themeDark }}" style="width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ themeIcon }}" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
-      <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-        <div onClick="{{ openPalette }}" role="button" tabIndex="0" aria-label="Search" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
-        <div onClick="{{ openNewProject }}" role="button" tabIndex="0" aria-label="Add project" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#f7b21c" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AddStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></div>
-      </sc-if>
-      <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}">
-        <div onClick="{{ toggleJobs }}" role="button" tabIndex="0" aria-expanded="{{ jobsOpen }}" style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:16px;background:rgba(255,255,255,.12);cursor:pointer;font-size:13px;position:relative">
-          <span style="width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#f7b21c;border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing
+      <div style="display:flex;justify-content:center;min-width:0">
+        <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px 12px;width:320px;color:rgba(255,255,255,.7)">
+          <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="18" style="fill:rgba(255,255,255,.7)" hint-size="18px,18px"></x-import>
+          <input value="{{ homeSearch }}" onChange="{{ setHomeSearch }}" onFocus="{{ openPalette }}" placeholder="Search or type a command" aria-label="Search or type a command" style="background:transparent;border:0;outline:0;color:var(--on-chrome);font:inherit;flex:1">
+          <span style="font-size:11px;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:1px 5px">⌘K</span>
         </div>
-      </sc-if>
-      <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}"><div onClick="{{ openNewProject }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add project" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div></sc-if>
-      <div style="position:relative">
-        <div onClick="{{ toggleAccount }}" role="button" tabIndex="0" aria-label="Account menu" aria-haspopup="menu" aria-expanded="{{ accountOpen }}" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);color:var(--on-chrome);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer" style-hover="background:rgba(255,255,255,.24)">RB</div>
-        <sc-if value="{{ accountOpen }}" hint-placeholder-val="{{ false }}">
-          <div class="lift-menu" role="menu" style="position:absolute;right:0;top:40px;width:260px;background:var(--surface);color:var(--text-1);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;z-index:30">
-            <div style="padding:10px 12px 12px;border-bottom:1px solid var(--line-soft);display:flex;gap:10px;align-items:center">
-              <div style="width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">RB</div>
-              <div style="min-width:0"><div style="font-weight:500;font-size:14px">Robert Bell</div><div style="font-size:12px;color:var(--text-2)">Estimator · King Steel Inc.</div></div>
-            </div>
-            <sc-for list="{{ accountItems }}" as="a" hint-placeholder-count="4">
-              <div onClick="{{ a.click }}" role="menuitem" tabIndex="0" style="padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:10px" style-hover="background:var(--surface-2)"><span>{{ a.label }}</span><span style="font-size:12px;color:var(--text-2)">{{ a.meta }}</span></div>
-            </sc-for>
-            <div style="height:1px;background:var(--surface-2);margin:4px 0"></div>
-            <div onClick="{{ openHelp }}" role="menuitem" tabIndex="0" style="padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:var(--surface-2)">Help &amp; shortcuts</div>
-            <div onClick="{{ logout }}" role="menuitem" tabIndex="0" style="padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:var(--surface-2)">Log out</div>
+        </sc-if>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:16px;min-width:0">
+         <div onClick="{{ toggleTheme }}" role="button" tabIndex="0" title="{{ themeTip }}" aria-label="{{ themeTip }}" aria-pressed="{{ themeDark }}" style="width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ themeIcon }}" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
+        <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ openPalette }}" role="button" tabIndex="0" aria-label="Search" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
+          <div onClick="{{ openNewProject }}" role="button" tabIndex="0" aria-label="Add project" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#f7b21c" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AddStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></div>
+        </sc-if>
+        <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ toggleJobs }}" role="button" tabIndex="0" aria-expanded="{{ jobsOpen }}" style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:16px;background:rgba(255,255,255,.12);cursor:pointer;font-size:13px;position:relative">
+            <span style="width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#f7b21c;border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing
           </div>
         </sc-if>
+        <div style="position:relative">
+          <div onClick="{{ toggleAccount }}" role="button" tabIndex="0" aria-label="Account menu" aria-haspopup="menu" aria-expanded="{{ accountOpen }}" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);color:var(--on-chrome);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer" style-hover="background:rgba(255,255,255,.24)">RB</div>
+          <sc-if value="{{ accountOpen }}" hint-placeholder-val="{{ false }}">
+            <div class="lift-menu" role="menu" style="position:absolute;right:0;top:40px;width:260px;background:var(--surface);color:var(--text-1);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;z-index:30">
+              <div style="padding:10px 12px 12px;border-bottom:1px solid var(--line-soft);display:flex;gap:10px;align-items:center">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">RB</div>
+                <div style="min-width:0"><div style="font-weight:500;font-size:14px">Robert Bell</div><div style="font-size:12px;color:var(--text-2)">Estimator · King Steel Inc.</div></div>
+              </div>
+              <sc-for list="{{ accountItems }}" as="a" hint-placeholder-count="4">
+                <div onClick="{{ a.click }}" role="menuitem" tabIndex="0" style="padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:10px" style-hover="background:var(--surface-2)"><span>{{ a.label }}</span><span style="font-size:12px;color:var(--text-2)">{{ a.meta }}</span></div>
+              </sc-for>
+              <div style="height:1px;background:var(--surface-2);margin:4px 0"></div>
+              <div onClick="{{ openHelp }}" role="menuitem" tabIndex="0" style="padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:var(--surface-2)">Help &amp; shortcuts</div>
+              <div onClick="{{ logout }}" role="menuitem" tabIndex="0" style="padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px" style-hover="background:var(--surface-2)">Log out</div>
+            </div>
+          </sc-if>
+        </div>
       </div>
     </div>
 
     <div class="lift-scroll" style="flex:1;display:flex;min-height:0;overflow:hidden">
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
       <div class="lift-list-col" style="width:280px;border-right:1px solid var(--line);background:var(--surface);padding:20px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto">
-        <div style="font-size:13px;color:var(--text-2);padding:0 12px 8px">Projects</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:0 12px 8px">
+          <div style="font-size:13px;color:var(--text-2);flex:1;min-width:0">Projects</div>
+          <div onClick="{{ openNewProject }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add project" size="sm" variant="contained" color="primary" hint-size="auto,30px"></x-import></div>
+        </div>
         <sc-for list="{{ projects }}" as="p" hint-placeholder-count="4">
           <sc-if value="{{ p.groupHead }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:var(--text-2);padding:10px 12px 4px;text-transform:uppercase;letter-spacing:.5px">{{ p.groupHead }}</div></sc-if>
           <div onClick="{{ p.select }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;cursor:pointer;background:{{ p.bg }}">
