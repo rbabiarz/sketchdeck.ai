@@ -81,7 +81,8 @@
       /* Semantic tints. Each is a surface plus the ink that sits on it, so the
          pair can be re-cut for dark instead of a pastel being dropped on it. */
       --canvas-bg:#fbfcfd;      /* the surround the drawing sheet sits on */
-      --on-paper:rgba(0,0,0,.75); /* chips floating on the light sheet */
+      /* Chips that float on the drawing. They follow the sheet, not the panel. */
+      --sheet-chip:rgba(255,255,255,.9); --sheet-chip-ink:rgba(0,0,0,.75);
       --skel-bg:#f3f6f9; --skel-bar:#e6eaef;
       --skel-sheen:rgba(255,255,255,.75);
       --field-ghost:rgba(0,0,0,.42);   /* placeholders */
@@ -111,7 +112,7 @@
       /* Tints are re-cut, not dimmed: a dark ground with a light ink, each ink
          kept above 4.5:1 on its own tint. */
       --canvas-bg:#0f141a;
-      --on-paper:rgba(0,0,0,.75);  /* the sheet stays light, so this does too */
+      --sheet-chip:rgba(20,26,34,.88); --sheet-chip-ink:rgba(255,255,255,.85);
       --skel-bg:#1a2029; --skel-bar:#252e3a;
       --skel-sheen:rgba(255,255,255,.06);
       --field-ghost:rgba(255,255,255,.42);
@@ -1328,7 +1329,7 @@
             <sc-for list="{{ levels }}" as="l" hint-placeholder-count="5">
               <div class="lift-colhost" style="border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden">
                 <div class="lift-cols" style="display:grid;grid-template-columns:1fr 120px 110px 110px;gap:12px;align-items:center;padding:10px 14px">
-                  <div><input value="{{ l.name }}" onChange="{{ l.rename }}" aria-label="Level name" style="border:0;border-bottom:1px dotted rgba(0,0,0,.3);background:transparent;font:inherit;font-weight:500;font-size:14px;padding:2px 0;width:100%"></div>
+                  <div><input value="{{ l.name }}" onChange="{{ l.rename }}" aria-label="Level name" style="border:0;border-bottom:1px dotted var(--text-muted);background:transparent;font:inherit;font-weight:500;font-size:14px;color:var(--text-1);padding:2px 0;width:100%"></div>
                   <div style="font-size:12px;color:var(--text-2)">Elev. <span style="font-family:var(--font-mono);color:var(--text-1)">{{ l.elev }}</span></div>
                   <div style="font-size:12px;color:var(--text-2);text-align:right"><span style="font-family:var(--font-mono);color:var(--text-1)">{{ l.count }}</span> members</div>
                   <div style="font-size:13px;font-family:var(--font-mono);font-weight:500;text-align:right">{{ l.tons }}</div>
@@ -1508,7 +1509,7 @@
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <div style="position:absolute;inset:0">
               <three-d-stage ref="{{ stageRef }}" name="lift-takeoff" background="{{ inkSheet }}" hide-note="true"></three-d-stage>
-              <div style="position:absolute;left:14px;top:12px;right:69px;height:32px;box-sizing:border-box;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12px;color:var(--text-3);min-width:0;overflow:hidden">
+              <div style="position:absolute;left:14px;top:12px;right:69px;height:32px;box-sizing:border-box;display:flex;gap:10px;align-items:center;background:var(--sheet-chip);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12px;color:var(--text-3);min-width:0;overflow:hidden">
                 <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Drag to orbit</span>
                 <label style="display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
               </div>
@@ -1631,7 +1632,7 @@
 
           <div style="position:absolute;left:14px;right:14px;bottom:{{ bandBottom }};z-index:6;display:flex;align-items:center;gap:10px;pointer-events:none">
             <div style="flex:1 1 0;min-width:0"></div>
-            <div style="flex:0 1 auto;min-width:0;font-size:11px;color:var(--on-paper);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sheetTitle }} · scale {{ scaleNote }}</div>
+            <div style="flex:0 1 auto;min-width:0;font-size:11px;color:var(--sheet-chip-ink);background:var(--sheet-chip);padding:4px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sheetTitle }} · scale {{ scaleNote }}</div>
             <div onClick="{{ addMember }}" role="button" tabIndex="0" title="{{ addTip }}" aria-disabled="{{ is3d }}" class="lift-cta" style="cursor:pointer;flex-shrink:0;pointer-events:auto;opacity:{{ addOp }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ addLabel }}" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
           </div>
         </div>
@@ -2049,7 +2050,7 @@
               </g>
             </sc-if>
           </svg>
-          <div style="position:absolute;left:16px;right:144px;bottom:14px;max-width:max-content;font-size:12px;color:var(--text-2);background:rgba(255,255,255,.9);padding:6px 10px;border-radius:6px;text-wrap:pretty">Drag the revision layer, nudge with arrow keys (Shift for 10), scroll to zoom, or edit the offset.</div>
+          <div style="position:absolute;left:16px;right:144px;bottom:14px;max-width:max-content;font-size:12px;color:var(--text-2);background:var(--sheet-chip);padding:6px 10px;border-radius:6px;text-wrap:pretty">Drag the revision layer, nudge with arrow keys (Shift for 10), scroll to zoom, or edit the offset.</div>
           <div style="position:absolute;right:16px;bottom:14px;display:flex;align-items:center;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.92)">
             <div onClick="{{ alignZoomOut }}" role="button" tabIndex="0" aria-label="Zoom out" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="RemoveStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
             <div onClick="{{ alignZoomReset }}" role="button" tabIndex="0" title="Reset zoom" style="min-width:46px;text-align:center;font-size:12px;font-family:var(--font-mono);color:var(--text-3);cursor:pointer;border-left:1px solid var(--line-soft);border-right:1px solid var(--line-soft);line-height:30px">{{ alignZoomPct }}</div>
