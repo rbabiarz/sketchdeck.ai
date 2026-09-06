@@ -1071,20 +1071,14 @@
         <sc-if value="{{ pQuant }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
           <div style="padding:10px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line-soft)">
-            <div class="lift-bar" style="display:flex;gap:8px;align-items:center">
-              <div class="lift-search" style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;flex:1;color:var(--text-2)">
+              <div class="lift-bar" style="display:flex;gap:8px;row-gap:8px;flex-wrap:wrap;align-items:center">
+              <div class="lift-search" style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;flex:0 1 200px;min-width:110px;color:var(--text-2)">
                 <x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import>
                 <input value="{{ search }}" onChange="{{ setSearch }}" placeholder="Label, member no, sheet" aria-label="Search members" style="border:0;outline:0;font:inherit;flex:1;color:var(--text-1)">
               </div>
               <select value="{{ typeFilter }}" onChange="{{ setTypeFilter }}" aria-label="Filter by member type" style="border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;background:var(--surface)">
                 <option value="all">All types</option><option value="beam">Beams</option><option value="column">Columns</option><option value="joist">Joists</option><option value="brace">Bracing</option><option value="misc">Misc metals</option><option value="deck">Deck</option>
               </select>
-            </div>
-            <div class="lift-bar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-              <sc-for list="{{ statusChips }}" as="c" hint-placeholder-count="4">
-                <div onClick="{{ c.click }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:4px;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }}">{{ c.label }}</div>
-              </sc-for>
-              <div style="flex:1"></div>
               <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer"><input type="checkbox" checked="{{ reviewOnly }}" onChange="{{ toggleReviewOnly }}">Needs review</label>
               <select value="{{ savedView }}" onChange="{{ setSavedView }}" aria-label="Saved view" style="border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px;background:var(--surface)"><option value="default">View: Default</option><option value="estimator">View: Estimator</option><option value="connections">View: Connections</option><option value="changeorder">View: Change order</option><option value="custom">View: Custom</option><option value="save">Save current as view…</option></select>
               <div style="position:relative">
@@ -1097,6 +1091,11 @@
                   </div>
                 </sc-if>
               </div>
+            </div>
+            <div class="lift-bar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <sc-for list="{{ statusChips }}" as="c" hint-placeholder-count="4">
+                <div onClick="{{ c.click }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:4px;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }}">{{ c.label }}</div>
+              </sc-for>
             </div>
           </div>
           <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
