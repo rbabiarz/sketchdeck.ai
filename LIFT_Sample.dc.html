@@ -2428,10 +2428,13 @@ class Component extends DCLogic {
      we fall back to composing it from client and bid date, as creation always did. */
   /* The DS Button renders props.startIcon inside its slot, so the icon has to be
      a React node, not an attribute string. */
-  dsIcon(name, size) {
+  dsIcon(name, fill, size) {
     const DS = typeof window !== 'undefined' && window.MUIKitV9DS_f62e60;
     if (!DS || !DS.Icon || typeof React === 'undefined') return null;
-    return React.createElement(DS.Icon, { name, size: size || 20, style: { fill: 'currentColor' } });
+    /* The Button paints its icon slot with --primary-contrasttext whatever the
+       variant, which is white - correct on a contained button, invisible on an
+       outlined one. Painting the svg itself overrides the slot. */
+    return React.createElement(DS.Icon, { name, size: size || 20, style: { fill: fill || 'currentColor' } });
   }
   projDesc(np) {
     if (np.desc.trim()) return np.desc.trim();
@@ -3790,8 +3793,8 @@ class Component extends DCLogic {
           np: { name: p.name || '', client: p.client || '', due: p.due || '', desc: p.desc || '',
                 estimator: p.estimator || 'R. Bell', units: p.units || 'ft',
                 scope: p.scope || 'Main members (beams, columns, joists, bracing)', uploadNext: false } }; }),
-      editIcon: this.dsIcon('EditStyleOutlined'),
-      uploadIcon: this.dsIcon('UploadFileStyleOutlined'),
+      editIcon: this.dsIcon('EditStyleOutlined', 'var(--primary-main)'),
+      uploadIcon: this.dsIcon('UploadFileStyleOutlined', 'var(--primary-main)'),
       npIsEdit: s.editIdx != null,
       npIsNew: s.editIdx == null,
       npTitle: s.editIdx != null ? 'Edit project' : 'New project',
