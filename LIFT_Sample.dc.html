@@ -40,9 +40,9 @@
     .lift-header{position:sticky;top:0;z-index:20;flex-shrink:0}
     .lift-nav{position:sticky;bottom:0;z-index:20;flex-shrink:0}
     .lift-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
-    a{color:#1976d2}a:hover{color:#0d47a1}
+    a{color:var(--accent)}a:hover{color:var(--accent-ink)}
     *{box-sizing:border-box}
-    ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#dbdbdb;border-radius:8px}
+    ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
     @keyframes lift-spin{to{transform:rotate(360deg)}}
     @keyframes lift-toast{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     /* Selects: WCAG 2.2 SC 2.5.8 target size. min-height (not height) so a flex
@@ -61,6 +61,7 @@
        Roles matter more than values here: #fff was both a page surface and the
        text on the navy chrome, and those two must not move together. */
     :root{
+      color-scheme:light;
       --app-bg:#f3f6f9;
       --surface:#fff;          /* cards, panels, table rows */
       --surface-2:#f3f6f9;     /* recessed strips, hovers */
@@ -81,12 +82,16 @@
          pair can be re-cut for dark instead of a pastel being dropped on it. */
       --canvas-bg:#fbfcfd;      /* the surround the drawing sheet sits on */
       --on-paper:rgba(0,0,0,.75); /* chips floating on the light sheet */
+      --skel-bg:#f3f6f9; --skel-bar:#e6eaef;
+      --skel-sheen:rgba(255,255,255,.75);
+      --field-ghost:rgba(0,0,0,.42);   /* placeholders */
       --ok-bg:#e8f5e9;   --ok-fg:#136e37;   --ok-line:#a5d6a7;
       --warn-bg:#fff8e1; --warn-fg:#7a5000; --warn-line:#ffe082;
       --bad-bg:#fdecea;  --bad-fg:#c62828;  --bad-line:#ef9a9a;
       --alt-bg:#f3e5f5;  --alt-fg:#6a1b9a;  --alt-line:#ce93d8;
     }
     [data-theme="dark"]{
+      color-scheme:dark;
       --app-bg:#0d1117;
       --surface:#161b22;
       --surface-2:#1d232c;
@@ -107,13 +112,14 @@
          kept above 4.5:1 on its own tint. */
       --canvas-bg:#0f141a;
       --on-paper:rgba(0,0,0,.75);  /* the sheet stays light, so this does too */
+      --skel-bg:#1a2029; --skel-bar:#252e3a;
+      --skel-sheen:rgba(255,255,255,.06);
+      --field-ghost:rgba(255,255,255,.42);
       --ok-bg:#10271a;   --ok-fg:#6ee7a0;   --ok-line:#1f5233;
       --warn-bg:#2c2412; --warn-fg:#f2c66a; --warn-line:#5a4a1e;
       --bad-bg:#2c1717;  --bad-fg:#ff9a90;  --bad-line:#5c2828;
       --alt-bg:#241a2e;  --alt-fg:#d7a8f0;  --alt-line:#4a3560;
     }
-    /* The drawing is ink on paper; keep the sheet light so the linework reads. */
-    [data-theme="dark"] svg[role="img"]{background:#f7f8fa}
 
     /* The panel divider. It occupies 10px so the layout stays tight, but the
        grab area is widened to 24px with a pseudo-element - a hairline is easy
@@ -126,15 +132,15 @@
     /* The grip only shows on approach, so at rest the divider stays quiet. */
     .lift-split::after{
       content:'';position:absolute;top:50%;left:50%;width:2px;height:26px;
-      transform:translate(-50%,-50%);border-radius:1px;background:#c3ccd6;
+      transform:translate(-50%,-50%);border-radius:1px;background:var(--line);
       opacity:0;transition:opacity .12s ease}
     .lift-split:hover::after,.lift-split:focus-visible::after{opacity:1}
-    .lift-split:hover,.lift-split:focus-visible{background:#e9eef4}
+    .lift-split:hover,.lift-split:focus-visible{background:var(--surface-2)}
     /* Stacked: the same divider turned on its side. */
     .lift-split-h{flex:0 0 10px;cursor:row-resize;border-right:0;border-bottom:1px solid var(--line)}
     .lift-split-h::before{left:0;right:0;top:-7px;bottom:-7px}
     .lift-split-h::after{width:26px;height:2px}
-    .lift-split:focus-visible{outline:2px solid #1976d2;outline-offset:-2px}
+    .lift-split:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
     @media (prefers-reduced-motion:reduce){.lift-split::after{transition:none}}
 
     /* Editable cells. They read as plain table text until pointed at or focused,
@@ -143,9 +149,9 @@
       width:100%;min-width:44px;box-sizing:border-box;
       border:1px solid transparent;border-radius:4px;background:transparent;
       padding:2px 4px;font-size:inherit;color:inherit;line-height:1.3}
-    .lift-cell:hover{border-color:#dbdbdb;background:var(--surface)}
-    .lift-cell:focus{border-color:#1976d2;background:var(--surface);outline:none;
-      box-shadow:0 0 0 1px #1976d2}
+    .lift-cell:hover{border-color:var(--line);background:var(--surface)}
+    .lift-cell:focus{border-color:var(--accent);background:var(--surface);outline:none;
+      box-shadow:0 0 0 1px var(--accent)}
     /* The spinner steals width in a narrow numeric cell and offers nothing a
        keyboard or a drag cannot already do. */
     .lift-cell[type=number]{-moz-appearance:textfield}
@@ -176,8 +182,8 @@
       padding:0 4px;background:var(--surface);line-height:1;
       font-size:12px;color:var(--text-2);pointer-events:none;white-space:nowrap}
     .lift-field:focus-within>select{
-      border-color:#1976d2;box-shadow:inset 0 0 0 1px #1976d2;outline:none}
-    .lift-field:focus-within>label{color:#1976d2}
+      border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);outline:none}
+    .lift-field:focus-within>label{color:var(--accent)}
 
     @media (max-width:759.98px){
       /* 44px touch target; 16px text stops iOS Safari zoom on focus. Chevron inset
@@ -251,7 +257,7 @@
         box-shadow:0 -8px 28px rgba(0,0,0,.18)!important;
         z-index:90!important}
       .lift-menu::before{content:"";display:block;width:36px;height:4px;border-radius:2px;
-        background:#dbdbdb;margin:2px auto 8px}
+        background:var(--line);margin:2px auto 8px}
       /* No scrim here. A ::after scrim cannot be stacked reliably: the menu is
          nested inside the app's own positioned ancestors, so z-index:-1 does not
          reliably land behind the sheet and the dimming covered the sheet itself.
@@ -350,19 +356,19 @@
     .lift-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;
       background:#f7b21c;box-shadow:0 0 10px rgba(247,178,28,.55);
       transition:width .2s ease,opacity .3s ease;pointer-events:none}
-    .lift-skel{position:fixed;z-index:150;background:var(--surface-2);overflow:hidden;
+    .lift-skel{position:fixed;z-index:150;background:var(--skel-bg);overflow:hidden;
       display:flex;flex-direction:column;gap:14px;padding:20px 16px;pointer-events:none}
     .lift-skel-row{display:flex;gap:12px;align-items:center}
-    .lift-skel-card{background:var(--surface);border:1px solid #e6eaef;border-radius:10px;
+    .lift-skel-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:10px;
       padding:12px;display:flex;flex-direction:column;gap:10px}
-    .lift-skel-b{border-radius:8px;background:#e6eaef;background-image:linear-gradient(90deg,
-      rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 100%);
+    .lift-skel-b{border-radius:8px;background:var(--skel-bar);background-image:linear-gradient(90deg,
+      rgba(255,255,255,0) 0%,var(--skel-sheen) 50%,rgba(255,255,255,0) 100%);
       background-size:220% 100%;background-repeat:no-repeat;
       animation:lift-shimmer 1.25s ease-in-out infinite}
     @keyframes lift-shimmer{0%{background-position:180% 0}100%{background-position:-80% 0}}
     /* with motion off the sweep would freeze mid-gradient, so use a flat placeholder */
     @media (prefers-reduced-motion:reduce){
-      .lift-skel-b{background-image:none!important;background:#e6eaef!important}
+      .lift-skel-b{background-image:none!important;background:var(--skel-bar)!important}
     }
     /* Rail icons answer the pointer before the label does: a 1px lift and a small
        scale, from the icon's own centre so the label underneath does not move.
@@ -397,28 +403,44 @@
       border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);
       padding:8px 8px calc(8px + env(safe-area-inset-bottom));
       display:flex;flex-direction:column;max-height:72vh}
-    .lift-sheet-grip{width:36px;height:4px;border-radius:2px;background:#dbdbdb;margin:2px auto 6px;flex-shrink:0}
+    .lift-sheet-grip{width:36px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 6px;flex-shrink:0}
     .lift-sheet-title{font-size:13px;color:var(--text-2);padding:4px 12px 10px;flex-shrink:0}
     .lift-sheet-list{overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
     .lift-sheet-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;
       padding:10px 12px;border:0;border-radius:8px;background:none;cursor:pointer;
       font:inherit;font-size:15px;color:var(--text-1);text-align:left}
     .lift-sheet-opt:hover{background:var(--surface-2)}
-    .lift-sheet-opt[aria-selected="true"]{color:#0d47a1;font-weight:500}
+    .lift-sheet-opt[aria-selected="true"]{color:var(--accent-ink);font-weight:500}
     .lift-sheet-opt[disabled]{opacity:.45;cursor:default}
     .lift-sheet-opt .lbl{flex:1;min-width:0}
-    .lift-sheet-check{color:#1976d2;font-size:16px;visibility:hidden}
+    .lift-sheet-check{color:var(--accent);font-size:16px;visibility:hidden}
     .lift-sheet-opt[aria-selected="true"] .lift-sheet-check{visibility:visible}
-    input[type=range]{accent-color:#1976d2}
-    input[type=checkbox]{accent-color:#1976d2;width:18px;height:18px;margin:0}
+    input[type=range]{accent-color:var(--accent)}
+    input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;margin:0}
     three-d-stage:not(:defined){visibility:hidden}
     three-d-stage{display:block;width:100%;height:100%}
     /* Brand CTA: SketchDeck amber on navy text — 8.0:1 contrast (WCAG AAA) */
     .lift-cta{--primary-main:#f7b21c;--primary-contrasttext:#1c2431;--primary-dark:#e2a010}
     .lift-cta:hover{filter:brightness(.96)}
-    :focus-visible{outline:2px solid #0d47a1;outline-offset:2px}
+    :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  </style>
+  
+    /* Placeholders were falling back to the browser default, which is tuned for
+       a light field. */
+    input::placeholder,textarea::placeholder{color:var(--field-ghost);opacity:1}
+    /* Native controls take the theme accent rather than the stock blue. */
+    input,select,textarea{accent-color:var(--accent)}
+    /* A select with only a border set inherited the app's light text onto the
+       UA's light field, which reads as nothing at all in dark. */
+    select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){background-color:var(--surface);color:var(--text-1)}
+    option{background-color:var(--surface);color:var(--text-1)}
+    /* The chevron is baked into a data URI, so dark needs its own copy. */
+    [data-theme="dark"] select{
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.65)' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>")!important}
+    [data-theme="dark"] select.lift-cell-sel:hover,
+    [data-theme="dark"] select.lift-cell-sel:focus{
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.65)' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>")!important}
+</style>
 </helmet>
 
 <div style="width:100%;height:100%;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font-ui);font-size:14px;color:var(--text-1);padding-right:{{ shellPad }};box-sizing:border-box;transition:padding-right .18s ease">
@@ -1485,7 +1507,7 @@
         <div style="flex:1 1 0;margin:0 20px 16px;border:1px solid #cfd8e3;border-radius:8px;position:relative;overflow:hidden;background:var(--canvas-bg);min-height:240px;cursor:{{ cursor }}">
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <div style="position:absolute;inset:0">
-              <three-d-stage ref="{{ stageRef }}" name="lift-takeoff" background="#fbfcfd" hide-note="true"></three-d-stage>
+              <three-d-stage ref="{{ stageRef }}" name="lift-takeoff" background="{{ inkSheet }}" hide-note="true"></three-d-stage>
               <div style="position:absolute;left:14px;top:12px;right:69px;height:32px;box-sizing:border-box;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12px;color:var(--text-3);min-width:0;overflow:hidden">
                 <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Drag to orbit</span>
                 <label style="display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
@@ -1493,19 +1515,19 @@
             </div>
           </sc-if>
           <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
-          <svg ref="{{ svgRef }}" viewBox="{{ viewBox }}" role="img" aria-label="{{ canvasAria }}" style="width:100%;height:100%;display:block" onClick="{{ canvasClick }}" onMouseDown="{{ canvasDown }}" onMouseMove="{{ canvasMove }}" onMouseUp="{{ canvasUp }}" onMouseLeave="{{ canvasUp }}" onWheel="{{ canvasWheel }}">
+          <svg ref="{{ svgRef }}" viewBox="{{ viewBox }}" role="img" aria-label="{{ canvasAria }}" style="width:100%;height:100%;display:block;background:{{ inkSheet }}" onClick="{{ canvasClick }}" onMouseDown="{{ canvasDown }}" onMouseMove="{{ canvasMove }}" onMouseUp="{{ canvasUp }}" onMouseLeave="{{ canvasUp }}" onWheel="{{ canvasWheel }}">
             <sc-if value="{{ underlayOn }}" hint-placeholder-val="{{ true }}">
             <image href="assets/sheet-underlay.png" x="{{ ulView.x }}" y="{{ ulView.y }}" width="{{ ulView.w }}" height="{{ ulView.h }}" preserveAspectRatio="xMidYMid slice" opacity=".5"></image>
             </sc-if>
-            <g stroke="#c9d1db" stroke-width="1" stroke-dasharray="6 5">
+            <g stroke="{{ inkGrid }}" stroke-width="1" stroke-dasharray="6 5">
               <sc-for list="{{ gridX }}" as="g" hint-placeholder-count="6"><line x1="{{ g.x }}" y1="40" x2="{{ g.x }}" y2="660"></line></sc-for>
               <sc-for list="{{ gridY }}" as="g" hint-placeholder-count="5"><line x1="40" y1="{{ g.y }}" x2="980" y2="{{ g.y }}"></line></sc-for>
             </g>
-            <g fill="#fff" stroke="#8a97a6" stroke-width="1">
+            <g fill="{{ inkSheet }}" stroke="{{ inkGridInk }}" stroke-width="1">
               <sc-for list="{{ gridX }}" as="g" hint-placeholder-count="6"><circle cx="{{ g.x }}" cy="26" r="11"></circle></sc-for>
               <sc-for list="{{ gridY }}" as="g" hint-placeholder-count="5"><circle cx="24" cy="{{ g.y }}" r="11"></circle></sc-for>
             </g>
-            <g font-size="11" fill="#3d4752" text-anchor="middle" font-family="Roboto, sans-serif">
+            <g font-size="11" fill="{{ inkGridInk }}" text-anchor="middle" font-family="Roboto, sans-serif">
               <sc-for list="{{ gridX }}" as="g" hint-placeholder-count="6"><text x="{{ g.x }}" y="30">{{ g.n }}</text></sc-for>
               <sc-for list="{{ gridY }}" as="g" hint-placeholder-count="5"><text x="24" y="{{ g.ty }}">{{ g.n }}</text></sc-for>
             </g>
@@ -2642,7 +2664,8 @@ class Component extends DCLogic {
       const inToM = 0.0254, pxToIn = 2.25;
       const col = hex => new THREE.Color(hex);
       const mats = {}; const mat = (name, hex) => mats[name] || (mats[name] = Object.assign(new THREE.MeshStandardMaterial({ color: col(hex), roughness: .6, metalness: .25 }), { name }));
-      const colorFor = m => s.selectedId === m.id ? ['selected', '#f7b21c'] : s.memberColors ? ['c' + String(m.color || '').replace('#', ''), m.color || '#3f51b5'] : hasDelta && s.overlay ? ({ added: ['added', '#136e37'], changed: ['changed', '#ef8f00'], deducted: ['deducted', '#c62828'], same: ['unchanged', '#5c6bc0'] })[m.status] : ({ beam: ['beam', '#3f51b5'], joist: ['joist', '#00897b'], brace: ['brace', '#6a1b9a'], column: ['column', '#1c2431'], misc: ['misc', '#8d6e63'], deck: ['deck', '#ef6c00'] })[m.type] || ['other', '#78909c'];
+      const K = this.ink();
+      const colorFor = m => s.selectedId === m.id ? ['selected', '#f7b21c'] : s.memberColors ? ['c' + String(m.color || '').replace('#', ''), m.color || K.beam] : hasDelta && s.overlay ? ({ added: ['added' + K.added, K.added], changed: ['changed' + K.changed, K.changed], deducted: ['deducted' + K.deducted, K.deducted], same: ['unchanged' + K.same, K.same] })[m.status] : ({ beam: ['beam' + K.beam, K.beam], joist: ['joist' + K.joist, K.joist], brace: ['brace' + K.brace, K.brace], column: ['column' + K.column, K.column], misc: ['misc' + K.misc, K.misc], deck: ['deck' + K.deck, K.deck] })[m.type] || ['other' + K.same, K.same];
       const depthIn = label => { const d = String(label).match(/^W(\d+)|^(\d+)K|HSS(\d+)/); return d ? (+(d[1] || d[2] || d[3]) || 12) : 12; };
       const levelsSorted = [...new Set(this.state.levels.map(l => this.levelElev(l.sheets[0] || '')))].sort((a, b) => a - b);
       const nextLevel = z => { const i = levelsSorted.findIndex(v => v > z + 1); return i >= 0 ? levelsSorted[i] : z + 168; };
@@ -2834,6 +2857,25 @@ class Component extends DCLogic {
   }
 
   // ---------- helpers ----------
+  /* Ink for the drawing. It has to be resolvable in JavaScript because three.js
+     takes a colour value, not a CSS variable, so both views read from here. */
+  ink() {
+    const dark = this.state.theme === 'dark';
+    return dark ? {
+      sheet: '#12171e', grid: '#2b3440', gridInk: 'rgba(255,255,255,.45)',
+      beam: '#8c9eff', joist: '#4db6ac', brace: '#ce93d8', column: '#cfd8e3',
+      misc: '#bcaaa4', deck: '#ffb74d',
+      added: '#6ee7a0', changed: '#ffc65c', deducted: '#ff8a80', same: '#9fa8da',
+      labelBg: 'rgba(18,23,30,.92)', labelInk: 'rgba(255,255,255,.86)'
+    } : {
+      sheet: '#f7f8fa', grid: '#c9d1db', gridInk: '#8a97a6',
+      beam: '#3f51b5', joist: '#00897b', brace: '#6a1b9a', column: '#1c2431',
+      misc: '#8d6e63', deck: '#ef6c00',
+      added: '#136e37', changed: '#ef8f00', deducted: '#c62828', same: '#5c6bc0',
+      labelBg: '#fff', labelInk: '#3d4752'
+    };
+  }
+
   /* Named colours the takeoff can be organised by - shop, sequence, paint. Any
      hex is allowed per member; these are just the ones worth naming. */
   palette() {
@@ -3173,17 +3215,18 @@ class Component extends DCLogic {
     // ---- canvas
     const gxs = [100, 260, 420, 580, 740, 900], gys = [100, 235, 370, 505, 640];
     const gridX = gxs.map((x, i) => ({ x, n: i + 1 })), gridY = gys.map((y, i) => ({ y, ty: y + 4, n: 'ABCDE'[i] }));
-    const typeColor = { beam: '#3f51b5', joist: '#00897b', brace: '#6a1b9a', column: '#1c2431', misc: '#8d6e63', deck: '#ef6c00' };
+    const INK = this.ink();
+    const typeColor = { beam: INK.beam, joist: INK.joist, brace: INK.brace, column: INK.column, misc: INK.misc, deck: INK.deck };
     const showTypes = s.tab === 'grid' ? [] : s.tab === 'beam' ? ['beam', 'brace', 'misc', 'deck'] : [s.tab];
     const canvasMembers = members.filter(inScope).filter(m => m.type !== 'column' && (showTypes.includes(m.type) || s.tab === 'grid') && !(hasDelta && s.changesOnlyCanvas && m.status === 'same')).map(m => {
       const sel = s.selectedId === m.id;
       let stroke = typeColor[m.type], dash = m.type === 'brace' ? '8 4' : 'none', op = s.tab === 'grid' ? .25 : 1;
       if (s.memberColors) stroke = m.color || typeColor[m.type];
-      if (hasDelta && s.overlay) stroke = { added: '#136e37', changed: '#ef8f00', deducted: '#c62828', same: '#5c6bc0' }[m.status];
+      if (hasDelta && s.overlay) stroke = { added: INK.added, changed: INK.changed, deducted: INK.deducted, same: INK.same }[m.status];
       if (m.status === 'deducted' && hasDelta && s.overlay) dash = '4 4';
       if (sel) stroke = '#f7b21c';
       const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2, lw = m.label.length * 5.4 + 8, vert = m.x1 === m.x2;
-      return { ...m, stroke, sw: sel ? 5 : m.type === 'column' ? 2 : 3, dash, op, showLabel: s.labels && (m.type !== 'brace' || true) && s.tab !== 'grid', lx: vert ? cx + 5 : cx - lw / 2, ly: vert ? cy - 7 : cy - 18, lw, ltx: vert ? cx + 5 + lw / 2 : cx, lty: vert ? cy + 3 : cy - 8, lbg: sel ? '#f7b21c' : 'var(--surface)', lfg: '#1c2431', select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } };
+      return { ...m, stroke, sw: sel ? 5 : m.type === 'column' ? 2 : 3, dash, op, showLabel: s.labels && (m.type !== 'brace' || true) && s.tab !== 'grid', lx: vert ? cx + 5 : cx - lw / 2, ly: vert ? cy - 7 : cy - 18, lw, ltx: vert ? cx + 5 + lw / 2 : cx, lty: vert ? cy + 3 : cy - 8, lbg: sel ? '#f7b21c' : INK.labelBg, lfg: sel ? '#1c2431' : INK.labelInk, select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } };
     });
     const canvasCols = members.filter(inScope).filter(m => m.type === 'column').map(m => { const sel = s.selectedId === m.id; const on = s.tab === 'column'; return { x: m.x1 - 6, y: m.y1 - 6, down: e => { if (s.moving && sel) this.moveDown(e, 'body'); }, fill: sel ? '#f7b21c' : s.memberColors ? (m.color || '#fff') : on ? '#1c2431' : '#fff', stroke: on ? '#1c2431' : '#8a97a6', sw: on ? 1.5 : 1, select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } }; });
     const vbW = 1000 / s.zoom, vbH = 700 / s.zoom, vbX = (1000 - vbW) / 2 - s.panX, vbY = (700 - vbH) / 2 - s.panY;
@@ -3740,6 +3783,7 @@ class Component extends DCLogic {
       ].map(d => ({ ...d, cursor: d.off ? 'default' : 'pointer', op: d.off ? .45 : 1 })))(),
       dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay, s.memberColors].filter(Boolean).length,
       toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'var(--text-1)' : 'var(--text-2)', mmColor: s.units === 'mm' ? 'var(--text-1)' : 'var(--text-2)', unitTrack: 'var(--accent)', unitKnob: s.units === 'ft' ? '2px' : '22px',
+      inkSheet: INK.sheet, inkGrid: INK.grid, inkGridInk: INK.gridInk,
       gridX, gridY, canvasMembers, canvasCols, selBracket, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
       sheetTitle: s.activeSheet + ' · ' + (sheetsSrc.find(x => x[0] === s.activeSheet) || [])[2], scaleNote: (s.sheetScales[s.activeSheet] || ['—', '', 'unknown'])[2] === 'unknown' ? 'unknown ⚠' : (s.sheetScales[s.activeSheet] || [])[0] + ' (' + (s.sheetScales[s.activeSheet] || [])[2] + ')',
       addLabel: '+ ' + (tabDefs.find(t => t[0] === s.tab) || [])[1].replace(/S$/, ''),
