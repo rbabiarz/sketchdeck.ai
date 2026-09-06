@@ -1649,7 +1649,9 @@
           <div style="position:absolute;left:14px;right:14px;bottom:{{ bandBottom }};z-index:6;display:flex;align-items:center;gap:10px;pointer-events:none">
             <div style="flex:1 1 0;min-width:0"></div>
             <div style="flex:0 1 auto;min-width:0;font-size:11px;color:var(--sheet-chip-ink);background:var(--sheet-chip);padding:4px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sheetTitle }} · scale {{ scaleNote }}</div>
-            <div onClick="{{ addMember }}" role="button" tabIndex="0" title="{{ addTip }}" aria-disabled="{{ is3d }}" class="lift-cta" style="cursor:pointer;flex-shrink:0;pointer-events:auto;opacity:{{ addOp }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ addLabel }}" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
+          <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
+              <div onClick="{{ addMember }}" role="button" tabIndex="0" title="Add a member by clicking two points" class="lift-cta" style="cursor:pointer;flex-shrink:0;pointer-events:auto"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ addLabel }}" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
+          </sc-if>
           </div>
         </div>
       </div>
@@ -3648,7 +3650,7 @@ class Component extends DCLogic {
       changesOnlyCanvas: s.changesOnlyCanvas, toggleChangesOnly: () => this.setState({ changesOnlyCanvas: !s.changesOnlyCanvas }), legendOp: hasDelta && s.overlay ? 1 : .45,
       cardDragStart: e => this.cardDragStart(e), cardRef: el => { this._card = el; }, cardLeft: s.cardPos ? s.cardPos.left + 'px' : 'auto', cardTop: s.cardPos ? s.cardPos.top + 'px' : (this._canvasBox ? this._canvasBox.top + 14 : 120) + 'px', cardRight: s.cardPos ? 'auto' : (this._canvasBox ? this._canvasBox.rightGap + 14 : 200) + 'px',
       popOut: () => this.popOut(),
-      addOp: s.view === '3d' ? .4 : 1, addTip: s.view === '3d' ? 'Switch to 2D to add a member' : 'Add a member by clicking two points', bandBottom: '12px', is2d: s.view === '2d', is3d: s.view === '3d', set2d: () => this.setState({ view: '2d' }), set3d: () => this.setState({ view: '3d', adding: false, calibrating: false, moving: false }),
+      bandBottom: '12px', is2d: s.view === '2d', is3d: s.view === '3d', set2d: () => this.setState({ view: '2d' }), set3d: () => this.setState({ view: '3d', adding: false, calibrating: false, moving: false }),
       v2dBg: s.view === '2d' ? 'var(--accent)' : 'var(--surface)', v2dFg: s.view === '2d' ? 'var(--surface)' : 'var(--text-2)', v3dBg: s.view === '3d' ? 'var(--accent)' : 'var(--surface)', v3dFg: s.view === '3d' ? 'var(--surface)' : 'var(--text-2)',
       dlMenu: s.dlMenu, toggleDlMenu: () => { if (this._stage && this._stage._object) this.setState({ dlMenu: !s.dlMenu }); },
       closeDlMenu: () => this.setState({ dlMenu: false }),
