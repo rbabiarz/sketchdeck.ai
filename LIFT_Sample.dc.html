@@ -1991,6 +1991,9 @@
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);grid-column:1 / -1">Summary<input value="{{ np.desc }}" onChange="{{ npSet.desc }}" placeholder="Left blank, this is built from the client and bid date" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Client / engineer<input value="{{ np.client }}" onChange="{{ npSet.client }}" placeholder="Engineer of record" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Bid due<input type="date" value="{{ np.due }}" onChange="{{ npSet.due }}" style="border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
+          <sc-if value="{{ npIsEdit }}" hint-placeholder-val="{{ false }}">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Status<select value="{{ npStatus }}" onChange="{{ npSet.state }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><sc-for list="{{ npStatusOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
+          </sc-if>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Estimator<select value="{{ np.estimator }}" onChange="{{ npSet.estimator }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option>R. Bell</option><option>J. Livesay</option><option>M. Chen</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Units<select value="{{ np.units }}" onChange="{{ npSet.units }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option value="ft">ft/in · lb</option><option value="mm">mm · kg</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);grid-column:1 / -1">Scope<select value="{{ np.scope }}" onChange="{{ npSet.scope }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option>Main members (beams, columns, joists, bracing)</option><option>Main members + connections</option><option>Full structural package</option></select></label>
@@ -2390,7 +2393,7 @@ class Component extends DCLogic {
       screen: 'login', loginAbout: false, login: { email: '', password: '', show: false, remember: true, error: '' }, homeTab: 'drawings', accountOpen: false, settingsTab: 'profile', notify: { ready: true, delta: true, review: false, export: true, digest: false }, projectIdx: 0, fileIdx: 0, menuFile: -1, homeSearch: '', bomVersion: 'v3', bomChangesOnly: false, reportPreview: null, activityFilter: 'all',
       filesByProject: this.seedFilesByProject(),
       projects: this.seedProjects(),
-      np: { name: '', client: '', due: '', desc: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false, editIdx: null,
+      np: { name: '', client: '', due: '', desc: '', state: 'Draft', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false, editIdx: null,
       membersByProject: { 1: this.variantMembers(members, 1), 2: this.variantMembers(members, 2) },
       modal: null, uploadCtx: 'new', picked: false, revName: '',
       panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, panelPx: null, panelPy: null, panelDock: null, theme: 'light', labels: true, units: 'ft',
@@ -2466,7 +2469,7 @@ class Component extends DCLogic {
   saveProject() {
     const { np, editIdx } = this.state;
     if (!np.name.trim()) { this.setState({ npTouched: true }); return; }
-    const patch = { name: np.name.trim(), desc: this.projDesc(np), estimator: np.estimator,
+    const patch = { name: np.name.trim(), desc: this.projDesc(np), estimator: np.estimator, state: np.state,
                     client: np.client, due: np.due, units: np.units, scope: np.scope };
     this.setState(st => ({
       projects: st.projects.map((p, i) => i === editIdx ? { ...p, ...patch } : p),
@@ -3812,18 +3815,21 @@ class Component extends DCLogic {
       /* Editing loads the project into the same form, so one dialog serves both. */
       openEditProject: () => this.setState(st => { const p = st.projects[st.projectIdx] || {};
         return { modal: 'project', editIdx: st.projectIdx, npTouched: false, accountOpen: false, menuFile: -1,
-          np: { name: p.name || '', client: p.client || '', due: p.due || '', desc: p.desc || '',
+          np: { name: p.name || '', client: p.client || '', due: p.due || '', desc: p.desc || '', state: p.state || 'Draft',
                 estimator: p.estimator || 'R. Bell', units: p.units || 'ft',
                 scope: p.scope || 'Main members (beams, columns, joists, bracing)', uploadNext: false } }; }),
       editIcon: this.dsIcon('EditStyleOutlined', 'var(--primary-main)'),
       uploadIcon: this.dsIcon('UploadFileStyleOutlined', 'var(--primary-main)'),
+      npStatus: s.np.state,
+      npStatusOpts: (() => { const base = ['Draft', 'In review', 'Revision available', 'Exported', 'Complete'];
+        return base.includes(s.np.state) || !s.np.state ? base : [s.np.state, ...base]; })(),
       npIsEdit: s.editIdx != null,
       npIsNew: s.editIdx == null,
       npTitle: s.editIdx != null ? 'Edit project' : 'New project',
       npSub: s.editIdx != null ? 'Changes apply to this project only. Drawings and revisions are untouched.'
                                : 'One project per bid. Drawings, revisions, BOM and reports live inside it.',
       npCta: s.editIdx != null ? 'Save changes' : 'Create project',
-      mProject: s.modal === 'project', np: s.np, npSet: Object.fromEntries(['name', 'client', 'due', 'desc', 'estimator', 'units', 'scope', 'uploadNext'].map(k => [k, e => { const v = k === 'uploadNext' ? e.target.checked : e.target.value; this.setState(st => ({ np: { ...st.np, [k]: v } })); }])),
+      mProject: s.modal === 'project', np: s.np, npSet: Object.fromEntries(['name', 'client', 'due', 'desc', 'state', 'estimator', 'units', 'scope', 'uploadNext'].map(k => [k, e => { const v = k === 'uploadNext' ? e.target.checked : e.target.value; this.setState(st => ({ np: { ...st.np, [k]: v } })); }])),
       npNameBorder: s.npTouched && !s.np.name.trim() ? 'var(--bad-fg)' : 'var(--line)', npDisabled: !s.np.name.trim(), npBtnOp: s.np.name.trim() ? 1 : .45, submitProject: () => this.submitProject(),
       goHome: () => this.setState({ screen: 'home', menuFile: -1, accountOpen: false }),
       fileName: file.name, versionLabel: file.version + (hasDelta ? ' · vs ' + (curFiles.find(f => f.version === 'v' + (parseInt(file.version.slice(1)) - 1)) || { version: 'previous' }).version : ''),
