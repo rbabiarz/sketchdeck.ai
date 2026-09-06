@@ -2,8 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2431'/%3E%3Ctext x='16' y='22' font-family='Roboto,Arial,sans-serif' font-size='17' font-weight='500' fill='%23f7b21c' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="assets/sketchdeck-logo.png">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -451,7 +451,7 @@
   <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
   <div data-screen-label="Projects home" onClick="{{ closeMenus }}" style="display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--surface-2)">
     <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:var(--chrome);display:flex;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:16px;color:var(--on-chrome);flex-shrink:0;position:sticky;top:0;z-index:20">
-      <div style="display:flex;align-items:center;gap:18px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:33px;width:auto;display:block"><div style="width:1px;height:28px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:20px;line-height:1;letter-spacing:.6px">LIFT</div></div>
+      <div style="display:flex;align-items:center;gap:18px"><div style="font-weight:500;font-size:20px;line-height:1;letter-spacing:.6px">LIFT</div></div>
       <div style="flex:1"></div>
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
       <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:6px;padding:6px 12px;width:320px;color:rgba(255,255,255,.7)">
@@ -801,7 +801,7 @@
   <div data-screen-label="Settings" style="display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--surface-2)">
     <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:var(--chrome);display:flex;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:16px;color:var(--on-chrome);flex-shrink:0;position:sticky;top:0;z-index:20">
       <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}"><div onClick="{{ goHome }}" role="button" tabIndex="0" aria-label="Back to projects" title="Back to projects" style="width:36px;height:36px;margin-left:-10px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome);flex-shrink:0" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ArrowBackStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div></sc-if>
-      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;line-height:1;letter-spacing:.5px">LIFT</div><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.72)">Settings</div></div>
+      <div style="display:flex;align-items:center;gap:14px"><div style="font-weight:500;font-size:16px;line-height:1;letter-spacing:.5px">LIFT</div><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.72)">Settings</div></div>
       <div style="flex:1"></div>
       <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}"><div onClick="{{ goHome }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Back to projects" size="md" variant="text" color="inherit (white)" hint-size="auto,36px"></x-import></div></sc-if>
     </div>
@@ -1704,8 +1704,6 @@
 
     <div class="lift-login-brand" style="color:var(--on-chrome);padding:{{ loginBrandPad }};display:flex;flex-direction:column;gap:{{ loginBrandGap }};min-width:0">
       <div style="display:flex;align-items:center;gap:14px">
-        <img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block">
-        <div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div>
         <div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px;margin-top:auto">
@@ -1775,7 +1773,7 @@
   <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
   <div data-screen-label="Signup & sandbox" style="display:flex;flex-direction:column;height:100%;background:var(--surface-2);overflow:auto">
     <div style="height:60px;background:var(--chrome);display:flex;align-items:center;padding:0 {{ pubPadX }};gap:28px;overflow-x:auto;color:var(--on-chrome);flex-shrink:0">
-      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
+      <div style="display:flex;align-items:center;gap:14px"><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
       <div style="flex:1"></div>
       <div onClick="{{ goPricing }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:rgba(255,255,255,.85)">Pricing</div>
       <div onClick="{{ goRoi }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:rgba(255,255,255,.85)">ROI calculator</div>
@@ -1817,7 +1815,7 @@
   <sc-if value="{{ isPricing }}" hint-placeholder-val="{{ false }}">
   <div data-screen-label="Pricing" style="display:flex;flex-direction:column;height:100%;background:var(--surface-2);overflow:auto">
     <div style="height:60px;background:var(--chrome);display:flex;align-items:center;padding:0 {{ pubPadX }};gap:28px;overflow-x:auto;color:var(--on-chrome);flex-shrink:0">
-      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
+      <div style="display:flex;align-items:center;gap:14px"><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
       <div style="flex:1"></div>
       <div onClick="{{ goPricing }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:#f7b21c">Pricing</div>
       <div onClick="{{ goRoi }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:rgba(255,255,255,.85)">ROI calculator</div>
@@ -1852,7 +1850,7 @@
   <sc-if value="{{ isRoi }}" hint-placeholder-val="{{ false }}">
   <div data-screen-label="ROI calculator" style="display:flex;flex-direction:column;height:100%;background:var(--surface-2);overflow:auto">
     <div style="height:60px;background:var(--chrome);display:flex;align-items:center;padding:0 {{ pubPadX }};gap:28px;overflow-x:auto;color:var(--on-chrome);flex-shrink:0">
-      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
+      <div style="display:flex;align-items:center;gap:14px"><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
       <div style="flex:1"></div>
       <div onClick="{{ goPricing }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:rgba(255,255,255,.85)">Pricing</div>
       <div onClick="{{ goRoi }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:#f7b21c">ROI calculator</div>
@@ -1894,7 +1892,7 @@
   <sc-if value="{{ isBenchmark }}" hint-placeholder-val="{{ false }}">
   <div data-screen-label="Accuracy benchmark" style="display:flex;flex-direction:column;height:100%;background:var(--surface-2);overflow:auto">
     <div style="height:60px;background:var(--chrome);display:flex;align-items:center;padding:0 {{ pubPadX }};gap:28px;overflow-x:auto;color:var(--on-chrome);flex-shrink:0">
-      <div style="display:flex;align-items:center;gap:14px"><img src="assets/sketchdeck-logo.png" alt="SketchDeck.ai" style="height:26px;width:auto;display:block"><div style="width:1px;height:22px;background:rgba(255,255,255,.25)"></div><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
+      <div style="display:flex;align-items:center;gap:14px"><div style="font-weight:500;font-size:16px;letter-spacing:.5px">LIFT</div></div>
       <div style="flex:1"></div>
       <div onClick="{{ goPricing }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:rgba(255,255,255,.85)">Pricing</div>
       <div onClick="{{ goRoi }}" role="link" tabIndex="0" style="cursor:pointer;font-size:14px;color:rgba(255,255,255,.85)">ROI calculator</div>
