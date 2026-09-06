@@ -1441,6 +1441,26 @@
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div onClick="{{ openAlignment }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);color:var(--text-3);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)">Page alignment</div>
           </sc-if>
+          <div style="position:relative;flex-shrink:0">
+            <div class="lift-trigger" onClick="{{ toggleDispMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dispMenu }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dispBg }};color:var(--text-1);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)">Display<span style="font-size:11px;color:var(--text-2);font-family:var(--font-mono)">{{ dispCount }}</span><span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
+            <sc-if value="{{ dispMenu }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ closeDispMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
+              <div class="lift-menu" role="menu" style="position:absolute;left:0;top:36px;z-index:30;width:196px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
+                <sc-for list="{{ dispOptions }}" as="d" hint-placeholder-count="2">
+                  <label title="{{ d.tip }}" aria-disabled="{{ d.off }}" style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:13px;cursor:{{ d.cursor }};opacity:{{ d.op }}" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ d.on }}" disabled="{{ d.off }}" onChange="{{ d.toggle }}">{{ d.label }}</label>
+                </sc-for>
+                <div style="height:1px;background:var(--surface-2);margin:4px 0"></div>
+                <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:13px">
+                  <span style="flex:1;color:var(--text-2)">Units</span>
+                  <div onClick="{{ toggleUnits }}" role="switch" tabIndex="0" aria-checked="{{ unitsIsMm }}" aria-label="Display units in millimetres" style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;min-height:24px;padding:2px 0">
+                    <span style="color:{{ ftColor }};font-weight:500">ft/in</span>
+                    <div style="width:44px;height:24px;border-radius:12px;background:{{ unitTrack }};position:relative;transition:background .2s"><div style="position:absolute;top:2px;left:{{ unitKnob }};width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s"></div></div>
+                    <span style="color:{{ mmColor }};font-weight:500">mm</span>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
           <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
             <div onClick="{{ toggleOverlay }}" role="button" tabIndex="0" aria-pressed="{{ overlayOn }}" title="Toggle drawing underlay" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid {{ ovBorder }};background:{{ ovBg }};color:{{ ovFg }};cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CompareStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Overlay</div>
           </sc-if>
@@ -1478,26 +1498,6 @@
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
           </sc-if>
-          <div style="position:relative;flex-shrink:0">
-            <div class="lift-trigger" onClick="{{ toggleDispMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dispMenu }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dispBg }};color:var(--text-1);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)">Display<span style="font-size:11px;color:var(--text-2);font-family:var(--font-mono)">{{ dispCount }}</span><span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
-            <sc-if value="{{ dispMenu }}" hint-placeholder-val="{{ false }}">
-              <div onClick="{{ closeDispMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
-              <div class="lift-menu" role="menu" style="position:absolute;left:0;top:36px;z-index:30;width:196px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
-                <sc-for list="{{ dispOptions }}" as="d" hint-placeholder-count="2">
-                  <label title="{{ d.tip }}" aria-disabled="{{ d.off }}" style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:13px;cursor:{{ d.cursor }};opacity:{{ d.op }}" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ d.on }}" disabled="{{ d.off }}" onChange="{{ d.toggle }}">{{ d.label }}</label>
-                </sc-for>
-                <div style="height:1px;background:var(--surface-2);margin:4px 0"></div>
-                <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:13px">
-                  <span style="flex:1;color:var(--text-2)">Units</span>
-                  <div onClick="{{ toggleUnits }}" role="switch" tabIndex="0" aria-checked="{{ unitsIsMm }}" aria-label="Display units in millimetres" style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;min-height:24px;padding:2px 0">
-                    <span style="color:{{ ftColor }};font-weight:500">ft/in</span>
-                    <div style="width:44px;height:24px;border-radius:12px;background:{{ unitTrack }};position:relative;transition:background .2s"><div style="position:absolute;top:2px;left:{{ unitKnob }};width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s"></div></div>
-                    <span style="color:{{ mmColor }};font-weight:500">mm</span>
-                  </div>
-                </div>
-              </div>
-            </sc-if>
-          </div>
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <div style="position:relative;flex-shrink:0">
               <div class="lift-trigger" onClick="{{ toggleDlMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dlMenu }}" aria-disabled="{{ dlOff }}" title="{{ dlTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dlBg }};color:var(--text-1);cursor:{{ dlCursor }};opacity:{{ dlOp }};font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FileDownloadStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Download<span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
