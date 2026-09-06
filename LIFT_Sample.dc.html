@@ -85,7 +85,6 @@
       --sheet-chip:rgba(255,255,255,.9); --sheet-chip-ink:rgba(0,0,0,.75);
       --skel-bg:#f3f6f9; --skel-bar:#e6eaef;
       --skel-sheen:rgba(255,255,255,.75);
-      --field-ghost:rgba(0,0,0,.42);   /* placeholders */
       --ok-bg:#e8f5e9;   --ok-fg:#136e37;   --ok-line:#a5d6a7;
       --warn-bg:#fff8e1; --warn-fg:#7a5000; --warn-line:#ffe082;
       --bad-bg:#fdecea;  --bad-fg:#c62828;  --bad-line:#ef9a9a;
@@ -115,7 +114,6 @@
       --sheet-chip:rgba(20,26,34,.88); --sheet-chip-ink:rgba(255,255,255,.85);
       --skel-bg:#1a2029; --skel-bar:#252e3a;
       --skel-sheen:rgba(255,255,255,.06);
-      --field-ghost:rgba(255,255,255,.42);
       --ok-bg:#10271a;   --ok-fg:#6ee7a0;   --ok-line:#1f5233;
       --warn-bg:#2c2412; --warn-fg:#f2c66a; --warn-line:#5a4a1e;
       --bad-bg:#2c1717;  --bad-fg:#ff9a90;  --bad-line:#5c2828;
@@ -426,9 +424,10 @@
     :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   
-    /* Placeholders were falling back to the browser default, which is tuned for
-       a light field. */
-    input::placeholder,textarea::placeholder{color:var(--field-ghost);opacity:1}
+    /* A placeholder has to answer to whatever surface its field is on, and the
+       command bar sits on the navy header while the rest sit on panels. Deriving
+       it from the field's own colour covers both without a token per context. */
+    input::placeholder,textarea::placeholder{color:currentColor;opacity:.65}
     /* Native controls take the theme accent rather than the stock blue. */
     input,select,textarea{accent-color:var(--accent)}
     /* A select with only a border set inherited the app's light text onto the
@@ -459,6 +458,7 @@
         <span style="font-size:11px;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:1px 5px">⌘K</span>
       </div>
       </sc-if>
+       <div onClick="{{ toggleTheme }}" role="button" tabIndex="0" title="{{ themeTip }}" aria-label="{{ themeTip }}" aria-pressed="{{ themeDark }}" style="width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ themeIcon }}" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
       <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
         <div onClick="{{ openPalette }}" role="button" tabIndex="0" aria-label="Search" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
         <div onClick="{{ openNewProject }}" role="button" tabIndex="0" aria-label="Add project" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#f7b21c" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AddStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></div>
@@ -1015,6 +1015,7 @@
       <div onClick="{{ goHome }}" role="button" tabIndex="0" aria-label="Back to projects" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ArrowBackStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ project.name }}</div><div style="font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fileName }} · {{ versionLabel }}</div></div>
       <div onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-label="Assistant" aria-disabled="{{ copilotDisabled }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:{{ copilotDisabled ? 'default' : 'pointer' }};color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import><sc-if value="{{ pendingCount }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#f7b21c;color:var(--text-1);font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ pendingCount }}</div></sc-if></div>
+      <div onClick="{{ toggleTheme }}" role="button" tabIndex="0" title="{{ themeTip }}" aria-label="{{ themeTip }}" aria-pressed="{{ themeDark }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ themeIcon }}" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
       <div onClick="{{ openHelp }}" role="button" tabIndex="0" aria-label="Help" aria-disabled="{{ helpDisabled }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:{{ helpDisabled ? 'default' : 'pointer' }};color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HelpOutlineStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
     </div>
     </sc-if>
