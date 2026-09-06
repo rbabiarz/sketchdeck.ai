@@ -1090,12 +1090,12 @@
                   </div>
                 </sc-if>
               </div>
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer"><input type="checkbox" checked="{{ reviewOnly }}" onChange="{{ toggleReviewOnly }}">Needs review</label>
             </div>
             <div class="lift-bar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <sc-for list="{{ statusChips }}" as="c" hint-placeholder-count="4">
                 <div onClick="{{ c.click }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:4px;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }}">{{ c.label }}</div>
               </sc-for>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer"><input type="checkbox" checked="{{ reviewOnly }}" onChange="{{ toggleReviewOnly }}">Needs review</label>
             </div>
           </div>
           <div tabIndex="0" role="group" aria-label="Table, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
