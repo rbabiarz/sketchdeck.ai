@@ -1722,8 +1722,19 @@
         <div style="font-size:13px;color:rgba(255,255,255,.72);line-height:1.55;text-wrap:pretty">Put the quantities panel beside the drawing or stacked beneath it, then drag the divider to give either side more room. A wide table wants width, a drawing wants height. Now you can have both, and change your mind halfway through a take-off.</div>
       </div>
       <div style="border-top:1px solid rgba(255,255,255,.14);padding-top:14px;display:flex;flex-direction:column;gap:3px">
-        <div style="font-size:13px;font-weight:500;color:rgba(255,255,255,.88);line-height:1.3">Sample by Robert Babiarz</div>
-        <div style="font-size:12px;color:rgba(255,255,255,.6);line-height:1.3">Senior Product Designer</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:500;color:rgba(255,255,255,.88);line-height:1.3">Sample by Robert Babiarz</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.6);line-height:1.3">Senior Product Designer</div>
+          </div>
+          <div onClick="{{ toggleAbout }}" role="button" tabIndex="0" aria-expanded="{{ aboutOpen }}" aria-label="About this prototype" title="About this prototype" style="width:32px;height:32px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.8)" style-hover="background:rgba(255,255,255,.12)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="InfoStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+        </div>
+        <sc-if value="{{ aboutOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:8px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.06);padding:12px 14px;display:flex;flex-direction:column;gap:6px;max-width:{{ loginTextW }}">
+            <div style="font-size:12px;font-weight:500;letter-spacing:.2px">Independent product exploration</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.72);line-height:1.55;text-wrap:pretty">This prototype is based on publicly available information about LIFT and SketchDeck.ai. The workflows, features and UI are design hypotheses intended to demonstrate product thinking, not representations of SketchDeck&#39;s current roadmap or internal product architecture.</div>
+          </div>
+        </sc-if>
       </div>
     </div>
 
@@ -2317,7 +2328,7 @@ class Component extends DCLogic {
     const members = this.seedMembers();
     this.state = {
       alignZoom: 1, alignDragging: false, underlay: true,
-      screen: 'login', login: { email: '', password: '', show: false, remember: true, error: '' }, homeTab: 'drawings', accountOpen: false, settingsTab: 'profile', notify: { ready: true, delta: true, review: false, export: true, digest: false }, projectIdx: 0, fileIdx: 0, menuFile: -1, homeSearch: '', bomVersion: 'v3', bomChangesOnly: false, reportPreview: null, activityFilter: 'all',
+      screen: 'login', loginAbout: false, login: { email: '', password: '', show: false, remember: true, error: '' }, homeTab: 'drawings', accountOpen: false, settingsTab: 'profile', notify: { ready: true, delta: true, review: false, export: true, digest: false }, projectIdx: 0, fileIdx: 0, menuFile: -1, homeSearch: '', bomVersion: 'v3', bomChangesOnly: false, reportPreview: null, activityFilter: 'all',
       filesByProject: this.seedFilesByProject(),
       projects: this.seedProjects(),
       np: { name: '', client: '', due: '', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false,
@@ -3706,6 +3717,7 @@ class Component extends DCLogic {
       /* A measure cap earns its keep on a wide panel. On a phone the column is
          already narrower than the cap, so it only holds the text short. */
       loginHeadW: mobile ? 'none' : '17ch', loginTextW: mobile ? 'none' : '44ch',
+      aboutOpen: s.loginAbout, toggleAbout: () => this.setState({ loginAbout: !s.loginAbout }),
       dlgW: mobile ? 'calc(100vw - 24px)' : '560px', dlgWideW: mobile ? 'calc(100vw - 24px)' : '860px', dlgGrid: mobile ? '1fr' : '1fr 1fr', copilotW: mobile ? '100vw' : '470px', helpW: mobile ? '100vw' : '420px',
       projectOpts: projectsSrc.map((p, i) => ({ value: String(i), label: p.name + ' · ' + p.state })), projectSelVal: String(s.projectIdx), setProjectSel: e => this.setState({ projectIdx: +e.target.value, fileIdx: 0, menuFile: -1 }),
       hnav: homeTabDefs.map(([k, label]) => ({ label: { drawings: 'Drawings', bom: 'BOM', carbon: 'Carbon', insights: 'Insights', reports: 'Reports', activity: 'Activity' }[k], icon: { drawings: 'DescriptionStyleOutlined', bom: 'ListAltStyleOutlined', carbon: 'Co2StyleOutlined', insights: 'InsightsStyleOutlined', reports: 'SummarizeStyleOutlined', activity: 'HistoryStyleOutlined' }[k], on: s.homeTab === k, fg: s.homeTab === k ? '#f7b21c' : 'rgba(255,255,255,.8)', click: () => this.setState({ homeTab: k, menuFile: -1 }) })),
