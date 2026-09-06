@@ -302,6 +302,13 @@
       .lift-bar>.lift-trigger,.lift-bar>.lift-search{
         min-height:44px!important;box-sizing:border-box!important;
         display:inline-flex!important;align-items:center!important}
+      /* Getting out has to be at least as easy to hit as getting in. The
+         assistant, help and member-card closes were 30, 36 and 16px - the last
+         of those under the 24px floor, on the control that dismisses a card
+         covering the drawing. */
+      [role="button"][aria-label^="Close"]{
+        min-width:44px!important;min-height:44px!important;
+        display:inline-flex!important;align-items:center!important;justify-content:center!important}
       /* Menu triggers that read as dropdowns must match the real selects beside
          them; Columns and Display were 25px and 32px against the selects' 44px. */
       .lift-trigger{min-height:44px!important;font-size:16px!important;
@@ -1074,8 +1081,12 @@
       <div style="width:{{ panelW }};height:{{ panelH }};background:var(--surface);border-right:1px solid var(--line);border-top:1px solid var(--line);display:flex;flex-direction:column;flex:{{ panelFlex }};min-width:0;min-height:0;order:{{ panelOrder }};position:{{ panelPos }};inset:{{ panelInset }};z-index:{{ panelZ }}">
         <div style="display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line-soft)">
           <div style="font-size:18px;font-weight:500;flex:1">{{ panelTitle }}</div>
-          <div onClick="{{ toggleFullscreen }}" role="button" tabIndex="0" title="{{ fsTip }}" aria-label="{{ fsTip }}" aria-pressed="{{ panelFullscreen }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ fsIcon }}" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
-          <div onClick="{{ closePanel }}" role="button" tabIndex="0" title="Close {{ panelTitle }}" aria-label="Close {{ panelTitle }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+          <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
+            <div onClick="{{ toggleFullscreen }}" role="button" tabIndex="0" title="{{ fsTip }}" aria-label="{{ fsTip }}" aria-pressed="{{ panelFullscreen }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ fsIcon }}" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+          </sc-if>
+          <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
+            <div onClick="{{ closePanel }}" role="button" tabIndex="0" title="Close {{ panelTitle }}" aria-label="Close {{ panelTitle }}" style="width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+          </sc-if>
         </div>
 
         <!-- QUANTITIES -->
