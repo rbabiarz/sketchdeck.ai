@@ -527,10 +527,10 @@
           <sc-if value="{{ p.groupHead }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:var(--text-2);padding:10px 12px 4px;text-transform:uppercase;letter-spacing:.5px">{{ p.groupHead }}</div></sc-if>
           <div onClick="{{ p.select }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;cursor:pointer;background:{{ p.bg }}">
             <div style="flex:1;min-width:0">
-              <div style="font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</div>
-              <div style="font-size:12px;color:var(--text-2);margin-top:2px">{{ p.meta }}</div>
+              <div title="{{ p.name }}" style="font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</div>
+              <div title="{{ p.meta }}" style="font-size:12px;color:var(--text-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.meta }}</div>
             </div>
-            <div style="font-size:12px;color:var(--text-2);white-space:nowrap">{{ p.state }}</div>
+            <div style="font-size:12px;color:var(--text-2);white-space:nowrap;flex-shrink:0">{{ p.state }}</div>
           </div>
         </sc-for>
       </div>
@@ -550,7 +550,7 @@
           </div>
         </sc-if>
         <div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap">
-          <div style="flex:1">
+          <div style="flex:1 1 360px;min-width:0">
             <div style="font-size:24px;font-weight:500;line-height:1.2">{{ project.name }}</div>
             <div style="font-size:13px;color:var(--text-2);margin-top:6px">{{ project.desc }} · {{ project.tons }} tons · {{ project.members }} members · {{ project.estimator }}</div>
           </div>
