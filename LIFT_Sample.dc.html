@@ -465,7 +465,6 @@
          <div onClick="{{ toggleTheme }}" role="button" tabIndex="0" title="{{ themeTip }}" aria-label="{{ themeTip }}" aria-pressed="{{ themeDark }}" style="width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ themeIcon }}" size="20" style="fill:currentColor" hint-size="20px,20px"></x-import></div>
         <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
           <div onClick="{{ openPalette }}" role="button" tabIndex="0" aria-label="Search" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="SearchStyleOutlined" size="22" style="fill:currentColor" hint-size="22px,22px"></x-import></div>
-          <div onClick="{{ openNewProject }}" role="button" tabIndex="0" aria-label="Add project" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#f7b21c" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AddStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></div>
         </sc-if>
         <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}">
           <div onClick="{{ toggleJobs }}" role="button" tabIndex="0" aria-expanded="{{ jobsOpen }}" style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:16px;background:rgba(255,255,255,.12);cursor:pointer;font-size:13px;position:relative">
@@ -514,9 +513,16 @@
 
       <div onClick="{{ closeMenus }}" class="lift-scroll" style="flex:1;padding:{{ homePad }};overflow:auto;display:flex;flex-direction:column;gap:24px;min-width:0;min-height:0">
         <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-          <select value="{{ projectSelVal }}" onChange="{{ setProjectSel }}" aria-label="Project" style="height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-size:15px;font-weight:500;background:var(--surface);width:100%">
-            <sc-for list="{{ projectOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
-          </select>
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="font-size:13px;color:var(--text-2);flex:1;min-width:0">Projects</div>
+              <!-- The wrapper carries the click, so 44px here is a real touch target even though the button itself draws at 36. -->
+              <div onClick="{{ openNewProject }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer;flex-shrink:0;min-height:44px;display:flex;align-items:center"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add project" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
+            </div>
+            <select value="{{ projectSelVal }}" onChange="{{ setProjectSel }}" aria-label="Project" style="height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-size:15px;font-weight:500;background:var(--surface);width:100%">
+              <sc-for list="{{ projectOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+            </select>
+          </div>
         </sc-if>
         <div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap">
           <div style="flex:1">
