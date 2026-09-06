@@ -274,6 +274,9 @@
     connectedCallback() {
       // Attributes are only readable here, never in the constructor.
       if (this._note) this._note.style.display = this.hasAttribute('hide-note') ? 'none' : '';
+      // A host that renders its own 3D controls hides the built-in toolbar and
+      // drives export through _runExport() instead.
+      if (this._toolbar) this._toolbar.style.display = this.hasAttribute('hide-toolbar') ? 'none' : '';
       if (this._booted) {
         // Re-attached after a removal — resume what disconnected stopped.
         if (this._renderer) {

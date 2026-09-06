@@ -1447,32 +1447,54 @@
         </div>
 
         <div style="display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap">
-          <sc-if value="{{ canvasNarrow }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ tabsNarrow }}" hint-placeholder-val="{{ false }}">
             <select value="{{ tab }}" onChange="{{ setTabSel }}" aria-label="Member type" style="height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:12px;font-weight:500;background:var(--surface);max-width:170px;flex-shrink:0">
               <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7"><option value="{{ t.key }}">{{ t.label }} · {{ t.count }}</option></sc-for>
             </select>
           </sc-if>
-          <sc-if value="{{ canvasWide }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ tabsWide }}" hint-placeholder-val="{{ true }}">
           <div role="tablist" aria-label="Member type" style="display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 1 auto;min-width:0">
             <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
               <div class="lift-bar" onClick="{{ t.click }}" role="tab" aria-selected="{{ t.on }}" tabIndex="0" style="height:30px;box-sizing:border-box;padding:0 14px;font-size:12px;font-weight:500;letter-spacing:.5px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};border-right:1px solid var(--line-soft);border-top:1px solid var(--line-soft);display:flex;gap:6px;align-items:center;white-space:nowrap;flex:0 0 auto">{{ t.label }}<span style="font-size:11px;opacity:.7;font-family:var(--font-mono)">{{ t.count }}</span></div>
             </sc-for>
           </div>
           </sc-if>
-          <div title="{{ toolTip }}" aria-disabled="{{ is3d }}" style="display:flex;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0;opacity:{{ toolOp }};pointer-events:{{ toolPE }}">
-            <div onClick="{{ setToolPan }}" role="button" tabIndex="0" title="Pan (H) — drag to move the drawing" aria-label="Pan tool" aria-pressed="{{ toolIsPan }}" style="width:36px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:{{ panBg }};color:{{ panFg }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="PanToolStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
-            <div onClick="{{ setToolSel }}" role="button" tabIndex="0" title="Select (V)" aria-label="Select tool" aria-pressed="{{ toolIsSel }}" style="width:36px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:{{ selBg }};color:{{ selFg }};border-left:1px solid var(--line-soft)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="NearMeStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
-          </div>
-          <div title="{{ toolTip }}" aria-disabled="{{ is3d }}" style="display:flex;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-items:center;flex-shrink:0;opacity:{{ toolOp }};pointer-events:{{ toolPE }}">
-            <div onClick="{{ zoomOut }}" role="button" tabIndex="0" aria-label="Zoom out" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="RemoveStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
-            <div style="font-size:12px;width:44px;text-align:center;font-family:var(--font-mono)">{{ zoomPct }}</div>
-            <div onClick="{{ zoomIn }}" role="button" tabIndex="0" aria-label="Zoom in" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AddStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
-            <div onClick="{{ zoomFit }}" role="button" tabIndex="0" title="Zoom to fit" aria-label="Zoom to fit" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);border-left:1px solid var(--line-soft)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FitScreenStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
-          </div>
+          <!-- Pan, select and zoom drive the SVG; 3D orbits with the pointer instead. -->
+          <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
+            <div title="Pan, select and zoom" style="display:flex;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0">
+              <div onClick="{{ setToolPan }}" role="button" tabIndex="0" title="Pan (H) — drag to move the drawing" aria-label="Pan tool" aria-pressed="{{ toolIsPan }}" style="width:36px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:{{ panBg }};color:{{ panFg }}"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="PanToolStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+              <div onClick="{{ setToolSel }}" role="button" tabIndex="0" title="Select (V)" aria-label="Select tool" aria-pressed="{{ toolIsSel }}" style="width:36px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:{{ selBg }};color:{{ selFg }};border-left:1px solid var(--line-soft)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="NearMeStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+            </div>
+            <div title="Pan, select and zoom" style="display:flex;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-items:center;flex-shrink:0">
+              <div onClick="{{ zoomOut }}" role="button" tabIndex="0" aria-label="Zoom out" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="RemoveStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+              <div style="font-size:12px;width:44px;text-align:center;font-family:var(--font-mono)">{{ zoomPct }}</div>
+              <div onClick="{{ zoomIn }}" role="button" tabIndex="0" aria-label="Zoom in" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AddStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+              <div onClick="{{ zoomFit }}" role="button" tabIndex="0" title="Zoom to fit" aria-label="Zoom to fit" style="width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);border-left:1px solid var(--line-soft)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FitScreenStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+            </div>
+          </sc-if>
           <div role="tablist" aria-label="View" style="display:flex;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px;font-weight:500;flex-shrink:0">
             <div onClick="{{ set2d }}" role="tab" aria-selected="{{ is2d }}" tabIndex="0" style="display:flex;align-items:center;padding:0 12px;cursor:pointer;background:{{ v2dBg }};color:{{ v2dFg }}">2D</div>
             <div onClick="{{ set3d }}" role="tab" aria-selected="{{ is3d }}" tabIndex="0" title="Extrudes detected members using the Levels elevations" style="display:flex;align-items:center;padding:0 12px;cursor:pointer;background:{{ v3dBg }};color:{{ v3dFg }};border-left:1px solid var(--line-soft)">3D</div>
           </div>
+          <!-- 3D has its own controls: the pan/select/zoom group above drives the SVG only. -->
+          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
+            <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;font-size:12px;color:var(--text-3);white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ViewInArStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Drag to orbit</span>
+          </sc-if>
+          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
+          </sc-if>
+          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
+            <div style="position:relative;flex-shrink:0">
+              <div class="lift-trigger" onClick="{{ toggleDlMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dlMenu }}" aria-disabled="{{ dlOff }}" title="{{ dlTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dlBg }};color:var(--text-1);cursor:{{ dlCursor }};opacity:{{ dlOp }};font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FileDownloadStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Download<span aria-hidden="true" style="color:var(--text-muted)">▾</span></div>
+              <sc-if value="{{ dlMenu }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ closeDlMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
+                <div class="lift-menu" data-no-nav="true" role="menu" aria-label="Download model" style="position:absolute;left:0;top:36px;z-index:30;width:180px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
+                  <div onClick="{{ exportObj }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">OBJ + MTL</div>
+                  <div onClick="{{ exportGlb }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">GLB</div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
             <div onClick="{{ toggleOverlay }}" role="button" tabIndex="0" aria-pressed="{{ overlayOn }}" title="Toggle drawing underlay" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid {{ ovBorder }};background:{{ ovBg }};color:{{ ovFg }};cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CompareStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Overlay</div>
           </sc-if>
@@ -1511,11 +1533,7 @@
         <div style="flex:1 1 0;margin:0 20px 16px;border:1px solid var(--line);border-radius:8px;position:relative;overflow:hidden;background:var(--canvas-bg);min-height:240px;cursor:{{ cursor }}">
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <div style="position:absolute;inset:0">
-              <three-d-stage ref="{{ stageRef }}" name="lift-takeoff" background="{{ inkSheet }}" hide-note="true"></three-d-stage>
-              <div style="position:absolute;left:14px;top:12px;right:69px;height:32px;box-sizing:border-box;display:flex;gap:10px;align-items:center;background:var(--sheet-chip);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12px;color:var(--text-3);min-width:0;overflow:hidden">
-                <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Drag to orbit</span>
-                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
-              </div>
+              <three-d-stage ref="{{ stageRef }}" name="lift-takeoff" background="{{ inkSheet }}" hide-note="true" hide-toolbar="true"></three-d-stage>
             </div>
           </sc-if>
           <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
@@ -2352,7 +2370,7 @@ class Component extends DCLogic {
       alignMode: 'overlay', offX: 44, offY: 8, rot: 0, alignIdx: 1, viewed: { 0: true, 1: true },
       toast: null,
       palette: false, paletteQ: '', jobsOpen: false, helpOpen: false, helpTab: 'this', hiddenCols: {},
-      copilot: false, copilotLoading: false, copilotQ: '', copilotTab: 'ask', sheetsOpen: true, dispMenu: false, winW: typeof window !== 'undefined' ? window.innerWidth : 1440, openTrace: null, agentRunning: null,
+      copilot: false, copilotLoading: false, copilotQ: '', copilotTab: 'ask', sheetsOpen: true, dispMenu: false, dlMenu: false, winW: typeof window !== 'undefined' ? window.innerWidth : 1440, openTrace: null, agentRunning: null,
       autonomy: { review: 'suggest', crosscheck: 'suggest', delta: 'suggest', scope: 'off', bid: 'auto' },
       minConf: 98, maxTons: 2, guardFields: { size: true, status: true, scale: true },
       decided: {},
@@ -2719,6 +2737,9 @@ class Component extends DCLogic {
       // The stage frames itself on its first object, so a missing key never re-frames.
       const shapeKey = JSON.stringify([s.show3dAll, s.scope, Object.keys(s.sheetSel).filter(k => s.sheetSel[k]).sort(), s.levels.map(l => l.name + ':' + l.sheets.join(',')), this.allMembers().length, s.projectIdx, s.fileIdx]);
       stage.setObject(group, { reframe: this._3dShapeKey != null && shapeKey !== this._3dShapeKey });
+      /* The build is async, so the toolbar rendered before the model existed -
+         re-render once, now that Download has something to export. */
+      if (!this._3dReady) { this._3dReady = true; this.forceUpdate(); }
       this._3dShapeKey = shapeKey;
       this._group = group;
       {
@@ -3632,9 +3653,18 @@ class Component extends DCLogic {
       changesOnlyCanvas: s.changesOnlyCanvas, toggleChangesOnly: () => this.setState({ changesOnlyCanvas: !s.changesOnlyCanvas }), legendOp: hasDelta && s.overlay ? 1 : .45,
       cardDragStart: e => this.cardDragStart(e), cardRef: el => { this._card = el; }, cardLeft: s.cardPos ? s.cardPos.left + 'px' : 'auto', cardTop: s.cardPos ? s.cardPos.top + 'px' : (this._canvasBox ? this._canvasBox.top + 14 : 120) + 'px', cardRight: s.cardPos ? 'auto' : (this._canvasBox ? this._canvasBox.rightGap + 14 : 200) + 'px',
       popOut: () => this.popOut(),
-      toolOp: s.view === '3d' ? .4 : 1, toolPE: s.view === '3d' ? 'none' : 'auto', toolTip: s.view === '3d' ? 'Drag to orbit · scroll to zoom in 3D' : 'Pan, select and zoom',
       addOp: s.view === '3d' ? .4 : 1, addTip: s.view === '3d' ? 'Switch to 2D to add a member' : 'Add a member by clicking two points', bandBottom: '12px', is2d: s.view === '2d', is3d: s.view === '3d', set2d: () => this.setState({ view: '2d' }), set3d: () => this.setState({ view: '3d', adding: false, calibrating: false, moving: false }),
       v2dBg: s.view === '2d' ? 'var(--accent)' : 'var(--surface)', v2dFg: s.view === '2d' ? 'var(--surface)' : 'var(--text-2)', v3dBg: s.view === '3d' ? 'var(--accent)' : 'var(--surface)', v3dFg: s.view === '3d' ? 'var(--surface)' : 'var(--text-2)',
+      dlMenu: s.dlMenu, toggleDlMenu: () => { if (this._stage && this._stage._object) this.setState({ dlMenu: !s.dlMenu }); },
+      closeDlMenu: () => this.setState({ dlMenu: false }),
+      /* The stage builds asynchronously, so the model is only exportable once
+         it has an object - mirror the disabled state the stage used to own. */
+      dlOff: !(this._stage && this._stage._object), dlOp: this._stage && this._stage._object ? 1 : .45,
+      dlCursor: this._stage && this._stage._object ? 'pointer' : 'default',
+      dlTip: this._stage && this._stage._object ? 'Download the 3D model' : 'Building the model…',
+      dlBg: s.dlMenu ? 'var(--surface-2)' : 'var(--surface)',
+      exportObj: () => { this.setState({ dlMenu: false }); this._stage && this._stage._runExport('obj'); },
+      exportGlb: () => { this.setState({ dlMenu: false }); this._stage && this._stage._runExport('glb'); },
       stageRef: el => { if (el !== this._stage) { this._stage = el; this._pick = null; this._3dKey = null; this._3dShapeKey = null; if (el) setTimeout(() => this.build3d(), 0); } }, show3dAll: s.show3dAll, toggle3dAll: () => this.setState({ show3dAll: !s.show3dAll }),
       moving: s.moving && s.view === '2d', moveLabel: s.view === '3d' ? 'Move / resize (2D only)' : s.moving ? 'Done moving' : 'Move / resize', moveBorder: s.view === '3d' ? 'var(--line)' : s.moving ? '#f7b21c' : 'var(--accent)', moveBg: s.view === '3d' ? 'var(--surface-2)' : s.moving ? 'var(--warn-bg)' : 'var(--surface)', moveFg: s.view === '3d' ? 'var(--text-muted)' : 'var(--accent-ink)', moveCursor: s.view === '3d' ? 'not-allowed' : 'pointer', moveTip: s.view === '3d' ? 'Switch to 2D to move or resize members on the drawing' : 'Drag ends to resize or the body to move',
       startMove: () => { if (s.view === '3d') { this.toast('Switch to 2D to move or resize members', '#9aefbc', 'Go to 2D', () => this.setState({ view: '2d', moving: true, toast: null })); return; } this.setState(st => ({ moving: !st.moving, tool: 'select', adding: false, calibrating: false })); }, stopMove: () => this.setState({ moving: false }),
@@ -3840,6 +3870,7 @@ class Component extends DCLogic {
       toastBottom: mobile ? 'calc(76px + env(safe-area-inset-bottom))' : '24px',
 
       canvasNarrow: canvasW < 620, canvasWide: canvasW >= 620, toolsWide: canvasW >= 620 && s.view === '2d',
+      tabsNarrow: canvasW < 620 && s.view === '2d', tabsWide: canvasW >= 620 && s.view === '2d',
       tab: s.tab, setTabSel: e => this.setState({ tab: e.target.value, selectedId: null }),
       railAiBg: s.copilot ? 'rgba(247,178,28,.16)' : 'transparent', railAiFg: s.copilot ? '#f7b21c' : 'rgba(255,255,255,.85)',
       railHelpBg: s.helpOpen ? 'rgba(247,178,28,.16)' : 'transparent', railHelpFg: s.helpOpen ? '#f7b21c' : 'rgba(255,255,255,.85)',
@@ -4491,6 +4522,7 @@ class Component extends DCLogic {
        option rows, checkboxes, the sheet's own buttons - does not. */
     if (t.closest('.lift-sheet,.lift-menu,[role="dialog"]') &&
         t.getAttribute('role') !== 'menuitem') return false;
+    if (t.closest('[data-no-nav]')) return false;   // a side effect (export, download), not a route
     if (t.hasAttribute('aria-pressed')) return false;                        // a toggle, not a route
     if (t.hasAttribute('aria-haspopup')) return false;                       // opens a menu, not a page
     if (t.closest('.lift-bar')) return false;          // a toolbar filters the view, never routes
