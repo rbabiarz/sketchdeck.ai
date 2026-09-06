@@ -1991,9 +1991,7 @@
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);grid-column:1 / -1">Summary<input value="{{ np.desc }}" onChange="{{ npSet.desc }}" placeholder="Left blank, this is built from the client and bid date" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Client / engineer<input value="{{ np.client }}" onChange="{{ npSet.client }}" placeholder="Engineer of record" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Bid due<input type="date" value="{{ np.due }}" onChange="{{ npSet.due }}" style="border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;font-size:14px;color:var(--text-1)"></label>
-          <sc-if value="{{ npIsEdit }}" hint-placeholder-val="{{ false }}">
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Status<select value="{{ npStatus }}" onChange="{{ npSet.state }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><sc-for list="{{ npStatusOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
-          </sc-if>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Estimator<select value="{{ np.estimator }}" onChange="{{ npSet.estimator }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option>R. Bell</option><option>J. Livesay</option><option>M. Chen</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)">Units<select value="{{ np.units }}" onChange="{{ npSet.units }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option value="ft">ft/in · lb</option><option value="mm">mm · kg</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);grid-column:1 / -1">Scope<select value="{{ np.scope }}" onChange="{{ npSet.scope }}" style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;background:var(--surface)"><option>Main members (beams, columns, joists, bracing)</option><option>Main members + connections</option><option>Full structural package</option></select></label>
@@ -2482,9 +2480,9 @@ class Component extends DCLogic {
     const np = this.state.np;
     if (!np.name.trim()) { this.setState({ npTouched: true }); return; }
     const desc = this.projDesc(np);
-    const proj = { name: np.name.trim(), meta: 'Draft · created just now', state: 'Draft', desc, tons: '—', members: '—', estimator: np.estimator, client: np.client, due: np.due, units: np.units, scope: np.scope };
+    const proj = { name: np.name.trim(), meta: (np.state || 'Draft') + ' · created just now', state: np.state || 'Draft', desc, tons: '—', members: '—', estimator: np.estimator, client: np.client, due: np.due, units: np.units, scope: np.scope };
     const idx = this.state.projects.length;
-    this.setState(s => ({ projects: [...s.projects, proj], filesByProject: { ...s.filesByProject, [idx]: [] }, projectIdx: idx, fileIdx: 0, homeTab: 'drawings', units: np.units, modal: np.uploadNext ? 'upload' : null, uploadCtx: 'new', picked: false, np: { ...np, name: '', client: '', due: '', desc: '' }, npTouched: false, editIdx: null }));
+    this.setState(s => ({ projects: [...s.projects, proj], filesByProject: { ...s.filesByProject, [idx]: [] }, projectIdx: idx, fileIdx: 0, homeTab: 'drawings', units: np.units, modal: np.uploadNext ? 'upload' : null, uploadCtx: 'new', picked: false, np: { ...np, name: '', client: '', due: '', desc: '', state: 'Draft' }, npTouched: false, editIdx: null }));
     this.toast('Project "' + proj.name + '" created', '#9aefbc');
   }
   seedFilesByProject() {
@@ -3811,7 +3809,7 @@ class Component extends DCLogic {
       projects, project, files,
       openUpload: () => this.setState({ modal: 'upload', uploadCtx: 'new', picked: false }),
       openNewProject: () => this.setState(st => ({ modal: 'project', editIdx: null, npTouched: false, accountOpen: false, menuFile: -1,
-        np: { ...st.np, name: '', client: '', due: '', desc: '' } })),
+        np: { ...st.np, name: '', client: '', due: '', desc: '', state: 'Draft' } })),
       /* Editing loads the project into the same form, so one dialog serves both. */
       openEditProject: () => this.setState(st => { const p = st.projects[st.projectIdx] || {};
         return { modal: 'project', editIdx: st.projectIdx, npTouched: false, accountOpen: false, menuFile: -1,
