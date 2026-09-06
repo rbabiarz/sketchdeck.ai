@@ -537,8 +537,8 @@
             <div style="font-size:13px;color:var(--text-2);margin-top:6px">{{ project.desc }} · {{ project.tons }} tons · {{ project.members }} members · {{ project.estimator }}</div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-            <div onClick="{{ openEditProject }}" role="button" tabIndex="0" title="Edit project details" aria-label="Edit project details" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Edit" size="md" variant="text" color="primary" hint-size="auto,36px"></x-import></div>
-            <div onClick="{{ openUpload }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Upload PDF" size="md" variant="outlined" color="primary" hint-size="auto,36px"></x-import></div>
+            <div onClick="{{ openEditProject }}" role="button" tabIndex="0" title="Edit project details" aria-label="Edit project details" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Edit" size="md" variant="outlined" color="primary" start-icon2="{{ true }}" start-icon="{{ editIcon }}" hint-size="auto,36px"></x-import></div>
+            <div onClick="{{ openUpload }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Upload PDF" size="md" variant="outlined" color="primary" start-icon2="{{ true }}" start-icon="{{ uploadIcon }}" hint-size="auto,36px"></x-import></div>
           </div>
         </div>
 
@@ -2426,6 +2426,13 @@ class Component extends DCLogic {
   }
   /* Summary is free text so seeded wording survives an edit; when it is blank
      we fall back to composing it from client and bid date, as creation always did. */
+  /* The DS Button renders props.startIcon inside its slot, so the icon has to be
+     a React node, not an attribute string. */
+  dsIcon(name, size) {
+    const DS = typeof window !== 'undefined' && window.MUIKitV9DS_f62e60;
+    if (!DS || !DS.Icon || typeof React === 'undefined') return null;
+    return React.createElement(DS.Icon, { name, size: size || 20, style: { fill: 'currentColor' } });
+  }
   projDesc(np) {
     if (np.desc.trim()) return np.desc.trim();
     const due = np.due ? new Date(np.due + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
@@ -3783,6 +3790,8 @@ class Component extends DCLogic {
           np: { name: p.name || '', client: p.client || '', due: p.due || '', desc: p.desc || '',
                 estimator: p.estimator || 'R. Bell', units: p.units || 'ft',
                 scope: p.scope || 'Main members (beams, columns, joists, bracing)', uploadNext: false } }; }),
+      editIcon: this.dsIcon('EditStyleOutlined'),
+      uploadIcon: this.dsIcon('UploadFileStyleOutlined'),
       npIsEdit: s.editIdx != null,
       npIsNew: s.editIdx == null,
       npTitle: s.editIdx != null ? 'Edit project' : 'New project',
