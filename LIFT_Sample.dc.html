@@ -1328,7 +1328,7 @@
         <sc-if value="{{ pLevels }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
           <div style="padding:14px 16px;border-bottom:1px solid var(--line-soft);font-size:13px;color:var(--text-2);line-height:1.5">Sheets are assigned to building levels so tonnage can be grouped by floor and columns get a level-to-level length. Levels were read from the elevation on S3.02.</div>
-          <div style="flex:1;overflow:auto;min-height:0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:8px">
+          <div style="flex:1;overflow:auto;min-height:0;padding:8px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr));gap:8px;align-content:start">
             <sc-for list="{{ levels }}" as="l" hint-placeholder-count="5">
               <div class="lift-colhost" style="border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden">
                 <div class="lift-cols" style="display:grid;grid-template-columns:1fr 120px 110px 110px;gap:12px;align-items:center;padding:10px 14px">
