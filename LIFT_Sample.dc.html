@@ -1710,10 +1710,10 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:14px;margin-top:auto">
         <div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#f7b21c;font-weight:500">Structural steel takeoff</div>
-        <div style="font-size:34px;font-weight:500;line-height:1.15;text-wrap:pretty;max-width:17ch">Every member counted, and easy to check.</div>
-        <div style="font-size:14px;color:rgba(255,255,255,.7);line-height:1.6;text-wrap:pretty;max-width:44ch">Upload your drawing set, confirm what we found, then export the bill of materials. Every member links back to the sheet it came from. When a revision comes in, you see what changed instead of counting the whole job again.</div>
+        <div style="font-size:34px;font-weight:500;line-height:1.15;text-wrap:pretty;max-width:{{ loginHeadW }}">Every member counted, and easy to check.</div>
+        <div style="font-size:14px;color:rgba(255,255,255,.7);line-height:1.6;text-wrap:pretty;max-width:{{ loginTextW }}">Upload your drawing set, confirm what we found, then export the bill of materials. Every member links back to the sheet it came from. When a revision comes in, you see what changed instead of counting the whole job again.</div>
       </div>
-      <div style="border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.06);padding:14px 16px;display:flex;flex-direction:column;gap:8px;max-width:44ch">
+      <div style="border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.06);padding:14px 16px;display:flex;flex-direction:column;gap:8px;max-width:{{ loginTextW }}">
         <div style="display:flex;align-items:center;gap:9px">
           <span style="font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:500;color:#1c2431;background:#f7b21c;border-radius:3px;padding:2px 6px">New</span>
           <span aria-hidden="true" style="display:flex;color:#f7b21c"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HorizontalSplitStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></span>
@@ -3703,6 +3703,9 @@ class Component extends DCLogic {
       mnav, moreOpen: s.moreOpen, closeMore: () => this.setState({ moreOpen: false }), moreItems,
       homePad: mobile ? '16px 16px 24px' : '28px 36px', settingsPad: mobile ? '16px 16px 24px' : '28px 36px', pubPadX: mobile ? '16px' : '40px',
       loginCols: mobile ? 'minmax(0,1fr)' : 'minmax(0,1.05fr) minmax(0,1fr)', loginBrandPad: mobile ? '24px 20px' : '44px 48px', loginBrandGap: mobile ? '18px' : '36px',
+      /* A measure cap earns its keep on a wide panel. On a phone the column is
+         already narrower than the cap, so it only holds the text short. */
+      loginHeadW: mobile ? 'none' : '17ch', loginTextW: mobile ? 'none' : '44ch',
       dlgW: mobile ? 'calc(100vw - 24px)' : '560px', dlgWideW: mobile ? 'calc(100vw - 24px)' : '860px', dlgGrid: mobile ? '1fr' : '1fr 1fr', copilotW: mobile ? '100vw' : '470px', helpW: mobile ? '100vw' : '420px',
       projectOpts: projectsSrc.map((p, i) => ({ value: String(i), label: p.name + ' · ' + p.state })), projectSelVal: String(s.projectIdx), setProjectSel: e => this.setState({ projectIdx: +e.target.value, fileIdx: 0, menuFile: -1 }),
       hnav: homeTabDefs.map(([k, label]) => ({ label: { drawings: 'Drawings', bom: 'BOM', carbon: 'Carbon', insights: 'Insights', reports: 'Reports', activity: 'Activity' }[k], icon: { drawings: 'DescriptionStyleOutlined', bom: 'ListAltStyleOutlined', carbon: 'Co2StyleOutlined', insights: 'InsightsStyleOutlined', reports: 'SummarizeStyleOutlined', activity: 'HistoryStyleOutlined' }[k], on: s.homeTab === k, fg: s.homeTab === k ? '#f7b21c' : 'rgba(255,255,255,.8)', click: () => this.setState({ homeTab: k, menuFile: -1 }) })),
