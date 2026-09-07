@@ -440,7 +440,7 @@
     .lift-sheet-check{color:var(--accent);font-size:16px;visibility:hidden}
     .lift-sheet-opt[aria-selected="true"] .lift-sheet-check{visibility:visible}
     input[type=range]{accent-color:var(--accent)}
-    input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;margin:0}
+    input[type=checkbox]{accent-color:var(--accent);width:24px;height:24px;min-width:24px;min-height:24px;box-sizing:border-box;flex-shrink:0;margin:0}
     three-d-stage:not(:defined){visibility:hidden}
     three-d-stage{display:block;width:100%;height:100%}
     /* Brand CTA: SketchDeck amber on navy text — 8.0:1 contrast (WCAG AAA) */
@@ -472,6 +472,13 @@
     /* A minimized member card keeps only its title row. */
     .lift-mcard[data-min="true"]{gap:0!important}
     .lift-mcard[data-min="true"]>*:not(:first-child){display:none!important}
+    /* The DS button draws its icon slot for a smaller glyph - a relative box
+       (16x18, 16x20 or 18x22 by button size) holding an absolute inner box.
+       Icons are 24 now, so every slot becomes a 24x24 box with the glyph
+       centred in it, on the label's centre line. */
+    [role="button"] div[style*="position: relative"][style*="flex-shrink: 0"]:has(> div[style*="position: absolute"] > svg){width:24px!important;height:24px!important}
+    [role="button"] div[style*="position: relative"][style*="flex-shrink: 0"]:has(> div[style*="position: absolute"] > svg)>div{left:0!important;top:0!important;width:24px!important;height:24px!important;display:flex!important;align-items:center;justify-content:center}
+    [role="button"] div[style*="position: relative"][style*="flex-shrink: 0"]:has(> div[style*="position: absolute"] > svg)>div>svg{display:block}
     .lift-cta{--primary-main:#f7b21c;--primary-contrasttext:#1c2431;--primary-dark:#e2a010}
     .lift-cta:hover{filter:brightness(.96)}
     :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
@@ -1858,7 +1865,7 @@
         <div style="flex:1;overflow:auto;padding:0 10px 10px;display:flex;flex-direction:column;gap:8px">
           <sc-for list="{{ sheets }}" as="s" hint-placeholder-count="8">
             <div onClick="{{ s.click }}" role="button" tabIndex="0" style="border:1.5px solid {{ s.border }};background:{{ s.bg }};border-radius:8px;padding:8px;cursor:pointer">
-              <div style="display:flex;align-items:center;gap:6px"><input type="checkbox" checked="{{ s.selected }}" onChange="{{ s.toggle }}" onClick="{{ stop }}" aria-label="Include sheet {{ s.no }}" style="width:14px;height:14px"><div style="font-size:12px;font-weight:500;flex:1">{{ s.no }}</div><div style="font-size:10px;color:var(--text-2)">p.{{ s.page }}</div></div>
+              <div style="display:flex;align-items:center;gap:6px"><input type="checkbox" checked="{{ s.selected }}" onChange="{{ s.toggle }}" onClick="{{ stop }}" aria-label="Include sheet {{ s.no }}"><div style="font-size:12px;font-weight:500;flex:1">{{ s.no }}</div><div style="font-size:10px;color:var(--text-2)">p.{{ s.page }}</div></div>
               <div style="height:52px;margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:3px;position:relative;overflow:hidden">
                 <div style="position:absolute;inset:8px 18px 8px 8px;border:1px solid #9aa8d8;background:repeating-linear-gradient(90deg,transparent 0 9px,var(--hatch) 9px 10px)"></div>
               </div>
