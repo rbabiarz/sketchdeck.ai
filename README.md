@@ -9,6 +9,7 @@ Interactive design prototype for **LIFT** — SketchDeck.ai's structural steel t
 | `index.html` | Redirect to the current prototype (site entry point) — loads `LIFT_Sample_v2.dc.html` |
 | `LIFT_Sample_v2.dc.html` | **Current** prototype (PRD v1.2) — everything in v1 plus section standards (AISC / CISC / EN / BS / AS-NZS), scope chips and cold-formed class, review queue by reason with evidence cards and a contradiction finder, pricing engine, bid-ready status and bid pack |
 | `LIFT_Sample.dc.html` | Previous prototype (PRD v1.1 as-built) — kept as the reference for the observed UI |
+| `LIFT_Manual.html` | Field manual for v2: every screen, panel, control, keyboard shortcut and industry term, with a glossary |
 | `LIFT UX Audit.md` | UX audit findings |
 | `support.js` | Canvas runtime — interprets `<x-dc>`, `sc-if`, `sc-for`, `x-import` and `{{ }}` bindings |
 | `three-d-stage.js` | `<three-d-stage>` custom element (Three.js 3D view) |
