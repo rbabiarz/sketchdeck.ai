@@ -556,7 +556,7 @@
         <div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap">
           <div style="flex:1 1 360px;min-width:0">
             <div style="font-size:24px;font-weight:500;line-height:1.2">{{ project.name }}</div>
-            <div style="font-size:13px;color:var(--text-2);margin-top:6px">{{ project.desc }} · {{ project.tons }} tons · {{ project.members }} members · {{ project.estimator }}</div>
+            <div style="font-size:13px;color:var(--text-2);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center"><span>{{ project.desc }} · {{ project.tons }} tons · {{ project.members }} members · {{ project.estimator }}</span><sc-if value="{{ reviewBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;padding:2px 8px;border-radius:10px;background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-line);white-space:nowrap">{{ reviewBadge }}</span></sc-if></div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
             <div onClick="{{ openEditProject }}" role="button" tabIndex="0" title="Edit project details" aria-label="Edit project details" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Edit" size="md" variant="outlined" color="primary" start-icon2="{{ true }}" start-icon="{{ editIcon }}" hint-size="auto,36px"></x-import></div>
@@ -1251,18 +1251,28 @@
               </div>
             </sc-for>
           </div>
-          <div style="padding:8px 16px;font-size:12px;color:var(--text-2)">{{ reviewCount }} of {{ totalCount }} members flagged. Click a row to locate it on the drawing.</div>
+          <div style="padding:8px 16px;font-size:12px;color:var(--text-2)">{{ reviewCount }} of {{ totalCount }} members need a person. Grouped by why. Click a row to locate it; open it for the evidence.</div>
           <div style="flex:1;overflow:auto;min-height:0;padding:0 8px 8px">
             <sc-for list="{{ reviewRows }}" as="r" hint-placeholder-count="6">
-              <sc-if value="{{ r.sheetHead }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);padding:10px 10px 4px"><span style="font-weight:500;color:var(--text-1)">{{ r.sheetHead }}</span><span>{{ r.sheetCount }} to review</span></div></sc-if>
-              <div onClick="{{ r.select }}" role="button" tabIndex="0" data-mid="{{ r.id }}" style="display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:8px;cursor:pointer;background:{{ r.bg }};border:1px solid transparent" style-hover="background:var(--surface-2)">
+              <sc-if value="{{ r.reasonHead }}" hint-placeholder-val="{{ false }}">
+                <div class="lift-bar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 10px 6px">
+                  <div style="flex:1;min-width:160px"><div style="font-size:12px;font-weight:500;color:{{ r.reasonFg }}">{{ r.reasonHead }} <span style="font-family:var(--font-mono);font-weight:400;color:var(--text-2)">{{ r.reasonCount }}</span></div><div style="font-size:11px;color:var(--text-2)">{{ r.reasonNote }}</div></div>
+                  <div onClick="{{ r.bulkConfirm }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--ok-line);color:var(--ok-fg);cursor:pointer;white-space:nowrap" style-hover="background:var(--ok-bg)">{{ r.bulkConfirmLabel }}</div>
+                  <div onClick="{{ r.bulkReject }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);color:var(--text-2);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">{{ r.bulkRejectLabel }}</div>
+                </div>
+              </sc-if>
+              <div onClick="{{ r.select }}" role="button" tabIndex="0" data-mid="{{ r.id }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;background:{{ r.bg }};border:1px solid transparent" style-hover="border-color:var(--line)">
                 <div style="width:8px;height:8px;border-radius:50%;background:{{ r.confFg }};flex-shrink:0"></div>
                 <div style="flex:1;min-width:0">
-                  <div style="font-weight:500;font-size:13px">{{ r.label }} <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);font-weight:400">#{{ r.id }}</span></div>
-                  <div style="font-size:12px;color:var(--text-2)">{{ r.reason }}</div>
+                  <div style="font-weight:500;font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap">{{ r.label }} <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);font-weight:400">#{{ r.id }}</span><span style="font-size:10px;padding:1px 5px;border-radius:3px;background:var(--surface-2);color:var(--text-2);font-weight:500;letter-spacing:.3px">{{ r.src }}</span></div>
+                  <div style="font-size:12px;color:var(--text-2)">{{ r.detail }}<sc-if value="{{ r.isConflict }}" hint-placeholder-val="{{ false }}"> · <span onClick="{{ r.rfi }}" role="button" tabIndex="0" style="color:var(--accent);cursor:pointer">Draft RFI</span></sc-if></div>
                 </div>
                 <div style="font-size:11px;color:var(--text-2);white-space:nowrap">{{ r.sheet }}</div>
-                <div onClick="{{ r.approve }}" role="button" tabIndex="0" title="Mark reviewed" aria-label="Mark {{ r.label }} reviewed" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ok-fg);cursor:pointer" style-hover="background:var(--ok-bg)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+                <div style="display:flex;gap:2px;flex-shrink:0">
+                  <div onClick="{{ r.approve }}" role="button" tabIndex="0" title="{{ r.confirmTip }}" aria-label="{{ r.confirmTip }} {{ r.label }}" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ok-fg);cursor:pointer" style-hover="background:var(--ok-bg)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CheckStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+                  <div onClick="{{ r.reject }}" role="button" tabIndex="0" title="{{ r.rejectTip }}" aria-label="{{ r.rejectTip }} {{ r.label }}" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--bad-fg);cursor:pointer" style-hover="background:var(--bad-bg)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+                  <div onClick="{{ r.edit }}" role="button" tabIndex="0" title="Open and edit" aria-label="Open {{ r.label }}" style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);cursor:pointer" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="EditStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import></div>
+                </div>
               </div>
             </sc-for>
             <sc-if value="{{ reviewEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 16px;text-align:center;color:var(--text-2);font-size:13px">Nothing left to review on this filter.</div></sc-if>
@@ -1624,6 +1634,9 @@
                   </sc-if>
                 </g>
               </sc-for>
+              <sc-if value="{{ evBox }}" hint-placeholder-val="{{ false }}">
+                <rect x="{{ evBox.x }}" y="{{ evBox.y }}" width="{{ evBox.w }}" height="{{ evBox.h }}" fill="none" stroke="#f7b21c" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" rx="2" pointer-events="none"></rect>
+              </sc-if>
               <sc-if value="{{ selBracket }}" hint-placeholder-val="{{ false }}">
                 <path d="{{ selBracket.d }}" fill="none" stroke="#f7b21c" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></path>
               </sc-if>
@@ -1690,6 +1703,20 @@
                   <div style="display:flex;gap:8px;justify-content:flex-end"><div onClick="{{ skipReason }}" role="button" tabIndex="0" style="cursor:pointer;font-size:13px;color:var(--text-2);padding:6px 8px">Skip</div><div onClick="{{ saveReason }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Save" size="sm" variant="contained" color="primary" hint-size="auto,32px"></x-import></div></div>
                 </div>
               </sc-if>
+              <!-- Evidence (R18.2): where the number came from, in one place -->
+              <div style="border-top:1px solid var(--line-soft);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FactCheckStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import>Evidence</div>
+                <svg viewBox="{{ selected.ev.vb }}" aria-label="Drawing crop around the member" style="width:100%;height:64px;display:block;border-radius:6px;background:{{ selected.ev.sheet }};border:1px solid var(--line)">
+                  <line x1="{{ selected.ev.x1 }}" y1="{{ selected.ev.y1 }}" x2="{{ selected.ev.x2 }}" y2="{{ selected.ev.y2 }}" stroke="{{ selected.ev.stroke }}" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round"></line>
+                </svg>
+                <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px">
+                  <span style="color:var(--text-2)">Read as</span><span style="font-family:var(--font-mono)">{{ selected.ev.read }}</span>
+                  <span style="color:var(--text-2)">Schedule</span><span style="color:{{ selected.ev.schedFg }}">{{ selected.ev.sched }}</span>
+                  <span style="color:var(--text-2)">Rule</span><span>{{ selected.ev.rule }}</span>
+                  <span style="color:var(--text-2)">Confidence</span><span style="color:{{ selected.ev.confFg }};font-weight:500">{{ selected.ev.conf }}</span>
+                  <span style="color:var(--text-2)">Where</span><span>{{ selected.ev.where }}</span>
+                </div>
+              </div>
               <sc-if value="{{ selected.change }}" hint-placeholder-val="{{ false }}">
                 <div class="lift-colhost" style="border-top:1px solid var(--line-soft);padding-top:10px">
                   <div style="font-size:12px;color:var(--text-2)">Changed by AI comparison</div>
@@ -2761,7 +2788,7 @@ class Component extends DCLogic {
     if (this._svg) { const host = (this._card && this._card.offsetParent) || document.documentElement; const hb = host.getBoundingClientRect(); const scale = (hb.width / (host.offsetWidth || hb.width)) || 1; const b = this._svg.getBoundingClientRect(); const box = { top: (b.top - hb.top) / scale, right: (b.right - hb.left) / scale, rightGap: (hb.right - b.right) / scale }; if (!this._canvasBox || Math.abs(box.right - this._canvasBox.right) > 1 || Math.abs(box.top - this._canvasBox.top) > 1) { this._canvasBox = box; if (!this.state.cardPos && this.state.selectedId) this.forceUpdate(); } }
     if (this.state.selectedId && this.state.selectedId !== prev.selectedId) {
       if (this._focusOnSelect) { this._focusOnSelect = false; this.focusMember(this.state.selectedId); }
-      const row = document.querySelector('tr[data-mid="' + this.state.selectedId + '"]');
+      const row = document.querySelector('[data-mid="' + this.state.selectedId + '"]');
       const box = row && row.closest('[style*="overflow"]');
       if (row && box) { const r = row.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 40 || r.bottom > b.bottom) box.scrollTop += r.top - b.top - b.height / 2; }
     }
@@ -2982,6 +3009,14 @@ class Component extends DCLogic {
     set(27, { status: 'added', conf: 'review', history: [{ t: '10:40', who: 'AI', what: 'Added member' }] });
     set(33, { status: 'added' });
     set(9, { conf: 'low' }); set(21, { conf: 'low' }); set(40, { conf: 'review' }); set(44, { conf: 'review' }); set(52, { conf: 'low' }); set(58, { conf: 'review' });
+    /* Provenance and contradictions (R15.5, R23A). Raster sheets read through
+       OCR; two members disagree with the beam schedule the AI matched them to. */
+    out.forEach(m => { m.src = ['S2.14', 'S3.11'].includes(m.sheet) ? 'OCR' : 'AI'; });
+    const ocr = out.map((m, i) => [m, i]).filter(([m]) => m.src === 'OCR' && m.conf === 'high').slice(0, 2);
+    ocr.forEach(([m]) => { m.conf = 'review'; });
+    set(40, { sched: { row: 'B-14', label: 'W18x35', sheet: 'S3.03' } });
+    set(44, { sched: { row: 'B-7', label: 'W16x40', sheet: 'S3.03' } });
+    set(58, { src: 'Schedule' });
     set(0, { holes: 6, copes: 4, framing: 'BB' }); set(2, { holes: 14, copes: 3, framing: 'BB' }); set(4, { copes: 2, framing: 'WW' });
     // estimator review already done on a handful — feeds the accuracy scorecard
     let nOv = 0;
@@ -3057,6 +3092,15 @@ class Component extends DCLogic {
       'HSS8x8x3/8': { cisc: 'HSS203x203x9.5', en: 'SHS 200x200x10', bs: '200x200x10 SHS', asnzs: '200x200x9 SHS' },
     };
   }
+  /* Nearest grid intersection, for evidence and RFIs: columns A-F, rows 1-5. */
+  gridRef(m) {
+    const gx = [100, 260, 420, 580, 740, 900], gy = [100, 235, 370, 505, 640];
+    const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2;
+    const ci = gx.reduce((b, v, i) => Math.abs(v - cx) < Math.abs(gx[b] - cx) ? i : b, 0);
+    const ri = gy.reduce((b, v, i) => Math.abs(v - cy) < Math.abs(gy[b] - cy) ? i : b, 0);
+    return 'ABCDEF'[ci] + '/' + (ri + 1);
+  }
+  confScore(m) { const base = { high: 0.96, review: 0.81, low: 0.62 }[m.conf] || 0.9; return (base + ((m.id * 7) % 5) / 100).toFixed(2); }
   dispLabel(label) {
     const std = this.state.standard;
     if (!label || !std || std === 'aisc') return label;
@@ -3336,7 +3380,7 @@ class Component extends DCLogic {
     const chipOf = { beam: 'structural', column: 'structural', joist: 'structural', brace: 'structural', grid: 'structural', misc: 'misc', deck: 'deck', cfs: 'cfs' };
     const inChip = m => s.scopeChips[chipOf[m.type] || 'structural'] !== false;
     const inScope = m => (s.scope === 'all' || !!s.sheetSel[m.sheet]) && inChip(m);
-    let rows = members.filter(inScope).filter(m => (s.typeFilter === 'all' ? m.type === typeOfTab[s.tab] || s.tab === 'grid' : m.type === s.typeFilter))
+    let rows = members.filter(inScope).filter(m => !m.rejected).filter(m => (s.typeFilter === 'all' ? m.type === typeOfTab[s.tab] || s.tab === 'grid' : m.type === s.typeFilter))
       .filter(m => s.statusFilter === 'all' || m.status === s.statusFilter)
       .filter(m => !s.reviewOnly || m.conf !== 'high')
       .filter(m => !s.search || (m.label + ' ' + m.id + ' ' + m.sheet).toLowerCase().includes(s.search.toLowerCase()));
@@ -3429,7 +3473,18 @@ class Component extends DCLogic {
         'M' + r(x1 + a) + ' ' + r(y2) + 'L' + r(x1) + ' ' + r(y2) + 'L' + r(x1) + ' ' + r(y2 - b)
       ].join(' ') };
     })() : null;
+    /* The text region the label was read from, framed on the canvas (R14.4). */
+    const evBox = selM && selM.type !== 'column' ? (() => { const cx = (selM.x1 + selM.x2) / 2, cy = (selM.y1 + selM.y2) / 2, lw = this.dispLabel(selM.label).length * 5.4 + 8, vert = selM.x1 === selM.x2;
+      return { x: (vert ? cx + 5 : cx - lw / 2) - 3, y: (vert ? cy - 7 : cy - 18) - 3, w: lw + 6, h: 20 }; })() : null;
     const selected = selM ? (() => { const c = this.stColors(selM.status); const dW = selM.status === 'changed' ? (selM.lenIn / 12) * (selM.wtft - this.wtOf(selM.prev)) : 0; return {
+      ev: (() => { const K = this.ink(); const pad = 30, x1 = Math.min(selM.x1, selM.x2) - pad, y1 = Math.min(selM.y1, selM.y2) - pad;
+          const w = Math.max(Math.abs(selM.x2 - selM.x1), 40) + pad * 2, h = Math.max(Math.abs(selM.y2 - selM.y1), 40) + pad * 2;
+          const rule = s.rules.find(r => r.on && (/^W/.test(selM.label) ? /is W/.test(r.when) : /^HSS/.test(selM.label) ? /HSS/.test(r.when) : false));
+          return { vb: `${x1} ${y1} ${w} ${h}`, x1: selM.x1, y1: selM.y1, x2: selM.x2, y2: selM.y2, sheet: K.sheet, grid: K.grid, stroke: '#f7b21c',
+            read: this.dispLabel(selM.label) + ' · ' + (selM.src === 'OCR' ? 'OCR, ' + (selM.sheet === 'S3.11' ? '150' : '200') + ' dpi' : selM.src === 'Schedule' ? 'from schedule' : selM.manual ? 'entered by user' : 'vector text'),
+            sched: selM.sched ? selM.sched.row + ' ' + this.dispLabel(selM.sched.label) + ' on ' + selM.sched.sheet + ' - disagrees' : (selM.type === 'beam' || selM.type === 'column') ? 'Matched · ' + (selM.type === 'beam' ? 'B-' + (selM.id % 20 + 1) : 'C' + (selM.id % 3 + 1)) + ' on ' + (selM.type === 'beam' ? 'S3.03' : 'S3.02') : 'No schedule for this class',
+            rule: rule ? rule.when + ' → ' + rule.then : 'No rule applied', conf: { high: 'High', review: 'Review recommended', low: 'Low' }[selM.conf] + ' · ' + this.confScore(selM),
+            where: selM.sheet + ' · p.' + this.pageOf(selM.sheet) + ' · grid ' + this.gridRef(selM), confFg: this.confColor(selM.conf), schedFg: selM.sched ? 'var(--bad-fg)' : 'var(--text-1)' }; })(),
       id: selM.id, label: this.dispLabel(selM.label), statusLabel: hasDelta || selM.manual ? this.stLabel(selM.status) : { high: 'High confidence', review: 'Needs review', low: 'Low confidence' }[selM.conf], stBg: hasDelta ? c[0] : 'var(--surface-2)', stFg: hasDelta ? c[1] : this.confColor(selM.conf),
       props: [{ k: 'Type', v: selM.type }, { k: 'Length', v: this.fmtLen(selM.lenIn) }, { k: 'Unit weight', v: this.fmtWtFt(selM.wtft) }, { k: 'Total', v: this.fmtWt(this.total(selM)) }, { k: 'Grade', v: selM.grade || 'A992' }, { k: 'Finish', v: selM.finish || '—' }, { k: 'Sheet', v: selM.sheet }, { k: 'Framing', v: selM.framing || '—' }, { k: 'Holes / Copes', v: (selM.holes || '—') + ' / ' + (selM.copes || '—') }],
       change: selM.status === 'changed' ? { before: selM.prev, after: selM.label, delta: (dW >= 0 ? '+' : '−') + this.fmtWt(Math.abs(dW)) } : null,
@@ -3485,7 +3540,7 @@ class Component extends DCLogic {
     const cardSuggestSrc = selM && selM.conf !== 'high' && !selM.overridden && !s.decided['card' + selM.id] ? { to: selM.type === 'column' ? 'W14x43' : 'W16x26', why: 'Closest schedule row for this mark, and the neighbouring bay carries the same size.' } : null;
     // ---- rail
     const reviewCount = members.filter(m => m.conf !== 'high').length;
-    const railDefs = [['quantities', 'QUANTITIES', 'TableChartStyleOutlined', 'Takeoff table for the active member tab'], ['flags', 'REVIEW', 'FlagStyleOutlined', 'Members the AI is not sure about'], ['connections', 'CONNECT.', 'HubStyleOutlined', 'Copes, holes, moments, framing codes'], ['bom', 'BOM', 'ListAltStyleOutlined', 'Grouped bill of materials'], ['export', 'EXPORT', 'FileDownloadStyleOutlined', 'Spreadsheet, PDF and integration presets'], ['scale', 'SCALE', 'StraightenStyleOutlined', 'Calibrate drawing scale per sheet'], ['schedules', 'SCHEDULES', 'ViewListStyleOutlined', 'Read beam and column schedules'], ['levels', 'LEVELS', 'LayersStyleOutlined', 'Assign members to building levels']];
+    const railDefs = [['quantities', 'QUANTITIES', 'TableChartStyleOutlined', 'Takeoff table for the active member tab'], ['flags', 'REVIEW', 'FactCheckStyleOutlined', 'Confirm, reject or fix what the AI is not sure about'], ['connections', 'CONNECT.', 'HubStyleOutlined', 'Copes, holes, moments, framing codes'], ['bom', 'BOM', 'ListAltStyleOutlined', 'Grouped bill of materials'], ['export', 'EXPORT', 'FileDownloadStyleOutlined', 'Spreadsheet, PDF and integration presets'], ['scale', 'SCALE', 'StraightenStyleOutlined', 'Calibrate drawing scale per sheet'], ['schedules', 'SCHEDULES', 'ViewListStyleOutlined', 'Read beam and column schedules'], ['levels', 'LEVELS', 'LayersStyleOutlined', 'Assign members to building levels']];
     const setupKeys = ['scale', 'schedules', 'levels'];
     const rail = railDefs.map(([k, label, icon, tip]) => { const on = s.panel === k; return { label, icon, tip, badge: k === 'flags' ? reviewCount : 0, divider: k === 'scale', show: !setupKeys.includes(k) || s.railMore || on, dot: k === 'scale' && Object.values(s.sheetScales).some(x => x[2] === 'unknown'), bg: on ? 'rgba(247,178,28,.16)' : 'transparent', fg: on ? '#f7b21c' : 'rgba(255,255,255,.85)', disabled: on, click: () => { if (on) return; this.setState({ panel: k }); } }; });
     const wideTable = ['quantities', 'connections', 'bom'].includes(s.panel);
@@ -3494,7 +3549,7 @@ class Component extends DCLogic {
     const shellW = mobile ? Math.max(320, s.winW) : Math.max(320, s.winW - (s.copilot ? 470 : 0)) - 84;
     const panelPx = !s.panel || dock || mobile ? 0 : (shellW - (s.sheetsOpen ? 168 : 40)) / 2;
     const canvasW = mobile ? Math.max(280, shellW - 40) : Math.max(280, Math.round(shellW - panelPx - (s.sheetsOpen ? 168 : 40)));
-    const mnavDefs = [['canvas', 'Drawing', 'MapStyleOutlined'], ['quantities', 'Quantities', 'TableChartStyleOutlined'], ['flags', 'Review', 'FlagStyleOutlined'], ['bom', 'BOM', 'ListAltStyleOutlined'], ['more', 'More', 'MoreHorizStyleOutlined']];
+    const mnavDefs = [['canvas', 'Drawing', 'MapStyleOutlined'], ['quantities', 'Quantities', 'TableChartStyleOutlined'], ['flags', 'Review', 'FactCheckStyleOutlined'], ['bom', 'BOM', 'ListAltStyleOutlined'], ['more', 'More', 'MoreHorizStyleOutlined']];
     const moreKeys = ['connections', 'export', 'scale', 'schedules', 'levels'];
     const mnav = mnavDefs.map(([k, label, icon]) => { const on = k === 'canvas' ? !s.panel && !s.moreOpen : k === 'more' ? s.moreOpen || moreKeys.includes(s.panel) : s.panel === k && !s.moreOpen; return { label, icon, on, disabled: on, badge: k === 'flags' ? reviewCount : 0, fg: on ? '#f7b21c' : 'rgba(255,255,255,.8)', click: () => { if (k === 'canvas') { if (on) return; this.setState({ panel: null, moreOpen: false, panelFullscreen: false }); return; } if (k === 'more') { if (s.moreOpen) return; this.setState({ moreOpen: true }); return; } if (on) return; this.setState({ panel: k, moreOpen: false, panelFullscreen: false }); } }; });
     const moreItems = railDefs.filter(([k]) => moreKeys.includes(k)).map(([k, label, icon, tip]) => ({ label: label === 'CONNECT.' ? 'Connections' : label[0] + label.slice(1).toLowerCase(), icon, tip, on: s.panel === k, click: () => { if (s.panel === k) return; this.setState({ panel: k, moreOpen: false, panelFullscreen: false }); } }));
@@ -3507,13 +3562,43 @@ class Component extends DCLogic {
     // ---- review queue
     const confCounts = { high: 0, review: 0, low: 0 }; members.forEach(m => confCounts[m.conf]++);
     const confBands = [['high', 'High confidence', 'var(--ok-fg)'], ['review', 'Review recommended', '#ef8f00'], ['low', 'Low confidence', 'var(--bad-fg)']].map(([k, label, fg]) => ({ label, fg, count: confCounts[k], bg: s.confFilter === k ? 'var(--surface-2)' : 'var(--surface)', border: s.confFilter === k ? fg : 'var(--line)', click: () => this.setState(st => ({ confFilter: st.confFilter === k ? null : k })) }));
-    const reasons = { review: 'Label partially occluded by dimension string', low: 'Two candidate labels within 6 in. — pick the right one' };
-    let lastSheet = null;
-    const reviewSrc = members.filter(m => m.conf !== 'high' && (!s.confFilter || m.conf === s.confFilter)).sort((a, b) => a.sheet.localeCompare(b.sheet) || a.id - b.id);
-    const reviewRows = reviewSrc.map(m => ({ sheetHead: m.sheet !== lastSheet ? (lastSheet = m.sheet) : null, sheetCount: reviewSrc.filter(x => x.sheet === m.sheet).length, id: m.id, label: this.dispLabel(m.label), sheet: m.sheet, confFg: this.confColor(m.conf), reason: m.status === 'added' ? 'New in revision — confirm it is structural' : reasons[m.conf], bg: s.selectedId === m.id ? 'var(--accent-soft)' : 'transparent', select: () => { this._focusOnSelect = true; this.setState({ selectedId: m.id, tab: m.type === 'brace' ? 'beam' : m.type }); }, approve: e => { e.stopPropagation(); const prevConf = m.conf; this.upd(m.id, { conf: 'high', history: [...m.history, { t: 'now', who: 'R. Bell', what: 'Marked reviewed' }] }); this.toast(`#${m.id} marked reviewed`, '#9aefbc', 'Undo', () => { this.upd(m.id, { conf: prevConf, history: m.history }); this.setState({ toast: null }); }); } }));
+    /* Review Queue (R13.3, R16.1, R23A). Grouped by why the item needs a person,
+       not by sheet - an estimator clears a reason at a time. Each row can be
+       confirmed, rejected or opened; each group can be cleared in one go. */
+    const reasonOf = m => m.sched ? 'conflict' : m.status === 'added' ? 'new' : m.src === 'OCR' ? 'ocr' : m.conf === 'low' ? 'low' : 'review';
+    const reasonDefs = { conflict: ['Schedule conflict', 'Plan label disagrees with the schedule row it was matched to', 'var(--bad-fg)'],
+                         low: ['Low confidence', 'Two candidate labels within 6 in. - pick the right one', 'var(--bad-fg)'],
+                         ocr: ['OCR-derived', 'Read from a raster sheet through OCR - check the label', '#ef8f00'],
+                         review: ['Review recommended', 'Label partially occluded by a dimension string', '#ef8f00'],
+                         new: ['New in revision', 'Added by AI comparison - confirm it is structural', 'var(--ok-fg)'] };
+    const reasonOrder = ['conflict', 'low', 'ocr', 'review', 'new'];
+    const reviewSrc = members.filter(m => !m.rejected && m.conf !== 'high' && (!s.confFilter || m.conf === s.confFilter))
+      .sort((a, b) => reasonOrder.indexOf(reasonOf(a)) - reasonOrder.indexOf(reasonOf(b)) || a.sheet.localeCompare(b.sheet) || a.id - b.id);
+    const mkHistory = (m, what) => [...m.history, { t: 'now', who: 'R. Bell', what }];
+    const undoable = (m, msg, prev) => this.toast(msg, '#9aefbc', 'Undo', () => { this.upd(m.id, prev); this.setState({ toast: null }); });
+    const confirmOne = m => { const prev = { conf: m.conf, history: m.history, sched: m.sched || null, rejected: !!m.rejected };
+      this.upd(m.id, { conf: 'high', sched: null, history: mkHistory(m, m.sched ? 'Kept plan label ' + m.label + ' over schedule ' + m.sched.row : 'Confirmed') });
+      undoable(m, `#${m.id} confirmed`, prev); };
+    const rejectOne = m => { const prev = { conf: m.conf, history: m.history, sched: m.sched || null, rejected: !!m.rejected, label: m.label, wtft: m.wtft };
+      if (m.sched) { this.upd(m.id, { label: m.sched.label, wtft: this.wtOf(m.sched.label), conf: 'high', sched: null, history: mkHistory(m, 'Took schedule label ' + m.sched.label + ' (' + m.sched.row + ') over plan ' + m.label) }); undoable(m, `#${m.id} now ${m.sched.label} from ${m.sched.row}`, prev); }
+      else { this.upd(m.id, { rejected: true, conf: 'high', history: mkHistory(m, 'Rejected - not a structural member') }); undoable(m, `#${m.id} rejected`, prev); } };
+    const openOne = m => { this._focusOnSelect = true; this.setState({ selectedId: m.id, tab: m.type === 'brace' ? 'beam' : m.type }); };
+    const rfiOf = m => `RFI - ${m.sheet} grid ${this.gridRef(m)} member #${m.id}: plan shows ${m.label}, ${m.sched.sheet} schedule row ${m.sched.row} shows ${m.sched.label}. Which governs?`;
+    let lastReason = null;
+    const reviewRows = reviewSrc.map(m => { const rk = reasonOf(m); const head = rk !== lastReason ? rk : null; lastReason = rk; const grp = reviewSrc.filter(x => reasonOf(x) === rk);
+      return { reasonHead: head ? reasonDefs[rk][0] : null, reasonNote: head ? reasonDefs[rk][1] : null, reasonCount: grp.length, reasonFg: reasonDefs[rk][2],
+        bulkConfirmLabel: rk === 'conflict' ? 'Keep plan labels' : 'Confirm all', bulkRejectLabel: rk === 'conflict' ? 'Use schedule labels' : 'Reject all',
+        bulkConfirm: e => { e.stopPropagation(); grp.forEach(confirmOne); this.toast(`${grp.length} ${rk === 'conflict' ? 'plan labels kept' : 'confirmed'}`, '#9aefbc'); },
+        bulkReject: e => { e.stopPropagation(); grp.forEach(rejectOne); this.toast(`${grp.length} ${rk === 'conflict' ? 'schedule labels taken' : 'rejected'}`, '#9aefbc'); },
+        id: m.id, label: this.dispLabel(m.label), sheet: m.sheet, confFg: this.confColor(m.conf), src: m.src || 'AI',
+        detail: m.sched ? 'Plan ' + this.dispLabel(m.label) + ' · schedule ' + m.sched.row + ' ' + this.dispLabel(m.sched.label) : m.src === 'OCR' ? 'Read through OCR on ' + m.sheet : reasonDefs[rk][1],
+        isConflict: !!m.sched, rfi: e => { e.stopPropagation(); const txt = rfiOf(m); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.resolve()).then(() => this.toast('RFI drafted and copied', '#9aefbc')); },
+        confirmTip: m.sched ? 'Keep the plan label' : 'Confirm', rejectTip: m.sched ? 'Use the schedule label' : 'Reject - not structural',
+        bg: s.selectedId === m.id ? 'var(--accent-soft)' : 'transparent',
+        select: () => openOne(m), approve: e => { e.stopPropagation(); confirmOne(m); }, reject: e => { e.stopPropagation(); rejectOne(m); }, edit: e => { e.stopPropagation(); openOne(m); } }; });
 
     // ---- BOM
-    const live = members.filter(m => m.status !== 'deducted');
+    const live = members.filter(m => m.status !== 'deducted' && !m.rejected);
     const groups = {};
     live.forEach(m => { const key = s.bomGroup === 'label' ? this.dispLabel(m.label) : s.bomGroup === 'labelLen' ? this.dispLabel(m.label) + ' × ' + this.fmtLen(m.lenIn) : m.type.charAt(0).toUpperCase() + m.type.slice(1) + 's'; (groups[key] = groups[key] || { qty: 0, len: 0, wt: 0 }); groups[key].qty++; groups[key].len += m.lenIn; groups[key].wt += this.total(m); });
     const bomRows = Object.entries(groups).sort((a, b) => b[1].wt - a[1].wt).map(([key, g]) => ({ key, qty: g.qty, len: this.fmtLen(g.len), wt: this.fmtWt(g.wt) }));
@@ -3959,7 +4044,7 @@ class Component extends DCLogic {
       colMenu: s.colMenu, toggleColMenu: e => { e.stopPropagation(); this.setState(st => st.colMenu ? { colMenu: false, colDraft: null } : { colMenu: true, colDraft: { ...st.hiddenCols } }); }, closeColMenu: () => { if (s.colMenu) this.setState({ colMenu: false, colDraft: null }); }, /* toggles preview live; Cancel puts back the snapshot taken when the menu opened */ cancelColMenu: () => this.setState(st => ({ colMenu: false, hiddenCols: st.colDraft || st.hiddenCols, colDraft: null })), confirmColMenu: () => this.setState({ colMenu: false, colDraft: null }), savedView: s.savedView, setSavedView: e => { const v = e.target.value; if (v === 'save') { this.toast('View saved as "My view" · per user', '#9aefbc'); this.setState({ savedView: 'custom' }); return; } this.setState({ savedView: v, hiddenCols: viewDefs[v] || {} }); }, rows: rowVals, cellPad,  showConf, rowCount: rows.length, selNote: selM ? ' · 1 selected' : '',
       filtLen: this.fmtLen(filtIn), filtWt: this.fmtWt(filtLbs), filtTons: this.tons(filtLbs),
       connScope, connBtn: s.connRunning ? 'Analyzing…' : s.connDone ? 'Re-run analysis' : 'Analyze', connNote: s.connRunning ? 'About 20 s per sheet' : s.connDone ? 'Last run just now · 68 beams' : '', runConnections: () => this.runConnections(), connRunning: s.connRunning, connPct: s.connPct, framingDict,
-      confBands, reviewRows, reviewCount, totalCount: members.length, reviewEmpty: reviewRows.length === 0,
+      confBands, reviewRows, reviewCount, reviewBadge: reviewCount ? reviewCount + ' to review' : null, totalCount: members.length, reviewEmpty: reviewRows.length === 0,
       bomSummary, bomRows: s.screen === 'home' ? bomRowsHome : bomRows, bomGroup: s.bomGroup, setBomGroup: e => this.setState({ bomGroup: e.target.value }),
       tonnage, presets, exportOpts, unitsLabel: s.units === 'ft' ? 'ft · lb' : 'mm · kg',
       doExportBom: () => scaleCounts.unknown > 0 && s.scope === 'all' ? this.toast(`${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only`, '#ff8a80', 'Open Scale', () => this.setState({ panel: 'scale' })) : this.toast(`BOM exported (${presetDefs.find(p => p[0] === s.preset)[1]})`, '#9aefbc'),
@@ -4017,7 +4102,7 @@ class Component extends DCLogic {
       dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay, s.memberColors].filter(Boolean).length,
       toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'var(--text-1)' : 'var(--text-2)', mmColor: s.units === 'mm' ? 'var(--text-1)' : 'var(--text-2)', unitTrack: 'var(--accent)', unitKnob: s.units === 'ft' ? '2px' : '22px',
       inkSheet: INK.sheet, inkGrid: INK.grid, inkGridInk: INK.gridInk,
-      gridX, gridY, canvasMembers, canvasCols, selBracket, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
+      gridX, gridY, canvasMembers, canvasCols, selBracket, evBox, clearSel: () => this.setState({ selectedId: null, moving: false }), selected,
       sheetTitle: s.activeSheet + ' · ' + (sheetsSrc.find(x => x[0] === s.activeSheet) || [])[2], scaleNote: (s.sheetScales[s.activeSheet] || ['—', '', 'unknown'])[2] === 'unknown' ? 'unknown ⚠' : (s.sheetScales[s.activeSheet] || [])[0] + ' (' + (s.sheetScales[s.activeSheet] || [])[2] + ')',
       addLabel: '+ ' + (tabDefs.find(t => t[0] === s.tab) || [])[1].replace(/S$/, ''),
       addMember: () => { const defaults = { beam: 'W18x35', column: 'W14x43', joist: '18K5', brace: 'HSS6x6x3/8', misc: 'Rail HR-2', deck: '1.5B20 deck', grid: 'W18x35' }; this.setState({ adding: true, addStart: null, addCursor: null, selectedId: null, tool: 'select', addLabel: defaults[s.tab] }); },
