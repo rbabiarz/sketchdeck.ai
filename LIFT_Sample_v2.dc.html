@@ -469,6 +469,9 @@
     .lift-doc .glossary{margin:0}.lift-doc .glossary dt{font-size:14px;font-weight:500;margin:12px 0 2px}.lift-doc .glossary dt .std{font:400 10px/1 var(--font-mono);color:var(--text-2);margin-left:6px}
     .lift-doc .glossary dd{margin:0;color:var(--text-3);font-size:13px}.lift-doc .alpha{font-size:11px;letter-spacing:.6px;color:var(--text-2);border-bottom:1px solid var(--line);padding:14px 0 4px;margin:0;font-weight:500}
     .lift-doc .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:5px}.lift-doc .swatch{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px;border-radius:1px}
+    /* A minimized member card keeps only its title row. */
+    .lift-mcard[data-min="true"]{gap:0!important}
+    .lift-mcard[data-min="true"]>*:not(:first-child){display:none!important}
     .lift-cta{--primary-main:#f7b21c;--primary-contrasttext:#1c2431;--primary-dark:#e2a010}
     .lift-cta:hover{filter:brightness(.96)}
     :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
@@ -1767,12 +1770,13 @@
                and the height clamp keeps its bottom on screen (it scrolls inside
                itself when the suggestion and reason boxes are both open). -->
           <sc-if value="{{ selected }}" hint-placeholder-val="{{ false }}">
-            <div ref="{{ cardRef }}" class="lift-mcard" style="--card-top:{{ cardTop }};position:fixed;z-index:40;left:{{ cardLeft }};top:{{ cardTop }};right:{{ cardRight }};width:min(480px,calc(100vw - 48px));max-height:calc(100vh - var(--card-top) - 12px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:14px;display:flex;flex-direction:column;gap:10px">
-              <div onMouseDown="{{ cardDragStart }}" style="display:flex;align-items:center;gap:8px;cursor:move;user-select:none;margin:-6px -6px 0;padding:6px 6px 0" title="Drag to move">
+            <div ref="{{ cardRef }}" class="lift-mcard" data-min="{{ cardMinAttr }}" style="--card-top:{{ cardTop }};position:fixed;z-index:40;left:{{ cardLeft }};top:{{ cardTop }};right:{{ cardRight }};width:min(480px,calc(100vw - 48px));max-height:calc(100vh - var(--card-top) - 12px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div onMouseDown="{{ cardDragStart }}" onDoubleClick="{{ cardHeaderDbl }}" style="display:flex;align-items:center;gap:8px;cursor:move;user-select:none;margin:-6px -6px 0;padding:6px 6px 0" title="Drag to move · double-click to collapse or expand">
                 <span aria-hidden="true" style="color:var(--text-muted);display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="DragIndicatorStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></span>
                 <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-2)">#{{ selected.id }}</div>
                 <div style="font-weight:500;font-size:15px;flex:1">{{ selected.label }}</div>
                 <div style="font-size:12px;color:{{ selected.stFg }}">{{ selected.statusLabel }}</div>
+                <div onClick="{{ toggleCardMin }}" role="button" tabIndex="0" data-no-nav="true" aria-expanded="{{ cardExpanded }}" aria-label="{{ cardMinLabel }}" title="{{ cardMinLabel }}" style="cursor:pointer;color:var(--text-2);display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ cardMinIcon }}" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
                 <div onClick="{{ clearSel }}" role="button" tabIndex="0" aria-label="Close member details" style="cursor:pointer;color:var(--text-2);display:flex"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CloseStyleOutlined" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import></div>
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 14px;font-size:12px">
@@ -2649,6 +2653,7 @@ class Component extends DCLogic {
       /* Sandbox guidance: the tour auto-starts once per page load, and each
          panel shows a one-time hint the first time it opens. */
       tourSeen: false, hintsSeen: {},
+      cardMin: false,
       palette: false, paletteQ: '', jobsOpen: false, helpOpen: false, helpTab: 'this', helpQ: '', helpSec: null, hiddenCols: {},
       copilot: false, copilotLoading: false, copilotQ: '', copilotTab: 'ask', sheetsOpen: true, dispMenu: false, dlMenu: false, winW: typeof window !== 'undefined' ? window.innerWidth : 1440, openTrace: null, agentRunning: null,
       autonomy: { review: 'suggest', crosscheck: 'suggest', delta: 'suggest', scope: 'off', bid: 'auto' },
@@ -2975,6 +2980,8 @@ class Component extends DCLogic {
     const prev = this._prevState || {};
     this._prevState = { selectedId: this.state.selectedId, view: this.state.view,
                         palette: this.state.palette, panel: this.state.panel };
+    /* Closing the member card (Close, Esc, delete) forgets that it was minimized. */
+    if (!this.state.selectedId && prev.selectedId && this.state.cardMin) this.setState({ cardMin: false });
     /* A panel's first-open hint is spent once you leave that panel. */
     if (prev.panel && prev.panel !== this.state.panel && this.state.sandbox && !this.state.hintsSeen[prev.panel]) this.setState(st => ({ hintsSeen: { ...st.hintsSeen, [prev.panel]: true } }));
     if (this._thread && this.state.copilot) { const n = this.state.thread.length + (this.state.copilotThinking ? 0.5 : 0); if (n !== this._threadN) { this._threadN = n; this._thread.scrollTop = this._thread.scrollHeight; } }
@@ -4202,6 +4209,12 @@ class Component extends DCLogic {
       skipReason: () => this.setState({ reasonFor: null, reasonText: '' }),
       saveReason: () => { if (selM) this.upd(selM.id, { history: [...selM.history, { t: 'now', who: 'R. Bell', what: 'Reason: ' + (s.reasonText || '—') }] }); this.setState({ reasonFor: null, reasonText: '' }); this.toast('Override recorded', '#9aefbc'); },
       changesOnlyCanvas: s.changesOnlyCanvas, toggleChangesOnly: () => this.setState({ changesOnlyCanvas: !s.changesOnlyCanvas }), legendOp: hasDelta && s.overlay ? 1 : .45,
+      /* The member card collapses to its title row: the header button, or a
+         double-click on the header. The choice holds while you browse members
+         and resets when the card is closed. */
+      cardMinAttr: s.cardMin ? 'true' : 'false', cardMinIcon: s.cardMin ? 'ExpandMoreStyleOutlined' : 'ExpandLessStyleOutlined', cardMinLabel: s.cardMin ? 'Expand member details' : 'Minimize member details', cardExpanded: !s.cardMin,
+      toggleCardMin: () => this.setState(st => ({ cardMin: !st.cardMin })),
+      cardHeaderDbl: e => { if (e.target && e.target.closest && e.target.closest('[role="button"]')) return; this.setState(st => ({ cardMin: !st.cardMin })); },
       cardDragStart: e => this.cardDragStart(e), cardRef: el => { this._card = el; }, cardLeft: s.cardPos ? s.cardPos.left + 'px' : 'auto', cardTop: s.cardPos ? s.cardPos.top + 'px' : (this._canvasBox ? this._canvasBox.top + 14 : 120) + 'px', cardRight: s.cardPos ? 'auto' : (this._canvasBox ? this._canvasBox.rightGap + 14 : 200) + 'px',
       popOut: () => this.popOut(),
       bandBottom: '12px', is2d: s.view === '2d', is3d: s.view === '3d', set2d: () => this.setState({ view: '2d' }), set3d: () => this.setState({ view: '3d', adding: false, calibrating: false, moving: false }),
