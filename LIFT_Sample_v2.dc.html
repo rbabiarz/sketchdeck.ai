@@ -554,7 +554,7 @@
       <div class="lift-list-col" style="width:280px;border-right:1px solid var(--line);background:var(--surface);padding:20px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto">
         <div style="display:flex;align-items:center;gap:8px;padding:0 12px 8px">
           <div style="font-size:13px;color:var(--text-2);flex:1;min-width:0">Projects</div>
-          <div onClick="{{ openNewProject }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add project" size="sm" variant="contained" color="primary" hint-size="auto,30px"></x-import></div>
+          <div onClick="{{ openNewProject }}" role="button" tabIndex="0" style="cursor:pointer;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add project" size="sm" variant="outlined" color="primary" start-icon2="{{ true }}" start-icon="{{ addIcon }}" hint-size="auto,30px"></x-import></div>
         </div>
         <sc-for list="{{ projects }}" as="p" hint-placeholder-count="4">
           <sc-if value="{{ p.groupHead }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:var(--text-2);padding:10px 12px 4px;text-transform:uppercase;letter-spacing:.5px">{{ p.groupHead }}</div></sc-if>
@@ -575,7 +575,7 @@
             <div style="display:flex;align-items:center;gap:8px">
               <div style="font-size:13px;color:var(--text-2);flex:1;min-width:0">Projects</div>
               <!-- The wrapper carries the click, so 44px here is a real touch target even though the button itself draws at 36. -->
-              <div onClick="{{ openNewProject }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer;flex-shrink:0;min-height:44px;display:flex;align-items:center"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add project" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
+              <div onClick="{{ openNewProject }}" role="button" tabIndex="0" style="cursor:pointer;flex-shrink:0;min-height:44px;display:flex;align-items:center"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Add project" size="md" variant="outlined" color="primary" start-icon2="{{ true }}" start-icon="{{ addIcon }}" hint-size="auto,36px"></x-import></div>
             </div>
             <select value="{{ projectSelVal }}" onChange="{{ setProjectSel }}" aria-label="Project" style="height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-size:15px;font-weight:500;background:var(--surface);width:100%">
               <sc-for list="{{ projectOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
@@ -4124,6 +4124,7 @@ class Component extends DCLogic {
                 estimator: p.estimator || 'R. Bell', units: p.units || 'ft',
                 scope: p.scope || 'Main members (beams, columns, joists, bracing)', uploadNext: false } }; }),
       editIcon: this.dsIcon('EditStyleOutlined', 'var(--primary-main)'),
+      addIcon: this.dsIcon('AddStyleOutlined', 'var(--primary-main)'),
       uploadIcon: this.dsIcon('UploadFileStyleOutlined', 'var(--primary-main)'),
       npStatus: s.np.state,
       npStatusOpts: (() => { const base = ['Draft', 'In review', 'Revision available', 'Exported', 'Complete'];
