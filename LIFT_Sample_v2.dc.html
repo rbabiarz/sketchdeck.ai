@@ -319,7 +319,7 @@
          assistant, help and member-card closes were 30, 36 and 16px - the last
          of those under the 24px floor, on the control that dismisses a card
          covering the drawing. */
-      [role="button"][aria-label^="Close"]{
+      [role="button"][aria-label^="Close"],[role="button"][aria-label$="member details"]{
         min-width:44px!important;min-height:44px!important;
         display:inline-flex!important;align-items:center!important;justify-content:center!important}
       /* Menu triggers that read as dropdowns must match the real selects beside
@@ -330,9 +330,12 @@
       /* A child pinned to an explicit column (grid-column:4/span 2) would recreate
          the columns implicitly, so clear placement too. */
       .lift-cols>*{grid-column:auto!important;grid-row:auto!important}
-      /* The member card sits over the drawing; on a phone the 65px module bar
-         owns the bottom of the screen, so the card's height clamp stops above it. */
-      .lift-mcard{max-height:calc(100vh - var(--card-top) - 78px)!important}
+      /* The member card follows the drawing's top edge, which on a phone can be
+         near the bottom of the screen (banner, control rows and sheet strip
+         above it) - the card was a 31px sliver there. On a phone it is a
+         bottom sheet instead, docked above the 65px module bar, and its
+         minimized state keeps only the title row. */
+      .lift-mcard{top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;width:auto!important;max-height:60vh!important}
     }
     /* Mobile option sheet — replaces the native dropdown below 760px */
     /* Status pill. Tonal rather than filled: this repeats on every row, and a
@@ -4220,7 +4223,7 @@ class Component extends DCLogic {
       /* The member card collapses to its title row: the header button, or a
          double-click on the header. The choice holds while you browse members
          and resets when the card is closed. */
-      cardMinAttr: s.cardMin ? 'true' : 'false', cardMinIcon: s.cardMin ? 'ExpandMoreStyleOutlined' : 'ExpandLessStyleOutlined', cardMinLabel: s.cardMin ? 'Expand member details' : 'Minimize member details', cardExpanded: !s.cardMin,
+      cardMinAttr: s.cardMin ? 'true' : 'false', cardMinIcon: s.cardMin ? 'UnfoldMoreStyleOutlined' : 'UnfoldLessStyleOutlined', cardMinLabel: s.cardMin ? 'Expand member details' : 'Minimize member details', cardExpanded: !s.cardMin,
       toggleCardMin: () => this.setState(st => ({ cardMin: !st.cardMin })),
       cardHeaderDbl: e => { if (e.target && e.target.closest && e.target.closest('[role="button"]')) return; this.setState(st => ({ cardMin: !st.cardMin })); },
       cardDragStart: e => this.cardDragStart(e), cardRef: el => { this._card = el; }, cardLeft: s.cardPos ? s.cardPos.left + 'px' : 'auto', cardTop: s.cardPos ? s.cardPos.top + 'px' : (this._canvasBox ? this._canvasBox.top + 14 : 120) + 'px', cardRight: s.cardPos ? 'auto' : (this._canvasBox ? this._canvasBox.rightGap + 14 : 200) + 'px',
