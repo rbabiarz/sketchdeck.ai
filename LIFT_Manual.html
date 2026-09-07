@@ -178,6 +178,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
 <!-- ============================================================ 1 -->
 <section id="s1">
   <h2><span class="num">SECTION 1</span>Signing in and the public pages</h2>
+  <p class="lede">Everything before the app proper: the sign-in form, the free-trial signup and the sandbox it opens, and the public pricing, ROI and accuracy pages.</p>
 
   <h3 id="s1-1">1.1 Sign in</h3>
   <p class="path"><b>Screen</b><span class="sep">·</span>Sign in: the first thing you see</p>
@@ -186,6 +187,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <li><span class="k">Password · Show</span><span class="v">The sample password is <span class="ui">sampledeck</span>. <b>Show</b> reveals what you typed.</span></li>
     <li><span class="k">Keep me signed in</span><span class="v">Stays ticked by default. In the prototype nothing is stored between visits.</span></li>
     <li><span class="k">LOG IN</span><span class="v">Opens the Projects home. A wrong password shows <em>That password is not right. Try again.</em> under the heading.</span></li>
+    <li><span class="k">New to LIFT? Start free</span><span class="v">Under the form. Opens <a href="#s1-2">Start free &amp; the sandbox</a>, the free-trial signup and the sandbox, without an account.</span></li>
     <li><span class="k">NEW · Layout</span><span class="v">A short promotion of the <b>Layout</b> control (in the sidebar of the workspace) that puts the quantities panel beside the drawing or stacked beneath it. See <a href="#s4-8">§4.8</a>.</span></li>
     <li><span class="k">ⓘ (info)</span><span class="v">Expands the disclaimer: this is an independent product exploration based on public information about LIFT and SketchDeck.ai: design hypotheses, not SketchDeck's roadmap.</span></li>
     <li><span class="k">Byline</span><span class="v"><em>LIFT | Product Design Exploration · Exploratory prototype by Robert Babiarz.</em></span></li>
@@ -196,10 +198,13 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <p>The public site's header offers <span class="ui">Pricing</span>, <span class="ui">ROI calculator</span>, <span class="ui">Accuracy benchmark</span> and <span class="ui">Sign in</span>. <b>Start free. No card, no demo.</b> takes a work email, company, shop size and estimating system (Tekla PowerFab, STRUMIS, SDS2, FabTrol) and drops you straight into the <b>sandbox</b>: the Riverside sample set, already processed.</p>
   <ul class="controls">
     <li><span class="k">Sandbox banner</span><span class="v">An amber strip across the top of the workspace. It names the sample set and offers a guided path, <span class="ui">Confirm detection</span> and the steps after it as clickable chips. <em>Nothing to upload, nothing saved.</em></span></li>
+    <li><span class="k">Guided tour</span><span class="v">Starts on its own the first time the sandbox opens in a visit: five stops along the path (the chips, the member-type tabs, Review, Connections, Export), each opening the panel it explains. <kbd>→</kbd> and <kbd>←</kbd> step, <kbd>Esc</kbd> skips. Replay it from Help → <span class="ui">This screen</span>.</span></li>
+    <li><span class="k">Panel hints</span><span class="v">In the sandbox, the first time a panel opens it begins with a note: what the module is for, what to do here, and <span class="ui">Read in manual</span>. <span class="ui">Got it</span> or leaving the panel clears it; Help → <span class="ui">This screen</span> can show them again.</span></li>
     <li><span class="k">Create an account</span><span class="v">Keeps your edits. <span class="ui">Exit sandbox</span> returns to sign in.</span></li>
   </ul>
 
   <h3 id="s1-3">1.3 Pricing, ROI calculator, Accuracy benchmark</h3>
+  <p>The public pages that explain what LIFT costs, what it saves your team, and how accurate detection is, with the method attached.</p>
   <ul class="controls">
     <li><span class="k">ROI calculator</span><span class="v">Answers <em>How many more bids can the same team send?</em> from six inputs: hours per takeoff today, bids per month, loaded estimator rate, win rate, gross profit per awarded job, and a takeoff-time-reduction scenario.</span></li>
     <li><span class="k">Accuracy benchmark</span><span class="v"><em>Accuracy, with the method attached.</em> Recall, precision and the production correction rate by member class, on a public AISC-member-donated set with ground truth from two estimators.</span></li>
@@ -222,6 +227,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <p>On a phone the search moves behind a <span class="ui">Search</span> icon.</p>
 
   <h3 id="s2-2">2.2 Projects list</h3>
+  <p>The left column of Projects home: every project in Active and Complete groups, with Add project at the top.</p>
   <ul class="controls">
     <li><span class="k">Projects · ADD PROJECT</span><span class="v">The list heading with its action beside it. <b>Add project</b> opens the New project dialog (<a href="#s3-1">§3.1</a>).</span></li>
     <li><span class="k">ACTIVE · COMPLETE</span><span class="v">Two groups. A project is <b>Complete</b> when its status is Exported, Complete or Archived; everything else is Active. Change a status from Edit project and the row moves.</span></li>
@@ -230,6 +236,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <p>On a phone the list becomes a <span class="ui">Projects</span> select with <span class="ui">ADD PROJECT</span> beside its heading.</p>
 
   <h3 id="s2-3">2.3 Project header</h3>
+  <p>The selected project's name, summary line, review badge and actions, above its tabs.</p>
   <ul class="controls">
     <li><span class="k">Project name</span><span class="v">Large, always on one line. The buttons drop beneath it when the window is narrow rather than squeezing it.</span></li>
     <li><span class="k">Summary line</span><span class="v">The project summary, then tonnage, member count and estimator: <em>Structural steel package · Vigilant Engineering · bid due Sep 12 · 428.6 tons · 1,284 members · R. Bell</em>.</span></li>
@@ -249,6 +256,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s2-5">2.5 BOM · Carbon · Insights · Reports · Activity</h3>
+  <p>The project-level tabs beside Drawings: the bill of materials, embodied carbon, accuracy insights, generated reports and the activity log.</p>
   <ul class="controls">
     <li><span class="k">BOM</span><span class="v">The project-level bill of materials: grouped rows with quantity, length, weight and, when there is a revision, <b>Δ vs previous</b>. <b>Changes only</b> hides unchanged rows. A version selector chooses which revision you are looking at.</span></li>
     <li><span class="k">Carbon</span><span class="v">Embodied carbon for the package. Three tiles, <b>Project GWP · A1–A3</b> (t CO₂e), <b>Intensity</b> (kg CO₂e per tonne, weighted across product categories) and <b>Revision delta</b>, over a table by product category: tonnage, EPD factor, limit, GWP and compliance. Limits default to <em>Buy Clean California, effective Jan 2025</em>; the EPD region is selectable. <b>Export Buy Clean submittal</b> produces PDF + XLSX.</span></li>
@@ -263,6 +271,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
 <!-- ============================================================ 3 -->
 <section id="s3">
   <h2><span class="num">SECTION 3</span>Dialogs</h2>
+  <p class="lede">The windows that open over a screen: new and edit project, upload, new version, page alignment, the command palette, and the account menu and Help.</p>
 
   <h3 id="s3-1">3.1 New project · Edit project</h3>
   <p>One dialog, two modes. <b>Add project</b> opens it blank; <b>Edit</b> opens it with the selected project loaded.</p>
@@ -277,6 +286,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s3-2">3.2 Upload a PDF</h3>
+  <p>Adds a drawing set of up to 500 pages, records the revision details, and runs a per-sheet pre-flight check before analysis.</p>
   <ul class="controls">
     <li><span class="k">Drag &amp; drop or click to choose a PDF</span><span class="v">Up to 500 pages. Picking a file reveals the pre-flight check.</span></li>
     <li><span class="k">Revision details</span><span class="v">Revision name (e.g. <em>Addendum 2</em>), issue date and reason (IFC, ASI-07…). These become the version badge on the card.</span></li>
@@ -312,9 +322,10 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s3-6">3.6 Account menu &amp; Help</h3>
+  <p>Your name and role with links to Profile, Organization, Team, Notifications, Integrations, Automation rules and Help, and the Help drawer of short answers.</p>
   <ul class="controls">
     <li><span class="k">Account menu</span><span class="v">Robert Bell · Estimator. Profile &amp; preferences, Organization, Team, Notifications, Integrations, Automation rules, then Help and Log out.</span></li>
-    <li><span class="k">Help drawer</span><span class="v">Opens from the rail's <span class="ui">HELP</span> or the account menu. Short answers to the common questions, with <span class="ui">Close help</span> at the top.</span></li>
+    <li><span class="k">Help drawer</span><span class="v">Opens from the rail's <span class="ui">HELP</span> or the account menu. Short answers to the common questions, with <span class="ui">Close help</span> at the top. The <span class="ui">This screen</span> tab also holds <span class="ui">Replay the guided tour</span> and, in the sandbox, <span class="ui">Show panel hints again</span>.</span></li>
   </ul>
 </section>
 
@@ -376,12 +387,14 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s4-3">4.3 Sheet strip</h3>
+  <p>The row of sheet thumbnails beside the drawing. Ticked sheets are the Selected pages scope; the outlined one is on the canvas.</p>
   <ul class="controls">
     <li><span class="k">S2.02 S2.03 S2.04 S3.02 …</span><span class="v">One thumbnail per sheet, with a tick box. Ticked sheets are the <b>Selected pages</b> scope. The active sheet is outlined; click another to switch the drawing.</span></li>
     <li><span class="k">Page number chip</span><span class="v"><em>S2.03 · p.3</em> in the corner of the drawing, so an exported ID can be traced back.</span></li>
   </ul>
 
   <h3 id="s4-4">4.4 The drawing (2D)</h3>
+  <p>The sheet with every detected member drawn over it: grid lines, members coloured by class, label boxes and the selection handles.</p>
   <ul class="controls">
     <li><span class="k">Grid lines · A–F, 1–5</span><span class="v">Column lines lettered, row lines numbered, in circles at the edges, as on the sheet.</span></li>
     <li><span class="k">Members</span><span class="v">Each is a line coloured by class (see <a href="#s8">§8</a>): beams blue, joists teal, bracing purple and dashed, columns as dark squares, misc metals brown, deck orange, cold-formed cyan. Label boxes sit beside them when <b>Member labels</b> is on.</span></li>
@@ -415,6 +428,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s4-8">4.8 Panels, splitter, layout</h3>
+  <p>How a panel sits beside or beneath the drawing, the splitter that trades room between them, and Fullscreen for when a panel needs the whole window.</p>
   <ul class="controls">
     <li><span class="k">Panel header</span><span class="v">The panel's name, <b>Fullscreen</b> (⛶) to give it the whole window, and <b>×</b> to close. On a phone neither is shown; the bottom nav does that job.</span></li>
     <li><span class="k">Splitter</span><span class="v">The thin bar between drawing and panel. Drag it, use the arrow keys, or double-click to reset. <kbd>Home</kbd> also resets.</span></li>
@@ -423,6 +437,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s4-9">4.9 On a phone</h3>
+  <p>The same workspace on a narrow screen: a compact header, a bottom nav for the panels, menus as bottom sheets and controls at 44 px.</p>
   <ul class="controls">
     <li><span class="k">Header</span><span class="v"><b>Back to projects</b>, the project name and set, <b>Assistant</b>, theme, <b>Help</b>.</span></li>
     <li><span class="k">Bottom nav</span><span class="v"><b>Drawing · Quantities · Review · BOM · More</b>. More lists Connections, Pricing, Export, Scale, Schedules, Levels.</span></li>
@@ -433,6 +448,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
 <!-- ============================================================ 5 -->
 <section id="s5">
   <h2><span class="num">SECTION 5</span>Panels</h2>
+  <p class="lede">The modules on the rail. Each opens beside or beneath the drawing: Quantities, Review, Connections, BOM, Pricing, Export, Scale, Schedules, Levels and the Assistant.</p>
 
   <h3 id="s5-1">5.1 Quantities</h3>
   <p>The takeoff table for the active member tab. Every cell that can be edited is edited in place.</p>
@@ -485,6 +501,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <p>Keyboard: <kbd>J</kbd> / <kbd>K</kbd> step to the next / previous flagged member on the drawing.</p>
 
   <h3 id="s5-3">5.3 Connections</h3>
+  <p>Runs the connections analysis over the chosen sheets and writes copes, holes, moments and framing codes onto members, then maps them to your labor codes.</p>
   <ul class="controls">
     <li><span class="k">Scope</span><span class="v">Tick what to analyse: <b>Copes</b>, <b>Holes</b>, <b>Moments</b>, <b>Framing code</b>. LIFT remembers the last choice.</span></li>
     <li><span class="k">Sheets</span><span class="v">Selected pages or <b>All pages (8)</b>.</span></li>
@@ -494,6 +511,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s5-4">5.4 BOM</h3>
+  <p>The grouped bill of materials for the version: summary tiles, a group-by choice, and a table of quantity, length and weight, heaviest first.</p>
   <ul class="controls">
     <li><span class="k">Members · Total weight · Beams · Columns</span><span class="v">Summary tiles.</span></li>
     <li><span class="k">Group by</span><span class="v"><b>Shape</b>, <b>Shape + length</b>, or type.</span></li>
@@ -510,6 +528,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s5-6">5.6 Export</h3>
+  <p>Writes the takeoff out as a spreadsheet, PDF or estimating-system file, with presets for PowerFab, STRUMIS, Bluebeam, change orders and erection.</p>
   <ul class="controls">
     <li><span class="k">Tonnage summary</span><span class="v">The same tiles as the strip, including <b>Price</b>, for the version you are exporting.</span></li>
     <li><span class="k">Export preset</span><span class="v"><b>Tekla PowerFab</b> (paired −1/+1 delta rows) · <b>Excel / Sheets</b> (All · Grouped · Delta · Summary) · <b>Bluebeam PDF</b> · <b>Custom mapping</b> · <b>Change-order pack</b> · <b>Erection export</b> (pieces, bolts by size, field welds, picks) · <b>IFC model</b> (members on grids and levels, for SDS2 / Tekla) · <b>STRUMIS native</b>.</span></li>
@@ -527,6 +546,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s5-8">5.8 Schedules</h3>
+  <p>The beam, column and brace schedules LIFT read from the drawings, cross-checked against detected members so plan and schedule conflicts surface.</p>
   <ul class="controls">
     <li><span class="k">Beam schedule · Column schedule · Brace schedule</span><span class="v">The tables LIFT read from S3.03, S3.02 and S2.14. Each row: mark, section, grade, elevation or notes, and how many members matched it.</span></li>
     <li><span class="k">☐ Conflicts only</span><span class="v">Rows where the plan disagrees with the schedule. These are the same conflicts the Review queue lists.</span></li>
@@ -534,6 +554,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   </ul>
 
   <h3 id="s5-9">5.9 Levels</h3>
+  <p>Levels are the building's floors. Sheets are assigned to a level so tonnage can be grouped by floor, columns get a level-to-level length, and the 3D model stacks each floor at its elevation.</p>
   <ul class="controls">
     <li><span class="k">Level cards</span><span class="v">Name (editable), elevation, member count and tonnage, and the sheets assigned. <b>+ assign sheet</b> adds one.</span></li>
     <li><span class="k">Add level · Auto-assign from sheet titles</span><span class="v">Create a level, or let LIFT read <em>Level 02 Framing</em> from the titles.</span></li>
@@ -570,6 +591,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
 <!-- ============================================================ 7 -->
 <section id="s7">
   <h2><span class="num">SECTION 7</span>Keyboard shortcuts</h2>
+  <p class="lede">Every key LIFT listens for, where it works and what it does.</p>
   <div class="tablewrap"><table>
     <tr><th>Key</th><th>Where</th><th>Does</th></tr>
     <tr><td class="m"><kbd>⌘K</kbd></td><td>Anywhere</td><td>Command palette</td></tr>
