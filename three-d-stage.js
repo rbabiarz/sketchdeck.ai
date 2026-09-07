@@ -198,7 +198,7 @@
       this._toolbar.className = 'toolbar';
       this._dlBtn = document.createElement('button');
       this._dlBtn.type = 'button';
-      this._dlBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.2l3.6-3.6 1.4 1.4-5 5-5-5 1.4-1.4L12 13.2V3h0zM5 19h14v2H5z"/></svg><svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 3.5h8L5 8z"/></svg>';
+      this._dlBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.2l3.6-3.6 1.4 1.4-5 5-5-5 1.4-1.4L12 13.2V3h0zM5 19h14v2H5z"/></svg><svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 3.5h8L5 8z"/></svg>';
       this._dlBtn.title = 'Download model';
       this._dlBtn.setAttribute('aria-label', 'Download model');
       this._dlBtn.setAttribute('aria-haspopup', 'menu');
