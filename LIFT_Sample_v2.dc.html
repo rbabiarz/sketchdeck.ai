@@ -80,6 +80,7 @@
       --accent-soft:#e3f2fd;
       --accent-ink:#0d47a1; --accent-line:#cfe3f7;
       --hatch:#d7dcf3;
+      --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;   /* system-wide mono, all versions */
       /* Semantic tints. Each is a surface plus the ink that sits on it, so the
          pair can be re-cut for dark instead of a pastel being dropped on it. */
       --canvas-bg:#fbfcfd;      /* the surround the drawing sheet sits on */
@@ -2957,11 +2958,11 @@ class Component extends DCLogic {
     const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const members = this.allMembers();
     const rows = members.filter(m => s.panel !== 'flags' || m.conf !== 'high').map(m => `<tr><td>${m.id}</td><td>${esc(this.stLabel(m.status))}</td><td>${esc(m.type)}</td><td>${esc(m.label)}</td><td class="r">${esc(this.fmtLen(m.lenIn))}</td><td class="r">${esc(this.fmtWtFt(m.wtft))}</td><td class="r">${esc(this.fmtWt(this.total(m)))}</td><td>${esc(m.holes)}</td><td>${esc(m.copes)}</td><td>${esc(m.framing)}</td><td>${esc(m.conf)}</td><td>${esc(m.sheet)}</td></tr>`).join('');
-    w.document.write(`<!doctype html><html><head><title>LIFT v2 · ${esc(title)}</title><meta charset="utf-8"><style>
+    w.document.write(`<!doctype html><html><head><title>LIFT v2 · ${esc(title)}</title><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@400;500&display=swap"><style>:root{--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
       body{margin:0;font-family:Roboto,system-ui,sans-serif;font-size:13px;color:rgba(0,0,0,.87);background:#fff}
       header{position:sticky;top:0;background:#1c2431;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px}
       header b{font-weight:500}header span{color:rgba(255,255,255,.7);font-size:12px}
-      table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid #f0f0f0;text-align:left;white-space:nowrap}th{position:sticky;top:41px;background:#fafbfc;font-weight:500;color:rgba(0,0,0,.6)}td.r,th.r{text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+      table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid #f0f0f0;text-align:left;white-space:nowrap}th{position:sticky;top:41px;background:#fafbfc;font-weight:500;color:rgba(0,0,0,.6)}td.r,th.r{text-align:right;font-family:var(--font-mono);font-size:12px}
       footer{padding:10px 16px;color:rgba(0,0,0,.6);font-size:12px;border-top:1px solid #dbdbdb;position:sticky;bottom:0;background:#fafbfc}
     </style></head><body>
       <header><b>${esc(title)}</b><span>${esc(this.curFiles()[s.fileIdx]?.name || '')} · read-only mirror · refreshes when you re-open</span></header>
