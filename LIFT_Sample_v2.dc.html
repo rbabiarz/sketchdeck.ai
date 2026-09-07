@@ -1618,10 +1618,6 @@
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
           </sc-if>
-          <!-- The orbit hint reads as a caption on the controls, so it follows them. -->
-          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
-            <span title="Drag to orbit · scroll to zoom · right-drag to pan · click a member to select, Esc to clear" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;font-size:12px;color:var(--text-3);white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ViewInArStyleOutlined" size="18" style="fill:currentColor" hint-size="18px,18px"></x-import>Drag to orbit</span>
-          </sc-if>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;gap:10px;font-size:12px;color:var(--text-3);align-items:center;flex-wrap:wrap;opacity:{{ legendOp }}">
               <span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:14px;height:3px;background:var(--ok-fg);display:inline-block"></span>Added</span>
