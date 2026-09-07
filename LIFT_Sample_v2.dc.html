@@ -305,7 +305,7 @@
         display:inline-flex!important;align-items:center!important}
       /* Scope chips are toggles, not toolbar children, so the .lift-bar lift
          does not reach them; give them the same 44px on a phone. */
-      [role="group"][aria-label="Scope"]>[role="button"]{min-height:44px!important;padding-left:14px!important;padding-right:14px!important}
+      [role="group"][aria-label="Scope"]>[role="button"],.lift-bidchip{min-height:44px!important;padding-left:14px!important;padding-right:14px!important}
       /* Getting out has to be at least as easy to hit as getting in. The
          assistant, help and member-card closes were 30, 36 and 16px - the last
          of those under the 24px floor, on the control that dismisses a card
@@ -1280,6 +1280,35 @@
         </div>
         </sc-if>
 
+        <!-- PRICING (R20A) -->
+        <sc-if value="{{ pPricing }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;border-bottom:1px solid var(--line-soft)">
+            <sc-for list="{{ priceSummary }}" as="s" hint-placeholder-count="5">
+              <div style="background:var(--surface-2);border-radius:8px;padding:10px 12px;min-width:0"><div style="font-size:12px;color:var(--text-2)">{{ s.label }}</div><div style="font-size:20px;font-weight:500;margin-top:2px;font-family:var(--font-mono);color:{{ s.fg }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.value }}</div><div style="font-size:11px;color:var(--text-2);margin-top:2px">{{ s.note }}</div></div>
+            </sc-for>
+          </div>
+          <div style="padding:12px 16px;border-bottom:1px solid var(--line-soft);display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:12px;color:var(--text-2)"><span style="font-weight:500;color:var(--text-1)">Rate library</span> · your shop's rates, effective today. Blank means unpriced - the line is flagged, never zeroed.</div>
+            <div class="lift-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <sc-for list="{{ rateRows }}" as="r" hint-placeholder-count="6"><label style="display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid {{ r.border }};border-radius:8px;padding:4px 8px;background:var(--surface)"><span style="font-weight:500">{{ r.label }}</span><span style="color:var(--text-2)">$/lb</span><input ref="{{ r.ref }}" type="number" step="0.01" min="0" value="{{ r.value }}" onChange="{{ r.set }}" placeholder="—" aria-label="Material rate for {{ r.label }}, dollars per pound" style="width:64px;border:0;border-bottom:1px dotted var(--text-muted);background:transparent;font:inherit;font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--text-1);padding:2px 0"></label></sc-for>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface)"><span style="font-weight:500">Labor</span><span style="color:var(--text-2)">$/h</span><input type="number" step="1" min="0" value="{{ laborRate }}" onChange="{{ setLabor }}" aria-label="Shop labor rate, dollars per hour" style="width:64px;border:0;border-bottom:1px dotted var(--text-muted);background:transparent;font:inherit;font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--text-1);padding:2px 0"></label>
+              <sc-for list="{{ coatingRows }}" as="c" hint-placeholder-count="3"><label style="display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface)"><span style="font-weight:500">{{ c.label }}</span><span style="color:var(--text-2)">$/sqft</span><input type="number" step="0.05" min="0" value="{{ c.value }}" onChange="{{ c.set }}" aria-label="Coating rate for {{ c.label }}, dollars per square foot" style="width:64px;border:0;border-bottom:1px dotted var(--text-muted);background:transparent;font:inherit;font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--text-1);padding:2px 0"></label></sc-for>
+            </div>
+          </div>
+          <div tabIndex="0" role="group" aria-label="Priced bill of materials, scrolls sideways" style="overflow-x:auto;flex:1;overflow:auto;min-height:0">
+            <table style="border-collapse:collapse;width:100%;font-size:13px">
+              <thead style="position:sticky;top:0;background:var(--surface);box-shadow:inset 0 -1px 0 var(--line)"><tr>
+                <th style="text-align:left;padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap">Section</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap">Qty</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap">Weight</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap">Material</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap">Labor h</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap">Coating</th><th style="text-align:right;padding:{{ headPadY }} {{ padX }};font-weight:500;color:var(--text-2);white-space:nowrap">Ext. cost</th>
+              </tr></thead>
+              <tbody><sc-for list="{{ pricedRows }}" as="b" hint-placeholder-count="8">
+                <tr><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid var(--line-softer);text-align:left;font-family:var(--font-mono);font-family:inherit;font-weight:500">{{ b.key }}</td><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ b.qty }}</td><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ b.wt }}</td><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ b.material }}</td><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ b.hours }}</td><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)">{{ b.coating }}</td><td style="padding:{{ cellPad }} {{ padX }};border-bottom:1px solid var(--line-softer);text-align:right;font-family:var(--font-mono)"><sc-if value="{{ b.unpriced }}" hint-placeholder-val="{{ false }}"><span onClick="{{ b.fix }}" role="button" tabIndex="0" title="No material rate for this family - click to enter one" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-family:inherit;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-line);cursor:pointer;white-space:nowrap">No rate</span></sc-if><sc-if value="{{ b.priced }}" hint-placeholder-val="{{ true }}"><span style="font-weight:500">{{ b.ext }}</span></sc-if></td></tr>
+              </sc-for></tbody>
+            </table>
+          </div>
+        </div>
+        </sc-if>
+
         <!-- BOM -->
         <sc-if value="{{ pBom }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-direction:column;flex:1;min-height:0">
@@ -1446,6 +1475,8 @@
           </details>
           <div style="font-size:12px;color:var(--text-2)">Units {{ unitsLabel }} · Selected pages ({{ selCount }}) · revision metadata in header rows</div>
           <div style="display:flex;gap:10px">
+            <div onClick="{{ doBidPack }}" role="button" tabIndex="0" title="Priced BOM, annotated PDF, evidence appendix and scorecard in one action" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Bid pack" size="md" variant="outlined" color="primary" hint-size="auto,36px"></x-import></div>
+            <div onClick="{{ doShareLink }}" role="button" tabIndex="0" title="A read-only, expiring link for a GC or PM - no seat needed, access logged" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Share view-only link" size="md" variant="outlined" color="primary" hint-size="auto,36px"></x-import></div>
             <div onClick="{{ doExportBom }}" role="button" tabIndex="0" class="lift-cta" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Export BOM" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
             <div onClick="{{ doExportPdf }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Export marked-up PDF" size="md" variant="outlined" color="primary" hint-size="auto,36px"></x-import></div>
           </div>
@@ -1535,6 +1566,7 @@
               </div>
             </sc-if>
           </div>
+          <div onClick="{{ openBlocker }}" class="lift-bidchip" role="button" tabIndex="0" title="{{ bidReadyTip }}" aria-label="{{ bidReadyLabel }} - {{ bidReadyTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:8px;border:1px solid {{ bidReadyBorder }};background:{{ bidReadyBg }};color:{{ bidReadyFg }};cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ bidReadyIcon }}" size="16" style="fill:currentColor" hint-size="16px,16px"></x-import>{{ bidReadyLabel }}</div>
           <div role="group" aria-label="Scope" style="display:flex;gap:6px;flex-shrink:0">
             <sc-for list="{{ scopeChipList }}" as="c" hint-placeholder-count="4">
               <div onClick="{{ c.click }}" role="button" tabIndex="0" aria-pressed="{{ c.on }}" title="{{ c.tip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 10px;border-radius:16px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap">{{ c.label }}<span style="font-family:var(--font-mono);font-size:11px;opacity:.75">{{ c.count }}</span></div>
@@ -2442,6 +2474,9 @@ class Component extends DCLogic {
       projects: this.seedProjects(),
       np: { name: '', client: '', due: '', desc: '', state: 'Draft', estimator: 'R. Bell', units: 'ft', scope: 'Main members (beams, columns, joists, bracing)', uploadNext: true }, npTouched: false, editIdx: null,
       standard: 'aisc', stdMenu: false, scopeChips: { structural: true, misc: true, deck: true, cfs: false },
+      /* Rate library (R20A.1). $/lb by shape family, $/h for labor, $/sqft by finish.
+         Misc metals ship unpriced so the "No rate" state is on screen from the start. */
+      rates: { material: { W: 0.62, HSS: 0.78, K: 0.95, S: 1.10, misc: null, deck: 0.74 }, labor: 78, coating: { Unpainted: 0, Primed: 0.55, Painted: 1.20, Galvanized: 2.10 } },
       membersByProject: { 1: this.variantMembers(members, 1), 2: this.variantMembers(members, 2) },
       modal: null, uploadCtx: 'new', picked: false, revName: '',
       panel: 'quantities', panelFullscreen: false, moreOpen: false, setMore: false, tab: 'beam', tool: 'select', zoom: 1, overlay: true, memberColors: false, panelPx: null, panelPy: null, panelDock: null, theme: 'light', labels: true, units: 'ft',
@@ -2916,7 +2951,7 @@ class Component extends DCLogic {
     if (k === 'rule') setTimeout(() => this.toast('Assistant drafted a proposal · 11 HSS members', '#9aefbc', 'Review', () => this.setState({ copilot: true, copilotTab: 'inbox', toast: null })), 1100);
   }
   popOut() {
-    const s = this.state, title = { quantities: 'Quantities', flags: 'Review queue', connections: 'Connections', bom: 'Bill of materials', export: 'Export', scale: 'Scale', schedules: 'Schedules', levels: 'Levels' }[s.panel] || 'Panel';
+    const s = this.state, title = { quantities: 'Quantities', flags: 'Review queue', connections: 'Connections', bom: 'Bill of materials', pricing: 'Pricing', export: 'Export', scale: 'Scale', schedules: 'Schedules', levels: 'Levels' }[s.panel] || 'Panel';
     const w = window.open('', 'lift-' + s.panel, 'width=980,height=760,menubar=no,toolbar=no');
     if (!w) { this.toast('Pop-up blocked — allow pop-ups for LIFT to open panels in a new window', '#ff8a80'); return; }
     const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -3429,12 +3464,47 @@ class Component extends DCLogic {
     const chg = members.filter(m => m.status === 'changed').reduce((a, m) => a + (m.lenIn / 12) * (m.wtft - this.wtOf(m.prev)), 0);
     const net = added - ded + chg;
     const T = v => this.tons(Math.abs(v));
+    /* Pricing engine (R20A). Material from the rate library by shape family,
+       labor from the per-piece hours the labor codes set, coating from surface
+       area by finish. An unpriced family is flagged, never zeroed. */
+    const R = s.rates;
+    const famOf = m => m.type === 'misc' ? 'misc' : m.type === 'deck' ? 'deck' : /^HSS/.test(m.label) ? 'HSS' : /^\d{3}S/.test(m.label) ? 'S' : /^\d+K/.test(m.label) ? 'K' : 'W';
+    const famLabel = { W: 'W shapes', HSS: 'HSS', K: 'K joists', S: 'Cold-formed', misc: 'Misc metals', deck: 'Deck' };
+    const costOf = m => { const q = m.qty || 1, lbs = this.total(m) * q, rate = R.material[famOf(m)];
+      const sqft = (m.lenIn / 12) * this.sqftPerFt(m.label) * q, hours = (m.mhrs || 0.5) * q;
+      return { lbs, hours, material: rate == null ? null : lbs * rate, labor: hours * R.labor, coating: sqft * (R.coating[m.finish] || 0), unpriced: rate == null, fam: famOf(m) }; };
+    const money = v => (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString();
+    const pg = {};
+    const pLive = members.filter(m => m.status !== 'deducted' && !m.rejected);
+    pLive.forEach(m => { const c = costOf(m), key = this.dispLabel(m.label); const g = pg[key] || (pg[key] = { qty: 0, lbs: 0, hours: 0, material: 0, labor: 0, coating: 0, unpriced: false, fam: c.fam });
+      g.qty += m.qty || 1; g.lbs += c.lbs; g.hours += c.hours; g.labor += c.labor; g.coating += c.coating; if (c.unpriced) g.unpriced = true; else g.material += c.material; });
+    const pricedRows = Object.entries(pg).sort((a, b) => (b[1].material + b[1].labor) - (a[1].material + a[1].labor)).map(([key, g]) => ({ key, qty: g.qty, wt: this.fmtWt(g.lbs),
+      material: g.unpriced ? '—' : money(g.material), hours: g.hours.toFixed(1), coating: g.coating ? money(g.coating) : '—',
+      ext: money(g.material + g.labor + g.coating), unpriced: g.unpriced, priced: !g.unpriced, fam: g.fam,
+      fix: e => { e.stopPropagation(); const el = this._rateInputs && this._rateInputs[g.fam]; if (el) { el.focus(); el.select && el.select(); } this.toast('Enter a $/lb rate for ' + famLabel[g.fam], '#f7b21c'); } }));
+    const totals = pLive.reduce((a, m) => { const c = costOf(m); a.lbs += c.lbs; a.hours += c.hours; a.labor += c.labor; a.coating += c.coating; if (c.unpriced) a.unpriced++; else a.material += c.material; return a; }, { lbs: 0, hours: 0, material: 0, labor: 0, coating: 0, unpriced: 0 });
+    const unpricedCount = totals.unpriced;
+    const hoursPerTon = totals.lbs ? (totals.hours / (totals.lbs / 2000)) : 0;
+    const priceSummary = [
+      { label: 'Material', value: money(totals.material), fg: 'var(--text-1)', note: unpricedCount ? unpricedCount + ' lines unpriced' : 'all lines priced' },
+      { label: 'Labor', value: money(totals.labor), fg: 'var(--text-1)', note: totals.hours.toFixed(0) + ' h · $' + R.labor + '/h' },
+      { label: 'Coating', value: money(totals.coating), fg: 'var(--text-1)', note: 'by finish and surface area' },
+      { label: 'Estimated package cost', value: money(totals.material + totals.labor + totals.coating), fg: 'var(--accent-ink)', note: 'not a bid - no margin, freight or contingency' },
+      { label: 'Hours per ton', value: hoursPerTon.toFixed(1), fg: 'var(--text-1)', note: 'shop history 4.8-5.6' },
+    ];
+    /* Price delta (R27.1, R28.5) - the same statuses the tonnage summary uses. */
+    const priceOf = m => { const c = costOf(m); return c.unpriced ? null : c.material + c.labor + c.coating; };
+    const pAdded = members.filter(m => m.status === 'added').reduce((a, m) => a + (priceOf(m) || 0), 0);
+    const pDed = members.filter(m => m.status === 'deducted').reduce((a, m) => a + (priceOf(m) || 0), 0);
+    const pChg = members.filter(m => m.status === 'changed').reduce((a, m) => { const c = costOf(m); if (c.unpriced) return a; const prevLbs = (m.lenIn / 12) * this.wtOf(m.prev) * (m.qty || 1); return a + (c.lbs - prevLbs) * R.material[c.fam]; }, 0);
+    const pNet = pAdded - pDed + pChg;
     const tonnage = [
       { label: 'Original', value: T(orig), color: 'var(--surface)', dark: 'var(--text-1)', bg: 'var(--surface)' },
       { label: 'Added', value: '+' + T(added), color: '#9aefbc', dark: 'var(--ok-fg)', bg: '#f1faf3' },
       { label: 'Deducted', value: '−' + T(ded), color: '#ff8a80', dark: 'var(--bad-fg)', bg: '#fdf3f2' },
       { label: 'Changed', value: (chg >= 0 ? '+' : '−') + T(chg), color: 'var(--warn-line)', dark: 'var(--warn-fg)', bg: '#fffbef' },
       { label: 'Net', value: (net >= 0 ? '+' : '−') + T(net), color: '#f7b21c', dark: 'var(--text-1)', bg: '#fff3d6' },
+      { label: 'Price', value: (pNet >= 0 ? '+' : '−') + money(Math.abs(pNet)), color: 'var(--accent-line)', dark: 'var(--accent-ink)', bg: 'var(--accent-soft)' },
     ];
 
     // ---- canvas
@@ -3540,20 +3610,20 @@ class Component extends DCLogic {
     const cardSuggestSrc = selM && selM.conf !== 'high' && !selM.overridden && !s.decided['card' + selM.id] ? { to: selM.type === 'column' ? 'W14x43' : 'W16x26', why: 'Closest schedule row for this mark, and the neighbouring bay carries the same size.' } : null;
     // ---- rail
     const reviewCount = members.filter(m => m.conf !== 'high').length;
-    const railDefs = [['quantities', 'QUANTITIES', 'TableChartStyleOutlined', 'Takeoff table for the active member tab'], ['flags', 'REVIEW', 'FactCheckStyleOutlined', 'Confirm, reject or fix what the AI is not sure about'], ['connections', 'CONNECT.', 'HubStyleOutlined', 'Copes, holes, moments, framing codes'], ['bom', 'BOM', 'ListAltStyleOutlined', 'Grouped bill of materials'], ['export', 'EXPORT', 'FileDownloadStyleOutlined', 'Spreadsheet, PDF and integration presets'], ['scale', 'SCALE', 'StraightenStyleOutlined', 'Calibrate drawing scale per sheet'], ['schedules', 'SCHEDULES', 'ViewListStyleOutlined', 'Read beam and column schedules'], ['levels', 'LEVELS', 'LayersStyleOutlined', 'Assign members to building levels']];
+    const railDefs = [['quantities', 'QUANTITIES', 'TableChartStyleOutlined', 'Takeoff table for the active member tab'], ['flags', 'REVIEW', 'FactCheckStyleOutlined', 'Confirm, reject or fix what the AI is not sure about'], ['connections', 'CONNECT.', 'HubStyleOutlined', 'Copes, holes, moments, framing codes'], ['bom', 'BOM', 'ListAltStyleOutlined', 'Grouped bill of materials'], ['pricing', 'PRICING', 'RequestQuoteStyleOutlined', 'Rates, labor hours and a priced BOM'], ['export', 'EXPORT', 'FileDownloadStyleOutlined', 'Spreadsheet, PDF and integration presets'], ['scale', 'SCALE', 'StraightenStyleOutlined', 'Calibrate drawing scale per sheet'], ['schedules', 'SCHEDULES', 'ViewListStyleOutlined', 'Read beam and column schedules'], ['levels', 'LEVELS', 'LayersStyleOutlined', 'Assign members to building levels']];
     const setupKeys = ['scale', 'schedules', 'levels'];
     const rail = railDefs.map(([k, label, icon, tip]) => { const on = s.panel === k; return { label, icon, tip, badge: k === 'flags' ? reviewCount : 0, divider: k === 'scale', show: !setupKeys.includes(k) || s.railMore || on, dot: k === 'scale' && Object.values(s.sheetScales).some(x => x[2] === 'unknown'), bg: on ? 'rgba(247,178,28,.16)' : 'transparent', fg: on ? '#f7b21c' : 'rgba(255,255,255,.85)', disabled: on, click: () => { if (on) return; this.setState({ panel: k }); } }; });
-    const wideTable = ['quantities', 'connections', 'bom'].includes(s.panel);
+    const wideTable = ['quantities', 'connections', 'bom', 'pricing'].includes(s.panel);
     // Canvas width is derived from layout state — never measured during render (that loops).
     const mobile = s.winW < 760;
     const shellW = mobile ? Math.max(320, s.winW) : Math.max(320, s.winW - (s.copilot ? 470 : 0)) - 84;
     const panelPx = !s.panel || dock || mobile ? 0 : (shellW - (s.sheetsOpen ? 168 : 40)) / 2;
     const canvasW = mobile ? Math.max(280, shellW - 40) : Math.max(280, Math.round(shellW - panelPx - (s.sheetsOpen ? 168 : 40)));
     const mnavDefs = [['canvas', 'Drawing', 'MapStyleOutlined'], ['quantities', 'Quantities', 'TableChartStyleOutlined'], ['flags', 'Review', 'FactCheckStyleOutlined'], ['bom', 'BOM', 'ListAltStyleOutlined'], ['more', 'More', 'MoreHorizStyleOutlined']];
-    const moreKeys = ['connections', 'export', 'scale', 'schedules', 'levels'];
+    const moreKeys = ['connections', 'pricing', 'export', 'scale', 'schedules', 'levels'];
     const mnav = mnavDefs.map(([k, label, icon]) => { const on = k === 'canvas' ? !s.panel && !s.moreOpen : k === 'more' ? s.moreOpen || moreKeys.includes(s.panel) : s.panel === k && !s.moreOpen; return { label, icon, on, disabled: on, badge: k === 'flags' ? reviewCount : 0, fg: on ? '#f7b21c' : 'rgba(255,255,255,.8)', click: () => { if (k === 'canvas') { if (on) return; this.setState({ panel: null, moreOpen: false, panelFullscreen: false }); return; } if (k === 'more') { if (s.moreOpen) return; this.setState({ moreOpen: true }); return; } if (on) return; this.setState({ panel: k, moreOpen: false, panelFullscreen: false }); } }; });
     const moreItems = railDefs.filter(([k]) => moreKeys.includes(k)).map(([k, label, icon, tip]) => ({ label: label === 'CONNECT.' ? 'Connections' : label[0] + label.slice(1).toLowerCase(), icon, tip, on: s.panel === k, click: () => { if (s.panel === k) return; this.setState({ panel: k, moreOpen: false, panelFullscreen: false }); } }));
-    const panelTitle = { quantities: 'Quantities', flags: 'Review queue', connections: 'Connections', bom: 'Bill of materials', export: 'Export', scale: 'Scale', schedules: 'Schedules', levels: 'Levels' }[s.panel] || '';
+    const panelTitle = { quantities: 'Quantities', flags: 'Review queue', connections: 'Connections', bom: 'Bill of materials', pricing: 'Pricing', export: 'Export', scale: 'Scale', schedules: 'Schedules', levels: 'Levels' }[s.panel] || '';
 
     // ---- tabs
     const tabDefs = [['beam', 'BEAMS'], ['column', 'COLUMNS'], ['joist', 'JOISTS'], ['brace', 'BRACING'], ['misc', 'MISC METALS'], ['deck', 'DECK'], ['cfs', 'CFS'], ['grid', 'GRIDS']];
@@ -3592,7 +3662,7 @@ class Component extends DCLogic {
         bulkReject: e => { e.stopPropagation(); grp.forEach(rejectOne); this.toast(`${grp.length} ${rk === 'conflict' ? 'schedule labels taken' : 'rejected'}`, '#9aefbc'); },
         id: m.id, label: this.dispLabel(m.label), sheet: m.sheet, confFg: this.confColor(m.conf), src: m.src || 'AI',
         detail: m.sched ? 'Plan ' + this.dispLabel(m.label) + ' · schedule ' + m.sched.row + ' ' + this.dispLabel(m.sched.label) : m.src === 'OCR' ? 'Read through OCR on ' + m.sheet : reasonDefs[rk][1],
-        isConflict: !!m.sched, rfi: e => { e.stopPropagation(); const txt = rfiOf(m); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.resolve()).then(() => this.toast('RFI drafted and copied', '#9aefbc')); },
+        isConflict: !!m.sched, rfi: e => { e.stopPropagation(); const txt = rfiOf(m); (navigator.clipboard ? navigator.clipboard.writeText(txt).catch(() => null) : Promise.resolve()).then(() => this.toast('RFI drafted and copied', '#9aefbc')); },
         confirmTip: m.sched ? 'Keep the plan label' : 'Confirm', rejectTip: m.sched ? 'Use the schedule label' : 'Reject - not structural',
         bg: s.selectedId === m.id ? 'var(--accent-soft)' : 'transparent',
         select: () => openOne(m), approve: e => { e.stopPropagation(); confirmOne(m); }, reject: e => { e.stopPropagation(); rejectOne(m); }, edit: e => { e.stopPropagation(); openOne(m); } }; });
@@ -4035,7 +4105,7 @@ class Component extends DCLogic {
       panelPos: s.panelFullscreen ? 'fixed' : 'static', panelInset: s.panelFullscreen ? (mobile ? 'calc(56px + env(safe-area-inset-top)) 0 calc(64px + env(safe-area-inset-bottom)) 0' : '0') : 'auto', panelZ: s.panelFullscreen ? (mobile ? 15 : 60) : 'auto',
       panelFullscreen: s.panelFullscreen, toggleFullscreen: () => this.setState(st => ({ panelFullscreen: !st.panelFullscreen, copilot: st.panelFullscreen ? st.copilot : false })),
       fsIcon: s.panelFullscreen ? 'FullscreenExitStyleOutlined' : 'FullscreenStyleOutlined', fsTip: s.panelFullscreen ? 'Exit fullscreen' : 'Fullscreen',
-      pQuant: s.panel === 'quantities', pScale: s.panel === 'scale', pSched: s.panel === 'schedules', pLevels: s.panel === 'levels', pConn: s.panel === 'connections', pFlags: s.panel === 'flags', pBom: s.panel === 'bom', pExport: s.panel === 'export',
+      pQuant: s.panel === 'quantities', pScale: s.panel === 'scale', pSched: s.panel === 'schedules', pLevels: s.panel === 'levels', pConn: s.panel === 'connections', pFlags: s.panel === 'flags', pBom: s.panel === 'bom', pPricing: s.panel === 'pricing', pExport: s.panel === 'export',
       search: s.search, setSearch: e => this.setState({ search: e.target.value }), typeFilter: s.typeFilter, setTypeFilter: e => this.setState({ typeFilter: e.target.value }),
       statusChips, reviewOnly: s.reviewOnly, toggleReviewOnly: () => this.setState({ reviewOnly: !s.reviewOnly }),
       padX, headPadY, cols, cv, colToggles,
@@ -4081,6 +4151,32 @@ class Component extends DCLogic {
           tip: 'Colour the drawing by the Color column',
           toggle: () => this.setState({ memberColors: !s.memberColors, overlay: s.memberColors ? s.overlay : false }) },
       ].map(d => ({ ...d, cursor: d.off ? 'default' : 'pointer', op: d.off ? .45 : 1 })))(),
+      /* Pricing panel (R20A) */
+      priceSummary, pricedRows, unpricedCount, laborRate: R.labor,
+      rateRows: ['W', 'HSS', 'K', 'S', 'deck', 'misc'].map(f => ({ label: famLabel[f], value: R.material[f] == null ? '' : R.material[f], border: R.material[f] == null ? 'var(--warn-line)' : 'var(--line)',
+        ref: el => { (this._rateInputs = this._rateInputs || {})[f] = el; },
+        set: e => { const v = e.target.value === '' ? null : Math.max(0, +e.target.value); this.setState(st => ({ rates: { ...st.rates, material: { ...st.rates.material, [f]: v } } })); } })),
+      setLabor: e => this.setState(st => ({ rates: { ...st.rates, labor: Math.max(0, +e.target.value || 0) } })),
+      coatingRows: ['Primed', 'Painted', 'Galvanized'].map(k => ({ label: k, value: R.coating[k], set: e => this.setState(st => ({ rates: { ...st.rates, coating: { ...st.rates.coating, [k]: Math.max(0, +e.target.value || 0) } } })) })),
+      /* Bid-ready (R20B.3): queue empty, every line priced, every sheet's scale confirmed. */
+      bidBlockers: [reviewCount ? reviewCount + ' to review' : null, unpricedCount ? unpricedCount + ' unpriced' : null,
+                    Object.values(s.sheetScales).filter(x => x[2] === 'unknown').length ? Object.values(s.sheetScales).filter(x => x[2] === 'unknown').length + ' sheet scale unconfirmed' : null].filter(Boolean),
+      bidReady: !reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown'),
+      bidReadyLabel: (!reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown')) ? 'Bid-ready' : 'Not bid-ready',
+      bidReadyTip: (!reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown')) ? 'Review queue clear, every line priced, scale confirmed on every sheet' : 'Blocked by: ' + [reviewCount ? reviewCount + ' to review' : null, unpricedCount ? unpricedCount + ' unpriced' : null, Object.values(s.sheetScales).some(x => x[2] === 'unknown') ? 'sheet scale unconfirmed' : null].filter(Boolean).join(' · ') + ' - click to open the first',
+      bidReadyBg: (!reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown')) ? 'var(--ok-bg)' : 'var(--warn-bg)',
+      bidReadyFg: (!reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown')) ? 'var(--ok-fg)' : 'var(--warn-fg)',
+      bidReadyBorder: (!reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown')) ? 'var(--ok-line)' : 'var(--warn-line)',
+      bidReadyIcon: (!reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown')) ? 'VerifiedStyleOutlined' : 'RuleStyleOutlined',
+      openBlocker: () => this.setState({ panel: reviewCount ? 'flags' : unpricedCount ? 'pricing' : 'scale' }),
+      /* Bid pack and share link (R20B.1, R20B.2) */
+      doBidPack: () => { const ready = !reviewCount && !unpricedCount && !Object.values(s.sheetScales).some(x => x[2] === 'unknown');
+        this.toast((ready ? 'Bid pack' : 'Bid pack (DRAFT)') + ' · priced BOM, annotated PDF, evidence appendix, scorecard' + (hasDelta ? ', Delta + Summary' : ''), ready ? '#9aefbc' : '#f7b21c'); },
+      doShareLink: () => { const name = (this.curFiles()[s.fileIdx] || {}).name || 'x';
+        const hash = Math.abs(name.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)).toString(36).slice(0, 8);
+        const link = 'https://lift.sketchdeck.ai/s/' + (s.projectIdx + 1) + hash;
+        /* The clipboard can refuse outside a user gesture; the link is still made. */
+        (navigator.clipboard ? navigator.clipboard.writeText(link).catch(() => null) : Promise.resolve()).then(() => this.toast('View-only link copied · expires in 14 days · access is logged', '#9aefbc')); },
       /* Standard chip + scope chips (R11.4, R12.3, R13.4) */
       stdName: (this.stdDefs().find(d => d[0] === s.standard) || this.stdDefs()[0])[1],
       stdUnits: (this.stdDefs().find(d => d[0] === s.standard) || this.stdDefs()[0])[2],
