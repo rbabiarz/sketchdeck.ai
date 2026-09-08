@@ -330,6 +330,10 @@
       /* A child pinned to an explicit column (grid-column:4/span 2) would recreate
          the columns implicitly, so clear placement too. */
       .lift-cols>*{grid-column:auto!important;grid-row:auto!important}
+      /* Pricing on a phone: one scroller. The rate tiles and inputs stack tall
+         above the priced BOM, which left it a 119px window scrolling 1400px of
+         rows; the table takes its natural height and the panel body scrolls. */
+      [aria-label="Priced bill of materials, scrolls sideways"]{flex:0 0 auto!important;min-height:auto!important}
       /* The member card follows the drawing's top edge, which on a phone can be
          near the bottom of the screen (banner, control rows and sheet strip
          above it) - the card was a 31px sliver there. On a phone it is a
