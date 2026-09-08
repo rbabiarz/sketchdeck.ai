@@ -2555,7 +2555,8 @@
                 <div style="display:flex;gap:10px;align-items:flex-start"><span style="width:20px;height:20px;border-radius:50%;background:var(--chrome);color:var(--on-chrome);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">{{ st.n }}</span><div><div style="font-size:13px;font-weight:500">{{ st.title }}</div><div style="font-size:12.5px;color:var(--text-2);line-height:1.5">{{ st.desc }}</div></div></div>
               </sc-for>
             </div>
-            <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div onClick="{{ helpTour }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Replay the guided tour" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div><sc-if value="{{ notSandbox }}" hint-placeholder-val="{{ true }}"><span onClick="{{ obReopen }}" role="button" tabIndex="0" style="font-size:13px;color:var(--accent);cursor:pointer">Show the getting-started checklist</span></sc-if><sc-if value="{{ inSandbox }}" hint-placeholder-val="{{ false }}"><span onClick="{{ resetHints }}" role="button" tabIndex="0" style="font-size:13px;color:var(--accent);cursor:pointer">Show panel hints again</span></sc-if></div>
+            <!-- Onboarding is desktop-only; on a phone there is nothing to replay. -->
+            <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div onClick="{{ helpTour }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Replay the guided tour" size="sm" variant="outlined" color="primary" hint-size="auto,32px"></x-import></div><sc-if value="{{ notSandbox }}" hint-placeholder-val="{{ true }}"><span onClick="{{ obReopen }}" role="button" tabIndex="0" style="font-size:13px;color:var(--accent);cursor:pointer">Show the getting-started checklist</span></sc-if><sc-if value="{{ inSandbox }}" hint-placeholder-val="{{ false }}"><span onClick="{{ resetHints }}" role="button" tabIndex="0" style="font-size:13px;color:var(--accent);cursor:pointer">Show panel hints again</span></sc-if></div></sc-if>
           </sc-if>
           <sc-if value="{{ helpContents }}" hint-placeholder-val="{{ false }}">
             <div style="font-size:13px;line-height:1.5;color:var(--text-3)">The field manual explains every screen, panel, control and term. Search above, or open a section.</div>
@@ -2990,6 +2991,8 @@ class Component extends DCLogic {
     const prev = this._prevState || {};
     this._prevState = { selectedId: this.state.selectedId, view: this.state.view,
                         palette: this.state.palette, panel: this.state.panel };
+    /* No onboarding on a phone: a tour still running when the window shrinks ends. */
+    if (this.state.tour != null && this.state.winW < 760) this.endTour(false);
     /* Closing the member card (Close, Esc, delete) forgets that it was minimized. */
     if (!this.state.selectedId && prev.selectedId && this.state.cardMin) this.setState({ cardMin: false });
     /* A panel's first-open hint is spent once you leave that panel. */
@@ -3553,6 +3556,7 @@ class Component extends DCLogic {
   }
   obDone(key) { if (this.state.ob.done[key]) return; this.setState(st => ({ ob: { ...st.ob, done: { ...st.ob.done, [key]: true } } })); }
   startTour() {
+    if (this.state.winW < 760) return; // no onboarding on a phone
     clearTimeout(this._copilotLoadT);
     const inWs = this.state.screen === 'workspace';
     this.setState({ helpOpen: false, copilot: false, copilotLoading: false, moreOpen: false, accountOpen: false, screen: 'workspace',
@@ -4281,7 +4285,7 @@ class Component extends DCLogic {
       signup: s.signup, signupSet: Object.fromEntries(['email', 'company', 'size', 'mis'].map(k => [k, e => { const v = e.target.value; this.setState(st => ({ signup: { ...st.signup, [k]: v } })); }])),
       createAccount: () => { if (!s.signup.email.includes('@')) { this.toast('Enter a work email', '#ff8a80'); return; } this.setState({ screen: 'home', sandbox: false, ob: this.obStart() }); this.toast('Account created · 3 sheets free, no card', '#9aefbc'); },
       /* The sandbox opens on the guided tour, once per page load. */
-      openSandbox: () => this.setState({ screen: 'workspace', sandbox: true, projectIdx: 0, fileIdx: 0, panel: 'quantities', tab: 'beam', selectedId: null, tour: s.tourSeen ? null : 0 }),
+      openSandbox: () => this.setState({ screen: 'workspace', sandbox: true, projectIdx: 0, fileIdx: 0, panel: 'quantities', tab: 'beam', selectedId: null, tour: s.tourSeen || mobile ? null : 0 }),
       sandbox: s.sandbox, exitSandbox: () => this.setState({ screen: 'signup', sandbox: false, tour: null }),
       sandboxSteps: [['quantities', 'Confirm detection'], ['connections', 'Run connections'], ['export', 'Export']].map(([k, label], i) => { const done = k === 'quantities' ? s.panel !== 'quantities' : k === 'connections' ? s.connDone : false; return { n: i + 1, label, on: s.panel === k ? 'var(--surface)' : 'transparent', done, pending: !done, aria: label + (done ? ' · done' : ''), click: () => this.setState({ panel: k }) }; }),
       pricingBasis: s.pricingBasis, setBasisProject: () => this.setState({ pricingBasis: 'project' }), setBasisTon: () => this.setState({ pricingBasis: 'ton' }), basisIsProject: s.pricingBasis === 'project', basisIsTon: s.pricingBasis === 'ton', shopPrice: s.pricingBasis === 'project' ? '$450' : '$0.90', shopUnit: s.pricingBasis === 'project' ? 'per active project / month' : 'per ton processed',
@@ -4622,7 +4626,7 @@ class Component extends DCLogic {
       helpTour: () => this.startTour(),
       /* First-open hints, sandbox only: the rail's one-liner, what to do here,
          and the manual page for the panel. Spent by Got it or by leaving. */
-      hint: (() => { if (!s.sandbox || s.tour != null || !s.panel || s.hintsSeen[s.panel]) return null;
+      hint: (() => { if (mobile || !s.sandbox || s.tour != null || !s.panel || s.hintsSeen[s.panel]) return null;
         const def = railDefs.find(([k]) => k === s.panel); if (!def) return null;
         const how = { quantities: 'Click a row to zoom the drawing to it; edit any cell — overrides are logged with a reason.', flags: 'Confirm, reject or fix, one reason at a time. J / K step through the queue.', connections: 'Choose a scope, then Analyze. Framing codes map to your labor codes in Settings → Automation rules.', bom: 'Members grouped by section and grade with lengths and weights — the list the shop orders from.', pricing: 'Material and labor rates by family; the priced BOM and bid-ready status update as you confirm.', export: 'Pick a preset. In the sandbox, exports unlock when you create an account.', scale: 'Every length depends on scale. Flagged sheets have no scale yet — calibrate from a known dimension.', schedules: 'Beam and column schedules read from the drawings; rows that disagree with the plan go to the review queue.', levels: 'Assign sheets to building levels so tonnage and the 3D view group by floor.' }[s.panel];
         const panel = s.panel;
@@ -4642,7 +4646,7 @@ class Component extends DCLogic {
         const doneN = defs.filter(([k]) => ob.done[k]).length, all = doneN === defs.length;
         let current = defs.findIndex(([k]) => !ob.done[k]);
         return {
-          obOpen: ob.on && ob.open, obPill: ob.on && !ob.open && !all, obCloseLabel: all ? 'Close' : 'Later',
+          obOpen: ob.on && ob.open && !mobile, obPill: ob.on && !ob.open && !all && !mobile, obCloseLabel: all ? 'Close' : 'Later',
           obTitle: all ? 'You are set up' : 'Get started with LIFT',
           obSub: all ? 'Every step is done. Hide this card whenever you like.' : 'Five steps, about ten minutes, all on the sample project.',
           obCount: doneN + ' of ' + defs.length + ' done', obDoneN: doneN,
