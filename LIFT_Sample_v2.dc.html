@@ -146,6 +146,11 @@
     .lift-split:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
     @media (prefers-reduced-motion:reduce){.lift-split::after{transition:none}}
 
+    /* Open menus are promoted to the browser's top layer (Popover API), so no
+       ancestor's overflow or stacking context can cut them off. The UA popover
+       styles would centre them; undo that and let syncMenus() position them. */
+    .lift-menu[popover]{inset:auto;margin:0;color:inherit;max-height:calc(100vh - 16px);overflow:auto}
+    .lift-menu[popover]::backdrop{display:none}
     /* Editable cells. They read as plain table text until pointed at or focused,
        so the table still scans as data rather than as a wall of form controls. */
     /* Width comes from the content, not the cell: a 100% width contributed
@@ -305,10 +310,6 @@
          stacking context is also above it. The menus render inside the sticky
          header (z-20) and inside panels with their own z-index, which trapped
          them underneath. Raise whichever ancestor is holding the open sheet. */
-      .lift-header:has(.lift-menu),
-      .lift-nav:has(.lift-menu),
-      .lift-scroll:has(.lift-menu),
-      [style*="z-index"]:has(.lift-menu){z-index:90!important}
       /* Control bars: every interactive control in a toolbar row shares one height
          and one baseline, so a select, a chip and a menu trigger line up. */
       .lift-bar{align-items:center!important;flex-wrap:wrap!important;row-gap:8px!important}
@@ -2986,9 +2987,33 @@ class Component extends DCLogic {
     el.querySelectorAll('a[href^="#"]').forEach(a => { a.dataset.goto = a.getAttribute('href').slice(1); a.removeAttribute('href'); a.setAttribute('role', 'link'); a.tabIndex = 0; a.style.cursor = 'pointer'; a.style.textDecoration = 'underline'; });
     const dlg = el.closest('[role="dialog"]'); const box = dlg && dlg.querySelector('[data-help-scroll]'); if (box) box.scrollTop = 0;
   }
+  /* Open menus are lifted into the top layer (Popover API) and positioned from
+     their anchor, so no ancestor's overflow or z-index can clip them. The
+     template's own offsets are kept; a menu only flips above its anchor, or
+     clamps to the viewport, when it would otherwise run off screen. On a phone
+     the sheet rules override the position and it stays a bottom sheet. */
+  syncMenus() {
+    document.querySelectorAll('.lift-menu').forEach(m => {
+      if (!m.isConnected || m.dataset.lifted || typeof m.showPopover !== 'function') return;
+      const sheet = getComputedStyle(m).position === 'fixed';   // a phone: the sheet rules own the position
+      const anchor = sheet ? null : m.offsetParent; if (!sheet && !anchor) return;
+      const st = m.style;
+      const fromRight = st.right && st.right !== 'auto', ox = parseFloat(fromRight ? st.right : st.left) || 0, oy = parseFloat(st.top) || 0;
+      m.dataset.lifted = '1';
+      try { m.setAttribute('popover', 'manual'); m.showPopover(); } catch (e) { return; }
+      if (sheet) return;
+      const a = anchor.getBoundingClientRect();
+      const w = m.offsetWidth, h = m.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+      let left = fromRight ? a.right - ox - w : a.left + ox, top = a.top + oy;
+      if (top + h > H - 8) { const above = a.top - h - 4; top = above >= 8 ? above : Math.max(8, H - 8 - h); }
+      left = Math.max(8, Math.min(W - 8 - w, left));
+      st.position = 'fixed'; st.left = Math.round(left) + 'px'; st.top = Math.round(top) + 'px'; st.right = 'auto'; st.bottom = 'auto';
+    });
+  }
   componentDidUpdate(_) {
     this.syncHelpDoc();
     this.syncOnboarding();
+    this.syncMenus();
     /* The tokens hang off the root, so the whole document flips together -
        including anything portalled outside the app's own tree. */
     const want = this.state.theme === 'dark' ? 'dark' : 'light';
