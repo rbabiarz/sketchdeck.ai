@@ -1,0 +1,580 @@
+<section>
+
+<article class="entry" id="dlg-getting-started">
+  <h3 id="dlg-getting-started-h">Getting started <span class="loc">L2144–2170 · data-screen-label="Getting started"</span></h3>
+  <p>A five-step checklist in a centred dialog. It opens once after sign-in or sign-up, and the header pill or the Help drawer bring it back. Every step deep-links into the workspace and marks itself when the real thing happens. It is desktop only: <code>obOpen</code> carries <code>!mobile</code> <code class="ref">L4653</code>.</p>
+  <figure class="shot" id="fig-dlg-getting-started-sc"><img src="assets/case-study/dlg-getting-started.png" alt="Getting started dialog over the projects home: five numbered steps with times, a five-segment progress bar reading 0 of 5 done, and a Later button" loading="lazy" decoding="async"><figcaption>First sign-in, nothing done; step 1 is the current step. Desktop 1440×1400. <code class="ref">L2144–2170</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Title block</span><span class="v">"Get started with LIFT" / "Five steps, about ten minutes, all on the sample project." Once all five are done: "You are set up" / "Every step is done. Hide this card whenever you like." <code class="ref">L4654–4655</code>. A mono count "{n} of 5 done" sits to the right <code class="ref">L4656</code>.</span></li>
+    <li><span class="k">Progress</span><span class="v"><code>role="progressbar"</code>, <code>aria-valuemax="5"</code>, five segments filled amber as steps complete <code class="ref">L2152–2154</code>.</span></li>
+    <li><span class="k">Steps</span><span class="v">Five rows, each <code>role="button"</code> with an aria-label of "Step n: {title}" or "Done: {title}" <code class="ref">L2157–2160</code>, <code class="ref">L4661</code>. The current step is the first undone one <code class="ref">L4651</code>; done steps show ✓ and strike through <code class="ref">L4661–4663</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">The persistence checkbox and one button, Later or Close <code class="ref">L2163–2167</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Close getting started</span> (✕)</td><td>button</td><td>Closes the card; the pill stays.</td><td><code>obClose</code> → <code>ob.open:false</code></td><td><code class="ref">L2147</code>, <code class="ref">L4664</code></td></tr>
+    <tr><td><span class="ui">Take the two-minute tour</span> · 2 min</td><td>step</td><td>Closes the card, then <code>startTour</code>.</td><td><code>st.run</code></td><td><code class="ref">L4644</code>, <code class="ref">L4659</code></td></tr>
+    <tr><td><span class="ui">Open the sample takeoff</span> · 1 min</td><td>step</td><td><code>openFile(0)</code> — Riverside Distribution Center, Rev 03 against Rev 02.</td><td><code>st.run</code></td><td><code class="ref">L4645</code></td></tr>
+    <tr><td><span class="ui">Work the review queue</span> · 5 min</td><td>step</td><td>Opens the file and sets <code>panel:'flags'</code>.</td><td><code>st.run</code></td><td><code class="ref">L4646</code></td></tr>
+    <tr><td><span class="ui">Check pricing and bid-readiness</span> · 2 min</td><td>step</td><td>Opens the file and sets <code>panel:'pricing'</code>.</td><td><code>st.run</code></td><td><code class="ref">L4647</code></td></tr>
+    <tr><td><span class="ui">Export a bid pack</span> · 1 min</td><td>step</td><td>Opens the file and sets <code>panel:'export'</code>.</td><td><code>st.run</code></td><td><code class="ref">L4648</code></td></tr>
+    <tr><td><span class="ui">Don't show this on my next sign-in</span></td><td>checkbox</td><td>Writes or removes <code>localStorage 'lift.onboarded'</code>; the only persisted onboarding flag.</td><td><code>obToggleHide</code> → <code>ob.hideNext</code></td><td><code class="ref">L2164</code>, <code class="ref">L4667</code></td></tr>
+    <tr><td><span class="ui">Later</span> / <span class="ui">Close</span></td><td>button</td><td>Same handler as ✕. Reads "Close" once all five are done.</td><td><code>obClose</code>; label <code>obCloseLabel</code></td><td><code class="ref">L2166</code>, <code class="ref">L4653</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>ob.on &amp;&amp; ob.open</code> after <code>obStart</code>, which reads the localStorage key</td><td>Title "Get started with LIFT", count "0 of 5 done", step 1 outlined amber</td><td><code class="ref">L3557–3560</code>, <code class="ref">L4653</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; the five steps are constants</td><td>—</td><td><code class="ref">L4644–4648</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — a done step still runs its deep link</td><td>—</td><td><code class="ref">L4659</code></td></tr>
+    <tr><td>Selected/active</td><td>All five keys in <code>ob.done</code></td><td>Title "You are set up", sub copy changes, footer reads "Close", header pill hides (<code>obPill</code> requires <code>!all</code>)</td><td><code class="ref">L4650</code>, <code class="ref">L4653–4655</code></td></tr>
+    <tr><td>Mobile</td><td>none — <code>obOpen</code> and <code>obPill</code> are both false under 760 px</td><td>—</td><td><code class="ref">L4653</code></td></tr>
+  </tbody></table></div>
+  <p>Self-marking: <code>syncOnboarding</code> marks <code>open</code> when the workspace is on screen, <code>review</code> when the flags panel is open and <code>pricing</code> when the pricing panel is open <code class="ref">L3585–3592</code>; a finished tour marks <code>tour</code> <code class="ref">L3582</code>; building the bid pack calls <code>obDone</code> <code class="ref">L3561</code>, <code class="ref">L4461</code>.</p>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <code>submitLogin</code> sets <code>ob: this.obStart()</code> <code class="ref">L3537</code>; <code>createAccount</code> does the same <code class="ref">L4290</code>; the header pill <span class="ui">Getting started · {n} of 5 done</span> → <code>obReopen</code>, which removes the localStorage key and goes home with the card open <code class="ref">L557</code>, <code class="ref">L4665</code>; Help → This screen → <span class="ui">Show the getting-started checklist</span> (signed-in only) <code class="ref">L2563</code>.</li>
+    <li>Exit: ✕ <code class="ref">L2147</code>; Later / Close <code class="ref">L2166</code>; <kbd>Esc</kbd> <code class="ref">L3455</code>; scrim click <code class="ref">L2145</code>; any step, which closes first and then deep-links <code class="ref">L4659</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p><kbd>Esc</kbd> has its own branch in the global handler, ahead of the <code>modal</code> branch <code class="ref">L3455</code>. The scrim closes on click; the card stops propagation <code class="ref">L2145–2146</code>. Later, ✕ and the scrim are one handler. No focus trap; focus is not returned (Appendix C3; audit #27). Closing never persists anything: only the checkbox writes storage <code class="ref">L4667</code>.</p>
+  <h4>On a phone</h4>
+  <p>Not rendered. Both the card and the pill carry <code>!mobile</code> <code class="ref">L4653</code>, and the tour it points to refuses below 760 px <code class="ref">L3563</code>. A phone user gets no first-run guidance at all.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-6">Manual §3.6</a>; PRD §41; <a href="#d12">D12</a>; <a href="#flow-getting-started">Getting started</a>, <a href="#flow-tour">Tour</a>, <a href="#flow-sign-in">Sign in</a>; <a href="#edge-no-focus-trap">no focus trap</a>, <a href="#edge-tour-resize">tour ends on resize</a>.</p>
+</article>
+
+<article class="entry" id="dlg-project">
+  <h3 id="dlg-project-h">New project · Edit project <span class="loc">L2171–2195 · data-screen-label="New project"</span></h3>
+  <p>One 560 px form serves both cases. <code>editIdx</code> decides the title, the sub copy, the CTA label and whether the upload-next checkbox shows <code class="ref">L4333–4338</code>. The only validation is a non-empty name.</p>
+  <div class="strip">
+    <figure class="shot" id="fig-dlg-new-project-empty-sc"><img src="assets/case-study/dlg-new-project-empty.png" alt="New project dialog, all fields blank, with the Create project button dimmed and the upload-next checkbox ticked" loading="lazy" decoding="async"><figcaption>New, blank; the CTA sits at .45 opacity. Desktop 1440×900. <code class="ref">L4340</code></figcaption></figure>
+    <figure class="shot" id="fig-dlg-new-project-invalid-sc"><img src="assets/case-study/dlg-new-project-invalid.png" alt="New project dialog after a click on the dimmed Create project button: the Project name field has a red border and no message" loading="lazy" decoding="async"><figcaption>Submit with a blank name: red border, no message. Desktop 1440×900. <code class="ref">L2736</code></figcaption></figure>
+    <figure class="shot" id="fig-dlg-edit-project-sc"><img src="assets/case-study/dlg-edit-project.png" alt="Edit project dialog with the Riverside project loaded, Status and Estimator selects filled, and a Save changes button" loading="lazy" decoding="async"><figcaption>Edit: same form, no upload-next row, CTA "Save changes". Desktop 1440×900. <code class="ref">L4322–4326</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">"New project" / "One project per bid. Drawings, revisions, BOM and reports live inside it." or "Edit project" / "Changes apply to this project only. Drawings and revisions are untouched." <code class="ref">L2175</code>, <code class="ref">L4335–4337</code>.</span></li>
+    <li><span class="k">Fields</span><span class="v">Two-column grid on desktop, one on a phone (<code>dlgGrid</code> <code class="ref">L4356</code>) <code class="ref">L2176–2185</code>.</span></li>
+    <li><span class="k">Upload-next row</span><span class="v">New only <code class="ref">L2186–2188</code>.</span></li>
+    <li><span class="k">Actions</span><span class="v">Cancel and the CTA <code class="ref">L2189–2192</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Project name</span></td><td>text, required</td><td>Placeholder "e.g. Harbor Point Parking Structure". Border turns red only after a failed submit.</td><td><code>np.name</code>; <code>npNameBorder</code></td><td><code class="ref">L2177</code>, <code class="ref">L4340</code></td></tr>
+    <tr><td><span class="ui">Summary</span></td><td>text</td><td>Placeholder "Left blank, this is built from the client and bid date"; <code>projDesc</code> falls back to "{client} · bid due {Mon d}", else "No drawings yet".</td><td><code>np.desc</code></td><td><code class="ref">L2178</code>, <code class="ref">L2718–2722</code></td></tr>
+    <tr><td><span class="ui">Client / engineer</span></td><td>text</td><td>Placeholder "Engineer of record".</td><td><code>np.client</code></td><td><code class="ref">L2179</code></td></tr>
+    <tr><td><span class="ui">Bid due</span></td><td>date</td><td>Feeds the summary fallback.</td><td><code>np.due</code></td><td><code class="ref">L2180</code></td></tr>
+    <tr><td><span class="ui">Status</span></td><td>select</td><td>Draft · In review · Revision available · Exported · Complete; an unknown current state is prepended.</td><td><code>np.state</code>; <code>npStatusOpts</code></td><td><code class="ref">L2181</code>, <code class="ref">L4331–4332</code></td></tr>
+    <tr><td><span class="ui">Estimator</span></td><td>select</td><td>R. Bell · J. Livesay · M. Chen.</td><td><code>np.estimator</code></td><td><code class="ref">L2182</code></td></tr>
+    <tr><td><span class="ui">Units</span></td><td>select</td><td>"ft/in · lb" or "mm · kg"; adopted globally on save.</td><td><code>np.units</code> → <code>units</code></td><td><code class="ref">L2183</code>, <code class="ref">L2729</code>, <code class="ref">L2740</code></td></tr>
+    <tr><td><span class="ui">Scope</span></td><td>select</td><td>Main members (beams, columns, joists, bracing) · Main members + connections · Full structural package. Stored on the project; not read by scope chips (<a href="#d7">D7</a>).</td><td><code>np.scope</code></td><td><code class="ref">L2184</code></td></tr>
+    <tr><td><span class="ui">Upload the first drawing set right after creating</span></td><td>checkbox, new only</td><td>On create, opens the upload dialog in the new context.</td><td><code>np.uploadNext</code></td><td><code class="ref">L2187</code>, <code class="ref">L2740</code></td></tr>
+    <tr><td><span class="ui">Cancel</span></td><td>button</td><td>Closes; typed values are kept in <code>np</code> until the next <code>openNewProject</code>.</td><td><code>closeModal</code></td><td><code class="ref">L2190</code>, <code class="ref">L4498</code></td></tr>
+    <tr><td><span class="ui">Create project</span> / <span class="ui">Save changes</span></td><td>button, <code>aria-disabled</code> while blank</td><td>Dims to .45 but stays clickable; the handler re-guards and sets <code>npTouched</code>.</td><td><code>submitProject</code> / <code>saveProject</code></td><td><code class="ref">L2191</code>, <code class="ref">L2725</code>, <code class="ref">L2736</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>openNewProject</code></td><td>Name, client, due, summary and status reset; estimator, units, scope and upload-next keep their last values</td><td><code class="ref">L4319–4320</code></td></tr>
+    <tr><td>Empty</td><td>Blank name</td><td>CTA at .45 opacity with <code>aria-disabled="true"</code></td><td><code class="ref">L4340</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>Submit with a blank name</td><td><code>npTouched:true</code>; red border on Project name; no message, no toast</td><td><code class="ref">L2725</code>, <code class="ref">L2736</code>, <code class="ref">L4340</code></td></tr>
+    <tr><td>Disabled</td><td>Blank name</td><td>Visual only — the click still reaches <code>submitProject</code></td><td><code class="ref">L2191</code></td></tr>
+    <tr><td>Selected/active</td><td><code>editIdx != null</code></td><td>Title "Edit project", CTA "Save changes", upload-next hidden, <code>uploadNext</code> forced false</td><td><code class="ref">L4322–4326</code>, <code class="ref">L4334–4338</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Width <code>calc(100vw − 24px)</code>, one-column grid</td><td><code class="ref">L4356</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: home <span class="ui">Add project</span> <code class="ref">L583</code>, <code class="ref">L604</code> → <code>openNewProject</code> <code class="ref">L4319</code>; project header <span class="ui">Edit project details</span> <code class="ref">L617</code> → <code>openEditProject</code> <code class="ref">L4322</code>; palette <span class="ui">Add project</span>, which sets <code>modal:'project'</code> without the field reset <code class="ref">L4149</code>.</li>
+    <li>Exit: create appends the project, switches to it, adopts its units, and either opens upload or closes; toast <em>Project "{name}" created</em> <code class="ref">L2738–2742</code>. Save patches the project and units; toast <em>Project "{name}" updated</em> <code class="ref">L2726–2732</code>. The card's meta line is not in the patch, so "updated 2h ago" stays stale (<a href="#edge-stale-meta">edge</a>). Cancel, ✕, <kbd>Esc</kbd>, scrim.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p><kbd>Esc</kbd> → <code>modal:null</code> <code class="ref">L3475</code>; scrim click <code class="ref">L2172</code>; ✕ (aria-label "Close") <code class="ref">L2174</code>; Cancel <code class="ref">L2190</code>. Nothing asks about unsaved edits. No focus trap; focus is not returned (Appendix C3).</p>
+  <h4>On a phone</h4>
+  <p>Same form at <code>calc(100vw − 24px)</code>, fields stacked, <code>max-height:90vh</code> with the body scrolling <code class="ref">L2173</code>, <code class="ref">L4356</code>. Selects open the phone bottom sheet (<a href="#dlg-mobile-sheets">Mobile sheets</a>).</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-1">Manual §3.1</a>; PRD §10, R10.1; <a href="#d7">D7</a>; <a href="#flow-project-form">Project form</a>, <a href="#flow-upload">Upload</a>; <a href="#edge-aria-disabled-clickable">aria-disabled but clickable</a>, <a href="#edge-stale-meta">stale meta</a>, <a href="#edge-project-scope-unread">Scope unread</a>.</p>
+</article>
+
+<article class="entry" id="dlg-upload">
+  <h3 id="dlg-upload-h">Upload a PDF · Add a version <span class="loc">L2197–2232 · data-screen-label="Upload modal"</span></h3>
+  <p>One 560 px dialog with two contexts, chosen by <code>uploadCtx</code> <code class="ref">L4499</code>. In the new context it starts processing; in the version context it hands off to <a href="#dlg-version">Create a new version</a>. Picking a file reveals the pre-flight check, which is where the raster chips and OCR provenance in the workspace come from.</p>
+  <div class="strip">
+    <figure class="shot" id="fig-dlg-upload-empty-sc"><img src="assets/case-study/dlg-upload-empty.png" alt="Upload a PDF dialog with an empty dashed dropzone reading Drag and drop or click to choose a PDF, three revision inputs, and a dimmed Upload and analyze button" loading="lazy" decoding="async"><figcaption>New context, nothing picked. Desktop 1440×900. <code class="ref">L4499–4501</code></figcaption></figure>
+    <figure class="shot" id="fig-dlg-upload-picked-sc"><img src="assets/case-study/dlg-upload-picked.png" alt="Upload dialog after picking: green dropzone naming S2_Framing_Rev04.pdf, and a pre-flight table listing eight sheets with Vector or Raster, dpi, markup and route" loading="lazy" decoding="async"><figcaption>Picked; pre-flight routes S2.14 and S3.11 through OCR. Desktop 1440×900. <code class="ref">L4204–4205</code></figcaption></figure>
+    <figure class="shot" id="fig-dlg-upload-version-sc"><img src="assets/case-study/dlg-upload-version.png" alt="Add a version dialog titled Revising S2 Framing Set, with the CTA reading Continue to sheet pairing" loading="lazy" decoding="async"><figcaption>Version context from the file ⋮ menu. Desktop 1440×900. <code class="ref">L3679</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">"Upload a PDF" / "Detection starts after upload. Allow 1–2 minutes per sheet." or "Add a version" / "Revising {file}. Next: pair sheets and choose a reanalysis mode." <code class="ref">L2201</code>, <code class="ref">L4499</code>.</span></li>
+    <li><span class="k">Dropzone</span><span class="v">"Drag &amp; drop or click to choose a PDF" and "PDF, up to 500 pages"; green once picked, then "S2_Framing_Rev04.pdf · 8 pages · 42 MB" <code class="ref">L2202–2206</code>, <code class="ref">L4500</code>.</span></li>
+    <li><span class="k">Revision details</span><span class="v">Three inputs <code class="ref">L2208–2213</code>.</span></li>
+    <li><span class="k">Pre-flight check</span><span class="v">Only when picked: summary line plus eight rows of sheet · Vector/Raster · dpi · Markup · route <code class="ref">L2215–2224</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">Email checkbox, Cancel, CTA <code class="ref">L2225–2229</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Dropzone</td><td>button (click only)</td><td>Sets <code>picked:true</code>. No drag handlers are bound; a real drop does nothing.</td><td><code>pickFile</code></td><td><code class="ref">L2202</code>, <code class="ref">L4500</code></td></tr>
+    <tr><td><span class="ui">Revision name</span> ("Revision (e.g. Addendum 2)")</td><td>text</td><td>Live; defaults to "ASI-07" at version submit.</td><td><code>revName</code></td><td><code class="ref">L2210</code>, <code class="ref">L4502</code>, <code class="ref">L3636</code></td></tr>
+    <tr><td><span class="ui">Issue date</span></td><td>inert (silent)</td><td>Input with no handler.</td><td>—</td><td><code class="ref">L2211</code></td></tr>
+    <tr><td><span class="ui">Revision reason</span> ("Reason (IFC, ASI-07…)")</td><td>inert (silent)</td><td>Input with no handler.</td><td>—</td><td><code class="ref">L2212</code></td></tr>
+    <tr><td><span class="ui">Email me when analysis finishes</span></td><td>inert (silent)</td><td>Ticked by default, never read.</td><td>—</td><td><code class="ref">L2225</code></td></tr>
+    <tr><td><span class="ui">Cancel</span></td><td>button</td><td>Closes; <code>picked</code> is not reset until the next open.</td><td><code>closeModal</code></td><td><code class="ref">L2227</code>, <code class="ref">L4498</code></td></tr>
+    <tr><td><span class="ui">Upload &amp; analyze</span> / <span class="ui">Continue to sheet pairing</span></td><td>button, .45 until picked</td><td>Guard returns silently when nothing is picked.</td><td><code>submitUpload</code></td><td><code class="ref">L2228</code>, <code class="ref">L3641–3642</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>modal:'upload'</code>, <code>picked:false</code></td><td>Grey dashed dropzone, CTA dimmed, no pre-flight</td><td><code class="ref">L4318</code>, <code class="ref">L4500–4501</code></td></tr>
+    <tr><td>Empty</td><td>Nothing picked</td><td>Same as default; submit is a silent no-op</td><td><code class="ref">L3642</code></td></tr>
+    <tr><td>Loading</td><td>none inside the dialog — processing runs on the card after it closes</td><td>—</td><td><code class="ref">L3485–3497</code></td></tr>
+    <tr><td>Error</td><td>none — no failure path exists in the build (PRD §36)</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>Nothing picked</td><td>CTA opacity .45; not <code>aria-disabled</code></td><td><code class="ref">L4501</code></td></tr>
+    <tr><td>Selected/active</td><td><code>picked:true</code></td><td>Dropzone border <code>--ok-fg</code>, file line, pre-flight summary "8 pages · 6 vector · 2 raster routed through OCR · 1 low-resolution (S3.11) — expect lower confidence there · Standard detected: AISC (W-shapes, HSS, K-series joists) · ft/lb"; S2.14 200 dpi "OCR path", S3.11 150 dpi "OCR path · low-res"</td><td><code class="ref">L4204–4205</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Width <code>calc(100vw − 24px)</code>; revision inputs stack</td><td><code class="ref">L4356</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry (new): project header <span class="ui">Upload PDF</span> <code class="ref">L618</code> → <code>openUpload</code> <code class="ref">L4318</code>; create-project with upload-next ticked <code class="ref">L2740</code>; palette <span class="ui">Upload PDF</span> <code class="ref">L4150</code>.</li>
+    <li>Entry (version): file card ⋮ → <span class="ui">Add version</span> <code class="ref">L875</code> → <code>addVersion</code> sets <code>uploadCtx:'version'</code> and <code>fileIdx</code> <code class="ref">L3679</code>; palette <span class="ui">Add version (LIFT-Delta)</span> <code class="ref">L4151</code>.</li>
+    <li>Exit (new): unshifts "Warehouse_Structural_IFC.pdf" (12 pages), promotes a Draft project to "Processing", toast <em>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</em>, then <code>startProcessing(0, 12)</code> at 700 ms per page; the completion toast <em>{name} is ready</em> carries <span class="ui">Open</span> <code class="ref">L3644–3649</code>, <code class="ref">L3491</code>.</li>
+    <li>Exit (version): <code>modal:'version'</code>, <code>picked:false</code> <code class="ref">L3643</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p><kbd>Esc</kbd> <code class="ref">L3475</code>, scrim <code class="ref">L2198</code>, ✕ "Close" <code class="ref">L2200</code>, Cancel <code class="ref">L2227</code>. No focus trap; focus is not returned (Appendix C3). A picked file survives Cancel in state, but every entry point resets <code>picked</code> <code class="ref">L4318</code>, <code class="ref">L4150–4151</code>, except <code>addVersion</code> <code class="ref">L3679</code>.</p>
+  <h4>On a phone</h4>
+  <p>The dialog fits the viewport with 12 px margins <code class="ref">L4356</code>; the dropzone stays click-only. The pre-flight rows keep their five columns and become the widest thing on screen.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-2">Manual §3.2</a>; PRD §11, R11.1, R11.2, §36; <a href="#d9">D9</a>; <a href="#flow-upload">Upload</a>, <a href="#flow-new-version">New version</a>, <a href="#flow-jobs">Jobs</a>; <a href="#edge-second-upload">second upload orphans the first</a>, <a href="#edge-drag-drop">no drag-and-drop</a>, <a href="#edge-silent-input">silent submit guard</a>, <a href="#edge-processing-failure">no failure path</a>.</p>
+</article>
+
+<article class="entry" id="dlg-version">
+  <h3 id="dlg-version-h">Create a new version <span class="loc">L2234–2275 · data-screen-label="Create a New Version"</span></h3>
+  <p>The 860 px pairing dialog that follows an <span class="ui">Add a version</span> upload. Eight current sheets sit against eight revised ones with a match score between them, and each pair carries a reanalysis mode. The low-match pair is hoisted to the top. This is where <a href="#d9">D9</a> lives: Reanalyze is applied first and warned about second.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-dlg-version-sc"><img src="assets/case-study/dlg-version.png" alt="Create a new version dialog: S3.02 hoisted to the top with an 81 percent match in red on an amber card, seven pairs below with mode selects reading Recommended, and a footer estimating processing time" loading="lazy" decoding="async"><figcaption>Seeded pairs, S3.02 at 81 % hoisted. Desktop 1440×900. <code class="ref">L3966</code></figcaption></figure>
+    <figure class="shot" id="fig-toast-reanalyze-sc"><img src="assets/case-study/toast-reanalyze.png" alt="Red toast at the bottom of the version dialog reading S2.01 has 1 estimator edit, Reanalyze will discard them, with an amber Transfer instead action" loading="lazy" decoding="async"><figcaption>Reanalyze chosen on an edited sheet: applied, then warned, 4.2 s to undo. Desktop 1440×900. <code class="ref">L3966</code>, <code class="ref">L3430</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">"Create a new version" and "Auto-paired 7 of 8 by sheet number and image similarity · 1 low match flagged first · modes recommended from diff magnitude. Drag to fix a mismatch." <code class="ref">L2239</code>.</span></li>
+    <li><span class="k">Apply to all</span><span class="v">One select above the column heads "Current sheets", "Revised sheets", "Reanalysis" <code class="ref">L2243–2245</code>.</span></li>
+    <li><span class="k">Pairs</span><span class="v">Per row: drag icon, current card (no. + title), "→ {n}% match", revised card, mode select with its one-line description <code class="ref">L2246–2266</code>.</span></li>
+    <li><span class="k">Sticky footer</span><span class="v">"Estimated processing {eta} · {mix}", Cancel, Create version <code class="ref">L2268–2272</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Apply to all</span></td><td>select</td><td>Choose… · Do nothing · Transfer markups · Reanalyze · AI comparison · Use recommendations. Writes every pair's mode; "Use recommendations" restores each <code>rec</code>. Fires no edit warning.</td><td><code>bulkMode</code>; <code>setBulkMode</code></td><td><code class="ref">L2243</code>, <code class="ref">L4503</code></td></tr>
+    <tr><td>Drag handles</td><td>inert (silent)</td><td>Two drag icons per row; no drag handler is bound, so "Drag to fix a mismatch" cannot be done.</td><td>—</td><td><code class="ref">L2249</code>, <code class="ref">L2255</code></td></tr>
+    <tr><td><span class="ui">Reanalysis mode for {sheet}</span></td><td>select per pair</td><td>Do nothing · Transfer markups · Reanalyze · AI comparison · New sheet. Description below reads the mode copy plus " · Recommended" when it equals <code>rec</code>.</td><td><code>p.setMode</code>; <code>modeMeta</code></td><td><code class="ref">L2260–2263</code>, <code class="ref">L3965–3966</code></td></tr>
+    <tr><td><span class="ui">Cancel</span></td><td>button</td><td>Closes; pair modes persist in state.</td><td><code>closeModal</code></td><td><code class="ref">L2270</code></td></tr>
+    <tr><td><span class="ui">Create version</span></td><td>button</td><td>No validation. Unshifts "S2 Framing Set — Rev 04", sub "{revName or ASI-07} · 8 sheets", <code>pages = n × 2</code>, and starts processing.</td><td><code>submitVersion</code></td><td><code class="ref">L2271</code>, <code class="ref">L3633–3640</code></td></tr>
+  </tbody></table></div>
+  <p>Mode copy <code class="ref">L3965</code>: Do nothing "Keep this sheet's takeoff as-is."; Transfer markups "Carry previous detections and your edits over. No re-detection."; Reanalyze "Fresh detection. Discards your prior edits on this sheet."; AI comparison "Detect, then diff against the original → Added / Changed / Deducted."; New sheet "Sheet exists only in the revision. Detect from scratch."</p>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>modal:'version'</code> with <code>seedPairs</code></td><td>Matches 99 · 97 · 96 · 94 · 98 · 81 · 99 · 100; recs nothing · compare · compare · compare · transfer · reanalyze · nothing · nothing; S3.02 (81) sorted first, score in <code>--bad-fg</code>, revised card on <code>--warn-bg</code></td><td><code class="ref">L3186–3191</code>, <code class="ref">L3966</code></td></tr>
+    <tr><td>Empty</td><td>Every pair "Do nothing"</td><td>Footer "Estimated processing none · 0 of 8 sheets reanalyzed · 0 AI comparison"; submit still allowed and completes on the first tick</td><td><code class="ref">L3967–3969</code>, <code class="ref">L3489–3491</code></td></tr>
+    <tr><td>Loading</td><td>none inside the dialog</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>Reanalyze on a sheet with estimator edits</td><td>Mode applied, then red toast <em>{sheet} has {n} estimator edit(s) — Reanalyze will discard them</em> with <span class="ui">Transfer instead</span></td><td><code class="ref">L3966</code></td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Selected/active</td><td>Mode equals <code>rec</code></td><td>Description gains " · Recommended"; chip colours follow <code>modeMeta</code></td><td><code class="ref">L3965–3966</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Width <code>calc(100vw − 24px)</code>, <code>max-height:88vh</code>, footer stays sticky</td><td><code class="ref">L2236</code>, <code class="ref">L4356</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: only <code>submitUpload</code> in the version context <code class="ref">L3643</code>. There is no direct route.</li>
+    <li>Exit: Create version → toast <em>New version created · processing {n} sheets</em>, <code>fileIdx:0</code>, <code>startProcessing(0, n × 2)</code> <code class="ref">L3637–3639</code>; Cancel, ✕, <kbd>Esc</kbd>, scrim.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p><kbd>Esc</kbd> <code class="ref">L3475</code>; scrim <code class="ref">L2235</code>; ✕ "Close" <code class="ref">L2237</code>; Cancel <code class="ref">L2270</code>. The <span class="ui">Transfer instead</span> toast lasts 4,200 ms and is killed by any later toast <code class="ref">L3428–3431</code>. No focus trap; focus is not returned (Appendix C3).</p>
+  <h4>On a phone</h4>
+  <p>The five-column row has no phone layout of its own; the dialog narrows to the viewport and the pair rows compress <code class="ref">L4356</code>. The mode select opens the phone bottom sheet (<a href="#dlg-mobile-sheets">Mobile sheets</a>).</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-3">Manual §3.3</a>; PRD §21A, §21B; <a href="#d9">D9</a>, <a href="#d14">D14</a>; <a href="#flow-new-version">New version</a>; <a href="#edge-reanalyze-window">4.2 s window</a>, <a href="#edge-reanalyze-bulk">bulk Reanalyze never warns</a>, <a href="#edge-version-nothing">all "Do nothing"</a>, <a href="#edge-no-confirm">no confirmation</a>; audit #19, #20.</p>
+</article>
+
+<article class="entry" id="dlg-align">
+  <h3 id="dlg-align-h">Page alignment <span class="loc">L2277–2341 · data-screen-label="Page Alignment"</span></h3>
+  <p>A full-viewport dialog (<code>position:fixed; inset:0</code>, no separate scrim <code class="ref">L2278</code>) for registering a revision layer over the original. It exists only when the open file has a delta. Submit is gated on having looked at every paired sheet; sheets that already score 98 or better count as viewed (<a href="#d8">D8</a>).</p>
+  <figure class="shot" id="fig-dlg-align-sc"><img src="assets/case-study/dlg-align.jpg" alt="Page alignment filling the window: Original, Revision and Overlay mode buttons, an Alignment 51 percent pill, red and green line layers offset on the canvas, and a footer gate reading Review every paired sheet before submitting, 2 left" loading="lazy" decoding="async"><figcaption>Overlay mode at the seeded offset 44, 8; two of four sheets reviewed, submit gated. Desktop 1440×900. <code class="ref">L3975</code>, <code class="ref">L4515</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Toolbar</span><span class="v">"Page alignment", mode buttons, "Alignment {n}%" pill (green above 90, amber otherwise), Offset X / Y / Rotation inputs, Auto-align, Apply to all, Reset, ✕ <code class="ref">L2279–2295</code>, <code class="ref">L4504</code>.</span></li>
+    <li><span class="k">Canvas</span><span class="v">SVG <code>role="application"</code> with aria-label "Align the revision layer — drag, nudge with the arrow keys, zoom with the scroll wheel"; original in red, revision in green under <code>revTransform</code> <code class="ref">L2298–2313</code>, <code class="ref">L4512</code>. Below it: "Drag the revision layer, nudge with arrow keys (Shift for 10), scroll to zoom, or edit the offset." and a −/%/+ zoom cluster <code class="ref">L2314–2319</code>.</span></li>
+    <li><span class="k">Right panel</span><span class="v">"Reviewed {n} / 4", Next ›, four sheet rows with a ✓ when viewed, "offset {x, y}" and "{score}%" <code class="ref">L2321–2332</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">Gate note, Cancel, Submit alignment <code class="ref">L2334–2339</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Original</span> · <span class="ui">Revision</span> · <span class="ui">Overlay</span></td><td>buttons</td><td>Show one layer or both.</td><td><code>alignMode</code></td><td><code class="ref">L2282</code>, <code class="ref">L3972</code></td></tr>
+    <tr><td><span class="ui">Offset X</span> · <span class="ui">Offset Y</span> · <span class="ui">Rotation in degrees</span></td><td>number inputs</td><td>Unclamped writes to <code>offX/offY/rot</code>.</td><td><code>setOffX/Y</code>, <code>setRot</code></td><td><code class="ref">L2287–2289</code>, <code class="ref">L4505</code></td></tr>
+    <tr><td>Canvas drag</td><td>pointer</td><td>Left button only; client px → viewBox → offset at ×4, clamped ±400.</td><td><code>alignDown</code>, <code>alignDragging</code></td><td><code class="ref">L3498–3510</code></td></tr>
+    <tr><td>Arrow keys (Shift ×10), <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></td><td>keys on the SVG</td><td>Nudge ±1 / ±10, zoom ×1.2, reset zoom.</td><td><code>alignKey</code></td><td><code class="ref">L3521–3531</code></td></tr>
+    <tr><td>Wheel</td><td>native, non-passive</td><td>Zoom ×1.12 per notch, clamped [0.5, 6].</td><td><code>attachAlignSvg</code>, <code>zoomAlign</code></td><td><code class="ref">L3511–3520</code></td></tr>
+    <tr><td><span class="ui">Zoom out</span> · % · <span class="ui">Zoom in</span></td><td>buttons</td><td>Same zoom; the % button resets to 100.</td><td><code>alignZoom</code></td><td><code class="ref">L2316–2318</code>, <code class="ref">L4511</code></td></tr>
+    <tr><td><span class="ui">Auto-align</span></td><td>button</td><td>Sets 0, 0, 0 and toasts <em>Auto-aligned · 99% registration</em>; the pill then reads 100 %.</td><td><code>autoAlign</code></td><td><code class="ref">L2291</code>, <code class="ref">L4506</code></td></tr>
+    <tr><td><span class="ui">Apply to all</span></td><td>inert (toast)</td><td>Toasts <em>Offset {x}, {y} applied to all 4 paired sheets</em>; no state changes.</td><td><code>applyAll</code></td><td><code class="ref">L2292</code>, <code class="ref">L4506</code></td></tr>
+    <tr><td><span class="ui">Reset</span></td><td>button</td><td>Back to the seed 44, 8, 0.</td><td><code>resetAlign</code></td><td><code class="ref">L2293</code>, <code class="ref">L4506</code></td></tr>
+    <tr><td><span class="ui">Next ›</span></td><td>button</td><td>Advances <code>alignIdx</code> and marks it viewed.</td><td><code>nextSheet</code></td><td><code class="ref">L2322</code>, <code class="ref">L4514</code></td></tr>
+    <tr><td>Sheet row</td><td>button</td><td>Selects the pair and marks it viewed.</td><td><code>alignIdx</code>, <code>viewed</code></td><td><code class="ref">L2325</code>, <code class="ref">L3983</code></td></tr>
+    <tr><td><span class="ui">Submit alignment</span></td><td>button, .45 until all viewed</td><td>Guard returns silently; otherwise closes and toasts <em>Alignment saved</em>.</td><td><code>submitAlign</code></td><td><code class="ref">L2338</code>, <code class="ref">L4516</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>modal:'align'</code></td><td>Overlay mode, offset 44, 8, rotation 0; score <code>max(0, 100 − hypot × 1.1 − |rot| × 6)</code> = 51 %, amber; sheets S2.02 48, S2.03 79, S2.04 100, S2.14 98; the two at ≥ 98 already ✓; "Reviewed 2 / 4"</td><td><code class="ref">L3975–3986</code></td></tr>
+    <tr><td>Empty</td><td>none — the four pairs are constants</td><td>—</td><td><code class="ref">L3977</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — inputs accept any number</td><td>—</td><td><code class="ref">L4505</code></td></tr>
+    <tr><td>Disabled</td><td>Fewer than four viewed</td><td>Submit at .45 opacity with the gate note "Review every paired sheet before submitting — {n} left."; not <code>aria-disabled</code></td><td><code class="ref">L4515</code></td></tr>
+    <tr><td>Selected/active</td><td>All four viewed</td><td>Gate note "All paired sheets reviewed."; submit at full opacity</td><td><code class="ref">L3986</code>, <code class="ref">L4515</code></td></tr>
+    <tr><td>Mobile</td><td>none — no phone variant is defined; the toolbar and side panel keep their desktop layout</td><td>—</td><td><code class="ref">L2278</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: canvas control row <span class="ui">Page alignment</span>, rendered only under <code>hasDelta</code> <code class="ref">L1603–1604</code> → <code>openAlignment</code> <code class="ref">L4417</code>.</li>
+    <li>Exit: Submit (all viewed) <code class="ref">L4516</code>; Cancel <code class="ref">L2337</code>; ✕ "Close page alignment" <code class="ref">L2294</code>; <kbd>Esc</kbd> <code class="ref">L3475</code>. Offsets, zoom and the viewed set persist across every exit; nothing resets them but Reset.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p>There is no scrim to click — the dialog is the viewport. <kbd>Esc</kbd> goes through the shared <code>modal</code> branch <code class="ref">L3475</code> unless the SVG has focus, where <code>alignKey</code> consumes only zoom and arrow keys and lets <kbd>Esc</kbd> through <code class="ref">L3521–3531</code>. No focus trap; focus is not returned (Appendix C3).</p>
+  <h4>On a phone</h4>
+  <p>Reachable in principle, since the control row is on a phone, but the toolbar's ten controls and the right panel have no narrow layout <code class="ref">L2279–2332</code>. Drag works with a mouse only: <code>alignDown</code> listens to <code>mousemove</code>, not pointer events <code class="ref">L3508–3510</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-4">Manual §3.4</a>; PRD §22A, R22.2; <a href="#d8">D8</a>; <a href="#flow-alignment">Alignment</a>; <a href="#edge-autoalign-copy">99 % copy vs 100 % score</a>, <a href="#edge-apply-all-noop">Apply to all is a no-op</a>; audit #21.</p>
+</article>
+
+<article class="entry" id="dlg-palette">
+  <h3 id="dlg-palette-h">Command palette <span class="loc">L2343–2363 · aria-label="Command palette"</span></h3>
+  <p>A 600 px search box dropped 12 vh from the top on a light scrim <code class="ref">L2345–2346</code>. It answers audit #1: one place to jump to a project, a sheet, a member or a command from anywhere. Groups appear only when they have items; <kbd>Enter</kbd> runs the first.</p>
+  <figure class="shot" id="fig-dlg-palette-sc"><img src="assets/case-study/dlg-palette.png" alt="Command palette open over the projects home with an empty query: a Commands group of seven actions and a Projects group listing every project with its state" loading="lazy" decoding="async"><figcaption>Empty query: Commands and Projects; Members and Sheets need a query. Desktop 1440×900. <code class="ref">L4161</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Input row</span><span class="v">Search icon, input "Search projects, sheets, member IDs, or type a command", ✕ "Close search" <code class="ref">L2347–2351</code>.</span></li>
+    <li><span class="k">Groups</span><span class="v">Members · Commands · Projects · Sheets, each a label and rows of label + meta <code class="ref">L2352–2358</code>.</span></li>
+    <li><span class="k">Empty</span><span class="v">"No matches" <code class="ref">L2359</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Command palette</span> (input)</td><td>text</td><td>Filters every group; <kbd>Enter</kbd> runs the first item of the first group. No arrow-key navigation.</td><td><code>paletteQ</code>; <code>paletteKey</code></td><td><code class="ref">L2349</code>, <code class="ref">L4211–4212</code></td></tr>
+    <tr><td>Members rows</td><td>buttons</td><td>Only when the query matches <code>/^\d|^w\d|^hss|^\d+k/</code>; first 8 members whose "#id label" contains it; run selects the member in Quantities on its tab.</td><td><code>memberItems</code></td><td><code class="ref">L4159</code></td></tr>
+    <tr><td>Commands rows</td><td>buttons</td><td>Add project · Upload PDF · Add version (LIFT-Delta) · Export BOM · Open review queue · Run connections analysis · Settings (meta "Action" or "Navigate").</td><td><code>cmdItems</code></td><td><code class="ref">L4148–4156</code></td></tr>
+    <tr><td>Projects rows</td><td>buttons</td><td>"{name}" · "Project · {state}"; run goes home on that project.</td><td><code>projItems</code></td><td><code class="ref">L4157</code></td></tr>
+    <tr><td>Sheets rows</td><td>buttons</td><td>Query only; "{no} — {title}" · "Sheet · p.{n}"; run opens the workspace on that sheet.</td><td><code>sheetItems</code></td><td><code class="ref">L4158</code>, <code class="ref">L4161</code></td></tr>
+    <tr><td><span class="ui">Close search</span> (✕)</td><td>button</td><td>Closes and clears the query.</td><td><code>closePalette</code></td><td><code class="ref">L2350</code>, <code class="ref">L4211</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>palette:true</code>, empty query</td><td>Commands (7) and Projects; Members and Sheets hidden</td><td><code class="ref">L4161</code></td></tr>
+    <tr><td>Empty</td><td>Query matches nothing</td><td>"No matches"</td><td><code class="ref">L2359</code>, <code class="ref">L4211</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Selected/active</td><td>none — rows have no highlighted or focused-row state; <code>bg</code> is always transparent</td><td>—</td><td><code class="ref">L4161</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Same 600 px box; the template defines no phone width</td><td><code class="ref">L2346</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> toggles and clears the query <code class="ref">L3438</code>; focusing the home header search <code class="ref">L542</code> or tapping the phone search icon <code class="ref">L550</code> → <code>openPalette</code> <code class="ref">L4211</code>.</li>
+    <li>Exit: running any row (each command is wrapped in <code>run</code> <code class="ref">L4149–4159</code>); ✕; <kbd>Esc</kbd> <code class="ref">L3439</code>; <kbd>⌘K</kbd> again; scrim <code class="ref">L2345</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p><kbd>Esc</kbd> is the second branch of the global handler, before anything else can claim it <code class="ref">L3439</code>. Scrim and ✕ both call <code>closePalette</code>, which clears the query; <kbd>Esc</kbd> and <kbd>⌘K</kbd> close without clearing <code class="ref">L3438–3439</code>. No focus trap; focus is not returned (Appendix C3). The input is not focused on open in the template — <code>paletteRef</code> only stores the element <code class="ref">L4211</code>.</p>
+  <h4>On a phone</h4>
+  <p>Opened from the header search icon <code class="ref">L550</code>. The box keeps its fixed 600 px width <code class="ref">L2346</code>, wider than the viewport; no phone capture exists among the figures.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-5">Manual §3.5</a>; PRD §34; <a href="#flow-palette">Palette</a>, <a href="#flow-select-project">Select project</a>; <a href="#edge-shortcuts-missing">advertised shortcuts</a>; audit #1.</p>
+</article>
+
+<article class="entry" id="dlg-jobs">
+  <h3 id="dlg-jobs-h">Jobs drawer <span class="loc">L2365–2380 · aria-label="Processing jobs"</span></h3>
+  <p>A 380 px popover anchored top-right (<code>right:16px; top:60px</code> <code class="ref">L2368</code>) that lists every file still processing across all projects. It is the answer to audit #6 — progress that survives leaving the card — and the pill that opens it exists only while a job runs.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-dlg-jobs-sc"><img src="assets/case-study/dlg-jobs.png" alt="Jobs drawer under the header pill reading 1 processing: one job with a progress bar, stage Detecting, a page count and a minute range, and a ticked Notify me checkbox" loading="lazy" decoding="async"><figcaption>One job mid-run, opened from the header pill. Desktop 1440×900. <code class="ref">L4163</code></figcaption></figure>
+    <figure class="shot" id="fig-toast-file-ready-sc"><img src="assets/case-study/toast-file-ready.png" alt="Green toast at the bottom of the projects home reading Warehouse_Structural_IFC.pdf is ready, with an amber Open action" loading="lazy" decoding="async"><figcaption>Completion: the only notification that is actually sent. Desktop 1440×900. <code class="ref">L3491</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Title</span><span class="v">"Processing" <code class="ref">L2369</code>.</span></li>
+    <li><span class="k">Job rows</span><span class="v">Name and project, a bar, "{stage} · {done} / {pages} pages", ETA <code class="ref">L2370–2376</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">"Notify me when each job finishes" <code class="ref">L2377</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">{n} processing</span> (pill)</td><td>button, <code>aria-expanded</code></td><td>Toggles the drawer. Home header and workspace control row.</td><td><code>toggleJobs</code>; <code>jobsCount</code></td><td><code class="ref">L552–555</code>, <code class="ref">L1629</code>, <code class="ref">L4213</code></td></tr>
+    <tr><td>Job row</td><td>display</td><td>Stage from Uploading · Processing · Analyzing · Detecting · Ready; ETA "{remaining × 1.5}–{× 1.4} min", floored at 1.</td><td><code>jobs</code>; <code>stageNames</code></td><td><code class="ref">L3670</code>, <code class="ref">L4163</code></td></tr>
+    <tr><td><span class="ui">Notify me when each job finishes</span></td><td>inert (silent)</td><td>Ticked by default, never read.</td><td>—</td><td><code class="ref">L2377</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>jobsOpen</code> with one or more processing files</td><td>One row per job; bar width from <code>pct</code>; stage index advances at page 2, pages − 2 and the last page</td><td><code class="ref">L3489</code>, <code class="ref">L4163</code></td></tr>
+    <tr><td>Empty</td><td>The last job finishes while the drawer is open</td><td>Title and checkbox with no rows; nothing resets <code>jobsOpen</code>. The pill has already gone</td><td><code class="ref">L552</code>, <code class="ref">L3491</code></td></tr>
+    <tr><td>Loading</td><td>Every row is a loading state; the pill spins</td><td>Spinner on the pill, bar on the row</td><td><code class="ref">L554</code>, <code class="ref">L2373</code></td></tr>
+    <tr><td>Error</td><td>none — no failure path exists in the build (PRD §36)</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Selected/active</td><td>none — rows are not interactive</td><td>—</td><td><code class="ref">L2371</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Same absolute box; the header pill still renders</td><td><code class="ref">L552</code>, <code class="ref">L2368</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the pill, home <code class="ref">L553</code> or workspace <code class="ref">L1629</code>. Jobs come from <code>submitUpload</code> <code class="ref">L3644–3649</code> and <code>submitVersion</code> <code class="ref">L3633–3639</code> via <code>startProcessing</code> <code class="ref">L3485–3497</code>.</li>
+    <li>Exit: pill again; scrim <code class="ref">L2367</code>; <kbd>Esc</kbd> <code class="ref">L3457</code>; a click on the home root <code class="ref">L535</code>, <code class="ref">L4310</code>; opening the Assistant or Help, which set <code>jobsOpen:false</code> <code class="ref">L4518</code>, <code class="ref">L4558</code>; going home <code class="ref">L3548</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p>The scrim is <code>z-index:65</code> and calls <code>toggleJobs</code> <code class="ref">L2367</code>; the box stops propagation <code class="ref">L2368</code>. <kbd>Esc</kbd> has its own branch <code class="ref">L3457</code>. No focus trap; focus is not returned (Appendix C3). The drawer is not <code>aria-modal</code>.</p>
+  <h4>On a phone</h4>
+  <p>Pill and drawer render as on desktop; the 380 px box sits inside a 390 px viewport with the 16 px right inset <code class="ref">L2368</code>. No phone capture exists among the figures.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-2">Manual §3.2</a>; PRD R11.1, R11.2, §33, §36; <a href="#d14">D14</a>; <a href="#flow-jobs">Jobs</a>, <a href="#flow-upload">Upload</a>; <a href="#edge-second-upload">second upload orphans the first</a>, <a href="#edge-processing-failure">no failure path</a>, <a href="#edge-toast-single-slot">single toast slot</a>; audit #6, #7.</p>
+</article>
+
+<article class="entry" id="dlg-tour">
+  <h3 id="dlg-tour-h">Guided tour <span class="loc">L2383–2400 · data-screen-label="Guided tour"</span></h3>
+  <p>Five coach marks: a 28 % scrim (<code>z-index:70</code>), an amber ring on the live control (71) and a 340 px card beside it (72) <code class="ref">L2387–2389</code>. Three scripts share one template; which one runs depends on the sandbox and on whether the file has a delta <code class="ref">L4676</code>. Sandbox stops open the panel they describe and spend that panel's first-open hint <code class="ref">L3571–3574</code>.</p>
+  <figure class="shot" id="fig-sandbox-tour-sc"><img src="assets/case-study/sandbox-tour.jpg" alt="Sandbox workspace dimmed by the tour scrim, an amber ring around the path chips in the banner, and a coach card reading 1 of 5, Your path, with Skip and Next" loading="lazy" decoding="async"><figcaption>Sandbox script, stop 1 anchored to the banner path. Desktop 1440×900. <code class="ref">L4677</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Card header</span><span class="v">"{n} of {total}" and ✕ "Close the tour" <code class="ref">L2390</code>.</span></li>
+    <li><span class="k">Body</span><span class="v">Title and description from the script <code class="ref">L2391–2392</code>.</span></li>
+    <li><span class="k">Bar</span><span class="v">Skip · Back (from stop 2) · Next / Done <code class="ref">L2393–2398</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Close the tour</span> (✕) · <span class="ui">Skip</span></td><td>buttons</td><td><code>endTour(false)</code>: no checklist mark, no toast.</td><td><code>tourEnd</code></td><td><code class="ref">L2390</code>, <code class="ref">L2394</code>, <code class="ref">L3581</code></td></tr>
+    <tr><td><span class="ui">Back</span></td><td>button, stops 2–5</td><td><code>tourStep(−1)</code>.</td><td><code>tourBack</code></td><td><code class="ref">L2396</code>, <code class="ref">L4706</code></td></tr>
+    <tr><td><span class="ui">Next</span> / <span class="ui">Done</span></td><td>button</td><td><code>tourStep(1)</code>; past the last stop, <code>endTour(true)</code>.</td><td><code>tourNext</code>; <code>tourNextLabel</code></td><td><code class="ref">L2397</code>, <code class="ref">L3575–3579</code>, <code class="ref">L4704</code></td></tr>
+    <tr><td><kbd>→</kbd> <kbd>Enter</kbd> · <kbd>←</kbd> · <kbd>Esc</kbd></td><td>keys</td><td>Next · Back · end. <kbd>Enter</kbd> on a focused button activates that button instead, so Skip stays Skip.</td><td>global handler</td><td><code class="ref">L3449–3453</code></td></tr>
+  </tbody></table></div>
+  <div class="tablewrap"><table class="tbl-compact"><caption>The three scripts</caption><thead><tr><th scope="col">Script</th><th scope="col">Stop titles</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Sandbox (opens quantities · flags · connections · export)</td><td>Your path · Confirm by member type · Only what the AI is unsure of · Run connections · Export. Stop 1: "Confirm detection, run connections, export. The chips tick as you go — the rest of the rail is optional." Stop 5: "PowerFab, STRUMIS, SDS2, Bluebeam or Excel. Exports unlock when you create an account — your edits come with you."</td><td><code class="ref">L4676–4681</code></td></tr>
+    <tr><td>Delta (file has a delta)</td><td>Start in the review queue · Read the delta on the drawing · Correct anything in Quantities · Watch the tonnage strip · Export when it is bid-ready. Stop 5: "This chip lists what still blocks a bid. Once it clears, EXPORT builds the bid pack."</td><td><code class="ref">L4682–4686</code></td></tr>
+    <tr><td>First takeoff</td><td>Set the scale first · Confirm by member type · Work the review queue · Run connections · Export. Stop 1: "SCALE flags any sheet without one. Lengths and tonnage depend on it."</td><td><code class="ref">L4687–4691</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>tour:0</code></td><td>Card to the right of the anchor, else below, else above, clamped 12 px from the edges; ring 6 px outside the anchor</td><td><code class="ref">L4695–4703</code></td></tr>
+    <tr><td>Empty</td><td>Anchor not found or occluded</td><td>No ring; card centred</td><td><code class="ref">L3596–3612</code>, <code class="ref">L4698</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — Back is simply absent on stop 1</td><td>—</td><td><code class="ref">L4704</code></td></tr>
+    <tr><td>Selected/active</td><td>Last stop</td><td>Next reads "Done"; finishing marks <code>ob.done.tour</code> and, in the sandbox, toasts <em>That is the path. Create an account to keep your edits.</em> with <span class="ui">Create account</span></td><td><code class="ref">L3581–3583</code></td></tr>
+    <tr><td>Mobile</td><td>none — <code>startTour</code> returns under 760 px and the sandbox seeds <code>tour:null</code> on a phone</td><td>—</td><td><code class="ref">L3563</code>, <code class="ref">L4292</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: checklist step 1 <code class="ref">L4644</code>; Help → This screen → <span class="ui">Replay the guided tour</span> <code class="ref">L2563</code>, <code class="ref">L4631</code>; the sandbox on first open per load (<code>tour: s.tourSeen || mobile ? null : 0</code>) <code class="ref">L4292</code>. <code>startTour</code> forces the workspace, Quantities and closes Help, the Assistant and the checklist <code class="ref">L3562–3568</code>.</li>
+    <li>Exit: Done, Skip, ✕, <kbd>Esc</kbd>; <code>goHome</code> sets <code>tour:null</code> <code class="ref">L3547</code>; a resize past the anchor ends it (<a href="#edge-tour-resize">edge</a>).</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p><kbd>Esc</kbd>, <kbd>→</kbd>, <kbd>←</kbd> and <kbd>Enter</kbd> are captured while <code>tour != null</code>, ahead of every other branch <code class="ref">L3449–3453</code>. The scrim is <code>aria-hidden</code> and has no click handler <code class="ref">L2387</code>. The card is focused on mount (<code>tourRef</code>) <code class="ref">L4705</code>, but nothing restores focus when it ends. Ending by Skip leaves the checklist step undone.</p>
+  <h4>On a phone</h4>
+  <p>Never shown; <code>startTour</code> refuses <code class="ref">L3563</code> and Help hides the replay row under <code>desktop</code> <code class="ref">L2563</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-6">Manual §3.6</a>; PRD §41; <a href="#d12">D12</a>; <a href="#flow-tour">Tour</a>, <a href="#flow-sandbox">Sandbox</a>, <a href="#flow-getting-started">Getting started</a>; <a href="#edge-tour-resize">ends on resize</a>, <a href="#edge-sandbox-export">export lock not built</a>.</p>
+</article>
+
+<article class="entry" id="dlg-assistant">
+  <h3 id="dlg-assistant-h">Assistant drawer <span class="loc">L2401–2516 · data-screen-label="Assistant panel"</span></h3>
+  <p>A 470 px right-docked drawer (<code>z-index:67</code>, <code>role="dialog"</code> without <code>aria-modal</code> <code class="ref">L2403</code>) that pushes the shell left by the same width on desktop <code class="ref">L4521</code>. It opens on a 480 ms skeleton, lands on Proposals when any are pending, and closes Help, Jobs and the account menu as it opens <code class="ref">L4518</code>. Three tabs: Ask, Proposals, Agents.</p>
+  <div class="strip">
+    <figure class="shot" id="fig-assistant-skeleton-sc"><img src="assets/case-study/assistant-skeleton.jpg" alt="Assistant drawer sliding in over the workspace with grey skeleton bars where the header, tabs and message bubbles will be" loading="lazy" decoding="async"><figcaption>First 480 ms after open. Desktop 1440×900. <code class="ref">L2404–2411</code>, <code class="ref">L4518</code></figcaption></figure>
+    <figure class="shot" id="fig-assistant-ask-sc"><img src="assets/case-study/assistant-ask.jpg" alt="Assistant Ask tab: a thread of seeded questions and answers with citation chips such as S2.02 and Review queue, four prompt chips, and a composer" loading="lazy" decoding="async"><figcaption>Ask, seeded thread with citations. Desktop 1440×900. <code class="ref">L2422–2452</code></figcaption></figure>
+    <figure class="shot" id="fig-assistant-proposals-trace-sc"><img src="assets/case-study/assistant-proposals-trace.jpg" alt="Assistant Proposals tab: Waiting on you 5, a Review Agent group with three member rows and its four-step how-it-got-here trace expanded" loading="lazy" decoding="async"><figcaption>Proposals with the Review Agent trace open. Desktop 1440×900. <code class="ref">L3861</code>, <code class="ref">L2481–2488</code></figcaption></figure>
+    <figure class="shot" id="fig-assistant-agents-sc"><img src="assets/case-study/assistant-agents.jpg" alt="Assistant Agents tab: five agent cards with Off, Suggest or Auto chips, a last-run line and a Run button each, and a link to autonomy and guardrails" loading="lazy" decoding="async"><figcaption>Agents roster. Desktop 1440×900. <code class="ref">L3844–3852</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Skeleton</span><span class="v">Absolute overlay while <code>copilotLoading</code>; shimmer removed under reduced motion <code class="ref">L2404–2411</code>, <code class="ref">L401–402</code>, <code class="ref">L417</code>.</span></li>
+    <li><span class="k">Header</span><span class="v">"Assistant", "Grounded in {project} · {version} · {n} members, 8 sheets", ✕ "Close the assistant" <code class="ref">L2413–2415</code>, <code class="ref">L4536</code>.</span></li>
+    <li><span class="k">Tabs</span><span class="v">Ask · "Proposals · {n}" · Agents <code class="ref">L2417–2421</code>, <code class="ref">L4547</code>.</span></li>
+    <li><span class="k">Ask</span><span class="v">Thread with citation chips, "Reading the set…" while thinking, four prompt chips, composer "Ask about this project, or ask for a check", Ask button, disclaimer "Answers come only from this project's sheets, members and your shop's rules. It proposes edits — it never changes a quantity on its own." <code class="ref">L2422–2452</code>.</span></li>
+    <li><span class="k">Proposals</span><span class="v">"Waiting on you {n}", "If you accept all {±t}", Accept all; group cards; empty "Nothing waiting" / "Run an agent from the Agents tab, or ask the assistant to check something." <code class="ref">L2453–2495</code>.</span></li>
+    <li><span class="k">Agents</span><span class="v">"Agents read this project and propose work. Autonomy is set per agent in Settings.", five cards, "Autonomy and guardrails →" <code class="ref">L2497–2513</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Prompt chips</td><td>buttons</td><td>What changed in this revision? · Where is my tonnage concentrated? · What should I check before exporting? · Set every HSS to A500 Gr. C — each with a fixed intent key.</td><td><code>askCopilot(label, key)</code></td><td><code class="ref">L4544</code></td></tr>
+    <tr><td><span class="ui">Ask the assistant</span> (composer) · <span class="ui">Ask</span></td><td>text + button</td><td>Intent by regex (delta · tonnage · bid · rule · scope · general); reply after 900 ms; the rule branch also toasts <em>Assistant drafted a proposal · 11 HSS members</em> with <span class="ui">Review</span> at 1,100 ms. <kbd>Enter</kbd> submits.</td><td><code>askCopilot</code>; <code>copilotKey</code></td><td><code class="ref">L3124–3144</code>, <code class="ref">L4539</code></td></tr>
+    <tr><td>Citation chips</td><td>buttons</td><td>Seven routes: member → Quantities selection; sheet → <code>activeSheet</code>; panel; insights → home tab; settings (closes the drawer); proposals tab; roster tab.</td><td><code>c.go</code></td><td><code class="ref">L4543</code></td></tr>
+    <tr><td><span class="ui">Accept all</span></td><td>button</td><td>Runs every group's <code>acceptAll</code>; each fires its own Undo toast, so only the last survives.</td><td><code>acceptAllProposals</code></td><td><code class="ref">L2458</code>, <code class="ref">L4551</code></td></tr>
+    <tr><td><span class="ui">Accept group</span></td><td>button</td><td>Marks all high, patches labels matching <code>/^W|^HSS|^\d+K/</code>, toast <em>{n} proposals accepted · logged to {agent}</em> + Undo.</td><td><code>g.acceptAll</code></td><td><code class="ref">L2466</code>, <code class="ref">L3869</code></td></tr>
+    <tr><td><span class="ui">Accept</span> · <span class="ui">Reject</span> (row)</td><td>buttons</td><td>Accept patches label + high, or <code>conf:'review'</code> with history "Agent flagged for a person" when the target is not a label; Reject toasts <em>Proposal dismissed · the agent will not raise it again on this set</em>. Both Undo restore <code>decided</code> only.</td><td><code>p.accept</code>, <code>p.reject</code></td><td><code class="ref">L2476–2477</code>, <code class="ref">L3876–3877</code></td></tr>
+    <tr><td>#{id} · {sheet}</td><td>buttons</td><td>Locate: selects the member in Quantities, drawer stays open.</td><td><code>p.locate</code></td><td><code class="ref">L2471</code>, <code class="ref">L3875</code></td></tr>
+    <tr><td><span class="ui">Show how it got here</span> / <span class="ui">Hide how it got here</span></td><td>button, <code>aria-expanded</code></td><td>Four-step trace per group.</td><td><code>openTrace</code></td><td><code class="ref">L2481</code>, <code class="ref">L3866–3868</code></td></tr>
+    <tr><td><span class="ui">Run</span> / <span class="ui">Running…</span></td><td>button per agent</td><td>Off → red toast <em>{agent} is off · turn it on in Settings</em> + <span class="ui">Settings</span>; else 1,400 ms to the Proposals tab and a 1,500 ms toast <em>{agent} finished · … waiting on you</em>. No re-entrancy guard.</td><td><code>a.run</code>; <code>agentRunning</code></td><td><code class="ref">L2508</code>, <code class="ref">L4549</code></td></tr>
+    <tr><td><span class="ui">Autonomy and guardrails →</span></td><td>button</td><td>Settings → Agents; closes the drawer.</td><td><code>goAgentSettings</code></td><td><code class="ref">L2511</code>, <code class="ref">L4550</code></td></tr>
+    <tr><td><span class="ui">Close the assistant</span> (✕)</td><td>button</td><td>Clears the load timer and closes.</td><td><code>closeCopilot</code></td><td><code class="ref">L2415</code>, <code class="ref">L4519</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>copilot:true</code>, no pending</td><td>Ask tab, four seeded turns</td><td><code class="ref">L4518</code>, <code class="ref">L2677</code></td></tr>
+    <tr><td>Empty</td><td>Proposals with none pending</td><td>"Nothing waiting"; Accept all still rendered. Not disabled on an empty project — the scope line reads "undefined · 0 members"</td><td><code class="ref">L2491–2493</code>, <code class="ref">L4536</code></td></tr>
+    <tr><td>Loading</td><td>First 480 ms; while a question is answered; while an agent runs</td><td>Skeleton; "Reading the set…"; "Running…"</td><td><code class="ref">L4518</code>, <code class="ref">L2437</code>, <code class="ref">L4549</code></td></tr>
+    <tr><td>Error</td><td>Run on an agent set to Off</td><td>Red toast with Settings action; nothing runs</td><td><code class="ref">L4549</code></td></tr>
+    <tr><td>Disabled</td><td>Drawer open</td><td>The rail and phone header buttons carry <code>aria-disabled="true"</code> while <code>copilot</code> is true; <code>openCopilot</code> returns early</td><td><code class="ref">L1117</code>, <code class="ref">L1126</code>, <code class="ref">L4517–4518</code></td></tr>
+    <tr><td>Selected/active</td><td>Pending proposals on open</td><td>Lands on Proposals; tab label counts; "If you accept all" in red when positive tons</td><td><code class="ref">L4518</code>, <code class="ref">L4545</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Full width, top 56 px + safe area, bottom 64 px + safe area; no shell push</td><td><code class="ref">L4356</code>, <code class="ref">L4521–4523</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: rail tile "Assistant · ask about this project (⌘J)" <code class="ref">L1126</code>; phone header button <code class="ref">L1117</code>; <kbd>⌘J</kbd>, which reads <code>this.state.proposals</code> — undefined — and throws before opening <code class="ref">L3440–3448</code>; the <span class="ui">Review</span> toast action <code class="ref">L3143</code>; an agent run landing on Proposals <code class="ref">L4549</code>.</li>
+    <li>Exit: ✕; <kbd>Esc</kbd> <code class="ref">L3456</code>; <kbd>⌘J</kbd> when open (this branch does not throw) <code class="ref">L3442</code>; <code>goHome</code> <code class="ref">L3548</code>; panel fullscreen <code class="ref">L4393</code>; a settings citation <code class="ref">L4543</code>; <code>startTour</code> <code class="ref">L3566</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p>No scrim: the drawer docks and the page stays live beside it. <kbd>Esc</kbd> has its own branch after the tour and checklist branches <code class="ref">L3456</code>. Opening Help does not close it, so both can be open at once <code class="ref">L4558</code>. No focus trap; focus is not returned (Appendix C3). Every Undo it offers lives in the single 4,200 ms toast slot <code class="ref">L3428–3431</code>.</p>
+  <h4>On a phone</h4>
+  <p>Fills the width between the header and the bottom nav <code class="ref">L4522–4523</code>. The rail tile is replaced by the header button <code class="ref">L1117</code>. Citations that select a member open Quantities, which on a phone replaces the canvas.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-10">Manual §5.10</a>; PRD §19, §37; <a href="#d13">D13</a>, <a href="#d14">D14</a>, <a href="#d4">D4</a>; <a href="#flow-assistant-ask">Ask</a>, <a href="#flow-assistant-proposals">Proposals</a>, <a href="#flow-assistant-agents">Agents</a>; <a href="#edge-cmdj-throws">⌘J throws</a>, <a href="#edge-agent-undo">agent undo</a>, <a href="#edge-assistant-empty-project">empty project</a>, <a href="#edge-fullscreen-closes-assistant">fullscreen closes it</a>, <a href="#edge-guardrails-unread">guardrails unread</a>.</p>
+</article>
+
+<article class="entry" id="dlg-help">
+  <h3 id="dlg-help-h">Help drawer <span class="loc">L2525–2616 · data-screen-label="Help drawer"</span></h3>
+  <p>A 420 px left drawer (<code>z-index:66</code>, <code>aria-modal</code> <code class="ref">L2527–2528</code>) that sits at <code>left:84px</code> in the workspace, clear of the rail, and at 0 elsewhere <code class="ref">L4559</code>. A search box above five tabs; typing replaces the tab body with results built from the manual's index. The search reads a query like a question (<a href="#d12">D12</a>).</p>
+  <div class="strip">
+    <figure class="shot" id="fig-help-this-screen-sc"><img src="assets/case-study/help-this-screen.jpg" alt="Help drawer beside the rail on This screen: a context card titled Confirming a revision, five numbered steps, and a Replay the guided tour button" loading="lazy" decoding="async"><figcaption>This screen, delta variant. Desktop 1440×900. <code class="ref">L4616–4619</code></figcaption></figure>
+    <figure class="shot" id="fig-help-search-sc"><img src="assets/case-study/help-search.jpg" alt="Help drawer with the query what are levels: a matches count, then results with Term and Section chips and a Go there link" loading="lazy" decoding="async"><figcaption>Search: a defining question lifts the term. Desktop 1440×900. <code class="ref">L4595–4602</code></figcaption></figure>
+    <figure class="shot" id="fig-help-manual-sc"><img src="assets/case-study/help-manual.jpg" alt="Help drawer Manual tab reading a section inside the drawer with a Contents breadcrumb and previous and next links" loading="lazy" decoding="async"><figcaption>Manual reading view. Desktop 1440×900. <code class="ref">L2573–2585</code></figcaption></figure>
+    <figure class="shot" id="fig-help-shortcuts-sc"><img src="assets/case-study/help-shortcuts.jpg" alt="Help drawer Shortcuts tab listing Navigation, Canvas and Review groups of keys" loading="lazy" decoding="async"><figcaption>Shortcuts: eighteen listed, eight not built. Desktop 1440×900. <code class="ref">L4624–4628</code></figcaption></figure>
+    <figure class="shot" id="fig-help-support-sc"><img src="assets/case-study/help-support.jpg" alt="Help drawer Support tab with Email support, Report a detection problem and Book a workflow review rows and a build string at the foot" loading="lazy" decoding="async"><figcaption>Support and the build string. Desktop 1440×900. <code class="ref">L4630</code>, <code class="ref">L4708</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">"Help", ✕ "Close help" <code class="ref">L2529–2532</code>.</span></li>
+    <li><span class="k">Search</span><span class="v">"Ask anything: what are levels, camber, Esc", autofocused, with a clear ✕ while searching <code class="ref">L2534</code>.</span></li>
+    <li><span class="k">Results</span><span class="v">"{n} matches in the manual", rows with a kind chip (Control · Term · Section · Shortcut), title, breadcrumb, definition and "Go there →"; no-results copy "No matches for "{q}". Try a question (what are levels), a control (Overlay), a term (camber) or a key (Esc)." <code class="ref">L2536–2547</code>.</span></li>
+    <li><span class="k">Tabs</span><span class="v">This screen · Manual · Shortcuts · Modules · Support; hidden while a query is present <code class="ref">L2549–2553</code>, <code class="ref">L4561–4563</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Search help</span></td><td>text</td><td>Stop words dropped ("lift" included), plurals stemmed, every word must hit (AND); title 12 · alias 10 · prefix 8 · substring 5 · definition 2; defining questions lift terms, "how/where" lifts sections; top 40. <kbd>Enter</kbd> fires the first "Go there →". <kbd>Esc</kbd> clears the query, then closes.</td><td><code>helpQ</code>; <code>helpKey</code></td><td><code class="ref">L4585–4605</code></td></tr>
+    <tr><td><span class="ui">Go there →</span></td><td>button per result</td><td>Maps a section to its panel, Settings, home or the Assistant, and closes the drawer; canvas sections cannot go.</td><td><code>goMap</code>; <code>r.go</code></td><td><code class="ref">L4597</code>, <code class="ref">L4609–4611</code></td></tr>
+    <tr><td><span class="ui">This screen</span></td><td>tab</td><td>Context card "Confirming a revision" (with the compared revisions and the unsure count) or "Confirming a first takeoff", each with five steps.</td><td><code>helpContext</code></td><td><code class="ref">L2555–2561</code>, <code class="ref">L4616–4623</code></td></tr>
+    <tr><td><span class="ui">Replay the guided tour</span> · <span class="ui">Show the getting-started checklist</span> · <span class="ui">Show panel hints again</span></td><td>buttons, desktop only</td><td>Tour; checklist (signed in); hints reset with toast <em>Panel hints will show again the first time each module opens</em> (sandbox).</td><td><code>helpTour</code>, <code>obReopen</code>, <code>resetHints</code></td><td><code class="ref">L2563</code>, <code class="ref">L4631</code>, <code class="ref">L4665</code>, <code class="ref">L4640</code></td></tr>
+    <tr><td><span class="ui">Manual</span></td><td>tab</td><td>Contents with definitions ("The field manual explains every screen, panel, control and term. Search above, or open a section."), then a reading view: Contents breadcrumb, parent, title, page html via <code>syncHelpDoc</code>, links rewritten to <code>data-goto</code>, ‹ prev / next ›.</td><td><code>helpSec</code>; <code>helpDoc</code></td><td><code class="ref">L2565–2585</code>, <code class="ref">L2973–2983</code>, <code class="ref">L4566–4576</code></td></tr>
+    <tr><td><span class="ui">Shortcuts</span></td><td>tab</td><td>Navigation (⌘K, ⌘J, J / K, ], [, Esc) · Canvas (O, L, 2 / 3, + / −, F, Space + drag) · Review (A, R, Delete, ⌘Z, N). Eight of these have no handler.</td><td><code>helpShortcuts</code></td><td><code class="ref">L4624–4628</code></td></tr>
+    <tr><td><span class="ui">Modules</span></td><td>tab</td><td>One card per rail module; click opens the panel and closes the drawer.</td><td><code>helpRail</code></td><td><code class="ref">L2596–2603</code>, <code class="ref">L4629</code></td></tr>
+    <tr><td><span class="ui">Email support</span> · <span class="ui">Report a detection problem</span> · <span class="ui">Book a workflow review</span></td><td>inert (toast)</td><td>Toasts only: <em>Draft started to support@sketchdeck.ai with this project attached</em>; <em>Sheet {sheet} and {n} flagged members sent to the model team</em> (closes the drawer); <em>Booking link sent to robert.bell@kingsteel.com</em>.</td><td><code>helpLinks</code></td><td><code class="ref">L2607</code>, <code class="ref">L4630</code></td></tr>
+    <tr><td><span class="ui">Close help</span> (✕)</td><td>button</td><td>Closes.</td><td><code>closeHelp</code></td><td><code class="ref">L2531</code>, <code class="ref">L4558</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>helpOpen:true</code></td><td>This screen tab, query cleared on every open</td><td><code class="ref">L4558</code></td></tr>
+    <tr><td>Empty</td><td>Query with no hits</td><td>No-results copy with four example chips</td><td><code class="ref">L2546</code>, <code class="ref">L4604</code></td></tr>
+    <tr><td>Loading</td><td>none — the index is in the page</td><td>—</td><td><code class="ref">L2627</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>Drawer open</td><td>Rail and phone header Help buttons carry <code>aria-disabled="true"</code>; <code>openHelp</code> returns early</td><td><code class="ref">L1119</code>, <code class="ref">L1146</code>, <code class="ref">L4520</code>, <code class="ref">L4558</code></td></tr>
+    <tr><td>Selected/active</td><td>Query present</td><td>Tabs and tab body hidden; results replace them; ✕ appears in the search box</td><td><code class="ref">L2534–2553</code>, <code class="ref">L4615</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Full width at left 0; replay / checklist / hints row hidden</td><td><code class="ref">L2563</code>, <code class="ref">L4356</code>, <code class="ref">L4559</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: rail tile "Help · search the manual, shortcuts, modules and support" <code class="ref">L1146</code>; phone header <code class="ref">L1119</code>; account menu <span class="ui">Help &amp; shortcuts</span> <code class="ref">L570</code>; a sandbox hint's read link, which opens the Manual tab on that panel's page <code class="ref">L4638</code>. <code>openHelp</code> closes Jobs and the account menu but not the Assistant <code class="ref">L4558</code>.</li>
+    <li>Exit: ✕; scrim <code class="ref">L2527</code>; <kbd>Esc</kbd> from the search box, two-stage <code class="ref">L4585</code>; any Go there, Modules card or support row that closes; <code>goHome</code> <code class="ref">L3548</code>; <code>startTour</code> <code class="ref">L3566</code>; opening the Assistant <code class="ref">L4518</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p><kbd>Esc</kbd> is handled only by the search input's own key handler: first press clears a query, second closes <code class="ref">L4585</code>. The global handler has no <code>helpOpen</code> branch <code class="ref">L3437–3481</code>, so with focus anywhere else in the drawer <kbd>Esc</kbd> does nothing. The search box autofocuses on open <code class="ref">L2534</code>, which usually hides this. No focus trap; focus is not returned (Appendix C3).</p>
+  <h4>On a phone</h4>
+  <p>Full-width from the top; the onboarding row is gone and the This screen card, Manual reader and Support tab work as on desktop <code class="ref">L2563</code>, <code class="ref">L4559</code>. Modules cards open panels that replace the canvas.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-6">Manual §3.6</a>, <a href="LIFT_Manual.html#s7">§7</a>; PRD §41; <a href="#d12">D12</a>; <a href="#flow-help">Help</a>, <a href="#flow-tour">Tour</a>; <a href="#edge-shortcuts-missing">eight advertised shortcuts</a>, <a href="#edge-esc-panel">Esc never closes a panel</a>, <a href="#edge-no-focus-trap">no focus trap</a>; audit #27, #28.</p>
+</article>
+
+<article class="entry" id="dlg-account-menu">
+  <h3 id="dlg-account-menu-h">Account menu <span class="loc">L558–572 · role="menu"</span></h3>
+  <p>The "RB" avatar in the home header opens a <code>.lift-menu</code> with the user's identity, nine settings routes with live meta, Help and Log out <code class="ref">L559–571</code>. It is the only menu in the app served by the shared <code>.lift-menu</code> script, which gives it <kbd>Esc</kbd> and focus return on every width and a Tab trap on phones <code class="ref">L4890–4988</code>.</p>
+  <figure class="shot" id="fig-home-account-menu-sc"><img src="assets/case-study/home-account-menu.png" alt="Account menu dropped from the RB avatar on the projects home: Robert Bell, Estimator at King Steel Inc., then rows such as Organization King Steel Inc., Team 4 members, Automation rules 3 active, and Log out" loading="lazy" decoding="async"><figcaption>Open on the projects home. Desktop 1440×1400. <code class="ref">L4083–4092</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Identity</span><span class="v">"RB", "Robert Bell", "Estimator · King Steel Inc." <code class="ref">L563–564</code>.</span></li>
+    <li><span class="k">Routes</span><span class="v">Nine <code>role="menuitem"</code> rows, label left and meta right <code class="ref">L566–568</code>.</span></li>
+    <li><span class="k">Separator, Help, Log out</span><span class="v"><code class="ref">L569–571</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Account menu</span> (avatar)</td><td>button, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code></td><td>Toggles; also closes any file ⋮ menu.</td><td><code>toggleAccount</code></td><td><code class="ref">L559</code>, <code class="ref">L4274</code></td></tr>
+    <tr><td><span class="ui">Profile &amp; preferences</span></td><td>menuitem</td><td>Settings → Profile.</td><td><code>settingsTab:'profile'</code></td><td><code class="ref">L4083</code></td></tr>
+    <tr><td><span class="ui">Organization</span> · King Steel Inc.</td><td>menuitem</td><td>Settings → Organization.</td><td><code>settingsTab:'org'</code></td><td><code class="ref">L4084</code></td></tr>
+    <tr><td><span class="ui">Team</span> · 4 members</td><td>menuitem</td><td>Settings → Team.</td><td><code>settingsTab:'team'</code></td><td><code class="ref">L4085</code></td></tr>
+    <tr><td><span class="ui">Notifications</span></td><td>menuitem</td><td>Settings → Notifications.</td><td><code>settingsTab:'notify'</code></td><td><code class="ref">L4086</code></td></tr>
+    <tr><td><span class="ui">Integrations</span> · 2 connected</td><td>menuitem</td><td>Settings → Integrations.</td><td><code>settingsTab:'integrations'</code></td><td><code class="ref">L4087</code></td></tr>
+    <tr><td><span class="ui">Automation rules</span> · {n} active</td><td>menuitem</td><td>Settings → Rules; meta counts enabled rules.</td><td><code>rules</code></td><td><code class="ref">L4088</code></td></tr>
+    <tr><td><span class="ui">Agents &amp; autonomy</span> · {n} on</td><td>menuitem</td><td>Settings → Agents; meta counts agents not Off.</td><td><code>autonomyActive</code></td><td><code class="ref">L4089</code>, <code class="ref">L3883</code></td></tr>
+    <tr><td><span class="ui">API &amp; MCP</span></td><td>menuitem</td><td>Settings → API.</td><td><code>settingsTab:'api'</code></td><td><code class="ref">L4090</code></td></tr>
+    <tr><td><span class="ui">Plans &amp; pricing</span> · Shop plan</td><td>menuitem</td><td>Public pricing page.</td><td><code>screen:'pricing'</code></td><td><code class="ref">L4091</code></td></tr>
+    <tr><td><span class="ui">Help &amp; support</span></td><td>inert (toast)</td><td>Closes and toasts <em>Support responds within hours · support@sketchdeck.ai</em>.</td><td>—</td><td><code class="ref">L4092</code></td></tr>
+    <tr><td><span class="ui">Help &amp; shortcuts</span></td><td>menuitem</td><td>Opens the Help drawer.</td><td><code>openHelp</code></td><td><code class="ref">L570</code>, <code class="ref">L4558</code></td></tr>
+    <tr><td><span class="ui">Log out</span></td><td>menuitem</td><td>Sign-in screen, sandbox cleared, panel reset to Quantities. No confirmation; edits persist in state.</td><td><code>logout</code></td><td><code class="ref">L571</code>, <code class="ref">L4275</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>accountOpen:true</code></td><td>Menu rendered under the avatar; the script adopts it, records the focused trigger and nudges the box inside the viewport</td><td><code class="ref">L560</code>, <code class="ref">L4972–4976</code>, <code class="ref">L4962–4969</code></td></tr>
+    <tr><td>Empty</td><td>none — items are constants</td><td>—</td><td><code class="ref">L4083–4092</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Selected/active</td><td>none — rows have hover only</td><td>—</td><td><code class="ref">L567</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Same avatar and menu (not wrapped in a desktop guard); the script locks scroll, focuses the first item and traps Tab</td><td><code class="ref">L558–559</code>, <code class="ref">L4977–4979</code>, <code class="ref">L4950–4955</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the avatar on the projects home <code class="ref">L559</code>. There is no account menu in the workspace or on the settings screen; the workspace rail ends in a Logout tile whose label promises the same exit <code class="ref">L1152</code> but which goes home instead (<a href="#edge-rail-logout">edge</a>).</li>
+    <li>Exit: any item (each sets <code>accountOpen:false</code>) <code class="ref">L4083–4092</code>; avatar again; <kbd>Esc</kbd> <code class="ref">L3476</code>, <code class="ref">L4949</code>; a click on the home root <code class="ref">L535</code>, <code class="ref">L4310</code>; opening the Assistant, Help, a project form or the tour, all of which clear it <code class="ref">L4518</code>, <code class="ref">L4558</code>, <code class="ref">L4319</code>, <code class="ref">L3566</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p>Two <kbd>Esc</kbd> handlers race: the menu script listens in the capture phase and stops propagation, closing through the scrim or the trigger <code class="ref">L4939–4949</code>; the global branch would do the same <code class="ref">L3476</code>. On release the script returns focus to whatever was focused when the menu opened <code class="ref">L4982–4988</code>. Tab is trapped only under 760 px <code class="ref">L4950</code>. This is the one dialog-like surface in the build with focus restore.</p>
+  <h4>On a phone</h4>
+  <p>The avatar stays in the home header <code class="ref">L558–559</code>. The workspace More sheet carries its own <span class="ui">Log out</span> row <code class="ref">L1901</code>, the same handler, so signing out is reachable from both screens on a phone.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s3-6">Manual §3.6</a>; PRD §32, §38; <a href="#d3">D3</a>; <a href="#flow-log-out">Log out</a>, <a href="#flow-settings">Settings</a>, <a href="#flow-help">Help</a>; <a href="#edge-rail-logout">rail Logout goes home</a>, <a href="#edge-no-confirm">no confirmation</a>; audit #25.</p>
+</article>
+
+<article class="entry" id="dlg-toast">
+  <h3 id="dlg-toast-h">Toast <span class="loc">L2618–2624 · role="status"</span></h3>
+  <p>One navy pill, bottom-centre, <code>role="status" aria-live="polite"</code>, <code>z-index:60</code>, with an optional amber action <code class="ref">L2620–2622</code>. Every notification, every confirmation and every undo in the build passes through it, and there is exactly one slot (<a href="#d14">D14</a>).</p>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Text</span><span class="v">The message, coloured by tone <code class="ref">L2621</code>.</span></li>
+    <li><span class="k">Action</span><span class="v">A <code>role="button"</code> in <code>#f7b21c</code>, rendered only when the call passes one <code class="ref">L2622</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Action (label varies)</td><td>button</td><td>Runs <code>onAction</code>; most callers set <code>toast:null</code> inside it. Labels seen: Open, Transfer instead, Undo, Open Scale, Go to 2D, Review, Settings, Create account.</td><td><code>toast.onAction</code></td><td><code class="ref">L2622</code>, <code class="ref">L3491</code>, <code class="ref">L3966</code>, <code class="ref">L3143</code>, <code class="ref">L4549</code>, <code class="ref">L3583</code></td></tr>
+    <tr><td>Body</td><td>none</td><td>Not dismissible by click, key or swipe; it waits out its timer.</td><td>—</td><td><code class="ref">L2620</code></td></tr>
+  </tbody></table></div>
+  <div class="tablewrap"><table class="tbl-compact"><caption>The single-slot mechanics</caption><thead><tr><th scope="col">Rule</th><th scope="col">Where</th></tr></thead><tbody>
+    <tr><td><code>toast(text, color = '#9aefbc', action, onAction)</code> clears the previous timer, replaces <code>state.toast</code>, and arms a 4,200 ms timer that sets it to null.</td><td><code class="ref">L3428–3431</code></td></tr>
+    <tr><td>A new toast therefore replaces the old one in place, and with it any Undo the old one carried.</td><td><code class="ref">L3429</code></td></tr>
+    <tr><td>Group actions that fire one toast per row leave only the last Undo standing; the summary that follows has none.</td><td><code class="ref">L3869</code>, <code class="ref">L4551</code></td></tr>
+    <tr><td>The timer is cleared on unmount.</td><td><code class="ref">L3483</code></td></tr>
+  </tbody></table></div>
+  <h4>Tones</h4>
+  <ul>
+    <li>Success, <code>#9aefbc</code>, the default: <em>Logged in</em> <code class="ref">L3538</code>; <em>Project "{name}" created</em> <code class="ref">L2742</code>; <em>{name} is ready</em> + Open <code class="ref">L3491</code>; <em>Alignment saved</em> <code class="ref">L4516</code>.</li>
+    <li>Error, <code>#ff8a80</code>: <em>{sheet} has {n} estimator edits — Reanalyze will discard them</em> + Transfer instead <code class="ref">L3966</code>; <em>{agent} is off · turn it on in Settings</em> + Settings <code class="ref">L4549</code>; <em>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</em> <code class="ref">L3148</code>; <em>Enter a work email</em> <code class="ref">L4290</code>.</li>
+    <li>Attention, <code>#f7b21c</code>: <em>Enter a $/lb rate for {family}</em>, fired while the rate input is focused <code class="ref">L3756</code>.</li>
+  </ul>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>state.toast</code> set</td><td>Fades up over 200 ms (<code>lift-toast</code>); no animation under reduced motion</td><td><code class="ref">L48</code>, <code class="ref">L492</code>, <code class="ref">L2620</code></td></tr>
+    <tr><td>Empty</td><td><code>toast:null</code></td><td>Nothing rendered; no placeholder space</td><td><code class="ref">L2619</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>Caller passes <code>'#ff8a80'</code></td><td>Red text; same shape, same timer</td><td><code class="ref">L3428</code></td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Selected/active</td><td>Caller passes an action</td><td>Amber label after the text; clicking it runs the handler</td><td><code class="ref">L2622</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Bottom <code>calc(76px + env(safe-area-inset-bottom))</code>, clear of the bottom nav; 24 px on desktop</td><td><code class="ref">L4524</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: any call to <code>this.toast</code>; Appendix C5 counts about seventy.</li>
+    <li>Exit: the 4,200 ms timer; the next toast; an action that sets <code>toast:null</code>. The sign-out path does not clear it, so a toast fired just before <span class="ui">Log out</span> finishes on the sign-in screen <code class="ref">L4275</code>.</li>
+  </ul>
+  <h4>Dismissal</h4>
+  <p>There is no dismissal. No close control, no <kbd>Esc</kbd> branch (the global handler never reads <code>toast</code> <code class="ref">L3437–3481</code>), no scrim. The action is the only interactive element, and focus never moves to it: <code>aria-live="polite"</code> announces the text, but a keyboard user must Tab to reach Undo inside 4.2 seconds.</p>
+  <h4>On a phone</h4>
+  <p>Same element, lifted above the bottom nav <code class="ref">L4524</code>. Width is content-sized with <code>left:50%</code> centring <code class="ref">L2620</code>; the longer strings, such as the bid-pack summary <code class="ref">L4461</code>, run wider than a 390 px viewport allows.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s8">Manual §8</a>; PRD §33, §41; <a href="#d14">D14</a>, <a href="#d9">D9</a>; <a href="#flow-delete">Delete</a>, <a href="#flow-review-queue">Review queue</a>, <a href="#flow-bulk">Bulk</a>, <a href="#flow-jobs">Jobs</a>; <a href="#edge-toast-single-slot">single slot</a>, <a href="#edge-bulk-undo-lost">bulk undo lost</a>, <a href="#edge-reanalyze-window">4.2 s window</a>, <a href="#edge-clipboard-toasts">clipboard toasts claim success</a>; audit #17.</p>
+</article>
+
+</section>

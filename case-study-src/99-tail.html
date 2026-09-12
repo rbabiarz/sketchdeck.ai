@@ -1,0 +1,142 @@
+
+<p class="colophon">LIFT v2 case study · written from <code>LIFT_Sample_v2.dc.html</code> (5,439 lines), <code>LIFT_Manual.html</code>, <code>LIFT UX Audit.md</code> and <code>LIFT_PRD_v1.1.md</code> · screenshots captured headlessly with <code>build_case_study_shots.js</code> · page assembled by <code>build_case_study.py</code> · one deliberate departure from the manual's stylesheet: text keeps the 68ch measure, figures and reference tables may use the full column.</p>
+</main>
+</div>
+
+<script>
+(function(){
+  var heads=[].slice.call(document.querySelectorAll('main section[id] > h2, main h3[id]'));
+  var target=function(h){if(h.tagName==='H2')return h.parentNode.id;var id=h.id;return /-h$/.test(id)&&document.getElementById(id.slice(0,-2))?id.slice(0,-2):id};
+  var link=function(h){return document.querySelector('.toc a[href="#'+target(h)+'"]')};
+  var seen=new Set(),current=null;
+  if(!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});
+    var first=null;for(var i=0;i<heads.length;i++){if(seen.has(heads[i])){first=heads[i];break}}
+    if(!first||first===current)return;current=first;
+    [].forEach.call(document.querySelectorAll('.toc [aria-current]'),function(a){a.removeAttribute('aria-current')});
+    [].forEach.call(document.querySelectorAll('.toc .is-open'),function(li){li.classList.remove('is-open')});
+    var a=link(first);if(!a)return;a.setAttribute('aria-current','true');
+    var top=a.closest('.toc > ol > li');if(top)top.classList.add('is-open');
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    a.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+  },{rootMargin:'-8% 0px -78% 0px'});
+  heads.forEach(function(h){io.observe(h)});
+})();
+
+/* Document search. The index is every section and entry in the page, built from
+   the DOM the first time someone types, so it can never drift from the text and
+   costs nothing on load. A section's own text excludes the entries nested inside
+   it, so a hit is reported once, against the smallest block that contains it. */
+(function(){
+  var nav=document.querySelector('.toc'),input=document.getElementById('doc-q');
+  var out=document.getElementById('doc-results'),count=document.getElementById('doc-count');
+  var clear=document.getElementById('doc-clear');
+  if(!nav||!input||!out)return;
+  var index=null,words=[];
+
+  /* textContent runs words together where two tags meet ("scaleRows"), so the
+     text comes from the markup with every tag replaced by a space. A block's own
+     heading is dropped from its body text, so a snippet never repeats the title. */
+  function txt(node){
+    var d=document.createElement('textarea');
+    d.innerHTML=(node.innerHTML||'').replace(/<[^>]+>/g,' ');
+    return d.value.replace(/\s+/g,' ').trim();
+  }
+
+  function build(){
+    if(index)return index;
+    index=[];
+    var crumb='';
+    [].forEach.call(document.querySelectorAll('main h2, main section[id], main article[id]'),function(el){
+      if(el.tagName==='H2'){crumb=txt(el);return}
+      var clone=el.cloneNode(true);
+      /* a section's own text stops where its entries begin, so a hit is reported
+         once, against the smallest block that contains it */
+      [].forEach.call(clone.querySelectorAll('article[id], section[id]'),function(n){n.remove()});
+      var own=clone.querySelector('h2,h3,h4');
+      var title=own?txt(own):el.id;
+      if(own)own.remove();
+      var text=txt(clone);
+      if(!text&&!title)return;
+      index.push({id:el.id,title:title,crumb:el.tagName==='SECTION'?'':crumb,
+        text:text,tl:title.toLowerCase(),bl:text.toLowerCase()});
+    });
+    return index;
+  }
+
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function rx(w){return new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig')}
+  function hi(s){var o=esc(s);words.forEach(function(w){o=o.replace(rx(esc(w)),function(m){return'<mark>'+m+'</mark>'})});return o}
+
+  function snip(e){
+    var at=-1;
+    for(var i=0;i<words.length;i++){var k=e.bl.indexOf(words[i]);if(k>=0&&(at<0||k<at))at=k}
+    if(at<0)return e.text.slice(0,170);
+    var from=Math.max(0,at-70),s=e.text.slice(from,from+230);
+    return(from>0?'…':'')+s+(from+230<e.text.length?'…':'');
+  }
+
+  function find(q){
+    words=q.toLowerCase().split(/\s+/).filter(Boolean);
+    if(!words.length)return[];
+    var hits=[];
+    build().forEach(function(e){
+      var score=0;
+      for(var i=0;i<words.length;i++){
+        var w=words[i];
+        if(e.tl.indexOf(w)>=0)score+=12;
+        else if(e.bl.indexOf(w)>=0)score+=2;
+        else return;
+      }
+      hits.push({e:e,s:score});
+    });
+    hits.sort(function(a,b){return b.s-a.s||a.e.title.localeCompare(b.e.title)});
+    return hits;
+  }
+
+  function render(){
+    var q=input.value.trim();
+    clear.hidden=!input.value;
+    if(!q){nav.classList.remove('searching');out.hidden=true;out.innerHTML='';count.textContent='';return}
+    var hits=find(q);
+    nav.classList.add('searching');out.hidden=false;
+    count.textContent=hits.length===1?'1 match':hits.length+' matches';
+    if(!hits.length){out.innerHTML='<li class="doc-none">No match for &ldquo;'+esc(q)+'&rdquo;. Try a control name, a state key, or a line number such as L3444.</li>';return}
+    out.innerHTML=hits.slice(0,60).map(function(h){
+      return'<li><a href="#'+h.e.id+'"><span class="r-title">'+hi(h.e.title)+'</span>'+
+        (h.e.crumb?'<span class="r-crumb">'+esc(h.e.crumb)+'</span>':'')+
+        '<span class="r-snip">'+hi(snip(h.e))+'</span></a></li>'}).join('');
+  }
+
+  var t;
+  input.addEventListener('input',function(){clearTimeout(t);t=setTimeout(render,110)});
+  clear.addEventListener('click',function(){input.value='';render();input.focus()});
+
+  /* Enter opens the first hit; the arrows walk the list; Escape clears, then lets go. */
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){if(input.value){input.value='';render()}else{input.blur()}return}
+    if(e.key==='Enter'){var a=out.querySelector('a');if(a){e.preventDefault();a.click()}return}
+    if(e.key==='ArrowDown'){var f=out.querySelector('a');if(f){e.preventDefault();f.focus()}}
+  });
+  out.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'&&e.key!=='Escape')return;
+    var links=[].slice.call(out.querySelectorAll('a')),i=links.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();input.focus();return}
+    e.preventDefault();
+    if(e.key==='ArrowDown'&&i<links.length-1)links[i+1].focus();
+    else if(e.key==='ArrowUp'){i>0?links[i-1].focus():input.focus()}
+  });
+  /* Following a hit puts the contents back, so the rail tracks where you landed. */
+  out.addEventListener('click',function(e){if(e.target.closest('a')){nav.classList.remove('searching');out.hidden=true;count.textContent=''}});
+
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey)return;
+    var t=e.target;
+    if(t&&(t.matches('input,textarea,select')||t.isContentEditable))return;
+    e.preventDefault();input.focus();input.select();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,912 @@
+<section id="p2-7">
+<h2><span class="num">2.7</span>Edge cases</h2>
+
+<p>An edge case here is anything that is not the happy path: a value the field will not take, a second click before the first finished, a control that writes state nothing reads, a key the Help drawer promises and the app does not handle. Each article below states how to reproduce it, the cause with the line that carries it, the severity on the audit's scale — <span class="sev" data-sev="H">H</span> blocks or misleads the estimator, <span class="sev" data-sev="M">M</span> slows the hero workflow, <span class="sev" data-sev="L">L</span> polish — with the reason for that grade, the references, a status chip, and a one-line fix. The fix is a direction, not a design.</p>
+
+<p>Forty-eight cases are catalogued, grouped by where they live rather than by severity, because an estimator meets them by place. Part 3 sorts the same set by severity and by whether it is a defect, a gap, or a decision. Two recurring shapes account for most of them: <em>silence</em> — the build refuses an input or a click and says nothing (<a href="#edge-silent-input">edge-silent-input</a>) — and <em>a control that is real to the eye and inert to the model</em> — a checkbox, a select or a chip whose state is written and never read (<a href="#edge-export-contents-unread">edge-export-contents-unread</a> and its neighbours).</p>
+
+<h3 id="p2-7-input">Input and validation</h3>
+
+<article class="entry entry-edge" id="edge-mm-weight">
+<h4><span class="sev" data-sev="H">H</span> Editing unit weight in millimetre mode writes the typed number straight into the pound-per-foot field</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Quantities. 2. Turn the <span class="ui">Units</span> switch in the Display menu to mm · kg. 3. The Unit weight cell for a W18x35 now reads 52.1 (35 × 1.488). 4. Type 60 and leave the cell. 5. Switch back to ft · lb: the member reads 60 lb/ft, not 40.3.</dd>
+<dt>Cause</dt><dd>The cell converts on the way out and not on the way in: <code>wt: dec(mm ? +(m.wtft * 1.488).toFixed(1) : m.wtft, 'wtft')</code> (<code class="ref">L3399</code>), where <code>dec</code> writes the parsed number to <code>wtft</code> unchanged (<code class="ref">L3372</code>).</dd>
+<dt>Severity</dt><dd>H — <code>wtft</code> is the multiplicand behind total weight, tonnage, BOM, carbon and price. One edit in the wrong units moves the number the estimator signs.</dd>
+<dt>Reference</dt><dd>Appendix B7 #7; <a href="#opt-units">Units</a>; <a href="#flow-edit-cell">Edit a cell</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Divide by 1.488 in the setter when <code>units === 'mm'</code>, as the Length cell already does through <code>parseLen</code>.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-silent-input">
+<h4><span class="sev" data-sev="M">M</span> A rejected or misread value produces no message at all</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. In Quantities, type <code>abc</code> into a Length cell and leave it — the cell snaps back to the old value with no message. 2. Type <code>4 m</code> in ft mode — it is accepted as four <em>feet</em>. 3. Start <span class="ui">+ BEAM</span> and click the same point twice — nothing is drawn. 4. Set a quantity to 0 — it becomes 1.</dd>
+<dt>Cause</dt><dd>Every writer returns early instead of reporting: <code>if (inches)</code> on Length (<code class="ref">L3387–3388</code>), <code>if (v === undefined) return;</code> in <code>set</code> (<code class="ref">L3363</code>), the degenerate-click guard (<code class="ref">L2799</code>), and <code>Math.max(min, …)</code> on integers (<code class="ref">L3370</code>). The ft branch of <code>parseLen</code> falls through to <code>parseFloat</code> (<code class="ref">L3348–3349</code>), so a unit suffix is discarded rather than refused.</dd>
+<dt>Severity</dt><dd>M — recoverable, but the user learns nothing about why, and the <code>4 m</code> case is a wrong value accepted quietly.</dd>
+<dt>Reference</dt><dd>Appendix C8 #9; PRD §36; <a href="#flow-edit-cell">Edit a cell</a>, <a href="#flow-add-member">Add a member</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>One inline hint per cell on a rejected parse, with the accepted formats named.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-calibration-length">
+<h4><span class="sev" data-sev="M">M</span> Calibrating with the distance field blank silently assumes thirty feet</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Scale, pick S3.11. 2. Leave <span class="ui">Known distance</span> empty. 3. Press <span class="ui">Calibrate with 2 points</span> and click two points on the drawing. 4. The sheet is marked calibrated and the toast reads "S3.11 calibrated · 1/8&quot; = 1'-0&quot; · 30'-0&quot; over {n} px".</dd>
+<dt>Cause</dt><dd><code>const known = this.parseLen(s.calibDist) || 360;</code> (<code class="ref">L2787</code>) — 360 inches is the fallback, and the note above the field still reads "Enter a known dimension, then click its two ends on the drawing." (<code class="ref">L4271</code>).</dd>
+<dt>Severity</dt><dd>M — the toast does state the assumed distance, so the value is visible, but a scale changes nothing downstream except provenance and the export gate; it never recomputes <code>lenIn</code>.</dd>
+<dt>Reference</dt><dd>Appendix C8 #9; <a href="#flow-calibrate">Calibrate a sheet</a>; <a href="#opt-scale">Scale</a>.</dd>
+<dt>Status</dt><dd><span class="status">By design</span> — the default is deliberate and disclosed in the toast.</dd>
+<dt>Suggested fix</dt><dd>Disable the two-point button until the distance parses, or say "assuming 30'-0&quot;" in the ribbon before the first click.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-no-confirm">
+<h4><span class="sev" data-sev="M">M</span> Nothing destructive asks first</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Settings → Automation rules → press the delete control on a rule: it is gone, with no prompt and no undo (<code class="ref">L4302</code>). 2. Check forty rows and press <span class="ui">Delete</span> in the bulk bar: applied at once, toast without an Undo action (<code class="ref">L4226</code>). 3. Account menu → <span class="ui">Log out</span>: immediate (<code class="ref">L4275</code>). 4. Choose Reanalyze on an edited sheet: applied, then warned (<code class="ref">L3966</code>).</dd>
+<dt>Cause</dt><dd>There is no confirmation primitive in the build. The single-member delete is the only destructive path with a reversal, and it is a 4.2 s toast (<code class="ref">L3171</code>, <code class="ref">L3430</code>).</dd>
+<dt>Severity</dt><dd>M — in this prototype nothing is persisted, so the cost is rework rather than loss; in a product with a session it would be H.</dd>
+<dt>Reference</dt><dd>Appendix C8 #3; Audit #17, #25, #26; <a href="#edge-bulk-undo-lost">edge-bulk-undo-lost</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Give every many-row or unrecoverable action the same reversal the single delete already has.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-drag-drop">
+<h4><span class="sev" data-sev="M">M</span> The dropzone says drag and drop and accepts neither</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open <span class="ui">Upload PDF</span>. 2. The dropzone reads "Drag &amp; drop or click to choose a PDF" (<code class="ref">L4500</code>). 3. Drag a PDF from the desktop onto it: no dragover styling, no drop target; releasing hands the file to the browser, which navigates away from the prototype.</dd>
+<dt>Cause</dt><dd>The dropzone is a <code>div</code> with one <code>onClick</code> binding (<code class="ref">L2202</code>). The string <code>onDrop</code>, <code>onDragOver</code> and <code>onDragEnter</code> appear zero times in the file.</dd>
+<dt>Severity</dt><dd>M — the click path works and is one step away, but the copy advertises a behaviour whose failure mode is losing the page.</dd>
+<dt>Reference</dt><dd>Audit #5 (open); Appendix C8 #12; <a href="#dlg-upload">Upload dialog</a>, <a href="#flow-upload">Upload a drawing set</a>.</dd>
+<dt>Status</dt><dd><span class="status">Not built</span></dd>
+<dt>Suggested fix</dt><dd>Either add the drop handlers or cut "Drag &amp; drop" from the label until they exist.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-standard-unmapped">
+<h4><span class="sev" data-sev="L">L</span> Only seventeen shapes have a non-AISC equivalent; everything else keeps its AISC label</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the section-standard chip and choose <span class="ui">EN</span>. 2. Beams redraw as IPE and HEA. 3. Scroll to the Joists, Deck, Misc metals and CFS tabs: <code>18K5</code>, <code>1.5B20 deck</code>, <code>Rail HR-2</code> and <code>600S162-54</code> are unchanged, sitting beside metric weights.</dd>
+<dt>Cause</dt><dd><code>sectionMap</code> holds seventeen entries, all W shapes and two HSS (<code class="ref">L3301–3320</code>); <code>dispLabel</code> falls back to the original when there is no row: <code>return (m &amp;&amp; m[std]) || label;</code> (<code class="ref">L3335</code>).</dd>
+<dt>Severity</dt><dd>L — the fallback is the safe direction, and the chip's own tooltip says labels are "the nearest equivalent section" while "weights stay from the source set" (<code class="ref">L1632</code>).</dd>
+<dt>Reference</dt><dd><a href="#opt-standard">Section standard</a>; Appendix B4; <a href="LIFT_Manual.html#s5-1">Manual §5.1</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Mark unmapped labels with the same provenance chip the table already uses, so the mix is stated rather than inferred.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-level-elevation">
+<h4><span class="sev" data-sev="L">L</span> A new level is stuck at grade and auto-assign matches on the level's name</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Levels, press <span class="ui">Add level</span>: a card appears named "New level" at +0'-0&quot;. 2. Try to change the elevation — it is text, not a field. 3. Rename "Roof" to "Roof deck", then press <span class="ui">Auto-assign from sheet titles</span>: the renamed level is skipped.</dd>
+<dt>Cause</dt><dd><code>addLevel</code> hard-codes <code>elev: "+0'-0\""</code> (<code class="ref">L4265</code>); the card renders <code>l.elev</code> inside a <code>span</code> with no handler (<code class="ref">L1494</code>) while the name is an input (<code class="ref">L4143</code>); <code>autoLevels</code> matches <code>l.name === 'Roof'</code> and its three siblings (<code class="ref">L4266</code>).</dd>
+<dt>Severity</dt><dd>L — elevation feeds only the 3D stack through <code>levelElev</code> (<code class="ref">L3034–3038</code>); tonnage per level is unaffected.</dd>
+<dt>Reference</dt><dd><a href="#pnl-levels">Levels panel</a>; <a href="#flow-levels">Assign levels</a>; Appendix B4.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Make Elev. the same editable field the name already is, and key auto-assign off the level index rather than its label.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-version-nothing">
+<h4><span class="sev" data-sev="L">L</span> A version of nothing is a legal version</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Card menu → <span class="ui">Add version</span>, pick a file, continue to pairing. 2. Set <span class="ui">Apply to all</span> to <span class="ui">Do nothing</span>. 3. The footer reads "none". 4. Press <span class="ui">Create version</span>: a card appears and reaches "Ready for review" on the first 700 ms tick.</dd>
+<dt>Cause</dt><dd><code>submitVersion</code> counts the non-nothing pairs and passes <code>pages: n × 2</code> with no floor (<code class="ref">L3633–3640</code>); <code>startProcessing</code> completes as soon as <code>pagesDone >= f.pages</code>, which is true at zero (<code class="ref">L3491–3493</code>).</dd>
+<dt>Severity</dt><dd>L — the resulting file is empty of work but harmless, and the toast reads "New version created · processing 0 sheets", which is accurate.</dd>
+<dt>Reference</dt><dd><a href="#flow-new-version">Create a new version</a>; <a href="#dlg-version">Version dialog</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Disable <span class="ui">Create version</span> while every row is Do nothing, with the reason in the footer that already computes the mix.</dd>
+</dl>
+</article>
+
+<h3 id="p2-7-timers">Timers and concurrency</h3>
+
+<article class="entry entry-edge" id="edge-second-upload">
+<h4><span class="sev" data-sev="H">H</span> A second upload while one is processing leaves the first card processing forever</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Upload a drawing set and watch the card start counting pages. 2. Without waiting, press <span class="ui">Upload PDF</span> again, pick a file and submit. 3. The new card counts down normally. 4. The first card stops where it was and stays "Processing" for the rest of the session; the header pill keeps counting it.</dd>
+<dt>Cause</dt><dd>One interval handle serves the whole app. <code>startProcessing</code> opens with <code>clearInterval(this._pi)</code> and reassigns it (<code class="ref">L3485–3487</code>), so the second job destroys the first job's timer without touching that file's <code>processing</code> flag.</dd>
+<dt>Severity</dt><dd>H — the card lies indefinitely, <code>openFile</code> refuses it silently (<code class="ref">L3540</code>), and the stated remedy, "you'll be notified" (<code class="ref">L848</code>), never fires.</dd>
+<dt>Reference</dt><dd>Appendix C8 #5; PRD R11.1/R11.2, §36; Audit #6; <a href="#flow-upload">Upload a drawing set</a>, <a href="#dlg-jobs">Jobs drawer</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Key the interval by file so each job owns its own timer, which the Jobs drawer already assumes.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-reanalyze-window">
+<h4><span class="sev" data-sev="H">H</span> Reanalyze is applied before the warning, and the way back expires in 4.2 seconds</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the pairing dialog. 2. On a sheet with estimator edits, set the mode select to <span class="ui">Reanalyze</span>. 3. The row is already Reanalyze when the red toast appears: "{sheet} has {n} estimator edits — Reanalyze will discard them" with <span class="ui">Transfer instead</span>. 4. Wait five seconds: the toast is gone and the row is still Reanalyze.</dd>
+<dt>Cause</dt><dd>The handler writes the mode and then raises the toast (<code class="ref">L3966</code>); every toast clears unconditionally after 4,200 ms (<code class="ref">L3428–3430</code>), and its action is the only reversal offered.</dd>
+<dt>Severity</dt><dd>H — the one step in the build that discards estimator work, and the warning arrives after the decision. The audit raised it as #19; v2 answered with a warning rather than a confirmation.</dd>
+<dt>Reference</dt><dd>Audit #19; Appendix C8 #3; PRD §41 "preserve work"; <a href="#flow-new-version">Create a new version</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Ask before writing the mode, and leave the choice in place until the question is answered.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-reanalyze-bulk">
+<h4><span class="sev" data-sev="M">M</span> Apply to all sets every row to Reanalyze without raising the warning</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the pairing dialog. 2. Set <span class="ui">Apply to all</span> to <span class="ui">Reanalyze</span>. 3. All eight rows change mode at once. 4. No toast appears, on any row.</dd>
+<dt>Cause</dt><dd><code>setBulkMode</code> maps the mode across every pair and writes them in one <code>setState</code> (<code class="ref">L4503</code>); the edited-sheet check lives only in the per-row select's handler (<code class="ref">L3966</code>), which the bulk path does not call.</dd>
+<dt>Severity</dt><dd>M — it reaches the same destructive state as the per-row path with none of its feedback. Which of the eight seeded sheets actually carry estimator edits at that moment is unverified here: the test at <code class="ref">L3966</code> reads the live member list, so the count in the warning depends on session history — and the bulk path never computes it at all.</dd>
+<dt>Reference</dt><dd>Audit #19; <a href="#edge-reanalyze-window">edge-reanalyze-window</a>; <a href="#flow-new-version">Create a new version</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Run the same edited-sheet test over every row the bulk select touches and summarise it once.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-toast-single-slot">
+<h4><span class="sev" data-sev="M">M</span> One toast slot: the next message destroys the previous one's Undo</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. In Quantities, delete a member — the toast offers <span class="ui">Undo</span>. 2. Before pressing it, confirm a row in the review queue. 3. The delete toast is replaced by the confirm toast; the delete can no longer be reversed by any route.</dd>
+<dt>Cause</dt><dd><code>toast()</code> holds a single state slot and a single timer: <code>clearTimeout(this._tt); this.setState({ toast: {…} }); this._tt = setTimeout(…, 4200);</code> (<code class="ref">L3428–3430</code>). Every reversal in the build is carried on that slot — six of the seventy-three call sites pass an <span class="ui">Undo</span> action.</dd>
+<dt>Severity</dt><dd>M — reversal is possible but only for the most recent action and only for 4.2 seconds, which is short for a table the user is reading.</dd>
+<dt>Reference</dt><dd>Appendix C8 #2; Audit #17; <a href="#dlg-toast">Toast</a>; <a href="#edge-bulk-undo-lost">edge-bulk-undo-lost</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Stack toasts and hold reversible ones until they are dismissed or superseded by the same action.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-bulk-undo-lost">
+<h4><span class="sev" data-sev="M">M</span> Group actions in the review queue fire N undo toasts and keep only the last</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the Review queue with a group of five or more rows. 2. Press <span class="ui">Confirm all</span> on the group. 3. Five toasts fire in sequence, each with <span class="ui">Undo</span>, each replacing the one before it. 4. The final summary toast has no action; four of the five confirmations are unreachable.</dd>
+<dt>Cause</dt><dd>Group bulk calls the per-row helper once per member — <code>undoable</code> raises a toast with an Undo for a single member (<code class="ref">L3923</code>) — into the single slot at <code class="ref">L3428–3430</code>. The bulk delete path does not offer an action at all (<code class="ref">L4226</code>).</dd>
+<dt>Severity</dt><dd>M — the queue is the hero loop and its fastest control is the one whose reversal is least real.</dd>
+<dt>Reference</dt><dd>Audit #17; Appendix C8 #2; <a href="#flow-review-queue">Review queue</a>, <a href="#flow-bulk">Bulk edit</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>One toast per group with one reversal that restores the snapshot the group was taken from.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-processing-failure">
+<h4><span class="sev" data-sev="M">M</span> There is no failure path for analysis at all</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>Cannot be reproduced: no code path sets a file to a failed state. Every job started by <code>startProcessing</code> reaches "Ready for review" after <code>pages × 700</code> ms (<code class="ref">L3485–3496</code>), whatever the pre-flight said about low-resolution sheets or OCR routing.</dd>
+<dt>Cause</dt><dd>The five stages are Uploading, Processing, Analyzing, Detecting and Ready (<code class="ref">L3670</code>); there is no sixth. The only genuine asynchronous failure toasts in the build are a blocked pop-up (<code class="ref">L3148</code>) and a 3D module that will not load (<code class="ref">L3122</code>).</dd>
+<dt>Severity</dt><dd>M — the prototype's argument is honesty about what the AI cannot do, and the PRD names the copy: "12 pages couldn't be analyzed" with <span class="ui">View affected pages</span> · <span class="ui">Retry analysis</span> · <span class="ui">Continue with completed pages</span>, never a generic "Something went wrong".</dd>
+<dt>Reference</dt><dd>PRD §36, §37; Appendix C8 #1; <a href="#flow-upload">Upload a drawing set</a>.</dd>
+<dt>Status</dt><dd><span class="status">Not built</span></dd>
+<dt>Suggested fix</dt><dd>Add a partial-failure state on the file record and let the pre-flight's low-resolution sheet be the one that produces it.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-3d-network">
+<h4><span class="sev" data-sev="L">L</span> The 3D view needs the network, and its failure is a toast over an empty stage</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Go offline, or block <code>unpkg.com</code>. 2. In the workspace press <kbd>3</kbd> or the <span class="ui">3D</span> tab. 3. A red toast reads "3D view unavailable: {message}"; the canvas area stays empty and the <span class="ui">2D</span> tab is the only way back.</dd>
+<dt>Cause</dt><dd>three.js 0.184.0 and its three add-ons are import-mapped to a CDN with subresource integrity (<code class="ref">L23–33</code>); the dynamic import's rejection is caught and reported as a toast (<code class="ref">L3122</code>). The custom element hides itself until defined (<code class="ref">L451</code>).</dd>
+<dt>Severity</dt><dd>L — 3D is a secondary read of the same data, the message is specific rather than generic, and every number remains available in 2D.</dd>
+<dt>Reference</dt><dd>Appendix C5; README constraints; <a href="#ws-canvas-3d">3D canvas</a>, <a href="#flow-3d">Open the 3D view</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Leave the 2D drawing in place behind the message so the failure does not also empty the screen.</dd>
+</dl>
+</article>
+
+<h3 id="p2-7-coupling">State coupling</h3>
+
+<article class="entry entry-edge" id="edge-agent-undo">
+<h4><span class="sev" data-sev="H">H</span> Undoing an accepted agent proposal removes the record, not the change</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the Assistant → <span class="ui">Proposals</span>. 2. Accept a proposal that changes a label, e.g. <code>W14x22 → W16x26</code>. 3. The toast offers <span class="ui">Undo</span>; press it. 4. The proposal returns to the list. 5. Open the member: the label is still W16x26, the override dot is still set, and the history still reads "Agent: W14x22 → W16x26".</dd>
+<dt>Cause</dt><dd><code>accept</code> calls <code>agentPatch</code> and then writes <code>decided[p.id]</code>; the Undo action rebuilds <code>decided</code> without that key and touches nothing else (<code class="ref">L3875</code>). <code>agentPatch</code> keeps no previous value to restore (<code class="ref">L4712–4715</code>).</dd>
+<dt>Severity</dt><dd>H — the member now carries a mutation with no matching decision, so re-accepting the proposal writes the same patch twice and the tonnage it moved is never given back.</dd>
+<dt>Reference</dt><dd>Appendix C8 #4, B7 #6; PRD §41 "never take control away"; <a href="#flow-assistant-proposals">Assistant proposals</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Snapshot the member before <code>agentPatch</code> and restore it in the Undo, as <code>deleteMember</code> already does.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-scope-chips-gap">
+<h4><span class="sev" data-sev="H">H</span> Scope chips filter the table and the drawing and nothing that carries a number</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. In the workspace turn off <span class="ui">Misc</span>, <span class="ui">Deck</span> and <span class="ui">CFS</span>. 2. The table and the 2D drawing drop those members and their tabs disappear. 3. Open BOM, Pricing, Carbon, the tonnage strip, the Review queue or the 3D view: every one still counts the excluded members.</dd>
+<dt>Cause</dt><dd><code>inScope</code> combines sheet selection with <code>inChip</code> and reaches only the table rows and the tab counts (<code class="ref">L3689–3690</code>, <code class="ref">L3905</code>). Tonnage (<code class="ref">L3733–3737</code>), BOM (<code class="ref">L3946</code>), Pricing (<code class="ref">L3750</code>), <code>reviewCount</code> (<code class="ref">L3885</code>) and the queue (<code class="ref">L3920</code>) read the unfiltered <code>members</code> (<code class="ref">L3684</code>); the 3D build uses sheet selection alone (<code class="ref">L3046</code>).</dd>
+<dt>Severity</dt><dd>H — a chip that reads like a scope switch changes the list the estimator checks but not the total they quote.</dd>
+<dt>Reference</dt><dd>Appendix B7 #11, B4; PRD R13.3/R13.4; <a href="#opt-scope-chips">Scope chips</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Make <code>inScope</code> the single source for every derived total, or say on the chip row that it filters the view only.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-guardrails-unread">
+<h4><span class="sev" data-sev="M">M</span> The agent guardrails are settings nothing consults</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Settings → Agents &amp; autonomy. 2. Set minimum confidence to 100, the stop-and-ask tonnage to 0.5, and tick all three of Member size, Delta status and Drawing scale under "Never auto-change, whatever the confidence". 3. Return to the Assistant and press <span class="ui">Accept all</span> on a group: every label is written, including low-confidence members.</dd>
+<dt>Cause</dt><dd><code>minConf</code>, <code>maxTons</code> and <code>guardFields</code> are declared (<code class="ref">L2675</code>) and echoed back to their own controls (<code class="ref">L4553–4554</code>) and nowhere else. Neither <code>agentPatch</code> (<code class="ref">L4712</code>) nor <code>acceptAll</code> (<code class="ref">L3869</code>) reads them.</dd>
+<dt>Severity</dt><dd>M — the page states a safety contract in plain language ("They stay in your hands by default", <code class="ref">L1028</code>) that the build does not keep.</dd>
+<dt>Reference</dt><dd>Appendix B7 #5; PRD §41; <a href="#scr-settings-agents">Settings → Agents</a>, <a href="#opt-autonomy">Autonomy</a>.</dd>
+<dt>Status</dt><dd><span class="status">Inert</span></dd>
+<dt>Suggested fix</dt><dd>Gate <code>agentPatch</code> on the three guardrails and report the members it declined to touch.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-export-contents-unread">
+<h4><span class="sev" data-sev="M">M</span> The six export contents checkboxes change neither the preview nor the export</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the Export panel. 2. Clear all six of <span class="ui">All members</span>, <span class="ui">Grouped BOM</span>, <span class="ui">Delta (paired rows)</span>, <span class="ui">Tonnage summary</span>, <span class="ui">Print member IDs on PDF</span> and <span class="ui">Colour-code Added / Changed / Deducted</span>. 3. Expand <span class="ui">Preview first rows</span>: identical. 4. Press <span class="ui">Export BOM</span>: the toast names the preset only.</dd>
+<dt>Cause</dt><dd><code>exportOpts</code> is toggled into state (<code class="ref">L3957</code>) and passed to the template (<code class="ref">L4406</code>); <code>previewRows</code> filters on delta status alone (<code class="ref">L4208</code>) and <code>doExportBom</code> reads only the preset (<code class="ref">L4407</code>).</dd>
+<dt>Severity</dt><dd>M — the preview is the audit's #22 fix and it is the one surface that would have shown the setting having an effect.</dd>
+<dt>Reference</dt><dd>Appendix B7 #4; Audit #22; <a href="#pnl-export">Export panel</a>, <a href="#opt-export">Export options</a>.</dd>
+<dt>Status</dt><dd><span class="status">Inert</span></dd>
+<dt>Suggested fix</dt><dd>Drive <code>previewRows</code> from <code>exportOpts</code> so clearing Delta visibly removes the paired rows.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-bom-version-unread">
+<h4><span class="sev" data-sev="M">M</span> The home BOM version selector changes only itself</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. On Projects home open the <span class="ui">BOM</span> tab for Riverside. 2. Change the version select from "S2 Framing Set — Rev 03 · v3 · delta" to Rev 02. 3. The tiles, the grouped table and the Δ column are unchanged, including the delta values that belong to Rev 03.</dd>
+<dt>Cause</dt><dd><code>bomVersion</code> is read once, to decide which option is selected (<code class="ref">L4312</code>). The rows come from <code>groups</code> over the live members (<code class="ref">L3946–3948</code>) and <code>prevGroups</code> built from each member's <code>prev</code> label (<code class="ref">L3998–3999</code>), neither of which is keyed on a version.</dd>
+<dt>Severity</dt><dd>M — the control sits directly above a Δ column, which is where a reader would expect the comparison basis to live.</dd>
+<dt>Reference</dt><dd><a href="#scr-home-bom">Home BOM tab</a>; <a href="#opt-bom-group">BOM grouping</a>; Appendix B4.</dd>
+<dt>Status</dt><dd><span class="status">Inert</span></dd>
+<dt>Suggested fix</dt><dd>Either compute <code>prevGroups</code> from the selected version or replace the select with a static line naming the pair.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-project-scope-unread">
+<h4><span class="sev" data-sev="M">M</span> A project's Scope is stored, re-read by its own dialog, and used by nothing</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. <span class="ui">Add project</span>, set <span class="ui">Scope</span> to "Main members (beams, columns, joists, bracing)". 2. Create it and open <span class="ui">Edit</span>: the value is remembered. 3. Nothing else reflects it — not the scope chips, not the connections scope, not the BOM, not the bid-ready check.</dd>
+<dt>Cause</dt><dd>Grepping <code>renderVals</code> (<code class="ref">L3652–4711</code>) for <code>.scope</code> returns the workspace's page-scope key and the scope chips only; the project's own field appears once, in <code>openEditProject</code>, to repopulate the form: <code>scope: p.scope || 'Main members …'</code> (<code class="ref">L4326</code>). It is written at <code class="ref">L2727</code> and <code class="ref">L2739</code>.</dd>
+<dt>Severity</dt><dd>M — the field sets an expectation about what the takeoff covers that the takeoff never honours.</dd>
+<dt>Reference</dt><dd><a href="#dlg-project">New / Edit project dialog</a>; <a href="#flow-project-form">Add or edit a project</a>; Appendix B7 #3.</dd>
+<dt>Status</dt><dd><span class="status">Inert</span></dd>
+<dt>Suggested fix</dt><dd>Seed the workspace scope chips from the project's Scope on first open.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-connections-scope-partial">
+<h4><span class="sev" data-sev="M">M</span> Three of the four connections scope boxes are ignored by the run</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Connections and clear <span class="ui">Copes</span>, <span class="ui">Framing code</span> and <span class="ui">Holes</span>, leaving nothing ticked. 2. Press <span class="ui">Analyze</span>. 3. When it finishes, the Quantities table has hole counts, cope counts and framing codes on every beam exactly as if all three had been ticked.</dd>
+<dt>Cause</dt><dd>The patch writes holes, copes and framing unconditionally and consults the scope only for moments: <code>moments: s.connScope.moments &amp;&amp; i % 7 === 0 ? 'M' : m.moments</code> (<code class="ref">L3625</code>). The <span class="ui">Sheets</span> chips beside them are static markup (<code class="ref">L1297</code>) and so is <span class="ui">Keep my manual edits</span> (<code class="ref">L1299</code>).</dd>
+<dt>Severity</dt><dd>M — the panel's whole proposition is choosing what the analysis covers, and shop hours downstream read the result.</dd>
+<dt>Reference</dt><dd>Appendix B7 #10; <a href="#pnl-connections">Connections panel</a>, <a href="#flow-connections">Run connections</a>, <a href="#opt-connections-scope">Connections scope</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Guard each of the four fields on its own box, the way moments already is.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-schedule-apply-noop">
+<h4><span class="sev" data-sev="M">M</span> Apply schedule values names the members it wrote and writes none of them</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Schedules → <span class="ui">Beam schedule</span>. 2. Press <span class="ui">Apply schedule values</span>. 3. The toast reads "Schedule values applied · grade, camber and studs written to {n} members". 4. Open Quantities and look at Grade, Camber and Studs on any of those members: unchanged.</dd>
+<dt>Cause</dt><dd><code>applySchedule</code> sets one flag and raises the toast: <code>this.setState({ schedApplied: true })</code> (<code class="ref">L4262</code>). <code>schedApplied</code> is declared (<code class="ref">L2652</code>) and read nowhere. <span class="ui">Re-read from sheet</span> beside it is a toast only (<code class="ref">L4263</code>).</dd>
+<dt>Severity</dt><dd>M — the toast states a specific count of members changed, which is the most concrete false claim in the build.</dd>
+<dt>Reference</dt><dd>Appendix B7 #3; <a href="#pnl-schedules">Schedules panel</a>, <a href="#flow-schedules">Cross-check a schedule</a>.</dd>
+<dt>Status</dt><dd><span class="status">Inert</span></dd>
+<dt>Suggested fix</dt><dd>Patch the matched members through <code>upd</code> and record it in each member's history, or soften the toast to name what would change.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-hidden-rows-checked">
+<h4><span class="sev" data-sev="M">M</span> Rows stay checked after a filter hides them, and bulk actions still reach them</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. In Quantities press the header checkbox to select all forty visible beams. 2. Switch the type filter to Columns. 3. The bulk bar still reads "40 selected". 4. Press <span class="ui">Mark reviewed</span> or <span class="ui">Delete</span>: the forty invisible members are changed.</dd>
+<dt>Cause</dt><dd>Select-all writes only the current filtered rows (<code class="ref">L4215</code>), but the map it writes into is never pruned when the filter changes, and every bulk action reads <code>checkedIds</code> straight from it (<code class="ref">L4167–4168</code>, <code class="ref">L4226</code>). <code>checked</code> is cleared on a project switch (<code class="ref">L3668</code>) and after a bulk delete only.</dd>
+<dt>Severity</dt><dd>M — the count stays honest, but the rows it refers to are off screen, so what the user checks before acting is a number, not the members.</dd>
+<dt>Reference</dt><dd>Audit #8; <a href="#flow-bulk">Bulk edit</a>, <a href="#pnl-quantities">Quantities</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Intersect <code>checkedIds</code> with the visible rows before every bulk write, or show the out-of-view count in the bar.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-pick-flag-persists">
+<h4><span class="sev" data-sev="M">M</span> A cancelled file pick carries into the Add version dialog</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Press <span class="ui">Upload PDF</span>, click the dropzone so it reads "S2_Framing_Rev04.pdf · 8 pages · 42 MB". 2. Press <span class="ui">Cancel</span> or <kbd>Esc</kbd>. 3. Open a file card's ⋮ menu and choose <span class="ui">Add version</span>. 4. The dialog opens already showing the picked file, with <span class="ui">Continue to sheet pairing</span> at full strength.</dd>
+<dt>Cause</dt><dd>Every named opener resets the flag — <code>openUpload</code> (<code class="ref">L4318</code>), the palette commands (<code class="ref">L4150–4151</code>), the setup checklist (<code class="ref">L4165</code>) — but <code>addVersion</code> does not: <code>this.setState({ modal: 'upload', uploadCtx: 'version', menuFile: -1, fileIdx: i })</code> (<code class="ref">L3679</code>). <code>closeModal</code> clears only <code>modal</code> (<code class="ref">L4498</code>).</dd>
+<dt>Severity</dt><dd>M — one dialog opens claiming a file the user did not choose in it, on the flow that creates revisions.</dd>
+<dt>Reference</dt><dd><a href="#dlg-upload">Upload dialog</a>; <a href="#flow-new-version">Create a new version</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Clear <code>picked</code> in <code>closeModal</code> so no opener has to remember.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-sandbox-export">
+<h4><span class="sev" data-sev="M">M</span> The sandbox promises that exports are held back and holds nothing back</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. From Sign up press <span class="ui">Open the sandbox</span>. 2. Read the Export panel's hint: "In the sandbox, exports unlock when you create an account." 3. Press <span class="ui">Export BOM</span>, <span class="ui">Bid pack</span> or <span class="ui">Share view-only link</span>: all three behave exactly as they do after sign-in.</dd>
+<dt>Cause</dt><dd>The hint is a literal in the per-panel map (<code class="ref">L4635</code>) and the banner is static copy (<code class="ref">L1581</code>). No export handler tests <code>sandbox</code>: <code>doExportBom</code> checks only scale and page scope (<code class="ref">L4407</code>). The banner's third path chip is hard-coded <code>done: false</code> (<code class="ref">L4294</code>), so it can never tick.</dd>
+<dt>Severity</dt><dd>M — this copy is the product's only statement about what a free trial withholds.</dd>
+<dt>Reference</dt><dd>Appendix C4; <a href="#flow-sandbox">Open the sandbox</a>, <a href="#ws-sandbox-banner">Sandbox banner</a>, <a href="#opt-sandbox">Sandbox</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Gate the three export handlers on <code>sandbox</code> and let the third chip tick when an account exists.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-apply-all-noop">
+<h4><span class="sev" data-sev="L">L</span> Apply to all in Page alignment reports an offset it never writes</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open <span class="ui">Page alignment</span> and drag the revision until the offset reads something other than 44, 8. 2. Press <span class="ui">Apply to all</span>. 3. The toast reads "Offset {x}, {y} applied to all 4 paired sheets". 4. Step to the next pair with <span class="ui">Next ›</span>: its offset is untouched.</dd>
+<dt>Cause</dt><dd><code>applyAll: () =&gt; this.toast(\`Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets\`, '#9aefbc')</code> — the handler is the toast (<code class="ref">L4506</code>). Offsets are single values on the state object (<code class="ref">L4505</code>), not a per-pair map, so there is nowhere for the write to go.</dd>
+<dt>Severity</dt><dd>L — alignment is provenance in this build; no length or weight depends on it.</dd>
+<dt>Reference</dt><dd>Audit #21; <a href="#dlg-align">Page alignment</a>, <a href="#flow-alignment">Align a paired page</a>.</dd>
+<dt>Status</dt><dd><span class="status">Inert</span></dd>
+<dt>Suggested fix</dt><dd>Key the offsets by pair index, which the viewed map already is.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-counts-unscoped">
+<h4><span class="sev" data-sev="L">L</span> The status chip counts and the review badge ignore every filter above them</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Quantities on Riverside and set page scope to <span class="ui">Selected pages</span>. 2. The status chips still read the whole project's Added / Changed / Deducted / Unchanged counts. 3. The rail's <span class="ui">REVIEW</span> badge behaves the same way, as does the Scope chip row's own per-chip count.</dd>
+<dt>Cause</dt><dd><code>counts</code> is accumulated over <code>members</code> before any filter is applied (<code class="ref">L3728–3729</code>), <code>reviewCount</code> likewise (<code class="ref">L3885</code>), and the scope chips count with a fresh <code>this.allMembers()</code> call (<code class="ref">L4477</code>).</dd>
+<dt>Severity</dt><dd>L — arguably correct for a badge, which should report everything outstanding; the inconsistency is that the chips sit in the filter row and read like filtered counts.</dd>
+<dt>Reference</dt><dd>Appendix B5, B7 #11; <a href="#opt-status-chips">Status chips</a>, <a href="#ws-rail">Rail</a>.</dd>
+<dt>Status</dt><dd><span class="status">By design</span> for the badge, inconsistent for the chips.</dd>
+<dt>Suggested fix</dt><dd>Label the chip counts "of all sheets" or move them out of the filter row.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-stale-meta">
+<h4><span class="sev" data-sev="L">L</span> Editing a project never updates the line the list uses to say when it changed</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Select Riverside; the list row reads "Rev 03 · Addendum 2 · updated 2h ago". 2. Press <span class="ui">Edit</span>, change the name, client and status, save. 3. The row still reads "updated 2h ago".</dd>
+<dt>Cause</dt><dd><code>saveProject</code> patches name, desc, estimator, state, client, due, units and scope (<code class="ref">L2726–2727</code>) and omits <code>meta</code>, which the seed sets once (<code class="ref">L2696</code>). Only <code>submitProject</code> writes a fresh meta, and only for a new project (<code class="ref">L2739</code>); <code>submitUpload</code> overwrites it for a Draft project (<code class="ref">L3646</code>).</dd>
+<dt>Severity</dt><dd>L — cosmetic, but it is the only recency signal in the project list.</dd>
+<dt>Reference</dt><dd><a href="#flow-project-form">Add or edit a project</a>; <a href="#scr-home-list">Project list</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Add <code>meta</code> to the patch and derive its tail from the edit time.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-status-chips-nodelta">
+<h4><span class="sev" data-sev="L">L</span> Without a revision the status chip row collapses to a single All chip</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Rev 02 or the S3 details file, neither of which carries a delta. 2. The status chip row above the table shows only <span class="ui">All</span>; Added, Changed, Deducted and Unchanged are gone, as is the Status column, the tonnage strip, the Delta overlay item and the <kbd>O</kbd> key.</dd>
+<dt>Cause</dt><dd>The chip list is built conditionally: <code>(hasDelta ? [['all','All'],['added','Added'],…] : [['all','All']])</code> (<code class="ref">L3730</code>). <code>hasDelta</code> comes from the file record (<code class="ref">L3659</code>, seeds at <code class="ref">L2689–2691</code>) and gates the whole delta surface.</dd>
+<dt>Severity</dt><dd>L — correct behaviour: a file with no previous version has no statuses to filter by. Recorded because a reader comparing two screenshots will otherwise read it as a missing control.</dd>
+<dt>Reference</dt><dd>Appendix B5; <a href="#opt-status-chips">Status chips</a>, <a href="#scr-home-drawings">Drawings tab</a>.</dd>
+<dt>Status</dt><dd><span class="status">By design</span></dd>
+<dt>Suggested fix</dt><dd>None needed; a one-line note where the row would be would save the comparison.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-overlay-naming">
+<h4><span class="sev" data-sev="L">L</span> Two different things are called Overlay</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. In the control row press the button labelled <span class="ui">Overlay</span>: the scanned sheet image behind the members appears or disappears. 2. Open the <span class="ui">Display</span> menu and toggle <span class="ui">Delta overlay</span>: the member strokes switch between class colours and Added / Changed / Deducted colours. Two controls, one word, unrelated effects.</dd>
+<dt>Cause</dt><dd>The button binds <code>overlayOn: s.underlay</code> and <code>toggleOverlay</code> flips <code>underlay</code> (<code class="ref">L4416</code>, <code class="ref">L1627</code>), while the state key <code>overlay</code> is the delta colouring, toggled from the Display menu (<code class="ref">L4433–4434</code>) and by <kbd>O</kbd> (<code class="ref">L3462</code>).</dd>
+<dt>Severity</dt><dd>L — the button's <code>title</code> does read "Toggle drawing underlay" (<code class="ref">L1627</code>), so the tooltip disambiguates what the label does not.</dd>
+<dt>Reference</dt><dd>Appendix B7 #12; <a href="#opt-underlay">Underlay</a>, <a href="#opt-delta-overlay">Delta overlay</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span> — naming, not behaviour.</dd>
+<dt>Suggested fix</dt><dd>Rename the control-row button <span class="ui">Sheet image</span> and the state key to match.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-bom-delta-standard">
+  <h4><span class="sev" data-sev="M">M</span> Away from AISC, the home BOM's change column reports every group as new</h4>
+  <dl class="kv">
+    <dt>Reproduce</dt><dd>1. Open the workspace on a revision and set the section standard to anything but <span class="ui">AISC</span>. 2. Go back to <span class="ui">Drawings &amp; revisions</span> and open the <span class="ui">BOM</span> tab. 3. Every row carries its whole weight in <span class="ui">Δ vs previous</span>, as though nothing in the set existed before.</dd>
+    <dt>Cause</dt><dd>The current groups are keyed through <code>dispLabel</code> <code class="ref">L3948</code>, so they are renamed into the chosen standard; the previous-issue groups are keyed on the raw label <code class="ref">L3999</code>. Off AISC the two key spaces never intersect, so no previous weight is ever found to subtract.</dd>
+    <dt>Severity</dt><dd>M — the number is wrong rather than missing, and nothing on screen says the standard is why.</dd>
+    <dt>Reference</dt><dd>Found while tracing <a href="#opt-standard">the section standard</a> against <a href="#opt-bom-group">BOM group-by</a>; not in the UX audit or the PRD.</dd>
+    <dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+    <dt>Suggested fix</dt><dd>Key the previous groups through <code>dispLabel</code> as well.</dd>
+  </dl>
+</article>
+
+<article class="entry entry-edge" id="edge-card-suggest-autonomy">
+  <h4><span class="sev" data-sev="M">M</span> An agent switched Off still proposes on the member card</h4>
+  <dl class="kv">
+    <dt>Reproduce</dt><dd>1. In <span class="ui">Agents &amp; autonomy</span> set every agent to <span class="ui">Off</span>. 2. Open the workspace and select any member below the high-confidence band. 3. The card still offers "Suggested: W16x26" with <span class="ui">Accept</span> and <span class="ui">Dismiss</span>.</dd>
+    <dt>Cause</dt><dd><code>cardSuggestSrc</code> <code class="ref">L3883</code> gates on confidence, the override flag and the decided map, and never reads <code>autonomy</code>. The Proposals inbox and the agent runner both honour the setting <code class="ref">L4549</code>; this one path does not.</dd>
+    <dt>Severity</dt><dd>M — it contradicts the setting's own tooltip, "Never runs", on the surface where a wrong accept edits a member directly.</dd>
+    <dt>Reference</dt><dd>Found while tracing <a href="#opt-autonomy">autonomy</a>; relates to <a href="#edge-guardrails-unread">the unenforced guardrails</a> and <a href="#d13">D13</a>.</dd>
+    <dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+    <dt>Suggested fix</dt><dd>Return <code>null</code> from <code>cardSuggestSrc</code> when the owning agent is Off.</dd>
+  </dl>
+</article>
+
+
+<h3 id="p2-7-nav">Navigation and resets</h3>
+
+<article class="entry entry-edge" id="edge-cmdj-throws">
+<h4><span class="sev" data-sev="H">H</span> ⌘J throws on a state key that does not exist</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Anywhere in the app, with the Assistant closed, press <kbd>⌘</kbd><kbd>J</kbd> (or <kbd>Ctrl</kbd><kbd>J</kbd>). 2. Nothing opens. 3. The console shows a TypeError. 4. Open the Assistant from the rail instead, then press <kbd>⌘</kbd><kbd>J</kbd>: it closes correctly.</dd>
+<dt>Cause</dt><dd>The open branch counts pending proposals from a key that was never declared: <code>const pending = this.state.proposals.filter(p =&gt; p.status === 'pending').length;</code> (<code class="ref">L3444</code>). Proposals are derived per render from <code>propSeed</code> (<code class="ref">L3852–3858</code>), not held in state. The close branch returns first (<code class="ref">L3442</code>), which is why the shortcut half-works.</dd>
+<dt>Severity</dt><dd>H — the key is printed on the rail tile, listed in the Help drawer's Shortcuts tab (<code class="ref">L4624</code>), and it fails silently to the user.</dd>
+<dt>Reference</dt><dd>Appendix B7 #1, C8 #6; <a href="#dlg-assistant">Assistant drawer</a>; <a href="#edge-shortcuts-missing">edge-shortcuts-missing</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Call the same <code>openCopilot</code> the rail uses (<code class="ref">L4518</code>), which reads the derived <code>pendingCount</code>.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-rail-logout">
+<h4><span class="sev" data-sev="H">H</span> The rail's Logout tile goes home instead of logging out</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open a takeoff so the workspace rail is visible. 2. Press the bottom tile, labelled LOGOUT under a logout glyph. 3. You land on Projects home, still signed in, with every panel and overlay closed.</dd>
+<dt>Cause</dt><dd>The tile is wired to the wrong handler: <code>&lt;div class="lift-rail" onClick="{{ goHome }}" …&gt;</code> with the caption "Logout" (<code class="ref">L1150–1152</code>). <code>goHome</code> only changes the route and closes overlays (<code class="ref">L3545–3550</code>); the real handler is <code>logout</code> (<code class="ref">L4275</code>), used by the account menu (<code class="ref">L571</code>) and the phone More sheet (<code class="ref">L1901</code>).</dd>
+<dt>Severity</dt><dd>H — a signed-in session persists behind a control that says it ended it. It misleads rather than blocks, but it misleads about the session.</dd>
+<dt>Reference</dt><dd>Appendix C8 #7; <a href="#flow-log-out">Log out</a>, <a href="#ws-rail">Rail</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Point the tile at <code>logout</code>, or relabel it HOME — the rail already has no home tile below the divider.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-esc-panel">
+<h4><span class="sev" data-sev="M">M</span> Esc never closes a panel, and never closes the Help drawer from outside its search field</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open any rail module — Quantities, Pricing, Export. 2. Press <kbd>Esc</kbd>: the selection clears, the panel stays. 3. Open Help, click a Manual page, press <kbd>Esc</kbd>: nothing. 4. Put the cursor in the Help search field and press <kbd>Esc</kbd>: the query clears, then a second press closes the drawer.</dd>
+<dt>Cause</dt><dd>The global Esc cascade covers palette, tour, checklist, assistant, jobs, move, calibrate, add, modal, menus and selection (<code class="ref">L3439–3477</code>) and has no branch for <code>panel</code> or <code>helpOpen</code>. The two-stage behaviour lives on the search input's own handler (<code class="ref">L4585</code>).</dd>
+<dt>Severity</dt><dd>M — the Help drawer's own Shortcuts tab lists "Close panel or clear selection · Esc" (<code class="ref">L4624</code>), so the app documents a behaviour it does not have.</dd>
+<dt>Reference</dt><dd>Appendix C6; Audit #28; <a href="#dlg-help">Help drawer</a>, <a href="#scr-workspace">Workspace</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Add a <code>helpOpen</code> branch and a final <code>panel</code> branch to the cascade, below the selection branch.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-popout-unreachable">
+<h4><span class="sev" data-sev="M">M</span> The pop-out panel is fully written and has no control anywhere</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>Cannot be reached from the interface. Calling <code>popOut()</code> from the console opens a 980 × 760 window containing a read-only mirror of the active panel: a title, the file name, a twelve-column member table and a footer with the member count and tonnage.</dd>
+<dt>Cause</dt><dd><code>popOut</code> is implemented at <code class="ref">L3145–3165</code> and exposed to the template as <code>popOut: () =&gt; this.popOut()</code> (<code class="ref">L4238</code>), but the token <code>popOut</code> does not appear anywhere in the template above <code class="ref">L2630</code>. Its blocked-pop-up toast (<code class="ref">L3148</code>) and its success toast (<code class="ref">L3164</code>) are therefore both unreachable.</dd>
+<dt>Severity</dt><dd>M — twenty lines of working feature, including one of only two real asynchronous failure messages in the build, are invisible.</dd>
+<dt>Reference</dt><dd>Appendix C7; <a href="#p3-5">Dead handlers</a>; <a href="#scr-workspace">Workspace</a>.</dd>
+<dt>Status</dt><dd><span class="status">Not built</span> — the surface, not the behaviour.</dd>
+<dt>Suggested fix</dt><dd>Put it beside the panel header's fullscreen toggle, which is the only other desktop-only panel chrome.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-splitter-dblclick">
+<h4><span class="sev" data-sev="L">L</span> Double-clicking the splitter does nothing in the bottom dock</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Press <span class="ui">LAYOUT</span> on the rail to dock the panel to the bottom. 2. Drag the splitter to resize the panel's height. 3. Double-click the splitter, whose tooltip reads "Drag to resize · double-click to reset": nothing moves. 4. Focus it and press <kbd>Home</kbd>: it resets.</dd>
+<dt>Cause</dt><dd><code>splitReset</code> clears only the horizontal size: <code>() =&gt; this.setState({ panelPx: null })</code> (<code class="ref">L4390</code>), while the docked layout is sized by <code>panelPy</code>. The keyboard path clears both (<code class="ref">L2870</code>), as does <code>toggleDock</code> (<code class="ref">L4388</code>).</dd>
+<dt>Severity</dt><dd>L — the keyboard route works and the layout toggle resets both; the affordance is the only thing that fails.</dd>
+<dt>Reference</dt><dd>Appendix B7 #8; <a href="#ws-splitter">Splitter</a>, <a href="#opt-layout">Layout</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Make <code>splitReset</code> null both sizes, matching the <kbd>Home</kbd> branch it is meant to mirror.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-assistant-empty-project">
+<h4><span class="sev" data-sev="L">L</span> The Assistant's grounding line would read "undefined" on a project with no files</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>Not reachable by mouse in this build. The string is <code>'Grounded in ' + project.name + ' · ' + (curFiles[s.fileIdx] || {}).version + ' · ' + members.length + ' members, 8 sheets'</code> (<code class="ref">L4537</code>), which yields "… · undefined · 0 members, 8 sheets" for Maccabee Warehouse Ph. 2, whose file list is empty (<code class="ref">L2756</code>).</dd>
+<dt>Cause</dt><dd>The version is read without a fallback. Both Assistant triggers live inside the workspace — the rail tile (<code class="ref">L1126</code>) and the phone header button (<code class="ref">L1117</code>) — and the workspace is only entered through <code>openFile</code> (<code class="ref">L3540</code>), so no route reaches the state. ⌘J, which renders over any screen, throws before it can (<a href="#edge-cmdj-throws">edge-cmdj-throws</a>).</dd>
+<dt>Severity</dt><dd>L — latent. Appendix C4 recorded it as observed; I could not construct the route from the source and record it here as unverified.</dd>
+<dt>Reference</dt><dd>Appendix C4; <a href="#dlg-assistant">Assistant drawer</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Fall back to the project name alone when there is no current file.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-fullscreen-closes-assistant">
+<h4><span class="sev" data-sev="L">L</span> Taking a panel fullscreen closes the Assistant without saying so</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the Assistant from the rail. 2. With it open, press the fullscreen toggle in the panel header. 3. The panel fills the shell and the Assistant drawer closes. 4. Leaving fullscreen does not bring it back.</dd>
+<dt>Cause</dt><dd><code>toggleFullscreen: () =&gt; this.setState(st =&gt; ({ panelFullscreen: !st.panelFullscreen, copilot: st.panelFullscreen ? st.copilot : false }))</code> (<code class="ref">L4393</code>) — entering fullscreen forces <code>copilot: false</code>; leaving it preserves whatever the flag is.</dd>
+<dt>Severity</dt><dd>L — deliberate: the drawer reserves 470 px of shell width, which is exactly what fullscreen is asking for.</dd>
+<dt>Reference</dt><dd>Appendix B4; <a href="#scr-workspace">Workspace</a>, <a href="#dlg-assistant">Assistant drawer</a>.</dd>
+<dt>Status</dt><dd><span class="status">By design</span></dd>
+<dt>Suggested fix</dt><dd>Restore the drawer on leaving fullscreen, since the state to do it is already there.</dd>
+</dl>
+</article>
+
+<h3 id="p2-7-keys">Keyboard</h3>
+
+<article class="entry entry-edge" id="edge-shortcuts-missing">
+<h4><span class="sev" data-sev="M">M</span> Nine of the seventeen shortcuts the Help drawer lists are not handled</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open Help → <span class="ui">Shortcuts</span>. 2. Try each row in the workspace. 3. <kbd>]</kbd>, <kbd>[</kbd>, <kbd>+</kbd>, <kbd>−</kbd>, <kbd>F</kbd>, <kbd>Space</kbd>+drag, <kbd>A</kbd>, <kbd>R</kbd>, <kbd>⌘Z</kbd> and <kbd>N</kbd> do nothing. <kbd>⌘J</kbd> throws. "Close panel or clear selection · Esc" only clears the selection.</dd>
+<dt>Cause</dt><dd>The table is a literal of three groups and seventeen rows (<code class="ref">L4623–4627</code>); the key handler implements a different set (<code class="ref">L3437–3479</code>). Nine rows have no branch, and the zoom row folds two keys into one line.</dd>
+<dt>Severity</dt><dd>M — the drawer is the app's own documentation, so a user who reads it is worse informed than one who does not. The Manual's §7 table, by contrast, lists only keys that work.</dd>
+<dt>Reference</dt><dd>Appendix C6, B7 #9, C8 #8; Audit #28; <a href="LIFT_Manual.html#s7">Manual §7</a>; the tables in <a href="#p2-9">2.9</a>.</dd>
+<dt>Status</dt><dd><span class="status">Not built</span></dd>
+<dt>Suggested fix</dt><dd>Generate the Shortcuts tab from the same map the handler switches on.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-typing-guard">
+<h4><span class="sev" data-sev="L">L</span> The typing guard covers the letter keys and nothing above them</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Put the cursor in the Quantities search box and type "level": no panel opens, no overlay toggles. 2. In the same box press <kbd>Esc</kbd>: the member card or the open menu closes. 3. Press <kbd>⌘</kbd><kbd>K</kbd> from inside any field: the palette opens.</dd>
+<dt>Cause</dt><dd><code>const typing = e.target.matches('input,select,textarea')</code> is computed at <code class="ref">L3458</code>, after the palette, ⌘J, tour, checklist, assistant and jobs branches, and guards only the workspace letter block (<code class="ref">L3459</code>). Delete and Backspace repeat the test themselves (<code class="ref">L3472</code>); the Esc branches never test it.</dd>
+<dt>Severity</dt><dd>L — the ordering is deliberate: the meta shortcuts and Esc are meant to work from inside a field. The gap is <code>[contenteditable]</code>, which nothing in this build uses.</dd>
+<dt>Reference</dt><dd>Appendix C6; the guard column in <a href="#p2-9">2.9</a>.</dd>
+<dt>Status</dt><dd><span class="status">By design</span></dd>
+<dt>Suggested fix</dt><dd>Add <code>[contenteditable]</code> to the selector before any rich-text field is introduced.</dd>
+</dl>
+</article>
+
+<h3 id="p2-7-mobile">Mobile</h3>
+
+<article class="entry entry-edge" id="edge-phone-no-sheets">
+<h4><span class="sev" data-sev="L">L</span> Sheet selection is unreachable on a phone</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the workspace under 760 px. 2. There is no sheets pane and no collapsed SHEETS rail. 3. Nothing on the phone can change <code>sheetSel</code> or <code>activeSheet</code> directly; the page-scope control and the Selected pages count still read from them.</dd>
+<dt>Cause</dt><dd>The pane is bound to <code>sheetsShow: !mobile</code> (<code class="ref">L4344</code>) and the whole block is inside that condition (<code class="ref">L1860–1871</code>). Sheet selection is only otherwise written by the scale row, calibration, the palette and a citation, none of which is a phone control.</dd>
+<dt>Severity</dt><dd>L — a phone is a review device in this design: the panel replaces the canvas, and the seeded selection of four sheets is a sensible default to inherit.</dd>
+<dt>Reference</dt><dd>Appendix C4, A5; <a href="#flow-mobile">Mobile</a>, <a href="#ws-sheets">Sheets pane</a>, <a href="#opt-sheets">Sheet selection</a>.</dd>
+<dt>Status</dt><dd><span class="status">By design</span></dd>
+<dt>Suggested fix</dt><dd>If sheet scope ever matters on a phone, it belongs in the More sheet beside the modules.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-tour-resize">
+<h4><span class="sev" data-sev="L">L</span> Narrowing the window ends the tour and spends it</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Start the guided tour on a desktop window. 2. At stop two, drag the window narrower than 760 px. 3. The tour ends immediately. 4. Widen the window again: it does not resume, and it will not start again this session.</dd>
+<dt>Cause</dt><dd><code>if (this.state.tour != null &amp;&amp; this.state.winW &lt; 760) this.endTour(false);</code> (<code class="ref">L2999</code>). <code>endTour</code> sets <code>tourSeen: true</code> whether or not the tour finished, and only marks the checklist step when it did (<code class="ref">L3581–3582</code>); <code>startTour</code> then refuses below 760 px (<code class="ref">L3563</code>).</dd>
+<dt>Severity</dt><dd>L — coach marks are anchored to elements that do not exist in the phone layout, so ending is right; spending the tour on the way out is the part that is not.</dd>
+<dt>Reference</dt><dd>Appendix C4; <a href="#dlg-tour">Guided tour</a>, <a href="#flow-tour">Take the tour</a>.</dd>
+<dt>Status</dt><dd><span class="status">By design</span></dd>
+<dt>Suggested fix</dt><dd>Leave <code>tourSeen</code> alone when the tour is ended by a resize; Help → Replay is the manual fallback.</dd>
+</dl>
+</article>
+
+<h3 id="p2-7-data">Data and seeds</h3>
+
+<article class="entry entry-edge" id="edge-undeclared-state">
+<h4><span class="sev" data-sev="L">L</span> Two state keys are used before they are declared</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open the Review queue: the three band tiles read from <code>s.confFilter</code>, which is <code>undefined</code> until the first tile is pressed. 2. Ask the Assistant a question: the thinking row reads <code>s.copilotThinking</code>, also undefined until the first ask.</dd>
+<dt>Cause</dt><dd>Neither key appears in the constructor (<code class="ref">L2634–2683</code>). <code>confFilter</code> is first read at <code class="ref">L3909</code> and first written by a band's click handler on the same line; <code>copilotThinking</code> is read at <code class="ref">L4541</code> and first written by <code>askCopilot</code> (<code class="ref">L3141</code>).</dd>
+<dt>Severity</dt><dd>L — harmless here, because both are only ever tested for truthiness and <code>undefined</code> is the intended initial value. It is a correctness habit rather than a bug.</dd>
+<dt>Reference</dt><dd>Appendix B7 #2; <a href="#pnl-review">Review queue</a>, <a href="#dlg-assistant">Assistant drawer</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Declare both as <code>null</code> and <code>false</code> beside the keys they belong with.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-unread-state">
+<h4><span class="sev" data-sev="L">L</span> Four state keys are written and never read</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>Not observable in the interface; this is what the reader finds on opening the file. <code>baseMembers</code> holds a copy of the seeded members (<code class="ref">L2649</code>), <code>lastApproved</code> stays null (<code class="ref">L2682</code>), <code>schedApplied</code> is set by <span class="ui">Apply schedule values</span> (<code class="ref">L2652</code>, <code class="ref">L4262</code>), and <code>login.remember</code> is toggled by <span class="ui">Keep me signed in</span> (<code class="ref">L2636</code>, <code class="ref">L4281</code>).</dd>
+<dt>Cause</dt><dd>Each is a hook for a feature the build did not reach: a reset-to-detected baseline, a "Reviewed" filter (Audit #17), a schedule write-back, and a persisted session.</dd>
+<dt>Severity</dt><dd>L — dead weight rather than wrong behaviour, except where a control implies otherwise (<a href="#edge-schedule-apply-noop">edge-schedule-apply-noop</a>).</dd>
+<dt>Reference</dt><dd>Appendix B7 #3, B6; <a href="#p3-5">Dead handlers</a>.</dd>
+<dt>Status</dt><dd><span class="status">Inert</span></dd>
+<dt>Suggested fix</dt><dd>Delete the three with no control, and either implement or remove the two controls that write the other two.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-autoalign-copy">
+<h4><span class="sev" data-sev="L">L</span> Auto-align reports 99 % while the pill beside it reads 100 %</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open <span class="ui">Page alignment</span>. The pill reads "Alignment 51%" at the seeded offset of 44, 8. 2. Press <span class="ui">Auto-align</span>. 3. The toast reads "Auto-aligned · 99% registration"; the pill, recomputed from the same state, reads 100%.</dd>
+<dt>Cause</dt><dd><code>autoAlign</code> writes <code>offX 0, offY 0, rot 0</code> and raises a hard-coded string (<code class="ref">L4506</code>); the pill derives from <code>max(0, 100 − hypot(offX, offY) × 1.1 − |rot| × 6)</code> (<code class="ref">L3975</code>), which is exactly 100 at the origin.</dd>
+<dt>Severity</dt><dd>L — the mismatch is one percentage point and both numbers are in view at once, so it reads as imprecision rather than error. The 99 % is arguably the more honest of the two.</dd>
+<dt>Reference</dt><dd>Audit #21; <a href="#dlg-align">Page alignment</a>, <a href="#flow-alignment">Align a paired page</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Interpolate the computed score into the toast rather than stating a constant.</dd>
+</dl>
+</article>
+
+<h3 id="p2-7-a11y">Accessibility</h3>
+
+<article class="entry entry-edge" id="edge-no-focus-trap">
+<h4><span class="sev" data-sev="M">M</span> No modal dialog traps Tab or returns focus on close</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open <span class="ui">Add project</span>. 2. Press <kbd>Tab</kbd> past the last field: focus leaves the dialog and walks the project list behind the scrim. 3. Press <kbd>Esc</kbd>: the dialog closes and focus is on the document body, not on the <span class="ui">Add project</span> button that opened it.</dd>
+<dt>Cause</dt><dd>Eight surfaces carry <code>role="dialog" aria-modal="true"</code> (<code class="ref">L2146</code>, <code class="ref">L2173</code>, <code class="ref">L2199</code>, <code class="ref">L2236</code>, <code class="ref">L2278</code>, <code class="ref">L2346</code>, <code class="ref">L2389</code>, <code class="ref">L2528</code>). Only the palette focuses its input (<code class="ref">L3022</code>) and the tour card focuses itself (<code class="ref">L4705</code>). The build's only real trap is the phone bottom-sheet script, scoped to <code>.lift-menu</code> under 760 px (<code class="ref">L4890–5011</code>, media query at <code class="ref">L4899</code>).</dd>
+<dt>Severity</dt><dd>M — WCAG 2.4.3; a keyboard or screen-reader user is told the dialog is modal and can leave it.</dd>
+<dt>Reference</dt><dd>Audit #27; Appendix C3, C8 #11; <a href="#p1-a11y">Accessibility</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Generalise the bottom-sheet trap to any visible <code>[role="dialog"]</code> at any width.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-aria-disabled-clickable">
+<h4><span class="sev" data-sev="M">M</span> Every aria-disabled control still responds to a click</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. Open <span class="ui">Add project</span> and leave the name blank. 2. The <span class="ui">Create project</span> button is dimmed to .45 and carries <code>aria-disabled="true"</code>; a screen reader announces it as unavailable. 3. Click it: it runs, re-validates, and paints the name field red without a message. 4. In 3D, <span class="ui">Move / resize</span> is likewise marked disabled and toasts "Switch to 2D to move or resize members" with <span class="ui">Go to 2D</span>.</dd>
+<dt>Cause</dt><dd>Nine interactive elements set <code>aria-disabled</code> (<code class="ref">L1117</code>, <code class="ref">L1119</code>, <code class="ref">L1126</code>, <code class="ref">L1135</code>, <code class="ref">L1146</code>, <code class="ref">L1612</code>, <code class="ref">L1838</code>, <code class="ref">L1906</code>, <code class="ref">L2191</code>) and none removes its handler; the guard lives inside the handler instead (<code class="ref">L2737</code>, <code class="ref">L4253</code>, <code class="ref">L4518</code>).</dd>
+<dt>Severity</dt><dd>M — the attribute is a promise to assistive technology that the visual and behaviour both break.</dd>
+<dt>Reference</dt><dd>Audit #27; <a href="#p1-a11y">Accessibility</a>, <a href="#flow-project-form">Add or edit a project</a>.</dd>
+<dt>Status</dt><dd><span class="status warn">Partial</span></dd>
+<dt>Suggested fix</dt><dd>Reserve <code>aria-disabled</code> for controls that really refuse, and give the rest the tooltip-plus-toast pattern the build already uses.</dd>
+</dl>
+</article>
+
+<article class="entry entry-edge" id="edge-clipboard-toasts">
+<h4><span class="sev" data-sev="M">M</span> Both clipboard actions announce success whether or not the copy happened</h4>
+<dl class="kv">
+<dt>Reproduce</dt><dd>1. In the Review queue press <span class="ui">Draft RFI</span> on a schedule conflict: the toast reads "RFI drafted and copied". 2. In the Export panel press <span class="ui">Share view-only link</span>: "View-only link copied · expires in 14 days · access is logged". 3. Deny clipboard permission, or run the page from <code>file://</code>, and both toasts still appear.</dd>
+<dt>Cause</dt><dd>Both swallow the rejection and then report: <code>(navigator.clipboard ? navigator.clipboard.writeText(txt).catch(() =&gt; null) : Promise.resolve()).then(() =&gt; this.toast(…))</code> (<code class="ref">L3940</code>, <code class="ref">L4466</code>). The comment at <code class="ref">L4465</code> records the intent — "the link is still made" — but the toast says "copied".</dd>
+<dt>Severity</dt><dd>M — the toast is <code>role="status" aria-live="polite"</code>, so it is also the only confirmation a screen-reader user gets, and it is the wrong one.</dd>
+<dt>Reference</dt><dd>Appendix C8 #10; <a href="#flow-share-link">Share a link</a>, <a href="#pnl-review">Review queue</a>.</dd>
+<dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+<dt>Suggested fix</dt><dd>Branch on the promise and offer the text for manual copy when it rejects.</dd>
+</dl>
+</article>
+
+</section>
+
+<section id="p2-8">
+<h2><span class="num">2.8</span>Copy</h2>
+
+<p>Every word in the build is written in the same voice: plain, specific, and willing to say what did not happen. This section is the inventory — the canvas status ribbons, the empty states, every toast, and the small vocabulary of tone and action that the toasts draw on. Strings are quoted exactly as they appear; where a string interpolates a value the placeholder is shown in braces as the source writes it.</p>
+
+<h3 id="p2-8-ribbons">Canvas status ribbons</h3>
+
+<p>Three modal states put a <code>role="status"</code> ribbon at the top centre of the drawing. Each names the gesture it is waiting for and carries its own way out; none of them is a dialog, so the drawing stays visible and clickable underneath.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Canvas status ribbons</caption><thead><tr><th scope="col">State</th><th scope="col">Exact copy</th><th scope="col">Exit control</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td>Moving (<code>moving</code>)</td><td>"Drag an end to resize, or the body to move · snaps to grid"</td><td><span class="ui">Done (Enter)</span> → <code>stopMove</code>; also <kbd>Enter</kbd> or <kbd>Esc</kbd></td><td><code class="ref">L1760–1764</code>, <code class="ref">L3471</code></td></tr>
+<tr><td>Calibrating, first point</td><td>"Click the first point of a known distance on {scaleSheet}"</td><td><span class="ui">Cancel (Esc)</span> → <code>cancelCalib</code></td><td><code class="ref">L1766–1770</code>, <code class="ref">L4270</code></td></tr>
+<tr><td>Calibrating, second point</td><td>"Click the second point of the known distance"</td><td>Same</td><td><code class="ref">L4270</code></td></tr>
+<tr><td>Adding, first point</td><td>"Click the start point of the {tab}" — the grid tab substitutes "beam"</td><td>Section select, then <span class="ui">Cancel (Esc)</span></td><td><code class="ref">L1772–1777</code>, <code class="ref">L4492</code></td></tr>
+<tr><td>Adding, second point</td><td>"Click the end point"</td><td>Same</td><td><code class="ref">L4492</code></td></tr>
+</tbody></table></div>
+
+<div class="shot-pair">
+<figure class="shot" id="fig-ws-ribbon-calibrate-ec"><img src="assets/case-study/ws-ribbon-calibrate.jpg" alt="Drawing canvas with a dark ribbon across the top centre reading Click the first point of a known distance on S3.11, with an amber Cancel (Esc) beside it, and the Scale panel open at the left" loading="lazy" decoding="async"><figcaption>Calibrating: the ribbon names the sheet and the gesture it is waiting for. Desktop 1440×900. <code class="ref">L1766–1770</code>, <code class="ref">L4270</code></figcaption></figure>
+<figure class="shot" id="fig-ws-ribbon-add-ec"><img src="assets/case-study/ws-ribbon-add.jpg" alt="Drawing canvas with a dark ribbon reading Click the start point of the beam, a section select showing W18x35 and an amber Cancel (Esc), with a dashed blue preview line following the pointer" loading="lazy" decoding="async"><figcaption>Adding: the same ribbon shape carries the section select, so the choice sits where the click will land. Desktop 1440×900. <code class="ref">L1772–1777</code>, <code class="ref">L4492</code></figcaption></figure>
+</div>
+
+<h3 id="p2-8-empty">Empty states</h3>
+
+<p>Ten empty states exist. Every one of them is a sentence rather than a graphic, and eight of the ten name the condition rather than the absence — "No changed groups <em>in this version</em>", "Nothing left to review <em>on this filter</em>" — which is the difference between an empty state and a dead end.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Every empty-state string</caption><thead><tr><th scope="col">Surface</th><th scope="col">Exact copy</th><th scope="col">Condition</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td>Drawings tab, project with no files</td><td>"Set up this takeoff" over four steps: "Upload the drawing set" / "Confirm detection" / "Run connections" / "Export". Steps 2–4 toast "Upload a drawing set first"</td><td><code>noFiles</code> — Maccabee only</td><td><code class="ref">L826–835</code>, <code class="ref">L4165</code></td></tr>
+<tr><td>Project summary fallback</td><td>"No drawings yet"</td><td><code>projDesc</code> with client and due both blank</td><td><code class="ref">L2721</code></td></tr>
+<tr><td>Home BOM version select</td><td>"No processed drawings yet"</td><td>No file with <code>ready</code></td><td><code class="ref">L3996</code></td></tr>
+<tr><td>Home BOM table</td><td>"No changed groups in this version."</td><td><span class="ui">Changes only</span> on, no group with a Δ</td><td><code class="ref">L665</code></td></tr>
+<tr><td>Reports, delta report card</td><td>"Needs a second version"</td><td><code>!hasDelta</code></td><td><code class="ref">L4008</code></td></tr>
+<tr><td>Review queue</td><td>"Nothing left to review on this filter."</td><td><code>reviewEmpty</code> — band filter or source filter excludes all</td><td><code class="ref">L1351</code></td></tr>
+<tr><td>Schedules</td><td>"No conflicts in this schedule."</td><td><span class="ui">Conflicts only</span> on, none found</td><td><code class="ref">L1475</code></td></tr>
+<tr><td>Command palette</td><td>"No matches"</td><td>Query matches no member, command, project or sheet</td><td><code class="ref">L2359</code></td></tr>
+<tr><td>Assistant → Proposals</td><td>"Nothing waiting" / "Run an agent from the Agents tab, or ask the assistant to check something."</td><td>Every proposal decided</td><td><code class="ref">L2499</code></td></tr>
+<tr><td>Help search</td><td>"No matches for &ldquo;{q}&rdquo;." then "Try a question (what are levels), a control (Overlay), a term (camber) or a key (Esc)."</td><td><code>helpNoResults</code></td><td><code class="ref">L2546</code></td></tr>
+<tr><td>Sandbox banner (an empty state by argument, not by data)</td><td>"Nothing to upload, nothing saved. Create an account to keep your edits."</td><td><code>sandbox</code></td><td><code class="ref">L1581</code></td></tr>
+</tbody></table></div>
+
+<h3 id="p2-8-toasts">Toasts</h3>
+
+<p>The toast is the build's single feedback channel: one <code>role="status" aria-live="polite"</code> slot, navy, bottom centre, cleared after 4,200 ms, with an optional amber action (<code class="ref">L3428–3430</code>). There are seventy-three call sites. Every toast in the prototype, generated from the source:</p>
+
+<!-- gen:toasts -->
+<!-- /gen:toasts -->
+
+<p>Three tones carry all of them. The tone is a colour argument on the call, and because the toast text always states the outcome in words, none of the three is doing the work alone.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Toast tones</caption><thead><tr><th scope="col">Tone</th><th scope="col">Hex</th><th scope="col">Means</th><th scope="col">Call sites</th></tr></thead><tbody>
+<tr><td>Success</td><td><code>#9aefbc</code></td><td>The action happened. Also the default when the colour argument is omitted (<code class="ref">L3428</code>), which is why it is used for a few refusals — "Upload a drawing set first" (<code class="ref">L4165</code>) and "Switch to 2D to move or resize members" (<code class="ref">L4253</code>) are green.</td><td>63</td></tr>
+<tr><td>Error</td><td><code>#ff8a80</code></td><td>The action was refused, or it will destroy work. Used for the Reanalyze warning (<code class="ref">L3966</code>), the unknown-scale export block (<code class="ref">L4407</code>), the off-agent run (<code class="ref">L4549</code>), "Enter a work email" (<code class="ref">L4290</code>), "Set a scale first" (<code class="ref">L4272</code>), "Fill in both the condition and the action" (<code class="ref">L4304</code>), the blocked pop-up (<code class="ref">L3148</code>) and the 3D load failure (<code class="ref">L3122</code>).</td><td>8</td></tr>
+<tr><td>Attention</td><td><code>#f7b21c</code></td><td>Done, but not finished. Only two: "Enter a $/lb rate for {family}" (<code class="ref">L3756</code>), and the bid pack when it is not bid-ready, where the same call picks success or attention from <code>ready</code> (<code class="ref">L4461</code>).</td><td>1 + 1 conditional</td></tr>
+</tbody></table></div>
+
+<p>Eight distinct action labels appear on toasts. An action is the only reversal or redirection the build offers, and it dies with the toast (<a href="#edge-toast-single-slot">edge-toast-single-slot</a>).</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Toast actions and the flows they belong to</caption><thead><tr><th scope="col">Action</th><th scope="col">On which toast</th><th scope="col">What it does</th><th scope="col">Flow</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td><span class="ui">Open</span></td><td>"{name} is ready"</td><td><code>openFile(idx)</code> — straight into the workspace</td><td><a href="#flow-upload">Upload</a>, <a href="#flow-open-file">Open a file</a></td><td><code class="ref">L3493</code></td></tr>
+<tr><td><span class="ui">Transfer instead</span></td><td>"{sheet} has {n} estimator edits — Reanalyze will discard them"</td><td>Rewrites that pair's mode to <code>transfer</code></td><td><a href="#flow-new-version">New version</a></td><td><code class="ref">L3966</code></td></tr>
+<tr><td><span class="ui">Undo</span></td><td>Six toasts: member delete, review-queue confirm and reject, cell edits through <code>undoable</code>, proposal accept, proposal reject</td><td>Restores the previous member object — except on the two agent paths, which restore only the decision (<a href="#edge-agent-undo">edge-agent-undo</a>)</td><td><a href="#flow-delete">Delete</a>, <a href="#flow-review-queue">Review queue</a>, <a href="#flow-assistant-proposals">Proposals</a></td><td><code class="ref">L3171</code>, <code class="ref">L3923</code>, <code class="ref">L3875–3876</code></td></tr>
+<tr><td><span class="ui">Open Scale</span></td><td>"{n} sheet has no scale — calibrate it or export selected pages only"</td><td><code>panel: 'scale'</code></td><td><a href="#flow-export-bom">Export BOM</a></td><td><code class="ref">L4407</code></td></tr>
+<tr><td><span class="ui">Go to 2D</span></td><td>"Switch to 2D to move or resize members"</td><td><code>view: '2d', moving: true</code> — it completes the action, not just the route</td><td><a href="#flow-move">Move or resize</a></td><td><code class="ref">L4253</code></td></tr>
+<tr><td><span class="ui">Review</span></td><td>"Assistant drafted a proposal · 11 HSS members", fired 1,100 ms after a rule-intent answer</td><td>Opens the Assistant on the Proposals tab</td><td><a href="#flow-assistant-ask">Ask the assistant</a></td><td><code class="ref">L3143</code></td></tr>
+<tr><td><span class="ui">Settings</span></td><td>The off-agent run refusal</td><td><code>screen: 'settings', settingsTab: 'agents'</code></td><td><a href="#flow-assistant-agents">Run an agent</a></td><td><code class="ref">L4549</code></td></tr>
+<tr><td><span class="ui">Create account</span></td><td>"That is the path. Create an account to keep your edits." at the end of the sandbox tour</td><td><code>screen: 'signup'</code></td><td><a href="#flow-tour">Tour</a>, <a href="#flow-sandbox">Sandbox</a></td><td><code class="ref">L3583</code></td></tr>
+</tbody></table></div>
+
+<figure class="shot" id="fig-toast-file-ready-ec"><img src="assets/case-study/toast-file-ready.png" alt="Navy toast at the foot of the Projects home screen reading Warehouse_Structural_IFC.pdf is ready with a single amber Open action, the file card behind it now marked Ready for review" loading="lazy" decoding="async"><figcaption>The toast anatomy: one line of text, at most one amber action, 4,200 ms. Desktop 1440×1400. <code class="ref">L3493</code>, <code class="ref">L3428–3430</code></figcaption></figure>
+
+<div class="note">Two toasts state an outcome the build does not produce. <span class="ui">Apply schedule values</span> reports "grade, camber and studs written to {n} members" and writes none (<a href="#edge-schedule-apply-noop">edge-schedule-apply-noop</a>), and Reports' <span class="ui">Generate</span> says "{name} generated · added to the list below" (<code class="ref">L4013</code>) while the list below is a static per-project literal — three rows for Riverside, none for Maccabee (<code class="ref">L4017–4031</code>). Both are counted in the seventy-three.</div>
+</section>
+
+<section id="p2-9">
+<h2><span class="num">2.9</span>Keyboard</h2>
+
+<p>One document-level handler carries every global key (<code class="ref">L3437–3479</code>), registered on mount and removed on unmount (<code class="ref">L3481</code>, <code class="ref">L3483</code>). It is a flat cascade of early returns, so order is behaviour: the first branch that matches wins and nothing below it runs. The table reads in that evaluation order.</p>
+
+<h3 id="p2-9-implemented">Table 1 — every key the app handles</h3>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Global key handler, in evaluation order</caption><thead><tr><th scope="col">Key</th><th scope="col">Guard</th><th scope="col">Effect</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd> / <kbd>Ctrl</kbd><kbd>K</kbd></td><td>None — fires from inside a field</td><td>Toggles the command palette and clears its query</td><td><code class="ref">L3438</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>palette</code></td><td>Closes the palette</td><td><code class="ref">L3439</code></td></tr>
+<tr><td><kbd>⌘</kbd><kbd>J</kbd> / <kbd>Ctrl</kbd><kbd>J</kbd></td><td>None</td><td>If the Assistant is open, closes it. Otherwise throws on <code>this.state.proposals</code> (<a href="#edge-cmdj-throws">edge-cmdj-throws</a>)</td><td><code class="ref">L3440–3447</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>tour != null</code></td><td><code>endTour(false)</code> — no toast, checklist not marked</td><td><code class="ref">L3450</code></td></tr>
+<tr><td><kbd>→</kbd> / <kbd>Enter</kbd></td><td>Tour open; <kbd>Enter</kbd> only when the target is not a button, link or field</td><td>Next stop</td><td><code class="ref">L3452</code></td></tr>
+<tr><td><kbd>←</kbd></td><td>Tour open</td><td>Previous stop</td><td><code class="ref">L3453</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>ob.open</code></td><td>Closes the getting-started checklist</td><td><code class="ref">L3455</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>copilot</code></td><td>Closes the Assistant and cancels its skeleton timer</td><td><code class="ref">L3456</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>jobsOpen</code></td><td>Closes the Jobs drawer</td><td><code class="ref">L3457</code></td></tr>
+<tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td><code>!typing</code>, workspace, no meta or ctrl</td><td><code>stepFlagged(±1)</code> — next or previous flagged member, wrapping, opening the Review queue only if no panel is open</td><td><code class="ref">L3461</code></td></tr>
+<tr><td><kbd>O</kbd></td><td>Same, plus the current file's <code>hasDelta</code></td><td>Toggles the delta overlay</td><td><code class="ref">L3462</code></td></tr>
+<tr><td><kbd>L</kbd></td><td>Same</td><td>Toggles member labels</td><td><code class="ref">L3463</code></td></tr>
+<tr><td><kbd>H</kbd></td><td>Same</td><td><code>tool: 'pan'</code></td><td><code class="ref">L3464</code></td></tr>
+<tr><td><kbd>3</kbd></td><td>Same</td><td><code>view: '3d'</code> and clears moving, adding and calibrating</td><td><code class="ref">L3465</code></td></tr>
+<tr><td><kbd>2</kbd></td><td>Same</td><td><code>view: '2d'</code></td><td><code class="ref">L3466</code></td></tr>
+<tr><td><kbd>V</kbd></td><td>Same</td><td><code>tool: 'select'</code></td><td><code class="ref">L3467</code></td></tr>
+<tr><td><kbd>E</kbd></td><td>Same</td><td><code>panel: 'export'</code></td><td><code class="ref">L3468</code></td></tr>
+<tr><td><kbd>?</kbd></td><td>Same</td><td>Toasts "J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search" — the only in-app shortcut list that is accurate</td><td><code class="ref">L3469</code></td></tr>
+<tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td><code>moving</code></td><td>Ends move / resize</td><td><code class="ref">L3471</code></td></tr>
+<tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Workspace, a member selected, target is not a field</td><td><code>deleteMember</code> — hard removes a manual member, marks a detected one Deducted; toast with <span class="ui">Undo</span></td><td><code class="ref">L3472</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>calibrating</code></td><td>Cancels calibration and its first point</td><td><code class="ref">L3473</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>adding</code></td><td>Cancels the draw and its start point</td><td><code class="ref">L3474</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>modal</code></td><td><code>modal: null</code> — covers project, upload, version and alignment</td><td><code class="ref">L3475</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td><code>menuFile >= 0</code> or <code>accountOpen</code></td><td>Closes the file menu and the account menu</td><td><code class="ref">L3476</code></td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Workspace, <code>selectedId != null</code></td><td>Clears the selection and dismisses the member card</td><td><code class="ref">L3477</code></td></tr>
+<tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Target matches <code>[role="button"]</code>, <code>[role="tab"]</code>, <code>[role="switch"]</code>, <code>tr[tabindex]</code> or <code>th[tabindex]</code> and is not a native control</td><td>Synthesises a click. This one branch is what makes the whole <code>div</code>-based interface keyboard-operable</td><td><code class="ref">L3479</code></td></tr>
+</tbody></table></div>
+
+<p>Seven more handlers are scoped to a widget and only fire while it has focus. They are not part of the cascade and are not guarded by <code>typing</code>, because they live on the field itself.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Widget-scoped key handlers</caption><thead><tr><th scope="col">Handler</th><th scope="col">Where</th><th scope="col">Keys and effect</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td><code>loginKey</code></td><td>Password field</td><td><kbd>Enter</kbd> submits</td><td><code class="ref">L4282</code>, bound <code class="ref">L1969</code></td></tr>
+<tr><td><code>paletteKey</code></td><td>Palette input</td><td><kbd>Enter</kbd> runs the first result. No arrow navigation</td><td><code class="ref">L4212</code>, bound <code class="ref">L2349</code></td></tr>
+<tr><td><code>copilotKey</code></td><td>Assistant composer</td><td><kbd>Enter</kbd> asks</td><td><code class="ref">L4539</code>, bound <code class="ref">L2454</code></td></tr>
+<tr><td><code>helpKey</code></td><td>Help search</td><td><kbd>Esc</kbd> clears the query, then closes the drawer; <kbd>Enter</kbd> follows the first <span class="ui">Go there →</span></td><td><code class="ref">L4585–4586</code></td></tr>
+<tr><td><code>splitKey</code></td><td>Splitter, <code>role="separator"</code></td><td>Arrows ±24 px, ±96 with <kbd>Shift</kbd>; <kbd>Home</kbd> resets both sizes</td><td><code class="ref">L2868–2880</code>, bound <code class="ref">L1567</code></td></tr>
+<tr><td><code>alignKey</code></td><td>Alignment SVG, <code>role="application"</code></td><td><kbd>+</kbd> <kbd>−</kbd> zoom, <kbd>0</kbd> resets zoom; arrows nudge ±1, ±10 with <kbd>Shift</kbd>, clamped ±400</td><td><code class="ref">L3521–3531</code>, bound <code class="ref">L4507</code></td></tr>
+<tr><td>Bottom-sheet script</td><td><code>.lift-menu</code> under 760 px</td><td><kbd>Tab</kbd> trapped, <kbd>Esc</kbd> closes, focus restored to the trigger, page scroll locked</td><td><code class="ref">L4890–5011</code></td></tr>
+</tbody></table></div>
+
+<h3 id="p2-9-documented">Table 2 — what the Help drawer promises</h3>
+
+<p>The Shortcuts tab is a literal of three groups and seventeen rows (<code class="ref">L4623–4627</code>), written independently of the handler. Nine rows have no branch at all, one throws, and one is only half true.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Help drawer → Shortcuts, against the build</caption><thead><tr><th scope="col">Group</th><th scope="col">Row (exact label · key)</th><th scope="col">Status</th><th scope="col">Note</th></tr></thead><tbody>
+<tr><td>Navigation</td><td>Command palette · <kbd>⌘K</kbd></td><td><span class="status ok">Shipped</span></td><td><code class="ref">L3438</code></td></tr>
+<tr><td>Navigation</td><td>Assistant · <kbd>⌘J</kbd></td><td><span class="status bad">Defect</span></td><td>Throws on open, closes correctly — <a href="#edge-cmdj-throws">edge-cmdj-throws</a></td></tr>
+<tr><td>Navigation</td><td>Next / previous member · <kbd>J</kbd> / <kbd>K</kbd></td><td><span class="status ok">Shipped</span></td><td>Steps flagged members, not all members; the label overstates it (<code class="ref">L3461</code>)</td></tr>
+<tr><td>Navigation</td><td>Next sheet · <kbd>]</kbd></td><td><span class="status">Not built</span></td><td>No branch</td></tr>
+<tr><td>Navigation</td><td>Previous sheet · <kbd>[</kbd></td><td><span class="status">Not built</span></td><td>No branch</td></tr>
+<tr><td>Navigation</td><td>Close panel or clear selection · <kbd>Esc</kbd></td><td><span class="status warn">Partial</span></td><td>Clears the selection; never closes a panel — <a href="#edge-esc-panel">edge-esc-panel</a></td></tr>
+<tr><td>Canvas</td><td>Toggle delta overlay · <kbd>O</kbd></td><td><span class="status ok">Shipped</span></td><td>Delta files only (<code class="ref">L3462</code>)</td></tr>
+<tr><td>Canvas</td><td>Toggle labels · <kbd>L</kbd></td><td><span class="status ok">Shipped</span></td><td><code class="ref">L3463</code></td></tr>
+<tr><td>Canvas</td><td>2D / 3D view · <kbd>2</kbd> / <kbd>3</kbd></td><td><span class="status ok">Shipped</span></td><td><code class="ref">L3465–3466</code></td></tr>
+<tr><td>Canvas</td><td>Zoom in / out · <kbd>+</kbd> / <kbd>−</kbd></td><td><span class="status">Not built</span></td><td>Works inside Page alignment only (<code class="ref">L3522–3523</code>)</td></tr>
+<tr><td>Canvas</td><td>Fit to sheet · <kbd>F</kbd></td><td><span class="status">Not built</span></td><td><code>zoomFit</code> exists as a button (<code class="ref">L4414</code>), not as a key</td></tr>
+<tr><td>Canvas</td><td>Pan · <kbd>Space</kbd> + drag</td><td><span class="status">Not built</span></td><td>Panning is the <kbd>H</kbd> tool or the middle mouse button</td></tr>
+<tr><td>Review</td><td>Approve member · <kbd>A</kbd></td><td><span class="status">Not built</span></td><td><code>confirmOne</code> is mouse-only</td></tr>
+<tr><td>Review</td><td>Mark for review · <kbd>R</kbd></td><td><span class="status">Not built</span></td><td>No branch</td></tr>
+<tr><td>Review</td><td>Delete member · <kbd>Delete</kbd></td><td><span class="status ok">Shipped</span></td><td><kbd>Backspace</kbd> too (<code class="ref">L3472</code>)</td></tr>
+<tr><td>Review</td><td>Undo last action · <kbd>⌘Z</kbd></td><td><span class="status">Not built</span></td><td>Undo exists only as a toast action — <a href="#edge-toast-single-slot">edge-toast-single-slot</a></td></tr>
+<tr><td>Review</td><td>Add a member · <kbd>N</kbd></td><td><span class="status">Not built</span></td><td>Adding starts from the canvas CTA</td></tr>
+</tbody></table></div>
+
+<p>The field manual is the more reliable of the two documents. <a href="LIFT_Manual.html#s7">Manual §7</a> lists eleven rows — <kbd>⌘K</kbd>; <kbd>H</kbd> · <kbd>V</kbd>; <kbd>L</kbd>; <kbd>O</kbd>; <kbd>J</kbd> · <kbd>K</kbd>; <kbd>E</kbd>; <kbd>Esc</kbd>; <kbd>Enter</kbd>; the arrow keys for alignment and the splitter; <kbd>Home</kbd>; and the scroll wheel — and every one of them is implemented. It omits four that are: <kbd>2</kbd> / <kbd>3</kbd>, <kbd>⌘J</kbd>, <kbd>?</kbd> and <kbd>Delete</kbd> / <kbd>Backspace</kbd>. Its <kbd>Esc</kbd> row overstates in the same way the Help drawer does, promising "close menu, card or dialog" plus a panel the cascade never closes. A manual that under-promises is the right failure; a drawer inside the product that over-promises is not (<a href="#edge-shortcuts-missing">edge-shortcuts-missing</a>).</p>
+
+<div class="note">The <code>typing</code> guard is computed once, at <code class="ref">L3458</code>, as <code>e.target.matches('input,select,textarea')</code>, and it protects only the workspace letter block below it. That placement is deliberate: <kbd>⌘K</kbd>, <kbd>⌘J</kbd> and every <kbd>Esc</kbd> branch sit above it and are meant to work while the user is typing. <kbd>Delete</kbd> and <kbd>Backspace</kbd> repeat the same test inline rather than relying on it (<code class="ref">L3472</code>), because they are evaluated after the block closes. See <a href="#edge-typing-guard">edge-typing-guard</a>.</div>
+</section>
+
+<section id="p2-10">
+<h2><span class="num">2.10</span>Data model and seeds</h2>
+
+<p>Everything the prototype shows is generated in the file: four projects, three file lists, roughly a hundred and fifteen members built by nested loops, and about two dozen literal tables for rails, columns, presets, schedules, rates and rosters. There is no fixture file and no fetch. The seeds are written to make particular states reachable — a project with no drawings, a file with no revision, a sheet with no scale, a member that disagrees with its schedule row — so the case study's edge cases are reproducible from a cold load.</p>
+
+<h3 id="p2-10-projects">Projects and files</h3>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>seedProjects (<code class="ref">L2694–2700</code>) and seedFilesByProject (<code class="ref">L2744–2758</code>)</caption><thead><tr><th scope="col">Idx</th><th scope="col">Project</th><th scope="col">State · meta</th><th scope="col">Tons · members</th><th scope="col">Files</th><th scope="col">What it demonstrates</th></tr></thead><tbody>
+<tr><td>0</td><td>Riverside Distribution Center</td><td>Revision available · "Rev 03 · Addendum 2 · updated 2h ago"</td><td>428.6 · 1,284</td><td>Rev 03 (delta +2 ~41 −1), Rev 02 (no delta), S3 Details &amp; Sections.pdf</td><td>The full delta path. The only project whose members live in <code>s.members</code></td></tr>
+<tr><td>1</td><td>O'Neill Car Dealership</td><td>In review · "Rev 01 · updated yesterday"</td><td>96.2 · 412</td><td>Roof Framing — Rev 01, S3 Column Schedule.pdf</td><td>A takeoff with no revision: no Status column, no tonnage strip, no <kbd>O</kbd></td></tr>
+<tr><td>2</td><td>Tacoma Learning Center</td><td>Exported · "Exported · Aug 28"</td><td>311.0 · 918</td><td>Rev 02 (delta +5 ~12 −3), Rev 01, S5 Connection Details.pdf</td><td>A finished project — <code>groupOf</code> files it under Complete (<code class="ref">L3666</code>)</td></tr>
+<tr><td>3</td><td>Maccabee Warehouse Ph. 2</td><td>Draft · "Draft · no drawings yet"</td><td>— · —</td><td>none</td><td>The empty state. Upload promotes it to "Processing" (<code class="ref">L3646</code>)</td></tr>
+</tbody></table></div>
+
+<p>A file record is <code>{ name, sub, version, hasDelta, state, stateBg, stateFg, ready, added, changed, deducted, processing, pages, pagesDone, stageIdx }</code> (<code class="ref">L2687–2692</code>). <code>hasDelta</code> is the single most load-bearing field in the build: it gates the Status column, the delta chips, the tonnage strip, three Display items, the <kbd>O</kbd> key, the 3D delta colours, the home BOM Δ, the member card's change block, the export preview rows, the delta report type, the Help context and which tour script runs (<code class="ref">L3659–3660</code>). The five processing stages are Uploading, Processing, Analyzing, Detecting, Ready (<code class="ref">L3670</code>).</p>
+
+<h3 id="p2-10-members">Members</h3>
+
+<p><code>seedMembers</code> (<code class="ref">L3192–3254</code>) lays a six-by-five grid — <code>gx</code> at 100…900, <code>gy</code> at 100…640 — and pushes members onto it in a fixed order. Ids start at 1001 and increment, so the generation order <em>is</em> the id order, which is what the revision overlay below indexes into.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Generation order and counts</caption><thead><tr><th scope="col">#</th><th scope="col">Group</th><th scope="col">Count</th><th scope="col">Sheet</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td>1</td><td>Girders along rows, labels cycling through ten W shapes</td><td>25</td><td>S2.02 / S2.03 / S2.04 by position</td><td><code class="ref">L3200–3203</code></td></tr>
+<tr><td>2</td><td>Infill beams, two per bay, W14x22 / W16x26 / W12x26</td><td>40</td><td>S2.03</td><td><code class="ref">L3205–3209</code></td></tr>
+<tr><td>3</td><td>Columns at every grid intersection, W14x43 or W12x53</td><td>30</td><td>S3.02</td><td><code class="ref">L3211</code></td></tr>
+<tr><td>4</td><td>HSS braces, two pairs</td><td>4</td><td>S2.14</td><td><code class="ref">L3213–3216</code></td></tr>
+<tr><td>5</td><td>Joists, 16K4 / 18K5 / 20K6</td><td>4</td><td>S2.04</td><td><code class="ref">L3218</code></td></tr>
+<tr><td>6</td><td>Misc metals: Stair ST-1, Rail HR-2, Ladder L-1, PL 1x18 base</td><td>4</td><td>S2.03, S3.02</td><td><code class="ref">L3220–3223</code></td></tr>
+<tr><td>7</td><td>Deck: 1.5B20 ×2, 3N18</td><td>3</td><td>S2.04</td><td><code class="ref">L3224–3226</code></td></tr>
+<tr><td>8</td><td>Cold-formed, SSMA designations with SSMA weights</td><td>5</td><td>S2.04</td><td><code class="ref">L3228</code></td></tr>
+<tr><td></td><td><strong>Total</strong></td><td><strong>115</strong></td><td>ids 1001–1115</td><td></td></tr>
+</tbody></table></div>
+
+<p>Defaults come from the <code>push</code> helper (<code class="ref">L3198</code>) and are overridden by each call's own fields: sheet S2.03, confidence <code>high</code>, status <code>same</code>, no <code>prev</code>, empty holes / copes / moments / framing, <code>studs: 0</code>, empty history, <code>qty: 1</code>, no camber, grade A992, finish Unpainted, weight from the <code>wt</code> lookup or 30, colour by depth (<code>dep % 5 === 2</code> → indigo, else yellow) and shop hours 0.5 below fourteen inches of depth, 0.75 above.</p>
+
+<p>The project card says 1,284 members and the seed builds 115. The card's figure is a literal on the project record (<code class="ref">L2696</code>) chosen to read like a real job; the table, the tonnage and every derived total are computed from the 115. Nothing reconciles the two, and nothing needs to — but a reader comparing the home header with the Quantities footer should know which number is real.</p>
+
+<h3 id="p2-10-overlay">The revision overlay</h3>
+
+<p>Nine lines at the end of <code>seedMembers</code> turn a flat plan into a revision. Each is an index into the generated array, so each is a specific member with a specific reason to exist.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Revision overlay (<code class="ref">L3230–3252</code>)</caption><thead><tr><th scope="col">Index</th><th scope="col">Patch</th><th scope="col">Demonstrates</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td>1</td><td><code>changed</code>, W16x31 → W18x46, AI history at 10:41</td><td>A size increase with a before → after on the member card and a positive weight delta</td><td><code class="ref">L3231</code></td></tr>
+<tr><td>3</td><td><code>changed</code>, W24x55 → W24x68</td><td>A second changed row, so the Changed chip is never a count of one</td><td><code class="ref">L3232</code></td></tr>
+<tr><td>7</td><td><code>changed</code>, W18x35 → W21x44, confidence <code>review</code></td><td>A change the AI is not sure about — it appears in both the delta and the queue</td><td><code class="ref">L3233</code></td></tr>
+<tr><td>12</td><td><code>changed</code>, W21x44 → W24x55, no history</td><td>A change with no audit trail, so the history list has an empty case</td><td><code class="ref">L3234</code></td></tr>
+<tr><td>18</td><td><code>deducted</code>, "Not found on revision"</td><td>The red dashed stroke, the negative tonnage term, the one-row export pair</td><td><code class="ref">L3235</code></td></tr>
+<tr><td>27</td><td><code>added</code>, confidence <code>review</code></td><td>An added member that still needs a person — the "New in revision" queue group</td><td><code class="ref">L3236</code></td></tr>
+<tr><td>33</td><td><code>added</code></td><td>A clean addition, green on the drawing</td><td><code class="ref">L3237</code></td></tr>
+<tr><td>9, 21, 52</td><td>confidence <code>low</code></td><td>The Low confidence band and the red dot on the review row</td><td><code class="ref">L3238</code></td></tr>
+<tr><td>40, 44, 58</td><td>confidence <code>review</code></td><td>The Review recommended band</td><td><code class="ref">L3238</code></td></tr>
+<tr><td>40</td><td><code>sched: { row: 'B-14', label: 'W18x35', sheet: 'S3.03' }</code></td><td>A schedule conflict: the card shows "- disagrees", the queue offers Keep plan labels / Use schedule labels and a drafted RFI</td><td><code class="ref">L3244</code></td></tr>
+<tr><td>44</td><td><code>sched: { row: 'B-7', label: 'W16x40', sheet: 'S3.03' }</code></td><td>A second conflict, so the conflict group is a group</td><td><code class="ref">L3245</code></td></tr>
+<tr><td>58</td><td><code>src: 'Schedule'</code></td><td>The fourth provenance chip, beside AI, OCR and User</td><td><code class="ref">L3246</code></td></tr>
+<tr><td>every member</td><td><code>src: 'OCR'</code> on S2.14 and S3.11, else <code>'AI'</code>; the first two high-confidence OCR members are demoted to <code>review</code></td><td>Provenance tied to the upload pre-flight, and the OCR-derived queue group</td><td><code class="ref">L3241–3243</code></td></tr>
+<tr><td>0, 2, 4</td><td>Holes, copes and framing codes BB / BB / WW</td><td>Connections data that exists before the Connections run, so its columns are not empty on first open</td><td><code class="ref">L3247</code></td></tr>
+<tr><td>first 3 non-high, plus 1 high</td><td><code>overridden: true</code> with a R. Bell history row</td><td>The estimator-override dot and the accuracy scorecard's "corrected" count</td><td><code class="ref">L3249–3252</code></td></tr>
+</tbody></table></div>
+
+<h3 id="p2-10-variants">Per-project variants</h3>
+
+<p><code>allMembers()</code> returns <code>s.members</code> for project 0 and <code>membersByProject[idx]</code> otherwise. The other two sets are derived from the same seed by <code>variantMembers(base, k)</code> (<code class="ref">L2760–2771</code>), deterministically, so each project has its own numbers without a second seed to maintain.</p>
+
+<ul class="controls">
+<li><span class="k">Both variants</span><span class="v">Labels are remapped through a per-variant dictionary, weights re-looked-up from the mapped label, ids rebased (2001 for k=1, 3001 for k=2), lengths shifted by −36 in and +60 in, and holes / copes / framing cleared. History strings are rewritten so the old label does not survive into the new one.</span></li>
+<li><span class="k">k = 1 · O'Neill</span><span class="v">Flattens the revision: every status back to <code>same</code>, <code>prev</code> nulled, confidence re-derived from the index (<code>i % 9</code> → review, <code>i % 17</code> → low), and sheets collapsed to S2.01 and S3.01. This is what makes project 1 a no-delta takeoff.</span></li>
+<li><span class="k">k = 2 · Tacoma</span><span class="v">Adds connections data to every beam (holes, copes, a BB / WW / BW framing code), sets every confidence to <code>high</code>, and promotes every thirteenth unchanged member to <code>added</code>. This is what makes project 2 look like a job that has already been through Connections and review.</span></li>
+</ul>
+
+<h3 id="p2-10-literals">Literal tables</h3>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>The rest of the seed data</caption><thead><tr><th scope="col">What</th><th scope="col">Contents</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td>Sheets</td><td>Eight: S2.01 Foundation plan, S2.02 Level 02 framing, S2.03 Level 03 framing, S2.04 Roof framing, S2.14 Braced frames, S3.02 Column schedule, S3.03 Beam schedule, S3.11 Typical details. S2.14 and S3.11 carry the OCR flag</td><td><code class="ref">L3836</code></td></tr>
+<tr><td>Sheet scales</td><td>S2.01–S2.03 1/8&quot; from the title block, calibrated; S2.04 1/8&quot; and S2.14 1/4&quot; inferred from grid dimensions; S3.02 and S3.03 NTS from the schedule, calibrated; S3.11 absent — unknown, which is the state that blocks the export and lights the rail dot</td><td><code class="ref">L2650</code></td></tr>
+<tr><td>Sheet selection</td><td>S2.02, S2.03, S2.04, S3.02 ticked — a <code>selCount</code> of 4 of 8, so "Selected pages" is never a synonym for "all"</td><td><code class="ref">L2650</code></td></tr>
+<tr><td>Schedules</td><td>Beam S3.03, nine marks B1–B9 with grade, camber, studs and a quantity; Column S3.02, three marks C1–C3 with an elevation range; Brace S2.14, two marks BR1–BR2</td><td><code class="ref">L4111–4116</code></td></tr>
+<tr><td>Levels</td><td>Roof +42'-0&quot; (S2.04), Level 03 +28'-0&quot; (S2.03), Level 02 +14'-0&quot; (S2.02), Foundation 0'-0&quot; (S2.01). Unassigned sheets default to 168 in; S3.01 and S3.02 to 0</td><td><code class="ref">L2653–2658</code>, <code class="ref">L3034–3038</code></td></tr>
+<tr><td>Rates</td><td>Material $/lb: W 0.62, HSS 0.78, K 0.95, S 1.10, deck 0.74, <strong>misc null</strong> — deliberately unpriced, which is what makes the "No rate" chip and the bid-ready blocker reachable. Labor $78/h. Coating $/sqft: Unpainted 0, Primed 0.55, Painted 1.20, Galvanized 2.10</td><td><code class="ref">L2643</code></td></tr>
+<tr><td>Agents</td><td>Five: Review Agent, Cross-check Agent, Delta Auditor, Scope Sweeper, Bid Readiness, each with a one-sentence description and a last-run string ("Ran 11:04 · 3 proposals" … "Never run" for Scope Sweeper). Modes are off / suggest / auto</td><td><code class="ref">L3842–3850</code></td></tr>
+<tr><td>Proposals</td><td>Five, bound at render time to live members: three from the Review Agent against the first three low-confidence members, two from Cross-check against members 6 and 9. Filtered by <code>decided</code>, so accepting or rejecting removes them</td><td><code class="ref">L3852–3858</code></td></tr>
+<tr><td>Rules</td><td>Four: W → A992 (Org, on), HSS → A500 Gr. C (Org, on), WW &amp; Moments &gt; 0 → LC-210 3.4 h/pc (Org, on), Length &gt; 40 ft → Long +0.6 h/pc (Mine, <em>off</em>). Read only by the member card's Rule evidence row</td><td><code class="ref">L2682</code></td></tr>
+<tr><td>Integrations</td><td>Tekla PowerFab and Bluebeam connected; EJE, STRUMIS, SDS2 Cost Estimator and Procore not; Custom spreadsheet with one preset. Three webhooks, two Active and one Not set</td><td><code class="ref">L4099</code>, <code class="ref">L4308</code></td></tr>
+<tr><td>EPD sets</td><td>Four: Buy Clean California limits (default), Nucor-Yamato (hot-rolled 730), Gerdau Midlothian (810), Atlas Tube (HSS 1180). Limits always come from the California set, factors from the chosen one</td><td><code class="ref">L4177–4178</code></td></tr>
+<tr><td>ROI presets</td><td>SSE (8 h, 10 bids, 80 % cut), King Steel (32, 6, 50), MotionSteel (6, 35, 50); the calculator opens at 8 h, 12 bids, $52/h, 4 % win, $18,000 GP, 60 % cut</td><td><code class="ref">L4174</code>, <code class="ref">L2682</code></td></tr>
+<tr><td>Benchmark rows</td><td>Six classes with vector recall / precision, scanned recall / precision and a correction rate — Beams 98.6 / 98.9 / 94.1 / 96.2 / 1.4 down to Bracing 96.1 / 97.3 / 89.7 / 93.1 / 3.4. Scanned figures under 90 render in the warn colour</td><td><code class="ref">L4298</code></td></tr>
+<tr><td>Pre-flight</td><td>Eight rows, one per sheet, with vector or raster, dpi, markup density and a route. S2.14 goes through OCR at 200 dpi; S3.11 through OCR at 150 dpi and low-resolution. This table is the origin of the <code>src</code> provenance on the members</td><td><code class="ref">L4204</code></td></tr>
+<tr><td>Team</td><td>Four members: Robert Bell (Estimator, Active now), Jay Livesay (Admin), Troy Ernst (Project Manager), Maya Chen (Reviewer)</td><td><code class="ref">L4096</code></td></tr>
+<tr><td>Framing dictionary</td><td>BB → LC-110, WW → LC-140, BW and WB → LC-125, read-only in Connections</td><td><code class="ref">L3962</code></td></tr>
+<tr><td>Columns, views and presets</td><td>22 column definitions; four saved views (default, estimator, connections, changeorder); eight export presets from Tekla PowerFab to STRUMIS native; six export content options; eleven scale options</td><td><code class="ref">L3703</code>, <code class="ref">L3716</code>, <code class="ref">L3954</code>, <code class="ref">L3956</code>, <code class="ref">L4108</code></td></tr>
+</tbody></table></div>
+
+<h3 id="p2-10-sectionmap">Section map</h3>
+
+<p><code>stdDefs</code> lists five standards with their units and a sample label — AISC (ft · lb), CISC, EN, BS and AS/NZS (all mm · kg) (<code class="ref">L3296–3299</code>). <code>sectionMap</code> translates seventeen AISC designations into all four others: fifteen W shapes from W12x26 to W27x84, plus HSS6x6x3/8 and HSS8x8x3/8 (<code class="ref">L3301–3320</code>). Joists, deck, misc metals and cold-formed members have no row, so under a non-AISC standard they keep their AISC label beside metric weights (<a href="#edge-standard-unmapped">edge-standard-unmapped</a>). Choosing a standard forces its units and toasts "Labels shown in {name} · weights from the source set" (<code class="ref">L4474</code>); <code>wtft</code> is never touched, so tonnage and price are invariant across the five.</p>
+
+<h3 id="p2-10-help">The help index</h3>
+
+<p>One more seed is not written by hand. <code>window.LIFT_HELP_INDEX</code> is a single generated script element (<code class="ref">L2628</code>) built from <code>LIFT_Manual.html</code> by <code>build_help_index.py</code>, holding every manual section, control and term with its id, title and body. It is what the Help drawer searches, what the Manual tab renders, and what the <code>PANEL_SEC</code> map (<code class="ref">L3901</code>) points each panel's "Read in manual" link at. The comment above it is the maintenance instruction: "Regenerate when the manual changes" (<code class="ref">L2627</code>).</p>
+</section>
+
+<section id="p2-11">
+<h2><span class="num">2.11</span>Persistence and resets</h2>
+
+<p>Nothing survives a reload except one boolean. Everything else — every edit, every override, every rate, every new project, every uploaded file — lives in the single state object and dies with the tab. That is a deliberate choice for a design prototype, and the sandbox banner says so out loud: "Nothing to upload, nothing saved." (<code class="ref">L1581</code>). What it does not say is that the same is true after signing in.</p>
+
+<h3 id="p2-11-storage">The one persisted value</h3>
+
+<p><code>localStorage['lift.onboarded']</code> is the only key the build reads or writes, at three call sites:</p>
+
+<ul class="controls">
+<li><span class="k"><code>obStart</code> <code class="ref">L3557–3559</code></span><span class="v">Read on every sign-in and sign-up. <code>hide = localStorage.getItem('lift.onboarded') === '1'</code>, then returns <code>{ on: !hide, open: !hide, hideNext: hide, done: {} }</code> — so the checklist opens unless the flag is set. Wrapped in <code>try / catch</code>, so a browser with storage blocked simply always shows it.</span></li>
+<li><span class="k"><span class="ui">Don't show this on my next sign-in</span> <code class="ref">L4667</code></span><span class="v">Writes <code>'1'</code> when ticked and removes the key when cleared. The checkbox is the only writer.</span></li>
+<li><span class="k"><span class="ui">Show the getting-started checklist</span> <code class="ref">L4665</code></span><span class="v">In Help → This screen. Removes the key and reopens the checklist, so a user who dismissed it forever has a route back.</span></li>
+</ul>
+
+<div class="note amber"><span class="ui">Keep me signed in</span> on the sign-in form is decorative. <code>login.remember</code> defaults to <code>true</code> (<code class="ref">L2636</code>), is rendered by the checkbox (<code class="ref">L1975</code>) and toggled by <code>toggleRemember</code> (<code class="ref">L4281</code>), and is read by nothing. There is no session to keep: the password gate is the literal <code>'sampledeck'</code> compared in <code>submitLogin</code> (<code class="ref">L3533</code>), so every reload starts at the sign-in screen regardless. See <a href="#edge-unread-state">edge-unread-state</a>.</div>
+
+<h3 id="p2-11-resets">Reset paths</h3>
+
+<p>In the absence of persistence, "reset" means a handler that deliberately clears state other callers might expect to survive. Nine do. They are worth reading together, because the inconsistencies between them are the source of several edge cases — the phone project select clears three keys where the desktop row clears seven, and the splitter's double-click clears one size where its <kbd>Home</kbd> key clears two.</p>
+
+<div class="tablewrap"><table class="tbl-compact"><caption>Every reset path and what it clears</caption><thead><tr><th scope="col">Path</th><th scope="col">Trigger</th><th scope="col">Clears</th><th scope="col">Line</th></tr></thead><tbody>
+<tr><td><code>goHome</code></td><td>Rail HOME tile, rail LOGOUT tile, palette navigation, checklist deep links</td><td><code>menuFile</code>, <code>accountOpen</code>, <code>panel</code>, <code>panelFullscreen</code>, <code>moreOpen</code>, <code>selectedId</code>, <code>tour</code>, <code>copilot</code>, <code>copilotLoading</code>, <code>helpOpen</code>, <code>jobsOpen</code>, <code>dispMenu</code>, <code>dlMenu</code> — every overlay at once, plus the assistant's pending skeleton timer</td><td><code class="ref">L3545–3551</code></td></tr>
+<tr><td>Project select (desktop)</td><td>A row in the project list</td><td><code>menuFile</code>, <code>fileIdx</code>, <code>selectedId</code>, <code>reportPreview</code>, <code>connDone</code>, <code>checked</code> — the last two matter: a stale connections result or bulk selection from another project would show wrong counts</td><td><code class="ref">L3668</code></td></tr>
+<tr><td>Project select (phone)</td><td>The <code>&lt;select aria-label="Project"&gt;</code></td><td><code>fileIdx</code> and <code>menuFile</code> only. Selection, report preview, connections result and bulk checks all carry over — two paths that should share one reset</td><td><code class="ref">L4357</code></td></tr>
+<tr><td><code>openFile</code></td><td>A file card, the card menu's Open, the ready toast's Open</td><td><code>menuFile</code>, <code>selectedId</code>; forces <code>panel: 'quantities'</code>. Correct, because member ids repeat across projects</td><td><code class="ref">L3540</code></td></tr>
+<tr><td><code>logout</code></td><td>Account menu, phone More sheet</td><td><code>accountOpen</code>, <code>sandbox</code>; forces <code>panel: 'quantities'</code> and <code>screen: 'login'</code>. Members, edits, checked rows, rates and the current project all survive to the next sign-in</td><td><code class="ref">L4275</code></td></tr>
+<tr><td><code>toggleDock</code></td><td>Rail <span class="ui">LAYOUT</span> tile</td><td><code>panelPx</code> and <code>panelPy</code> — both sizes, so the new orientation starts at its default rather than inheriting a width</td><td><code class="ref">L4388</code></td></tr>
+<tr><td>Splitter <kbd>Home</kbd></td><td>Splitter focused</td><td><code>panelPx</code> and <code>panelPy</code></td><td><code class="ref">L2870</code></td></tr>
+<tr><td>Splitter double-click</td><td>Splitter</td><td><code>panelPx</code> only — nothing at all in the bottom dock (<a href="#edge-splitter-dblclick">edge-splitter-dblclick</a>)</td><td><code class="ref">L4390</code></td></tr>
+<tr><td><code>resetHints</code></td><td>Help → <span class="ui">Show panel hints again</span>, sandbox only</td><td><code>hintsSeen</code> entirely, and closes Help. Toasts "Panel hints will show again the first time each module opens"</td><td><code class="ref">L4640</code></td></tr>
+<tr><td><code>zoomFit</code></td><td>Canvas fit button</td><td><code>zoom</code> to 1 and both pan offsets to 0</td><td><code class="ref">L4414</code></td></tr>
+<tr><td><code>resetAlign</code> / <code>autoAlign</code></td><td>Page alignment</td><td><code>resetAlign</code> restores the seeded 44, 8, 0; <code>autoAlign</code> goes to 0, 0, 0. Neither touches <code>viewed</code>, so the submit gate keeps its progress</td><td><code class="ref">L4506</code></td></tr>
+</tbody></table></div>
+
+<p>Two things are notably <em>not</em> reset. Closing the version dialog leaves <code>pairs</code> as the user left them, so reopening it shows the previous choices rather than the recommendations (<code class="ref">L2662</code>). And <code>np</code>, the project form, keeps estimator, units, scope and the upload checkbox from the last use while blanking name, client, due, description and status (<code class="ref">L4319–4320</code>) — a deliberate asymmetry: the fields that describe <em>how you work</em> persist, the fields that describe <em>this job</em> do not.</p>
+</section>

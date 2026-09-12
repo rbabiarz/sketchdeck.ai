@@ -1,0 +1,665 @@
+<section id="p2-6">
+<h2><span class="num">2.6</span>Flows</h2>
+
+<p>The flows run in spine order (<a href="LIFT_Manual.html#s0">Manual §0</a>): the front door, the project, the drawing set, the revision, then the work inside the takeoff. Each entry names its trigger, the state keys the path writes, every branch the code takes, the copy the user reads, and what they can do when it goes wrong. A step reads as <em>action → state → render</em>, with the line that does it. Toast colours follow the build's three tones: success <code>#9aefbc</code>, error <code>#ff8a80</code>, attention <code>#f7b21c</code>. Where a step is silent — no toast, no message, nothing changes — the entry says so, because silence is the failure mode this prototype has most often (<a href="#edge-silent-input">silent input rejection</a>).</p>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-sign-in">
+<h3 id="flow-sign-in-h">Sign in</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd><span class="ui">Log in</span> (<code class="ref">L1978</code>) or <kbd>Enter</kbd> in the password field (<code>loginKey</code>, <code class="ref">L4282</code>).</dd>
+<dt>Precondition</dt><dd><code>screen === 'login'</code>, the default route (<code class="ref">L2636</code>). Reached fresh on load or after any log-out.</dd>
+<dt>Entry surface</dt><dd><a href="#scr-login">Sign in</a>, the right-hand form under the H2 "Sign in".</dd>
+<dt>Exit</dt><dd><code>screen: 'home'</code> with the getting-started checklist opened by <code>obStart()</code> (<code class="ref">L3537</code>, <code class="ref">L3557–3559</code>); or <span class="ui">Start free</span> → <a href="#scr-signup">Sign up</a> (<code class="ref">L1980</code>).</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Type a password → <code>loginSet.password</code> writes <code>login.password</code> and clears <code>login.error</code> on every keystroke (<code class="ref">L4279</code>) → the input border returns from <code>#e5a0a0</code> to the hairline (<code>loginBorder</code>, <code class="ref">L4277</code>).</li>
+<li>Optionally press <span class="ui">Show</span> / <span class="ui">Hide</span> (<code class="ref">L1970</code>) → <code>login.show</code> → input <code>type</code> flips text/password (<code class="ref">L4278</code>).</li>
+<li>Submit → <code>submitLogin</code> compares against the literal <code>'sampledeck'</code> (<code class="ref">L3533</code>).</li>
+<li>Match → <code>login.error: ''</code>, <code>screen: 'home'</code>, <code>sandbox: false</code>, <code>ob: obStart()</code> (<code class="ref">L3537</code>) → toast "Logged in" (<code class="ref">L3538</code>). The route-feedback layer waits 120 ms, checks that <code>[data-screen-label="Sign in"]</code> is gone, and only then runs a 900 ms full-viewport skeleton (<code class="ref">L5328–5336</code>) — so a rejected password never flashes a loader.</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Sign-in branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Password ≠ <code>sampledeck</code> (including empty)</td><td><code>login.error</code> set; screen unchanged (<code class="ref">L3534–3535</code>)</td><td>"That password is not right. Try again." in a <code>role=alert</code> panel (<code class="ref">L1960</code>); red border</td><td>Type again — the error clears on the first keystroke</td></tr>
+<tr><td><span class="ui">Keep me signed in</span> toggled</td><td><code>login.remember</code> written (<code class="ref">L1975</code>), never read (Appendix B6)</td><td>—</td><td>Decorative; nothing to recover</td></tr>
+<tr><td>Forgot password / SSO</td><td><code>forgotPw</code> and <code>ssoLogin</code> exist as handlers (<code class="ref">L4284–4285</code>) with no template binding; no email field is rendered although <code>loginSet.email</code> exists (<code class="ref">L4279</code>)</td><td>Their toasts "Reset link sent to your email" and "SSO is configured per organisation in Settings → Security" are unreachable</td><td>None — <span class="status">Not built</span></td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"Logged in" — success <code>#9aefbc</code>, no action (<code class="ref">L3538</code>).</li>
+<li>"That password is not right. Try again." — inline alert, not a toast (<code class="ref">L1960</code>, <code class="ref">L3534</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The only failure is the wrong string, and it is recoverable in place. What the user cannot do: recover a password, sign in with SSO, or enter an email — the form has one field. The password gate is a constant in source, which is <span class="status">By design</span> for a prototype but means "Keep me signed in" and the remember flag are theatre. The sign-in figure below shows the error state; the alert carries the message in text, and the red border is a second signal, not the only one.</p>
+<figure class="shot" id="fig-signin-error-fa"><img src="assets/case-study/signin-error.jpg" alt="Sign-in form with the password field outlined in red and an alert panel above it reading That password is not right. Try again., the Log in button and Start free link unchanged" loading="lazy" decoding="async"><figcaption>Sign in after a rejected password: the alert renders, the screen does not change, no loader runs. Desktop 1440×1400. <code class="ref">L3533–3535</code>, <code class="ref">L5328–5336</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-sign-up">
+<h3 id="flow-sign-up-h">Sign up</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd><span class="ui">Create free account</span> (<code class="ref">L2008</code>).</dd>
+<dt>Precondition</dt><dd><code>screen === 'signup'</code>, reached from <span class="ui">Start free</span> on Sign in (<code class="ref">L1980</code>) or any public-page header (<code class="ref">L1997</code>, <code class="ref">L2039</code>, <code class="ref">L2074</code>).</dd>
+<dt>Entry surface</dt><dd><a href="#scr-signup">Sign up</a>: the left card "Start free. No card, no demo." (<code class="ref">L2001</code>) with Work email, Company, Shop size and Estimating system (<code class="ref">L2002–2006</code>).</dd>
+<dt>Exit</dt><dd><code>screen: 'home'</code> with onboarding; or <span class="ui">Open the sandbox</span> (<code class="ref">L2021</code>) into <a href="#flow-sandbox">the sandbox</a>.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Type into any of the four fields → <code>signupSet[k]</code> writes <code>signup.email / company / size / mis</code> (<code class="ref">L4289</code>). Defaults are size <code>'10–30'</code> and MIS <code>'Tekla PowerFab'</code> (Appendix B1).</li>
+<li><span class="ui">Create free account</span> → <code>createAccount</code> tests <code>s.signup.email.includes('@')</code> (<code class="ref">L4290</code>).</li>
+<li>Pass → <code>screen: 'home'</code>, <code>sandbox: false</code>, <code>ob: obStart()</code> → toast "Account created · 3 sheets free, no card" (<code class="ref">L4290</code>). The home screen opens on Riverside with the getting-started dialog up unless <code>localStorage['lift.onboarded']</code> is <code>'1'</code> (<code class="ref">L3557–3559</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Sign-up branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Email lacks <code>@</code></td><td>Return before any state change (<code class="ref">L4290</code>)</td><td>Toast "Enter a work email", error tone</td><td>Fix the email; no field is marked, no inline message</td></tr>
+<tr><td>Company blank, size or MIS untouched</td><td>Accepted — only the email is checked</td><td>—</td><td>Nothing to recover; the values are never read again</td></tr>
+<tr><td><span class="ui">Open the sandbox</span> instead</td><td><code>openSandbox</code> (<code class="ref">L4292</code>)</td><td>Sandbox banner</td><td>See <a href="#flow-sandbox">Sandbox</a></td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"Enter a work email" — error <code>#ff8a80</code>, no action (<code class="ref">L4290</code>).</li>
+<li>"Account created · 3 sheets free, no card" — success <code>#9aefbc</code>, no action (<code class="ref">L4290</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Validation is one test on one field, and its failure is a toast rather than an inline message, so on a phone the field and the message are at opposite ends of the viewport. "Work email" is a label, not a rule: <code>a@b</code> passes. The account itself has no persistence — sign out and the next sign-in still asks for <code>sampledeck</code>. The figure shows the default form; the manifest's error-toast capture is not among this fragment's assets.</p>
+<figure class="shot" id="fig-public-signup-fa"><img src="assets/case-study/public-signup.png" alt="Public sign-up page: a left card titled Start free. No card, no demo. with Work email, Company, Shop size and Estimating system fields, beside a dark Instant sandbox card with an amber Open the sandbox button" loading="lazy" decoding="async"><figcaption>Sign up with both doors visible: the account form and the sandbox card. Desktop 1440×1400. <code class="ref">L2001–2008</code>, <code class="ref">L2021</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-sandbox">
+<h3 id="flow-sandbox-h">Open the sandbox</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd><span class="ui">Open the sandbox</span> on the sign-up page (<code class="ref">L2021</code>) → <code>openSandbox</code> (<code class="ref">L4292</code>).</dd>
+<dt>Precondition</dt><dd>None beyond being on Sign up. Desktop or phone; the tour and hints are desktop-only.</dd>
+<dt>Entry surface</dt><dd>Sign up → straight into the <a href="#scr-workspace">workspace</a> with the <a href="#ws-sandbox-banner">sandbox banner</a> above the canvas.</dd>
+<dt>Exit</dt><dd><span class="ui">Exit</span> → <code>screen: 'signup'</code>, <code>sandbox: false</code>, <code>tour: null</code> (<code class="ref">L4293</code>); <span class="ui">Create account</span> → Sign up (<code class="ref">L1582</code>); or sign in / sign up, which both clear <code>sandbox</code> (<code class="ref">L3537</code>, <code class="ref">L4290</code>).</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li><code>openSandbox</code> writes <code>screen: 'workspace'</code>, <code>sandbox: true</code>, <code>projectIdx: 0</code>, <code>fileIdx: 0</code>, <code>panel: 'quantities'</code>, <code>tab: 'beam'</code>, <code>selectedId: null</code> and <code>tour: s.tourSeen || mobile ? null : 0</code> (<code class="ref">L4292</code>) — the tour starts once per page load, never on a phone.</li>
+<li>The banner renders "Sandbox · Riverside sample set" with three path chips (<code class="ref">L1572–1578</code>). Chip 1 ticks when <code>panel !== 'quantities'</code>, chip 2 when <code>connDone</code>, chip 3 is hard-coded <code>false</code> (<code class="ref">L4294</code>).</li>
+<li>The tour runs its five stops. Each stop's <code>tourStopState</code> marks that panel's hint as seen (<code class="ref">L3573</code>), so a panel the tour visited never shows its hint afterwards.</li>
+<li>At the last stop, <code>endTour(true)</code> sets <code>tourSeen: true</code>, marks the checklist step, and — only while <code>sandbox</code> — toasts "That is the path. Create an account to keep your edits." with <span class="ui">Create account</span> (<code class="ref">L3581–3584</code>).</li>
+<li>Opening a panel the tour did not visit shows a one-time <code>role=note</code> hint with the module's how-to line, <span class="ui">Read in manual</span> and <span class="ui">Got it</span> (<code class="ref">L1179</code>, <code class="ref">L4633–4639</code>). Leaving a panel spends its hint even if nobody dismissed it (<code class="ref">L3003</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Sandbox branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td><code>winW &lt; 760</code></td><td>No tour, no hints (<code class="ref">L4292</code>, <code class="ref">L4633</code>); banner still renders</td><td>Banner only</td><td>Widen the window — the tour does not start retroactively; use Help → Replay</td></tr>
+<tr><td><code>tourSeen</code> already true</td><td>No tour on re-entry</td><td>—</td><td>Help → Replay the guided tour</td></tr>
+<tr><td>Hint dismissed or spent</td><td><code>hintsSeen[panel] = true</code></td><td>—</td><td><span class="ui">Show panel hints again</span> in Help → <code>resetHints</code>, toast "Panel hints will show again the first time each module opens" (<code class="ref">L4640</code>)</td></tr>
+<tr><td>Tour skipped early</td><td><code>endTour(false)</code>: no toast, checklist not marked (<code class="ref">L3582–3583</code>)</td><td>—</td><td>Replay from Help</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"That is the path. Create an account to keep your edits." — success <code>#9aefbc</code>, action <span class="ui">Create account</span> → Sign up (<code class="ref">L3583</code>).</li>
+<li>"Nothing to upload, nothing saved. Create an account to keep your edits." — banner copy, static (<code class="ref">L1581</code>).</li>
+<li>"Panel hints will show again the first time each module opens" — success, no action (<code class="ref">L4640</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Nothing in the sandbox is locked. The banner promises that exports are held back until an account exists, and the third chip can never tick, but every export button works exactly as it does after sign-in (<a href="#edge-sandbox-export">edge-sandbox-export</a>). "Nothing saved" is literally true — there is no persistence anywhere except the onboarding flag — so it is true after sign-in as well. Edits made in the sandbox survive <span class="ui">Exit</span>: <code>exitSandbox</code> changes the route and clears the flag, not <code>members</code>.</p>
+<div class="shot-pair">
+<figure class="shot" id="fig-sandbox-tour-fa"><img src="assets/case-study/sandbox-tour.jpg" alt="Workspace dimmed by the tour scrim with an amber ring around the sandbox path chips and a coach card beside them showing a stop counter, title, body copy and Skip, Back and Next buttons" loading="lazy" decoding="async"><figcaption>Sandbox tour, first stop anchored to the path chips. Desktop 1440×900. <code class="ref">L4292</code></figcaption></figure>
+<figure class="shot" id="fig-sandbox-banner-hint-fa"><img src="assets/case-study/sandbox-banner-hint.jpg" alt="Amber sandbox banner above the canvas with three numbered path chips and a Create account button, and under the panel header a first-open hint note with a how-to sentence, Read in manual and Got it" loading="lazy" decoding="async"><figcaption>Banner and a first-open panel hint together; the hint is spent when the panel changes. Desktop 1440×900. <code class="ref">L1572–1584</code>, <code class="ref">L4633–4639</code></figcaption></figure>
+</div>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-log-out">
+<h3 id="flow-log-out-h">Log out</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>Three surfaces: the account menu's <span class="ui">Log out</span> (<code class="ref">L571</code>), the phone More sheet's <span class="ui">Log out</span> (<code class="ref">L1901</code>), and the desktop rail's <span class="ui">LOGOUT</span> tile (<code class="ref">L1150–1152</code>).</dd>
+<dt>Precondition</dt><dd>Any signed-in screen. No confirmation on any surface.</dd>
+<dt>Entry surface</dt><dd><a href="#dlg-account-menu">Account menu</a>, <a href="#dlg-mobile-sheets">More sheet</a>, <a href="#ws-rail">Rail</a>.</dd>
+<dt>Exit</dt><dd><code>screen: 'login'</code> — or, from the rail, <code>screen: 'home'</code>.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Account menu or More sheet → <code>logout</code> → <code>accountOpen: false</code>, <code>screen: 'login'</code>, <code>sandbox: false</code>, <code>panel: 'quantities'</code> (<code class="ref">L4275</code>). Nothing else is touched: members, edits, checked rows, rates and the current project all survive to the next sign-in.</li>
+<li>Rail tile → <code>goHome</code> (<code class="ref">L1150</code>), which writes <code>screen: 'home'</code> and closes overlays (<code class="ref">L3545–3550</code>). The user lands on Projects home, still signed in, with a tile that said Logout.</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Log-out branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Account menu <span class="ui">Log out</span></td><td><code>logout</code> (<code class="ref">L4275</code>)</td><td>None — no toast, no confirm</td><td>Sign in again; state is intact</td></tr>
+<tr><td>Phone More sheet <span class="ui">Log out</span></td><td>Same handler (<code class="ref">L1901</code>)</td><td>None</td><td>Same</td></tr>
+<tr><td>Rail <span class="ui">LOGOUT</span></td><td><code>goHome</code> (<code class="ref">L1150</code>) — <span class="status bad">Defect</span></td><td>None</td><td>Use the account menu; see <a href="#edge-rail-logout">edge-rail-logout</a></td></tr>
+<tr><td>In the sandbox</td><td>Both real handlers clear <code>sandbox</code></td><td>None</td><td>—</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>None. Log-out is the one route change in the build with no feedback beyond the screen swap.</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Two behaviours behind one label. The rail tile is the one most visible in the hero workflow and it is the one that does not log out — a wiring error, not a design choice, and rated <span class="sev" data-sev="M">M</span> because it misleads rather than blocks. The absence of confirmation is consistent with the rest of the build (Appendix C8 #3) and harmless here only because nothing is lost; in a product with a session, an accidental tap on the More sheet's last row would need an undo. Recovery from any log-out is the same: sign in with the constant and every edit is where it was.</p>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-select-project">
+<h3 id="flow-select-project-h">Select a project</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>A row in the desktop project list (<code class="ref">L3668</code>); the phone <code>&lt;select aria-label="Project"&gt;</code> (<code class="ref">L4357</code>); a Projects result in the command palette (<code class="ref">L4157</code>).</dd>
+<dt>Precondition</dt><dd><code>screen === 'home'</code> for the list and select; the palette works from any signed-in screen.</dd>
+<dt>Entry surface</dt><dd><a href="#scr-home-list">Project list</a>, <a href="#dlg-palette">Command palette</a>.</dd>
+<dt>Exit</dt><dd><code>projectIdx</code> changed; the header, tabs and file cards re-render for the new project. No route change except from the palette, which goes through <code>goHome</code>.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Desktop row → <code>select</code> writes <code>projectIdx: i</code>, <code>menuFile: -1</code>, <code>fileIdx: 0</code>, <code>selectedId: null</code>, <code>reportPreview: null</code>, <code>connDone: false</code>, <code>checked: {}</code> (<code class="ref">L3668</code>). The list is sorted Active before Complete (<code>groupOf</code>, <code class="ref">L3666</code>) and filtered by <code>homeSearch</code>; the selected row takes an amber left border.</li>
+<li>Phone select → <code>setProjectSel</code> writes only <code>projectIdx</code>, <code>fileIdx: 0</code>, <code>menuFile: -1</code> (<code class="ref">L4357</code>). Selection, report preview, connections result and bulk checks are <em>not</em> cleared on this path.</li>
+<li>Palette → <code>goHome({ projectIdx: i, fileIdx: 0 })</code> (<code class="ref">L4157</code>), which also clears <code>selectedId</code>, closes every drawer and nulls <code>panel</code> (<code class="ref">L3545–3550</code>).</li>
+<li>Render: <code>allMembers()</code> returns <code>s.members</code> for project 0 and <code>membersByProject[idx]</code> otherwise (Appendix B1); Maccabee (index 3) has no files, so the Drawings tab shows the "Set up this takeoff" checklist (<code class="ref">L4165</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Select-project branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Project has no files (Maccabee)</td><td>Empty checklist; steps 2–4 toast</td><td>"Upload a drawing set first" (<code class="ref">L4165</code>)</td><td>Step 1 opens the upload dialog</td></tr>
+<tr><td>Search filters the list to nothing</td><td>Empty list, no message</td><td>—</td><td>Clear the search</td></tr>
+<tr><td>Selected project is already current</td><td>Same writes; harmless</td><td>—</td><td>—</td></tr>
+<tr><td>A file is processing in another project</td><td>Timer keeps running; jobs pill counts across projects (<code class="ref">L4163</code>)</td><td>"{n} processing"</td><td>Jobs drawer lists it with its project name</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"Upload a drawing set first" — success tone <code>#9aefbc</code> used for a refusal, no action (<code class="ref">L4165</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The reset list on the desktop row is the right one: a stale <code>checked</code> map or a <code>connDone</code> from another project would show wrong counts. The phone select skips it, so the "Measured" shop-hours basis and any bulk selection carry over until something else clears them. Not a data-loss bug — just two paths that should share one reset. Nothing here can fail loudly; the only feedback on a switch is the header re-rendering.</p>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-project-form">
+<h3 id="flow-project-form-h">Add or edit a project</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd><span class="ui">Add project</span> (desktop <code class="ref">L583</code>, phone <code class="ref">L604</code>) → <code>openNewProject</code>; <span class="ui">Edit</span> in the project header (<code class="ref">L617</code>) → <code>openEditProject</code>; the palette's Add project command.</dd>
+<dt>Precondition</dt><dd><code>screen === 'home'</code>. Edit needs a current project (always true).</dd>
+<dt>Entry surface</dt><dd><a href="#dlg-project">New / Edit project dialog</a>, 560 px, one form for both modes.</dd>
+<dt>Exit</dt><dd><code>modal: null</code> after submit, <span class="ui">Cancel</span>, <kbd>Esc</kbd> (<code class="ref">L3475</code>) or the scrim (<code class="ref">L2172</code>). Add may chain straight into <a href="#flow-upload">Upload</a>.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li><strong>Add.</strong> <code>openNewProject</code> sets <code>modal: 'project'</code>, <code>editIdx: null</code>, <code>npTouched: false</code> and blanks name, client, due, desc and state — but keeps estimator, units, scope and <code>uploadNext</code> from the last use (<code class="ref">L4319–4320</code>).</li>
+<li>Type a name → <code>np.name</code>. The CTA reads <span class="ui">Create project</span>; while the name is blank it dims to opacity .45 and carries <code>aria-disabled</code>, yet stays clickable (<code class="ref">L2191</code>, <code class="ref">L4340</code>).</li>
+<li>Submit → <code>submitProject</code> re-guards: blank name → <code>npTouched: true</code> and return (<code class="ref">L2737</code>). The name border goes to <code>var(--bad-fg)</code> (<code class="ref">L4340</code>). No message.</li>
+<li>Valid → a project object with <code>meta: '{state} · created just now'</code>, <code>tons: '—'</code>, <code>members: '—'</code> and <code>desc</code> from <code>projDesc</code> (<code class="ref">L2739–2740</code>) is appended; <code>projectIdx</code> jumps to it, <code>units</code> adopts <code>np.units</code> globally, <code>homeTab: 'drawings'</code>, and <code>modal</code> becomes <code>'upload'</code> if <span class="ui">Upload the first drawing set right after creating</span> was ticked (<code class="ref">L2741</code>) → toast <code>Project "{name}" created</code> (<code class="ref">L2742</code>).</li>
+<li><strong>Edit.</strong> <code>openEditProject</code> loads the current project into <code>np</code> and forces <code>uploadNext: false</code> (<code class="ref">L4322–4326</code>). <code>submitProject</code> sees <code>editIdx</code> and routes to <code>saveProject</code> (<code class="ref">L2735</code>), which patches name, desc, estimator, state, client, due, units, scope (<code class="ref">L2726–2727</code>), adopts <code>units</code> globally, and toasts <code>Project "{name}" updated</code> (<code class="ref">L2732</code>). The <code>meta</code> line is not in the patch, so Riverside keeps "Rev 03 · Addendum 2 · updated 2h ago" after any edit.</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Project-form branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Name blank on submit</td><td><code>npTouched</code>; red border; dialog stays (<code class="ref">L2737</code>, <code class="ref">L4340</code>)</td><td>None — border only</td><td>Type a name</td></tr>
+<tr><td>Summary blank</td><td><code>projDesc</code> builds "{client} · bid due {Mon d}" from client and due; if both blank, "No drawings yet" (<code class="ref">L2718–2722</code>)</td><td>"No drawings yet"</td><td>Edit later; the fallback is recomputed on save</td></tr>
+<tr><td><span class="ui">Upload … right after creating</span> ticked (default)</td><td><code>modal: 'upload'</code>, <code>uploadCtx: 'new'</code> (<code class="ref">L2741</code>)</td><td>Upload dialog</td><td>Cancel the upload; the project exists</td></tr>
+<tr><td>Edit mode</td><td>Same dialog, CTA <span class="ui">Save changes</span>, upload checkbox hidden</td><td><code>Project "{name}" updated</code></td><td>—</td></tr>
+<tr><td>Cancel, Esc, scrim</td><td><code>modal: null</code>; <code>np</code> keeps what was typed until the next open blanks it</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li><code>Project "{name}" created</code> — success <code>#9aefbc</code>, no action (<code class="ref">L2742</code>).</li>
+<li><code>Project "{name}" updated</code> — success, no action (<code class="ref">L2732</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The dimmed-but-clickable CTA is honest in one sense (it re-validates) and misleading in another (an <code>aria-disabled</code> control that acts on click, <a href="#edge-aria-disabled-clickable">edge-aria-disabled-clickable</a>). The empty-name failure has no text; a screen-reader user hears nothing. Units chosen here become the app's units immediately — expected on create, surprising on edit of a project you are not looking at. The stale meta line is cosmetic but it is the line the list uses to say when a project last changed (<a href="#edge-stale-meta">edge-stale-meta</a>).</p>
+<figure class="shot" id="fig-dlg-new-project-invalid-fa"><img src="assets/case-study/dlg-new-project-invalid.png" alt="New project dialog with the Project name field outlined in red and empty, the other fields filled or defaulted, and the Create project button dimmed at the foot beside Cancel" loading="lazy" decoding="async"><figcaption>Add project after a blank submit: red border, no message, CTA dimmed but live. Desktop 1440×1400. <code class="ref">L2737</code>, <code class="ref">L4340</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-upload">
+<h3 id="flow-upload-h">Upload a drawing set</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd><span class="ui">Upload PDF</span> in the project header (<code class="ref">L618</code>, <code>openUpload</code> <code class="ref">L4318</code>); checklist step 1 (<code class="ref">L4165</code>); palette "Upload PDF" (<code class="ref">L4150</code>); or automatically after Add project (<code class="ref">L2741</code>).</dd>
+<dt>Precondition</dt><dd><code>screen === 'home'</code>. <code>uploadCtx === 'new'</code> for this flow; <code>'version'</code> diverts to <a href="#flow-new-version">New version</a>.</dd>
+<dt>Entry surface</dt><dd><a href="#dlg-upload">Upload PDF dialog</a>.</dd>
+<dt>Exit</dt><dd><code>modal: null</code> and a processing card on the Drawings tab; ~8.4 s later a ready toast with <span class="ui">Open</span>.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Dropzone click → <code>pickFile</code> → <code>picked: true</code> (<code class="ref">L4500</code>). The dropzone text swaps from "Drag &amp; drop or click to choose a PDF" to "S2_Framing_Rev04.pdf · 8 pages · 42 MB" and the border turns green. There are no drag handlers on the element (<code class="ref">L2202</code>).</li>
+<li>Revision details: <span class="ui">Revision name</span> is live (<code>revName</code>, <code class="ref">L2210</code>); <span class="ui">Issue date</span> and <span class="ui">Revision reason</span> have no bindings (<code class="ref">L2211–2212</code>). The pre-flight block renders a summary and a per-sheet route table (<code class="ref">L2217</code>). <span class="ui">Email me when analysis finishes</span> is a <code>defaultChecked</code> box with no handler (<code class="ref">L2225</code>).</li>
+<li><span class="ui">Upload &amp; analyze</span> (<code class="ref">L2228</code>, opacity .45 until picked, <code class="ref">L4501</code>) → <code>submitUpload</code>: returns silently if nothing is picked (<code class="ref">L3642</code>); otherwise unshifts <code>Warehouse_Structural_IFC.pdf</code>, 12 pages, <code>processing: true</code> (<code class="ref">L3645</code>), promotes a Draft project to "Processing" with meta "Rev 01 · processing" (<code class="ref">L3646</code>), toasts, and calls <code>startProcessing(0, 12)</code> (<code class="ref">L3647–3648</code>).</li>
+<li><code>startProcessing</code> clears any existing <code>_pi</code> interval and starts one at 700 ms per page (<code class="ref">L3485–3496</code>). Each tick increments <code>pagesDone</code> and sets <code>stageIdx</code>: 1 below 2 pages, 2 until <code>pages − 2</code>, 3 until done, 4 at completion (<code class="ref">L3491–3492</code>). The card shows stage, "{done}/{pages} pages", a bar, the five-segment strip and "{eta} remaining · you'll be notified" (<code class="ref">L848</code>) with <code>eta = left–left×1.4 min</code> (<code class="ref">L3676</code>). The header pill "{n} processing" and the <a href="#dlg-jobs">Jobs drawer</a> read the same files (<code class="ref">L4163</code>, <code class="ref">L4213</code>).</li>
+<li>Completion: <code>processing: false</code>, <code>ready: true</code>, <code>state: 'Ready for review'</code>, interval cleared, then 100 ms later toast "{name} is ready" with <span class="ui">Open</span> → <code>openFile(idx)</code> (<code class="ref">L3493</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Upload branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Submit with nothing picked</td><td>Return (<code class="ref">L3642</code>)</td><td>None</td><td>Click the dropzone</td></tr>
+<tr><td>Drag a file onto the dropzone</td><td>Browser default (opens the PDF)</td><td>—</td><td>Click instead; <a href="#edge-drag-drop">edge-drag-drop</a></td></tr>
+<tr><td><code>uploadCtx === 'version'</code></td><td><code>modal: 'version'</code> (<code class="ref">L3643</code>)</td><td>Pairing dialog</td><td>See <a href="#flow-new-version">New version</a></td></tr>
+<tr><td>Second upload while one is processing</td><td><code>clearInterval(this._pi)</code> kills the first job's timer (<code class="ref">L3486</code>); its card stays "Processing" forever</td><td>Only the new job's toasts</td><td>None — <a href="#edge-second-upload">edge-second-upload</a></td></tr>
+<tr><td>Project switched mid-job</td><td>Each tick reads <code>projectIdx</code> at run time and writes to index 0 of <em>that</em> project's files (<code class="ref">L3488–3490</code>)</td><td>—</td><td>None in the build</td></tr>
+<tr><td>Card clicked while processing</td><td><code>openFile</code> returns (<code class="ref">L3540</code>)</td><td>None</td><td>Wait for the toast</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"Warehouse_Structural_IFC.pdf uploaded · AI analysis started" — success <code>#9aefbc</code>, no action (<code class="ref">L3647</code>).</li>
+<li>"{name} is ready" — success, action <span class="ui">Open</span> (<code class="ref">L3493</code>).</li>
+<li>"{eta} remaining · you'll be notified" — card copy (<code class="ref">L848</code>). <span class="ui">Notify me when each job finishes</span> in the drawer is inert (<code class="ref">L2377</code>); the toast is the only notification.</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>There is no failure path at all: no "12 pages couldn't be analyzed", no retry, no partial completion (PRD §36; <a href="#edge-processing-failure">edge-processing-failure</a>). The one real hazard is the single interval — the second upload orphans the first, rated <span class="sev" data-sev="H">H</span> because the card lies indefinitely. The pre-flight block is the origin of the OCR provenance the workspace later shows on S2.14 and S3.11, which is the strongest thing this dialog does and the least visible.</p>
+<div class="strip">
+<figure class="shot" id="fig-dlg-upload-picked-fa"><img src="assets/case-study/dlg-upload-picked.png" alt="Upload a PDF dialog with the dropzone showing S2_Framing_Rev04.pdf · 8 pages · 42 MB in green, revision detail inputs, a Pre-flight check summary with a per-sheet route table, and the Upload and analyze button at full strength" loading="lazy" decoding="async"><figcaption>After the pick: pre-flight routes two sheets through OCR. Desktop 1440×1400. <code class="ref">L4500</code>, <code class="ref">L2217</code></figcaption></figure>
+<figure class="shot" id="fig-home-drawings-processing-fa"><img src="assets/case-study/home-drawings-processing.png" alt="Drawings tab with a new file card in the processing state: a stage label, a page counter, a progress bar and a five-segment strip, an ETA line ending you'll be notified, and the header pill reading 1 processing" loading="lazy" decoding="async"><figcaption>Processing card on a 700 ms-per-page clock. Desktop 1440×1400. <code class="ref">L3485–3496</code></figcaption></figure>
+<figure class="shot" id="fig-dlg-jobs-fa"><img src="assets/case-study/dlg-jobs.png" alt="Jobs drawer under the header pill listing the processing file with its project, a bar, stage and page count, an ETA, and a Notify me when each job finishes checkbox" loading="lazy" decoding="async"><figcaption>Jobs drawer reading the same file record; the checkbox has no handler. Desktop 1440×1400. <code class="ref">L4163</code>, <code class="ref">L2377</code></figcaption></figure>
+<figure class="shot" id="fig-toast-file-ready-fa"><img src="assets/case-study/toast-file-ready.png" alt="Navy toast at the foot of the home screen reading Warehouse_Structural_IFC.pdf is ready with an amber Open action, the card behind it now marked Ready for review" loading="lazy" decoding="async"><figcaption>Completion toast, the only notification in the build. Desktop 1440×1400. <code class="ref">L3493</code></figcaption></figure>
+</div>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-open-file">
+<h3 id="flow-open-file-h">Open a file</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>The card thumbnail (<code class="ref">L840</code>) or the card menu's <span class="ui">Open</span> (<code class="ref">L874</code>), both → <code>f.open</code> → <code>openFile(i)</code> (<code class="ref">L3678</code>); the ready toast's <span class="ui">Open</span> (<code class="ref">L3493</code>).</dd>
+<dt>Precondition</dt><dd>File exists and <code>!f.processing</code> (<code class="ref">L3540</code>).</dd>
+<dt>Entry surface</dt><dd><a href="#scr-home-drawings">Drawings tab</a>.</dd>
+<dt>Exit</dt><dd><code>screen: 'workspace'</code> with Quantities open.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Click → <code>openFile(idx)</code> looks up <code>curFiles()[idx]</code>; if missing or processing, return (<code class="ref">L3540</code>).</li>
+<li>Otherwise write <code>screen: 'workspace'</code>, <code>fileIdx: idx</code>, <code>menuFile: -1</code>, <code>panel: 'quantities'</code>, <code>selectedId: null</code> (<code class="ref">L3540</code>).</li>
+<li>Render: <code>hasDelta</code> follows <code>file.hasDelta</code> (Appendix B1), which decides whether the tonnage strip, status chips, delta overlay, alignment button and delta tour exist. Rev 03 has it; Rev 02 and the S3 details file do not.</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Open-file branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>File processing</td><td>No-op (<code class="ref">L3540</code>)</td><td>None — cursor is a pointer, nothing happens</td><td>Wait for "{name} is ready"</td></tr>
+<tr><td>Menu <span class="ui">Rename</span> / <span class="ui">Delete</span></td><td>No handler (<code class="ref">L876</code>, <code class="ref">L878</code>)</td><td>None</td><td><span class="status">Inert</span></td></tr>
+<tr><td>Menu <span class="ui">Add version</span></td><td><code>modal: 'upload'</code>, <code>uploadCtx: 'version'</code>, <code>fileIdx: i</code> (<code class="ref">L3679</code>)</td><td>"Add a version" dialog</td><td>See <a href="#flow-new-version">New version</a></td></tr>
+<tr><td>Menu open, <kbd>Esc</kbd></td><td><code>menuFile: -1</code> (<code class="ref">L3476</code>)</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>None on open. The processing refusal is silent.</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The silent refusal on a processing card is the flow's one rough edge: the card looks clickable and the ETA copy says "you'll be notified", so the user has to infer that clicking did nothing. Two of the four menu items are dead. Opening always resets to Quantities and clears the selection, so a member selected on another file is not carried across — correct, since ids overlap between projects' member sets.</p>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-new-version">
+<h3 id="flow-new-version-h">Create a new version</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>Card menu <span class="ui">Add version</span> (<code class="ref">L875</code>, <code class="ref">L3679</code>) or palette "Add version (LIFT-Delta)" (<code class="ref">L4151</code>) → upload dialog titled "Add a version" → <span class="ui">Continue to sheet pairing</span> → <code>modal: 'version'</code> (<code class="ref">L3643</code>).</dd>
+<dt>Precondition</dt><dd>A file picked in the upload step (<code>picked</code>); the guard at <code class="ref">L3642</code> is silent otherwise.</dd>
+<dt>Entry surface</dt><dd><a href="#dlg-version">Create a new version dialog</a>, 860 px with a sticky footer.</dd>
+<dt>Exit</dt><dd><span class="ui">Create version</span> (<code class="ref">L2271</code>) → new processing card; <span class="ui">Cancel</span> (<code class="ref">L2270</code>), <kbd>Esc</kbd> (<code class="ref">L3475</code>) or the scrim (<code class="ref">L2235</code>) → <code>modal: null</code>.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>The dialog renders eight pairs from <code>seedPairs</code> (<code class="ref">L3186–3191</code>): matches 99, 97, 96, 94, 98, 81, 99, 100 and recommendations nothing / compare / compare / compare / transfer / reanalyze / nothing / nothing. Rows sort with match &lt; 90 first (<code class="ref">L3966</code>), so S3.02 at 81 % heads the list in red on a warn background. Header copy: "Auto-paired 7 of 8 by sheet number and image similarity · 1 low match flagged first · modes recommended from diff magnitude. Drag to fix a mismatch." (<code class="ref">L2239</code>).</li>
+<li>Per row, a <code>&lt;select&gt;</code> labelled "Reanalysis mode for {sheet}" offers Do nothing / Transfer markups / Reanalyze / AI comparison / New sheet (<code class="ref">L2260–2261</code>); the description under it comes from <code>modeMeta</code> and appends " · Recommended" when the mode equals the recommendation (<code class="ref">L3965–3966</code>).</li>
+<li><span class="ui">Apply to all</span> (<code class="ref">L2243</code>) → <code>setBulkMode</code> writes every pair's <code>mode</code>; the value <code>'rec'</code> restores each row's own recommendation (<code class="ref">L4503</code>).</li>
+<li>Choosing <strong>Reanalyze</strong> on a sheet with estimator edits — members where <code>overridden || manual || history.some(who !== 'AI')</code> — applies the mode first, then toasts a red warning with <span class="ui">Transfer instead</span> (<code class="ref">L3966</code>). The action rewrites that row to <code>transfer</code>.</li>
+<li>Footer: "Estimated processing {n}–{2n} min · {n} of 8 sheets reanalyzed · {m} AI comparison", or "none" when every row is Do nothing (<code class="ref">L3967–3969</code>, <code class="ref">L2269</code>).</li>
+<li><span class="ui">Create version</span> → <code>submitVersion</code> counts non-nothing pairs, unshifts "S2 Framing Set — Rev 04" with sub <code>(revName || 'ASI-07') + ' · 8 sheets'</code>, <code>hasDelta: true</code>, <code>pages: n × 2</code>, sets <code>fileIdx: 0</code>, toasts, and starts the same 700 ms clock (<code class="ref">L3633–3640</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>New-version branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Reanalyze on an edited sheet</td><td>Mode applied, then toast (<code class="ref">L3966</code>)</td><td>"{sheet} has {n} estimator edit(s) — Reanalyze will discard them" + <span class="ui">Transfer instead</span></td><td>Press the action within 4.2 s, or reopen the select — <a href="#edge-reanalyze-window">edge-reanalyze-window</a></td></tr>
+<tr><td><span class="ui">Apply to all</span> → Reanalyze</td><td>All eight rows set at once; no per-row toast (<code class="ref">L4503</code>)</td><td>None</td><td>Reset with "Use recommendations" — <a href="#edge-reanalyze-bulk">edge-reanalyze-bulk</a></td></tr>
+<tr><td>Every row Do nothing</td><td>Submit still allowed; <code>pages: 0</code> → first tick completes it (<code class="ref">L3491–3493</code>)</td><td>"New version created · processing 0 sheets"</td><td>None — <a href="#edge-version-nothing">edge-version-nothing</a></td></tr>
+<tr><td>Cancel / Esc / scrim</td><td><code>modal: null</code>; <code>pairs</code> are not reseeded (<code class="ref">L2662</code>), so choices persist to the next open</td><td>—</td><td>Reopen and re-choose</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"{sheet} has {n} estimator edit{s} — Reanalyze will discard them" — error <code>#ff8a80</code>, action <span class="ui">Transfer instead</span> (<code class="ref">L3966</code>).</li>
+<li>"New version created · processing {n} sheets" — success <code>#9aefbc</code>, no action (<code class="ref">L3638</code>).</li>
+<li>Mode descriptions (<code class="ref">L3965</code>): "Keep this sheet’s takeoff as-is." · "Carry previous detections and your edits over. No re-detection." · "Fresh detection. Discards your prior edits on this sheet." · "Detect, then diff against the original → Added / Changed / Deducted." · "Sheet exists only in the revision. Detect from scratch."</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The Reanalyze guard is the audit's #19 fix (<span class="sev" data-sev="H">H</span> in v1) and it is applied-then-warned rather than warned-then-applied: the destructive choice is already in state when the toast appears, and the toast is the only way back besides re-choosing. Bulk apply skips the guard entirely. Submit has no validation, so a version of nothing is a legal object that becomes "Ready for review" on its first tick. The dialog has no focus trap and does not return focus on close (<a href="#edge-no-focus-trap">edge-no-focus-trap</a>).</p>
+<div class="shot-pair">
+<figure class="shot" id="fig-dlg-version-fa"><img src="assets/case-study/dlg-version.png" alt="Create a new version dialog: header copy about auto-pairing, an Apply to all select top right, eight paired sheet rows with a match percentage between current and revised cards and a mode select under each, the S3.02 row first with 81% match in red" loading="lazy" decoding="async"><figcaption>Pairing dialog with the low match hoisted and the recommended mode marked. Desktop 1440×1400. <code class="ref">L3186–3191</code>, <code class="ref">L3966</code></figcaption></figure>
+<figure class="shot" id="fig-toast-reanalyze-fa"><img src="assets/case-study/toast-reanalyze.png" alt="Red-tinted toast over the pairing dialog reading that a sheet has estimator edits and Reanalyze will discard them, with an amber Transfer instead action" loading="lazy" decoding="async"><figcaption>Reanalyze chosen on an edited sheet: applied first, warned second, 4.2 s to reverse. Desktop 1440×1400. <code class="ref">L3966</code></figcaption></figure>
+</div>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-alignment">
+<h3 id="flow-alignment-h">Align a paired page</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd><span class="ui">Page alignment</span> in the control row (<code class="ref">L1604</code>) → <code>openAlignment</code> → <code>modal: 'align'</code> (<code class="ref">L4417</code>).</dd>
+<dt>Precondition</dt><dd><code>hasDelta</code> — the button is inside <code>sc-if hasDelta</code> (<code class="ref">L1603</code>). Rev 02 has no entry.</dd>
+<dt>Entry surface</dt><dd><a href="#dlg-align">Page alignment</a>, a full-viewport <code>role=dialog</code> (<code class="ref">L2278</code>).</dd>
+<dt>Exit</dt><dd><span class="ui">Submit alignment</span> once every pair is viewed (<code class="ref">L4516</code>); ✕ (<code class="ref">L2294</code>), <span class="ui">Cancel</span> (<code class="ref">L2337</code>) or <kbd>Esc</kbd> (<code class="ref">L3475</code>) → <code>modal: null</code> with offsets kept.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Open with <code>offX 44, offY 8, rot 0, alignIdx 1, viewed {0,1}</code> (<code class="ref">L2663</code>). The pill reads "Alignment {n}%" (<code class="ref">L2284</code>) from <code>max(0, 100 − hypot(offX, offY) × 1.1 − |rot| × 6)</code> (<code class="ref">L3975</code>) — 51 % at open; green above 90 (<code class="ref">L4504</code>).</li>
+<li>Drag the SVG (<code>role=application</code>, <code class="ref">L2298</code>) → <code>alignDown</code> maps client pixels to offset units with a ×4 factor and clamps ±400 (<code class="ref">L3498–3509</code>). Arrow keys nudge ±1, ±10 with <kbd>Shift</kbd>; <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom (<code class="ref">L3521–3531</code>); the wheel zooms through a native non-passive listener, clamped 0.5–6 (<code class="ref">L3511–3520</code>). The numeric inputs write unclamped (<code class="ref">L2287–2289</code>, <code class="ref">L4505</code>).</li>
+<li>The right panel lists four pairs with per-sheet scores from <code>sheetScore</code> — S2.02 51, S2.03 79, S2.04 100, S2.14 86 (<code class="ref">L3977–3986</code>). A pair counts as viewed if clicked, or if its score is ≥ 98 (<code class="ref">L3984</code>). <span class="ui">Next ›</span> advances and marks (<code class="ref">L4514</code>).</li>
+<li>Footer gate: "Review every paired sheet before submitting — {n} left." until <code>allViewed</code>, then "All paired sheets reviewed." (<code class="ref">L4515</code>). <span class="ui">Submit alignment</span> sits at opacity .45 until then and returns early if pressed (<code class="ref">L4516</code>).</li>
+<li>Submit → <code>modal: null</code> → toast "Alignment saved" (<code class="ref">L4516</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Alignment branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td><span class="ui">Auto-align</span></td><td><code>offX 0, offY 0, rot 0</code> (<code class="ref">L4506</code>)</td><td>"Auto-aligned · 99% registration" while the pill reads 100 %</td><td><span class="ui">Reset</span> → 44, 8, 0 — <a href="#edge-autoalign-copy">edge-autoalign-copy</a></td></tr>
+<tr><td><span class="ui">Apply to all</span></td><td>Toast only; no state written (<code class="ref">L4506</code>)</td><td>"Offset {x}, {y} applied to all 4 paired sheets"</td><td>None — <a href="#edge-apply-all-noop">edge-apply-all-noop</a></td></tr>
+<tr><td>Submit with pairs unviewed</td><td>Return (<code class="ref">L4516</code>)</td><td>Gate note</td><td>Click each thumbnail or <span class="ui">Next ›</span></td></tr>
+<tr><td>Cancel with offsets changed</td><td><code>modal: null</code>; <code>offX/offY/rot</code> persist</td><td>None</td><td>Reopen and <span class="ui">Reset</span></td></tr>
+<tr><td>Type 9999 into Offset X</td><td>Accepted; score floors at 0</td><td>"Alignment 0%"</td><td>Reset</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"Auto-aligned · 99% registration" — success <code>#9aefbc</code>, no action (<code class="ref">L4506</code>).</li>
+<li>"Offset {x}, {y} applied to all 4 paired sheets" — success, no action (<code class="ref">L4506</code>).</li>
+<li>"Alignment saved" — success, no action (<code class="ref">L4516</code>).</li>
+<li>Gate: "Review every paired sheet before submitting — {n} left." / "All paired sheets reviewed." (<code class="ref">L4515</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The gate is the good part: submit cannot happen before every pair has been looked at, and a pair that is already registered clears itself. The two toasts that lie are the bad part — "99%" against a pill saying 100, and an Apply that applies nothing. The rotation term (×6 per degree) means one degree costs as much as five pixels of offset, which is defensible for a registration score but never explained. Only S2.04 clears the 98 bar on its own; two of the remaining three arrive pre-viewed from state, so a first-time user sees "1 left".</p>
+<figure class="shot" id="fig-dlg-align-fa"><img src="assets/case-study/dlg-align.jpg" alt="Full-viewport Page alignment dialog: Original, Revision and Overlay buttons, an Alignment percentage pill, Offset and Rotation inputs, a large overlay canvas of two plans, and a right column of four paired sheet thumbnails with a Reviewed count" loading="lazy" decoding="async"><figcaption>Overlay mode at the seeded 44, 8 offset, one pair still to view. Desktop 1440×900. <code class="ref">L3975</code>, <code class="ref">L4515</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-confirm-by-type">
+<h3 id="flow-confirm-by-type-h">Confirm by member type</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>A member-type tab (<code class="ref">L3905</code>), a scope chip (<code class="ref">L1645–1646</code>, <code class="ref">L4475–4483</code>), a sheet's include checkbox (<code class="ref">L1875</code>, <code class="ref">L3839</code>), or <span class="ui">Selected pages · n</span> / <span class="ui">All pages · 8</span> (<code class="ref">L1600–1601</code>, <code class="ref">L4410</code>).</dd>
+<dt>Precondition</dt><dd><code>screen === 'workspace'</code>. Tabs and chips live in the <a href="#ws-control-row">control row</a>; sheets in the <a href="#ws-sheets">sheets pane</a>, desktop only.</dd>
+<dt>Entry surface</dt><dd>Control row and sheets pane, with <a href="#pnl-quantities">Quantities</a> and the <a href="#ws-canvas-2d">2D canvas</a> as the surfaces that answer.</dd>
+<dt>Exit</dt><dd>None — this is a filter loop, not a route. It ends when the estimator moves to <a href="#flow-review-queue">the review queue</a> or export.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li><strong>Tab.</strong> Click BEAMS … GRIDS → <code>tab: k, typeFilter: 'all'</code> (<code class="ref">L3905</code>). Tabs render only for chips that are on, with a count of in-scope members of that type; GRIDS is hard-coded 11. Below 620 px of canvas the tablist becomes a select (<code>canvasNarrow</code>, <code class="ref">L4526</code>).</li>
+<li><strong>Table.</strong> <code>rows</code> = members → <code>inScope</code> → <code>!rejected</code> → type by tab (or <code>typeFilter</code>) → status chip → <code>reviewOnly</code> → search (<code class="ref">L3690–3693</code>).</li>
+<li><strong>Canvas.</strong> The beam tab draws beam, brace, misc and deck; other tabs draw their own type; grid draws none at full weight (<code class="ref">L3787</code>). Columns are drawn separately and inked solid only on the column tab (<code class="ref">L3798</code>). <code>changesOnlyCanvas</code> hides <code>status === 'same'</code> (<code class="ref">L3788</code>).</li>
+<li><strong>Scope chip.</strong> Structural / Misc / Deck / CFS map through <code>chipOf</code> (<code class="ref">L3687</code>); <code>inChip</code> reads <code>scopeChips[k] !== false</code> (<code class="ref">L3688</code>). Turning a chip off removes its tabs; if the active tab just left scope, <code>tab</code> moves to the first tab still in it (<code class="ref">L4480–4483</code>). Chip counts use <code>allMembers()</code>, so they ignore sheet selection (<code class="ref">L4477</code>).</li>
+<li><strong>Sheet.</strong> The include checkbox toggles <code>sheetSel[no]</code> with <code>stopPropagation</code>; the row itself only sets <code>activeSheet</code> (<code class="ref">L3839</code>). <code>inScope</code> is <code>(scope === 'all' || sheetSel[m.sheet]) &amp;&amp; inChip(m)</code> (<code class="ref">L3689</code>), so the drawing you are looking at and the rows you are counting can differ.</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Confirm-by-type branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Chip off while its tab is active</td><td>Tab auto-moves (<code class="ref">L4480–4483</code>)</td><td>None</td><td>Turn the chip back on</td></tr>
+<tr><td>All four chips off</td><td><code>tabs</code> empty; <code>first</code> falls back to <code>'beam'</code> (<code class="ref">L4482</code>) but no tab renders</td><td>Empty tablist</td><td>Turn a chip on</td></tr>
+<tr><td>All sheets unticked with <span class="ui">Selected pages</span></td><td><code>inScope</code> false for everything; table and canvas empty</td><td>"0 members" footer</td><td>Tick a sheet or press <span class="ui">All pages · 8</span></td></tr>
+<tr><td>3D view</td><td>Membership uses <code>show3dAll || scope === 'all' || sheetSel</code> only (<code class="ref">L3046</code>) — chips do not gate 3D</td><td>—</td><td><a href="#edge-scope-chips-gap">edge-scope-chips-gap</a></td></tr>
+<tr><td>Phone</td><td>Sheets pane hidden; <code>sheetSel</code> unreachable</td><td>—</td><td><a href="#edge-phone-no-sheets">edge-phone-no-sheets</a></td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>None. Chip tooltips: "Beams, columns, joists, bracing, grids" · "Stairs, rails, ladders, lintels, plates" · "Roof and floor deck" · "Cold-formed / light-gauge (SSMA)" (<code class="ref">L4475</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Three filters compose without a legend, and only two of them reach every surface. Tabs and sheets gate the table and the 2D canvas; chips gate those plus the tab strip; the review count on the rail (<code class="ref">L3885</code>), tonnage, BOM and Pricing read <code>members</code> unfiltered. The visible consequence is a REVIEW badge that does not fall when you scope down. Nothing here is destructive, so recovery is always one click, but the estimator has to know which of the three controls is hiding a member.</p>
+<figure class="shot" id="fig-ws-quantities-fa"><img src="assets/case-study/ws-quantities.jpg" alt="Workspace with the Quantities table beside the framing plan; the control row shows Selected pages · 4, the Display, Overlay and standard chips, the four scope chips with counts, and the member-type tabs with BEAMS active" loading="lazy" decoding="async"><figcaption>Beam tab, four sheets selected, all four scope filters visible in one row. Desktop 1440×900. <code class="ref">L3687–3693</code>, <code class="ref">L3904–3905</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-select-member">
+<h3 id="flow-select-member-h">Select a member</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>A Quantities row (<code class="ref">L3724</code>), a 2D member or column shape (<code class="ref">L3796</code>, <code class="ref">L3798</code>), a 3D mesh (<code class="ref">L3102–3119</code>), a review-queue row (<code>openOne</code>, <code class="ref">L3930</code>), or <kbd>J</kbd> / <kbd>K</kbd> (<code class="ref">L2816–2823</code>).</dd>
+<dt>Precondition</dt><dd>In 2D: not <code>adding</code>, not <code>calibrating</code>, tool not <code>pan</code> (<code class="ref">L3796</code>). In 3D: a press that moved ≤ 4 px (<code class="ref">L3116</code>).</dd>
+<dt>Entry surface</dt><dd>Table, canvas, 3D stage, review queue.</dd>
+<dt>Exit</dt><dd><code>selectedId: null</code> via <kbd>Esc</kbd> (<code class="ref">L3475</code>), a background click (<code class="ref">L2795</code>), the card's ✕ (<code class="ref">L1794</code>, <code>clearSel</code> <code class="ref">L4488</code>), a 3D miss (<code class="ref">L3108</code>), delete (<code class="ref">L3170</code>), <code>goHome</code> (<code class="ref">L3547</code>) or a project switch (<code class="ref">L3668</code>).</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li><strong>From the table.</strong> Row click sets <code>this._focusOnSelect = true</code> then <code>selectedId: m.id</code> (<code class="ref">L3724</code>). In <code>componentDidUpdate</code>, a changed id with the flag set calls <code>focusMember</code> and clears the flag (<code class="ref">L3016–3017</code>).</li>
+<li><code>focusMember</code> finds the member; in 3D it delegates to <code>focus3d</code>; in 2D it computes <code>z = max(1, min(4, min(1000/(w+260), 700/(h+220))))</code>, clamps the pan so empty paper is not dragged into view, and calls <code>glideTo</code> (<code class="ref">L2910–2924</code>).</li>
+<li><code>glideTo</code> eases <code>zoom / panX / panY</code> over 260 ms with a cubic ease-out; under <code>prefers-reduced-motion: reduce</code> it writes the end state at once (<code class="ref">L2927–2941</code>).</li>
+<li><strong>From the canvas.</strong> The shape's <code>select</code> guards then sets <code>selectedId</code> without the flag — no glide, the member is already in view (<code class="ref">L3796</code>). The table row with <code>data-mid</code> scrolls into its overflow box when off-screen (<code class="ref">L3018–3020</code>).</li>
+<li><strong>From 3D.</strong> <code>_pick</code> raycasts non-static meshes; a hit sets <code>selectedId</code> and moves <code>tab</code> to the member's type (braces to beam); a miss clears (<code class="ref">L3102–3108</code>). <code>focus3d</code> dollies to 2.2× the mesh's bounding size along the current view direction over 320 ms, keeping the orbit; reduced motion is instant (<code class="ref">L2945–2962</code>).</li>
+<li><strong>Affordances.</strong> Amber stroke width 5 and an inverted label chip (<code class="ref">L3796</code>); a corner bracket scaled by <code>1/zoom</code> (<code class="ref">L3805–3806</code>); a dashed evidence box for non-columns (<code class="ref">L3819</code>); in 3D a <code>BoxHelper</code> in <code>0xf7b21c</code> (<code class="ref">L3081</code>). The <a href="#ws-member-card">member card</a> opens for any selection.</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Select-member branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Pan tool active</td><td>Shape click returns (<code class="ref">L3796</code>); background click returns (<code class="ref">L2782</code>)</td><td>None</td><td><kbd>V</kbd> or the Select button</td></tr>
+<tr><td>Click after a drag-pan</td><td><code>_suppressClick</code> swallows one click (<code class="ref">L2781</code>, <code class="ref">L4257</code>)</td><td>None</td><td>Click again</td></tr>
+<tr><td>Orbit in 3D ends in a click</td><td>Ignored beyond 4 px (<code class="ref">L3116</code>)</td><td>None</td><td>—</td></tr>
+<tr><td>Reduced motion</td><td>Instant jump, same end state (<code class="ref">L2930–2931</code>, <code class="ref">L2956–2957</code>)</td><td>—</td><td>—</td></tr>
+<tr><td><kbd>J</kbd> with nothing selected</td><td>First flagged member (sheet then id); opens Review if no panel is open (<code class="ref">L2816–2823</code>)</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>None. Selection is silent by design; the card is the feedback.</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Two-way sync is the audit's #9 fix, and it holds: any entry point lands the same three surfaces on the same member. The glide is the only decorative-looking motion in the build and it earns its place by showing where the frame travelled from; it also respects the OS setting, which the rest of the CSS handles with a blanket <code>animation:none</code> (<code class="ref">L492</code>). Nothing fails. The one thing to know is that a selection made from the canvas does not glide — correct, but it means the table can be scrolled to a row the user did not ask to see.</p>
+<figure class="shot" id="fig-ws-member-card-fa"><img src="assets/case-study/ws-member-card.jpg" alt="Selected beam on the framing plan stroked amber with an inverted label chip and corner bracket, its table row highlighted, and the member card open with properties, an Evidence block and a history list" loading="lazy" decoding="async"><figcaption>One member, three surfaces: row, shape, card. Desktop 1440×900. <code class="ref">L3016–3017</code>, <code class="ref">L3796</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-edit-cell">
+<h3 id="flow-edit-cell-h">Edit a cell</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>Typing into a text/number input, changing a select, or picking a colour in a Quantities row. Every cell is built by <code>rowCells</code> (<code class="ref">L3355–3415</code>).</dd>
+<dt>Precondition</dt><dd>The column is visible (<code>hiddenCols</code>) and its kind is not <code>ro</code>.</dd>
+<dt>Entry surface</dt><dd><a href="#pnl-quantities">Quantities</a> table; each input carries <code>aria-label "{column} for member {id}"</code> (<code class="ref">L3409</code>).</dd>
+<dt>Exit</dt><dd>On change, <code>upd(id, { field, manual: true })</code> (<code class="ref">L3364</code>); the row re-renders and derived cells recompute.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Each column resolves to one of five kinds — <code>ro</code>, <code>text</code>, <code>num</code>, <code>sel</code>, <code>color</code> (<code class="ref">L3366–3374</code>) — and the template picks an input from <code>isRo / isText / isSel / isColor</code> (<code class="ref">L3411–3413</code>).</li>
+<li>A write goes through <code>set(field, cast)</code>: cast the value; if the cast returns <code>undefined</code>, abort with no message; else <code>upd</code> with <code>manual: true</code> (<code class="ref">L3361–3365</code>). <code>upd</code> drops undefined keys and patches the member in the right project list (<code class="ref">L3432</code>).</li>
+<li><strong>Label</strong> is editable text only while <code>standard === 'aisc'</code>; otherwise it is the mapped label, read-only, so an edit cannot write "IPE 450" into a weight lookup keyed on AISC (<code class="ref">L3381–3385</code>).</li>
+<li><strong>Length</strong> goes through <code>parseLen</code> (<code class="ref">L3343–3350</code>): in mm mode, strip everything but digits and dots, divide by 25.4, null if ≤ 0; in ft mode, match <code>12'-6"</code> (feet, optional inches) or treat a bare positive number as feet; anything else is null. The cell writes only <code>if (inches)</code> (<code class="ref">L3388–3390</code>) — a null or zero is a silent no-op and the field shows the old value on the next render.</li>
+<li><strong>QTY</strong> rounds to an integer ≥ 1; <strong>Studs</strong> ≥ 0 (<code class="ref">L3379–3380</code>). <strong>Unit weight</strong> and <strong>mhrs</strong> are decimals (<code class="ref">L3399</code>, <code class="ref">L3392</code>). <strong>Finish</strong> offers Unpainted / Primed / Galvanized / Painted; <strong>Grade</strong> A992 / A572-50 / A36 / A500-B (<code class="ref">L3390–3391</code>). <strong>Confidence</strong> maps High / Review / Low back to <code>conf</code> with <code>manual: true</code> and no history row (<code class="ref">L3404–3406</code>).</li>
+<li>Derived, read-only: length band (&lt; 20ft / 20-40 ft / &gt; 40ft), weight in lb and kg, surface in sqft and sqm, sheet as "{no} (p.{n})" (<code class="ref">L3359</code>, <code class="ref">L3394–3398</code>, <code class="ref">L3407</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Edit-cell branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Length "abc", "0", "-3"</td><td><code>parseLen</code> null → no write (<code class="ref">L3389</code>)</td><td>None</td><td>Retype — <a href="#edge-silent-input">edge-silent-input</a></td></tr>
+<tr><td>QTY "0" or "-2"</td><td>Clamped to 1 (<code class="ref">L3370</code>)</td><td>None</td><td>—</td></tr>
+<tr><td>Non-numeric in a number cell</td><td><code>num</code> returns undefined → abort (<code class="ref">L3360</code>, <code class="ref">L3363</code>)</td><td>None</td><td>Retype</td></tr>
+<tr><td>Unit weight edited in mm mode</td><td>The kg/m display value is written straight into <code>wtft</code> (lb/ft) (<code class="ref">L3399</code>) — <span class="status bad">Defect</span></td><td>None</td><td>Switch to ft and re-enter — <a href="#edge-mm-weight">edge-mm-weight</a></td></tr>
+<tr><td>Label under CISC / EN / BS / AS-NZS</td><td>Read-only cell (<code class="ref">L3384</code>)</td><td>—</td><td>Switch the standard to AISC</td></tr>
+<tr><td>Status cell</td><td>Not a <code>rowCells</code> kind; see <a href="#flow-override-status">Override a status</a></td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>None. Cell edits are silent on success and on rejection; the only trace is <code>manual: true</code> and the recomputed row.</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The table is the audit's #8 fix (bulk and inline editing, <span class="sev" data-sev="H">H</span> in v1) and the cast-then-abort pattern is disciplined — nothing invalid ever reaches state. Its cost is that every rejection is invisible; the estimator who typed <code>12-6</code> instead of <code>12'-6"</code> sees the old length reappear and has to guess why. Cell edits write no history row, so the card's audit trail records overrides and moves but not a changed grade. There is no undo for any cell.</p>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-override-status">
+<h3 id="flow-override-status-h">Override a status</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>The Status pill <code>&lt;select&gt;</code> in a Quantities row, <code>aria-label "Status for member {id}"</code> (<code class="ref">L1239</code>) → <code>setStatus</code> (<code class="ref">L3725</code>).</dd>
+<dt>Precondition</dt><dd><code>hasDelta</code> — the Status column exists only on a delta file (Appendix B5).</dd>
+<dt>Entry surface</dt><dd><a href="#pnl-quantities">Quantities</a>; the reason box renders inside the <a href="#ws-member-card">member card</a> (<code class="ref">L1807–1811</code>).</dd>
+<dt>Exit</dt><dd><span class="ui">Save</span> or <span class="ui">Skip</span> → <code>reasonFor: null</code>. The status change itself is already committed before either.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Choose Added / Changed / Deducted / Unchanged → <code>setStatus</code> writes <code>status: v</code>, <code>overridden: v !== m.status || m.overridden</code>, and a history row "Overrode status {old} → {new}" via <code>stLabel</code> (<code class="ref">L3725</code>, <code class="ref">L3426</code>).</li>
+<li>The same handler sets <code>reasonFor: m.id</code>, <code>reasonText: ''</code>, <code>selectedId: m.id</code> (<code class="ref">L3725</code>) — the member card opens (or refocuses) with the reason box at the top.</li>
+<li>The box asks "Why did you change the status?" over an input with placeholder "Optional — e.g. member remains on architectural set" and <code>aria-label "Override reason"</code> (<code class="ref">L1809–1810</code>). It renders only while <code>reasonFor</code> equals the selected id (<code>reasonOpen</code>, <code class="ref">L4227</code>).</li>
+<li><span class="ui">Save</span> → history row "Reason: {text || —}", box closed, toast "Override recorded" (<code class="ref">L4229</code>). <span class="ui">Skip</span> → box closed, no history (<code class="ref">L4228</code>).</li>
+<li>Render: the pill takes the new status colour and an amber dot titled "Estimator override" appears beside it (<code class="ref">L1242</code>); the tonnage strip and delta counts recompute from <code>status</code>.</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Override-status branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Same status re-selected</td><td><code>overridden</code> unchanged; history row still appended; box opens</td><td>"Overrode status X → X"</td><td>Skip</td></tr>
+<tr><td>Select another member while the box is open</td><td><code>reasonOpen</code> false (id mismatch); <code>reasonFor</code> stays set</td><td>Box disappears</td><td>Re-select the first member; the box returns</td></tr>
+<tr><td>Bulk <span class="ui">Set status…</span></td><td><code>bulkStatus</code> writes status + <code>overridden</code>; never opens the box (<code class="ref">L4217</code>)</td><td>"{n} members · Status set to {label}"</td><td>Add reasons one by one</td></tr>
+<tr><td>Save with empty text</td><td>History "Reason: —" (<code class="ref">L4229</code>)</td><td>"Override recorded"</td><td>—</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"Override recorded" — success <code>#9aefbc</code>, no action (<code class="ref">L4229</code>).</li>
+<li>"Why did you change the status?" · "Optional — e.g. member remains on architectural set" · <span class="ui">Skip</span> · <span class="ui">Save</span> (<code class="ref">L1809–1811</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>This is PRD R15.x's override reason, shipped as <span class="status warn">Partial</span>: the reason is optional, skippable, and never enforced for bulk. The order — commit, then ask — is the right one for a field where the estimator's hands are on the pill, and it means Skip is never a loss. There is no undo for an override; the way back is to set the status again, which writes a second history row and reopens the box. The amber dot is a colour signal, but it carries a title and the history row carries the words.</p>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-review-queue">
+<h3 id="flow-review-queue-h">Work the review queue</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>Rail <span class="ui">REVIEW</span> (<code>panel: 'flags'</code>, <code class="ref">L3886–3888</code>), the home "{n} to review" badge, <kbd>J</kbd> / <kbd>K</kbd> when no panel is open (<code class="ref">L2822</code>), the bid-ready chip's first blocker, or the delta tour.</dd>
+<dt>Precondition</dt><dd>Any file; the queue is built from <code>conf !== 'high'</code> and does not depend on <code>hasDelta</code> (<code class="ref">L3920</code>).</dd>
+<dt>Entry surface</dt><dd><a href="#pnl-review">Review queue</a> panel.</dd>
+<dt>Exit</dt><dd>The queue empties into "Nothing left to review on this filter." (<code class="ref">L1351</code>) or the estimator closes the panel.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Three band tiles — High confidence / Review recommended / Low confidence — with counts (<code class="ref">L3908–3909</code>, <code class="ref">L1320–1325</code>). Clicking one sets <code>confFilter</code>; clicking it again clears (<code class="ref">L3909</code>). The caption reads "{n} of {total} members need a person. Grouped by why. Click a row to locate it; open it for the evidence." (<code class="ref">L1327</code>).</li>
+<li><code>reasonOf</code> assigns one reason per member in priority order: <code>sched</code> → conflict; <code>status 'added'</code> → new; <code>src 'OCR'</code> → ocr; <code>conf 'low'</code> → low; else review (<code class="ref">L3913</code>). Rows sort by reason order, then sheet, then id (<code class="ref">L3920–3921</code>); rejected members are excluded.</li>
+<li>Each group opens with its name, a note and its own bulk pair (<code class="ref">L3914–3918</code>, <code class="ref">L3932–3937</code>): "Schedule conflict — Plan label disagrees with the schedule row it was matched to" (Keep plan labels / Use schedule labels) · "Low confidence — Two candidate labels within 6 in. - pick the right one" · "OCR-derived — Read from a raster sheet through OCR - check the label" · "Review recommended — Label partially occluded by a dimension string" · "New in revision — Added by AI comparison - confirm it is structural" (the rest: Confirm all / Reject all).</li>
+<li><strong>✓</strong> → <code>confirmOne</code>: snapshot, then <code>conf: 'high'</code>, <code>sched: null</code>, history "Confirmed" or "Kept plan label {label} over schedule {row}" → toast "#{id} confirmed" with <span class="ui">Undo</span> (<code class="ref">L3924–3926</code>).</li>
+<li><strong>✕</strong> has two meanings (<code class="ref">L3927–3929</code>). On a conflict: take the schedule's label and weight, <code>conf 'high'</code>, toast "#{id} now {label} from {row}". Otherwise: <code>rejected: true</code>, history "Rejected - not a structural member", toast "#{id} rejected". Tooltips say which: "Keep the plan label" / "Use the schedule label" versus "Confirm" / "Reject - not structural" (<code class="ref">L3940</code>, <code class="ref">L1345–1346</code>).</li>
+<li><strong>✎</strong> and the row itself → <code>openOne</code>: focus-on-select, tab moved to the member's type (<code class="ref">L3930</code>). <span class="ui">Draft RFI</span> on a conflict row copies <code>rfiOf</code> to the clipboard and toasts (<code class="ref">L1341</code>, <code class="ref">L3931</code>, <code class="ref">L3941</code>).</li>
+<li>A rejected member drops out of the table (<code class="ref">L3690</code>), the queue (<code class="ref">L3920</code>) and the live sets that feed tonnage, BOM and Pricing (<code class="ref">L3750</code>, <code class="ref">L3946</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Review-queue branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Group bulk (e.g. <span class="ui">Confirm all</span>)</td><td><code>grp.forEach(confirmOne)</code> fires one Undo toast per row, then a summary toast without Undo (<code class="ref">L3936</code>)</td><td>"{n} confirmed" / "{n} plan labels kept" / "{n} rejected" / "{n} schedule labels taken"</td><td>Only the last row's Undo survives the single toast slot — <a href="#edge-bulk-undo-lost">edge-bulk-undo-lost</a></td></tr>
+<tr><td>Undo pressed in time</td><td><code>upd(id, prev)</code> restores conf, history, sched, rejected, label, wtft (<code class="ref">L3923</code>)</td><td>Toast cleared</td><td>—</td></tr>
+<tr><td>Clipboard unavailable</td><td><code>.catch(() =&gt; null)</code> then the same toast (<code class="ref">L3941</code>)</td><td>"RFI drafted and copied"</td><td>None — <a href="#edge-clipboard-toasts">edge-clipboard-toasts</a></td></tr>
+<tr><td>Band filter hides every row</td><td><code>reviewEmpty</code></td><td>"Nothing left to review on this filter."</td><td>Click the band again</td></tr>
+<tr><td><kbd>A</kbd> / <kbd>R</kbd> keys</td><td>Not implemented (<code class="ref">L3437–3481</code>)</td><td>Help lists them</td><td><a href="#edge-shortcuts-missing">edge-shortcuts-missing</a></td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"#{id} confirmed" · "#{id} rejected" · "#{id} now {label} from {row}" — success <code>#9aefbc</code>, action <span class="ui">Undo</span> (<code class="ref">L3923–3929</code>).</li>
+<li>"{n} confirmed" · "{n} plan labels kept" · "{n} rejected" · "{n} schedule labels taken" — success, no action (<code class="ref">L3936–3937</code>).</li>
+<li>"RFI drafted and copied" — success, no action (<code class="ref">L3941</code>). Text: "RFI - {sheet} grid {ref} member #{id}: plan shows {label}, {schedSheet} schedule row {row} shows {schedLabel}. Which governs?" (<code class="ref">L3931</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>This is <a href="#d1">D1</a> in use. Every single action has an undo; every group action loses all but one of them to the 4.2 s slot. The ✕ glyph meaning two things is the sharpest edge: on a conflict it changes a label and a weight, elsewhere it removes the member from every total. Tooltips and toasts say which happened, but the button looks the same. Rejection is reversible only by Undo — there is no "show rejected" view, so after 4.2 s a rejected member is gone from every surface with only its history row to prove it existed.</p>
+<figure class="shot" id="fig-ws-review-fa"><img src="assets/case-study/ws-review.jpg" alt="Review queue beside the framing plan: three confidence band tiles, then group headers Schedule conflict and Low confidence, each with a bulk pair, over rows carrying a confidence dot, label, source chip, tick, cross and pencil, and a Draft RFI link." loading="lazy" decoding="async"><figcaption>Queue grouped by reason with per-group bulk labels swapping for conflicts. Desktop 1440×900. <code class="ref">L3913–3943</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-bulk">
+<h3 id="flow-bulk-h">Bulk edit</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>Row checkboxes (<code>checked</code>) or the frozen select-all, <code>aria-label "Select all visible members"</code> (<code class="ref">L1225</code>, <code>toggleAll</code> <code class="ref">L4215</code>).</dd>
+<dt>Precondition</dt><dd><code>bulkCount &gt; 0</code> shows the toolbar (<code class="ref">L1262</code>).</dd>
+<dt>Entry surface</dt><dd><a href="#pnl-quantities">Quantities</a> bulk toolbar: "{n} selected", <span class="ui">Set status…</span> (delta only), <span class="ui">Set grade…</span>, <span class="ui">Set finish…</span>, <span class="ui">Set colour…</span>, a custom swatch, <span class="ui">Mark reviewed</span>, <span class="ui">Delete</span>, <span class="ui">Clear</span> (<code class="ref">L1262–1271</code>).</dd>
+<dt>Exit</dt><dd><span class="ui">Clear</span> → <code>checked: {}</code> (<code class="ref">L4216</code>); <span class="ui">Delete</span> also clears; a project switch clears (<code class="ref">L3668</code>).</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li>Select-all toggles every row in the current filtered <code>rows</code>, not every member (<code class="ref">L4215</code>). There is no shift-range.</li>
+<li>Any setter calls <code>bulkApply(patch, what)</code>: map the checked ids, merge the patch, append a history row with <code>what</code>, toast "{n} members · {what}" (<code class="ref">L4168</code>).</li>
+<li><span class="ui">Set status…</span> → <code>status</code> + <code>overridden: true</code>, "Status set to {label}" (<code class="ref">L4217</code>). Grade A992 / A572 Gr. 50 / A36 / A500 Gr. C → "Grade set to {v}" (<code class="ref">L1264</code>, <code class="ref">L4218</code>). Finish None / Primed / Galvanized / Painted → "Finish set to {v}" (<code class="ref">L1265</code>, <code class="ref">L4219</code>). Colour from the named palette or the swatch → "Colour set to {name | hex}" (<code class="ref">L4221–4224</code>). <span class="ui">Mark reviewed</span> → <code>conf: 'high'</code>, "Marked reviewed" (<code class="ref">L4225</code>).</li>
+<li><span class="ui">Delete</span> → <code>bulkDelete</code>: manual members are removed, detected ones get <code>status 'deducted'</code>, <code>overridden: true</code>, history "Deleted (marked Deducted)"; <code>checked</code> and <code>selectedId</code> cleared; toast without Undo (<code class="ref">L4226</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Bulk branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Filter narrowed after checking</td><td>Hidden rows stay in <code>checked</code>; the count and every action include them</td><td>"{n} selected" larger than the visible rows</td><td><span class="ui">Clear</span> — <a href="#edge-hidden-rows-checked">edge-hidden-rows-checked</a></td></tr>
+<tr><td>Bulk status</td><td>No reason box (<code class="ref">L4217</code>)</td><td>"{n} members · Status set to {label}"</td><td>Open each card to add a reason</td></tr>
+<tr><td>Bulk delete</td><td>No confirm, no Undo (<code class="ref">L4226</code>)</td><td>"{n} members deleted · manual ones removed, detected ones marked Deducted"</td><td>Detected: set status back per row. Manual: gone — <a href="#edge-no-confirm">edge-no-confirm</a></td></tr>
+<tr><td>Select placeholder chosen</td><td><code>if (v)</code> guard; nothing (<code class="ref">L4217–4219</code>)</td><td>None</td><td>—</td></tr>
+<tr><td>Grade values differ from the row select</td><td>Bulk writes "A572 Gr. 50" / "A500 Gr. C"; the row select lists "A572-50" / "A500-B" (<code class="ref">L3391</code>)</td><td>Row shows the bulk string until re-picked</td><td>—</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"{n} members · Status set to {label}" · "… Grade set to {v}" · "… Finish set to {v}" · "… Colour set to {name}" · "… Marked reviewed" — success <code>#9aefbc</code>, no action (<code class="ref">L4168</code>, <code class="ref">L4217–4225</code>).</li>
+<li>"{n} members deleted · manual ones removed, detected ones marked Deducted" — success, no action (<code class="ref">L4226</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Bulk is the audit's #8 fix and it is consistent: one helper, one toast shape, one history row per member. Its two gaps are policy, not code. Bulk delete is the only delete in the build with no way back, and it is the one that can remove the most. Bulk status skips the reason the single-row path asks for, so the audit trail thins exactly when the change is widest. The invisible-checked-rows case is the kind of thing that turns "Delete 3" into "Delete 40".</p>
+<figure class="shot" id="fig-ws-quantities-bulk-fa"><img src="assets/case-study/ws-quantities-bulk.jpg" alt="Quantities table with several rows checked and the navy bulk toolbar above it reading a selected count, Set status, Set grade, Set finish and Set colour selects, a swatch, Mark reviewed, a red Delete and an amber Clear" loading="lazy" decoding="async"><figcaption>Bulk toolbar over a delta file, every setter live and Delete without Undo. Desktop 1440×900. <code class="ref">L1262–1271</code>, <code class="ref">L4168</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-add-member">
+<h3 id="flow-add-member-h">Add a member</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>The bottom-band button labelled "+ {TAB}" — "+ BEAM", "+ COLUMN", "+ JOIST", "+ BRACING", "+ MISC METAL", "+ DECK", "+ CF", "+ GRID" (<code class="ref">L1851</code>, <code>addLabel</code> <code class="ref">L4490</code>) → <code>addMember</code> (<code class="ref">L4491</code>).</dd>
+<dt>Precondition</dt><dd><code>view === '2d'</code>: the button is inside <code>sc-if is2d</code> (<code class="ref">L1850</code>).</dd>
+<dt>Entry surface</dt><dd><a href="#ws-canvas-2d">2D canvas</a> with the Adding ribbon.</dd>
+<dt>Exit</dt><dd>Second click places the member and selects it (<code class="ref">L2805</code>); <span class="ui">Cancel (Esc)</span> (<code class="ref">L1776</code>) or <kbd>Esc</kbd> (<code class="ref">L3472</code>) abandons.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li><code>addMember</code> sets <code>adding: true</code>, <code>addStart: null</code>, <code>selectedId: null</code>, <code>tool: 'select'</code> and a default label per tab — W18x35, W14x43, 18K5, HSS6x6x3/8, Rail HR-2, 1.5B20 deck, W18x35 for grid (<code class="ref">L4491</code>).</li>
+<li>The ribbon reads "Click the start point of the {tab}" (grid reads beam), with a section select from <code>addLabelOpts</code> for that tab (<code class="ref">L4492–4493</code>).</li>
+<li>First click → <code>canvasClick</code> converts through <code>svgPoint</code>, which snaps to a 20-unit grid and clamps to [40, 980] × [40, 660] (<code class="ref">L2772–2777</code>), and stores <code>addStart</code> (<code class="ref">L2797</code>). The ribbon flips to "Click the end point"; a preview line follows the cursor (<code>addPreview</code>, <code class="ref">L4494</code>).</li>
+<li>Second click → if it equals the start, return silently (<code class="ref">L2799</code>). Else <code>lenIn = max(12, round(hypot × 2.25))</code> (<code class="ref">L2802</code>), <code>id = max(ids) + 1</code>, a member with <code>status 'added'</code>, <code>manual: true</code>, <code>conf 'high'</code>, <code>sheet: activeSheet</code>, weight from <code>wtOf(label)</code> and history "Added manually" (<code class="ref">L2803</code>) is appended and selected (<code class="ref">L2805</code>).</li>
+<li>Toast "#{id} {label} added · {len}" with the length in the current units (<code class="ref">L2806</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Add-member branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Both clicks snap to the same point</td><td>Return; <code>addStart</code> kept (<code class="ref">L2799</code>)</td><td>None</td><td>Click elsewhere — <a href="#edge-silent-input">edge-silent-input</a></td></tr>
+<tr><td>Very short segment</td><td>Length floors at 12 in (<code class="ref">L2802</code>)</td><td>"… added · 1'-0""</td><td>Move / resize</td></tr>
+<tr><td>Click near the edge</td><td>Clamped inside the plan margin (<code class="ref">L2777</code>)</td><td>—</td><td>—</td></tr>
+<tr><td>Grid tab</td><td>Type becomes beam (<code class="ref">L2800</code>)</td><td>"+ GRID" adds a beam</td><td>—</td></tr>
+<tr><td>Switch to 3D mid-add</td><td><kbd>3</kbd> clears <code>adding</code> (<code class="ref">L3462</code>)</td><td>—</td><td>Return to 2D and start again</td></tr>
+<tr><td><kbd>N</kbd> key</td><td>Not implemented; Help lists it</td><td>—</td><td>Use the button</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"#{id} {label} added · {len}" — success <code>#9aefbc</code>, no action (<code class="ref">L2806</code>).</li>
+<li>Ribbon: "Click the start point of the {tab}" → "Click the end point" · <span class="ui">Cancel (Esc)</span> (<code class="ref">L4492</code>, <code class="ref">L1776</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Two clicks, snapped, with a live preview — the shortest path to a member the AI missed. The added member is <code>manual</code>, which is what makes its later delete a hard remove rather than a Deducted mark (<a href="#flow-delete">Delete</a>). The scale used for length is the fixed 2.25 in/unit, not the sheet's calibrated scale, so a member drawn on an uncalibrated sheet still gets a confident length. Zero-length clicks fail silently; the ribbon does not change and the user has to notice that nothing happened.</p>
+<figure class="shot" id="fig-ws-ribbon-add-fa"><img src="assets/case-study/ws-ribbon-add.jpg" alt="Framing plan in the adding state with a navy ribbon at the top reading Click the start point of the beam, a section select showing W18x35, and Cancel (Esc) in amber, the + BEAM button visible in the bottom band" loading="lazy" decoding="async"><figcaption>Adding ribbon before the first click, section select live. Desktop 1440×900. <code class="ref">L4491–4493</code></figcaption></figure>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-move">
+<h3 id="flow-move-h">Move or resize a member</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd><span class="ui">Move / resize</span> on the member card (<code class="ref">L1838</code>) → <code>startMove</code> (<code class="ref">L4253</code>).</dd>
+<dt>Precondition</dt><dd>A selected member and <code>view === '2d'</code>. In 3D the button is <code>aria-disabled</code>, labelled "Move / resize (2D only)" and still clickable (<code class="ref">L4252</code>).</dd>
+<dt>Entry surface</dt><dd><a href="#ws-member-card">Member card</a>, then the <a href="#ws-canvas-2d">2D canvas</a> with the Moving ribbon.</dd>
+<dt>Exit</dt><dd><span class="ui">Done (Enter)</span> (<code class="ref">L1763</code>), <kbd>Enter</kbd> or <kbd>Esc</kbd> (<code class="ref">L3469</code>), the card's ✕ / <code>clearSel</code> (<code class="ref">L4488</code>), <kbd>3</kbd> (<code class="ref">L3462</code>), or the button again ("Done moving").</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li><code>startMove</code> in 2D toggles <code>moving</code>, forces <code>tool: 'select'</code> and clears <code>adding</code> and <code>calibrating</code> (<code class="ref">L4253</code>). The ribbon reads "Drag an end to resize, or the body to move · snaps to grid" (<code class="ref">L1760–1763</code>).</li>
+<li>For a non-column, two <code>r="7"</code> circles appear at the ends and the body line becomes draggable (<code class="ref">L1746–1747</code>, <code>moveHandles</code> <code class="ref">L4255</code>). Columns have no handles; their square takes <code>c.down</code> as a body drag when selected (<code class="ref">L3798</code>).</li>
+<li>Mouse down → <code>moveDown(e, part)</code> stores the part (a, b, body), the snapped start and the original coordinates (<code class="ref">L3173</code>).</li>
+<li>Mouse move → <code>moveMove</code>: an end drag writes that endpoint to the snapped cursor; a body drag translates both ends by the delta. Length is recomputed as <code>max(12, round(hypot × 2.25))</code> and written for end drags only — <code>lenIn: undefined</code> on a body move, which <code>upd</code> strips, so the length is preserved (<code class="ref">L3174–3181</code>, <code class="ref">L3432</code>).</li>
+<li>Mouse up → <code>moveUp</code> clears the drag, sets <code>_suppressClick</code> so the release does not deselect, and appends history "Moved / resized" (<code class="ref">L3182</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Move branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Pressed in 3D</td><td>Toast with action; no state change (<code class="ref">L4253</code>)</td><td>"Switch to 2D to move or resize members" + <span class="ui">Go to 2D</span></td><td>The action sets <code>view '2d'</code> and <code>moving true</code> in one go</td></tr>
+<tr><td>Column selected</td><td>Body drag only (<code class="ref">L4255</code>, <code class="ref">L3798</code>)</td><td>Ribbon still says "Drag an end"</td><td>—</td></tr>
+<tr><td>Both ends dragged to one point</td><td>Length floors at 12 (<code class="ref">L3179</code>)</td><td>—</td><td>Drag apart</td></tr>
+<tr><td>Selection cleared mid-move</td><td><code>moving: false</code> (<code class="ref">L4488</code>)</td><td>Ribbon gone</td><td>—</td></tr>
+<tr><td>Want the old position back</td><td>No undo; history only</td><td>—</td><td>Drag it back by eye</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"Switch to 2D to move or resize members" — success tone <code>#9aefbc</code>, action <span class="ui">Go to 2D</span> (<code class="ref">L4253</code>).</li>
+<li>Ribbon: "Drag an end to resize, or the body to move · snaps to grid" · <span class="ui">Done (Enter)</span> (<code class="ref">L1762–1763</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>The one flow in the workspace with no way back. Delete has Undo, the queue has Undo, but a dragged beam has only a history row that says it moved, not where from. The 3D refusal is the model for a disabled control in this build — a reason and a one-tap fix — though the button is still <code>aria-disabled</code> while clickable (<a href="#edge-aria-disabled-clickable">edge-aria-disabled-clickable</a>). Body moves preserve length, which is the physically right call and the reason the <code>undefined</code>-strip in <code>upd</code> exists.</p>
+</article>
+
+<!-- ============================================================ -->
+<article class="entry" id="flow-delete">
+<h3 id="flow-delete-h">Delete a member</h3>
+<dl class="kv">
+<dt>Trigger</dt><dd>The member card's <span class="ui">Delete</span> / <span class="ui">Delete (mark Deducted)</span> (<code class="ref">L1839</code>, <code>deleteLabel</code> <code class="ref">L4254</code>); <kbd>Delete</kbd> or <kbd>Backspace</kbd> with a selection and focus outside an input (<code class="ref">L3470</code>); the bulk toolbar's <span class="ui">Delete</span> (<code class="ref">L1269</code>).</dd>
+<dt>Precondition</dt><dd>A selected member for the single path; checked rows for bulk.</dd>
+<dt>Entry surface</dt><dd><a href="#ws-member-card">Member card</a>, keyboard, <a href="#pnl-quantities">Quantities</a> bulk toolbar.</dd>
+<dt>Exit</dt><dd><code>selectedId: null</code>, <code>moving: false</code> (<code class="ref">L3170</code>); a toast for 4.2 s.</dd>
+</dl>
+<h4>Path</h4>
+<ol>
+<li><code>deleteMember(id)</code> decides <code>hardDelete = !!m.manual</code> (<code class="ref">L3168</code>): a member the estimator drew is removed from the list; a detected member is kept with <code>status 'deducted'</code>, <code>overridden: true</code> and history "Deleted (marked Deducted)" (<code class="ref">L3169</code>).</li>
+<li>State is written, selection cleared, moving ended (<code class="ref">L3170</code>).</li>
+<li>Toast "#{id} removed" or "#{id} marked Deducted" with <span class="ui">Undo</span>; Undo re-inserts the exact prior object — appended for a hard delete, mapped back in place for a mark (<code class="ref">L3171</code>).</li>
+<li>The toast lives 4,200 ms in a single slot (<code class="ref">L3428–3430</code>); any newer toast replaces it, and its Undo with it.</li>
+<li>Bulk: <code>bulkDelete</code> applies the same rule to every checked id in one pass and toasts without Undo (<code class="ref">L4226</code>).</li>
+</ol>
+<h4>Branches</h4>
+<div class="tablewrap"><table class="tbl-compact"><caption>Delete branches</caption><thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><td>Manual member, single</td><td>Hard remove (<code class="ref">L3168–3169</code>)</td><td>"#{id} removed" + <span class="ui">Undo</span></td><td>Undo within 4.2 s; otherwise redraw</td></tr>
+<tr><td>Detected member, single</td><td>Status → Deducted, dashed on the canvas, weight leaves the live totals</td><td>"#{id} marked Deducted" + <span class="ui">Undo</span></td><td>Undo, or set the status back via the pill (writes an override)</td></tr>
+<tr><td>Bulk, mixed</td><td>Both rules in one pass (<code class="ref">L4226</code>)</td><td>"{n} members deleted · manual ones removed, detected ones marked Deducted"</td><td>No Undo — <a href="#edge-no-confirm">edge-no-confirm</a></td></tr>
+<tr><td>Another toast fires within 4.2 s</td><td>Slot replaced (<code class="ref">L3429–3430</code>)</td><td>The new toast</td><td>Undo lost — <a href="#edge-toast-single-slot">edge-toast-single-slot</a></td></tr>
+<tr><td><kbd>Backspace</kbd> while typing in a cell</td><td>Guard on <code>input,select,textarea</code> (<code class="ref">L3470</code>)</td><td>—</td><td>—</td></tr>
+<tr><td><kbd>⌘Z</kbd></td><td>Not implemented</td><td>Help lists it</td><td>Use the toast</td></tr>
+</tbody></table></div>
+<h4>Copy and toasts</h4>
+<ul>
+<li>"#{id} removed" — success <code>#9aefbc</code>, action <span class="ui">Undo</span> (<code class="ref">L3171</code>).</li>
+<li>"#{id} marked Deducted" — success, action <span class="ui">Undo</span> (<code class="ref">L3171</code>).</li>
+<li>"{n} members deleted · manual ones removed, detected ones marked Deducted" — success, no action (<code class="ref">L4226</code>).</li>
+</ul>
+<h4>Failure and recovery</h4>
+<p>Delete is the clearest statement of the build's "preserve work" principle: a detected member is never destroyed, only marked, because the drawing still shows it and the delta needs to say so. The card label tells the estimator which of the two will happen before they press. What the design does not do is confirm, and the undo it offers instead is a single toast slot that the next action overwrites — an estimator who deletes and then clicks a row has 4.2 s, or less, to change their mind. Bulk removes even that.</p>
+</article>
+
+</section>

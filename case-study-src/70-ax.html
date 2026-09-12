@@ -1,0 +1,44 @@
+<section id="ax">
+  <h2>Appendices</h2>
+  <p>Generated material: the list of figures, the sources this document was written from, the manual's section list with its definitions, and the manual's glossary. Regenerate with <code>python3 build_case_study.py</code>.</p>
+</section>
+
+<section id="ax-a">
+  <h2><span class="num">A</span>List of figures</h2>
+  <p>Every figure in document order. Desktop figures were captured at 1440×900 or 1440×1400 CSS pixels; phone figures at 390×844 at two device pixels per CSS pixel. All were taken headlessly from the running prototype by <code>build_case_study_shots.js</code>, in the light theme unless the caption says otherwise.</p>
+<!-- gen:figures -->
+<!-- /gen:figures -->
+</section>
+
+<section id="ax-b">
+  <h2><span class="num">B</span>Sources</h2>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Files this case study was written from</caption>
+    <thead><tr><th scope="col">File</th><th scope="col">What it is</th><th scope="col">Used for</th></tr></thead>
+    <tbody>
+      <tr><td class="m">LIFT_Sample_v2.dc.html</td><td>The prototype under study. 5,439 lines: template L11–2626, the generated help index at L2628, <code>class Component</code> L2630–4718 with <code>renderVals()</code> at L3652–4711, the mobile select-to-sheet script L4720–4889, menu focus and scroll handling L4890–5011, route feedback L5012–5437.</td><td>Every line reference; every label, state key, handler and toast.</td></tr>
+      <tr><td class="m">LIFT_Sample.dc.html</td><td>The previous prototype, the PRD v1.1 as-built.</td><td>Only as the baseline the UX audit was run against.</td></tr>
+      <tr><td class="m">LIFT_Manual.html</td><td>The field manual for v2, sections 0–9 with a glossary.</td><td>The spine (§0), the colour semantics (§8), the glossary (Appendix D), the stylesheet this page reuses.</td></tr>
+      <tr><td class="m">LIFT UX Audit.md</td><td>Thirty numbered findings against the v1 prototype, severity H/M/L.</td><td>Part 3.7 and the "Rejected" rows of Part 1's decisions.</td></tr>
+      <tr><td class="m">LIFT_PRD_v1.1.md</td><td>The product requirements document on disk (the README cites a v1.2 that is not).</td><td>Problem, personas, principles (§41), priorities (§42), error handling (§36), AI failure states (§37), traceability (Part 3.6).</td></tr>
+      <tr><td class="m">README.md</td><td>Repository notes.</td><td>Positioning, the v2 feature list, the deployment constraints.</td></tr>
+      <tr><td class="m">build_help_index.py</td><td>Generates the in-app help index from the manual.</td><td>Its parser is reused for Appendix C.</td></tr>
+      <tr><td class="m">build_case_study_shots.js</td><td>The headless capture script.</td><td>Every figure.</td></tr>
+      <tr><td class="m">build_case_study.py</td><td>Assembles this page from <code>case-study-src/</code>.</td><td>Contents rail, figure numbers, image dimensions, Appendices A, C and D, the toast table in §2.8, and the <code>--check</code> validation.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Method: static reading of the source, then a scripted headless walkthrough of every screen and state to confirm what the source implies. No participants took part; nothing here is a usability result. Line numbers are against the file as captured on 2026-09-11; a later edit to the prototype will move them.</p>
+</section>
+
+<section id="ax-c">
+  <h2><span class="num">C</span>The manual's sections</h2>
+  <p>Every section of the field manual with its one-line definition, as the in-app Help drawer indexes them. Each links to the manual.</p>
+<!-- gen:sections -->
+<!-- /gen:sections -->
+</section>
+
+<section id="ax-d">
+  <h2><span class="num">D</span>Glossary</h2>
+  <p>Industry terms as LIFT uses them, reproduced from the manual so this page stands on its own. Where a term belongs to one standard, the standard is noted.</p>
+<!-- gen:glossary -->
+<!-- /gen:glossary -->
+</section>

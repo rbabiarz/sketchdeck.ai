@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2431'/%3E%3Crect x='8' y='9' width='16' height='3' fill='%23f7b21c'/%3E%3Crect x='8' y='15' width='12' height='3' fill='%23fbfbf9'/%3E%3Crect x='8' y='21' width='14' height='3' fill='%23fbfbf9'/%3E%3C/svg%3E">
+<title>LIFT v2 Case Study</title>
+<meta name="description" content="A design case study of the LIFT v2 structural-steel takeoff prototype: the problem, the decisions and their rejected alternatives, and an exhaustive reference of every screen, option, flow and edge case.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fbfbf9; --paper-2:#f2f4f6; --ink:#1c2431; --ink-2:#3d4752; --steel:#5c6b7d; --rule:#dfe3e8; --rule-soft:#eceff2;
+  --accent:#1565c0; --accent-soft:#e6f0fb; --accent-ink:#0d47a1;
+  --amber:#f7b21c; --amber-soft:#fff3d6; --amber-ink:#7a5000;
+  --ok:#136e37; --ok-soft:#e8f5e9; --warn:#7a5000; --warn-soft:#fff8e1; --bad:#c62828; --bad-soft:#fdecea;
+  --chrome:#1c2431; --on-chrome:#fff;
+  --font-head:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --measure:68ch;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+    --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+    --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+    --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+    --chrome:#11151b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+  --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+  --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+  --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+  --chrome:#11151b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font-body);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}a:hover{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+/* ---- frame ---- */
+.masthead{background:var(--chrome);color:var(--on-chrome);padding:28px 24px;border-bottom:4px solid var(--amber)}
+.masthead-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:end}
+.brand{font:700 13px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.masthead h1{font:500 clamp(28px,4vw,40px)/1.15 var(--font-head);margin:8px 0 0;text-wrap:balance}
+.masthead p{margin:8px 0 0;max-width:62ch;opacity:.85;font-size:17px}
+.masthead .meta{font:400 12px/1.6 var(--font-mono);opacity:.8;text-align:right;white-space:nowrap}
+.frame{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;padding:32px 24px 96px}
+@media (max-width:900px){.frame{grid-template-columns:1fr;gap:24px}.masthead-in{grid-template-columns:1fr}.masthead .meta{text-align:left}}
+
+/* ---- contents ---- */
+.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-family:var(--font-head);font-size:13.5px;padding-right:8px}
+.toc h2{font:700 12px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:5px 8px;border-left:2px solid transparent;color:var(--ink-2);text-decoration:none;border-radius:0 4px 4px 0}
+.toc a:hover{background:var(--paper-2);color:var(--ink)}
+.toc ol ol{margin:2px 0 6px 10px;font-size:13.5px}
+.toc ol ol a{color:var(--steel);padding:3px 8px}
+.toc .num{display:inline-block;width:2.2em;font-family:var(--font-mono);color:var(--steel);font-size:12px}
+@media (max-width:900px){.toc{position:static;max-height:none;border:1px solid var(--rule);border-radius:8px;padding:14px}.toc ol ol{display:none}}
+
+/* ---- reading column ---- */
+main{min-width:0}
+main > section{max-width:var(--measure);margin:0 0 56px;padding-top:8px}
+main h2{font:500 27px/1.2 var(--font-head);margin:0 0 6px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance}
+main h2 .num{font:400 12px/1 var(--font-mono);color:var(--steel);display:block;margin-bottom:8px;letter-spacing:.06em}
+main h3{font:500 21px/1.3 var(--font-head);margin:32px 0 6px;text-wrap:balance}
+main h4{font:700 12px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:24px 0 8px}
+main p{margin:0 0 14px}
+main ul,main ol{margin:0 0 14px;padding-left:22px}
+main li{margin:0 0 6px}
+.lede{font-size:21px;color:var(--ink-2);line-height:1.5}
+.path{font:500 13.5px/1.5 var(--font-head);color:var(--steel);margin:0 0 12px}
+.path b{color:var(--ink);font-weight:500}
+.path .sep{margin:0 6px;opacity:.5}
+
+/* ---- the control lists: one chip, one explanation ---- */
+.controls{list-style:none;margin:0 0 18px;padding:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.controls li{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:12px 18px;padding:11px 14px;border-top:1px solid var(--rule-soft);align-items:start}
+.controls li:first-child{border-top:0}
+.controls li:nth-child(even){background:var(--paper-2)}
+.controls .k{font:500 12px/1.5 var(--font-mono);color:var(--ink);word-break:break-word}
+.controls .v{font-size:17px;line-height:1.5;color:var(--ink-2)}
+.controls .v b{color:var(--ink);font-weight:600}
+@media (max-width:600px){.controls li{grid-template-columns:1fr;gap:4px}}
+.ui{display:inline-block;font:500 12px/1 var(--font-mono);padding:3px 7px;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);color:var(--ink);white-space:nowrap;vertical-align:baseline}
+.ui.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.ui.amber{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-ink)}
+.ui.chrome{background:var(--chrome);border-color:var(--chrome);color:var(--on-chrome)}
+kbd{font:500 12px/1 var(--font-mono);padding:3px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper-2);color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:5px}
+.swatch{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px;border-radius:1px}
+
+/* ---- callouts ---- */
+.note{border:1px solid var(--rule);background:var(--paper-2);padding:12px 16px;border-radius:8px;margin:0 0 16px;font-size:17px}
+.note.amber{background:var(--amber-soft)}
+.note b{font-family:var(--font-head);font-weight:500}
+.figure{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin:0 0 18px;background:var(--paper-2);font:400 12px/1.8 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--ink-2)}
+.figure b{color:var(--ink);font-weight:500}
+
+/* ---- tables ---- */
+table{border-collapse:collapse;width:100%;font-size:17px;margin:0 0 18px}
+.tablewrap{overflow-x:auto;margin:0 0 18px}
+th{text-align:left;font:700 12px/1.4 var(--font-head);letter-spacing:.1em;text-transform:uppercase;color:var(--steel);padding:8px 10px;border-bottom:1px solid var(--rule)}
+td{padding:9px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
+
+/* ---- glossary ---- */
+.glossary{margin:0}
+.glossary dt{font:500 21px/1.3 var(--font-head);margin:18px 0 4px;color:var(--ink);scroll-margin-top:16px}
+.glossary dt .std{font:400 12px/1 var(--font-mono);color:var(--steel);margin-left:8px;letter-spacing:.06em}
+.glossary dd{margin:0;color:var(--ink-2);font-size:17px}
+.alpha{font:700 12px/1 var(--font-head);letter-spacing:.14em;color:var(--steel);border-bottom:1px solid var(--rule);padding:22px 0 8px;margin:0}
+.colophon{font:400 12px/1.7 var(--font-mono);color:var(--steel);border-top:1px solid var(--rule);padding-top:16px;max-width:var(--measure)}
+/* ---- case study additions (tokens derived from the manual's) ---- */
+:root{--figure-max:920px; --shot-mat:var(--paper-2); --phone-col:.42fr}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--paper);color:var(--ink);padding:8px 12px;border:2px solid var(--accent);border-radius:6px;font:500 14px var(--font-head)}
+.skip:focus{left:16px}
+main h2,main h3,main h4,figure.shot,.entry{scroll-margin-top:16px}
+/* text keeps the manual's measure; figures and reference tables may use the full column */
+main > section{max-width:none}
+main > section > :is(p,ul,ol,dl,h2,h3,h4,.lede,.path,.note,.controls){max-width:var(--measure)}
+.entry > :is(p,ul,ol,dl,.note,.controls){max-width:var(--measure)}
+.toc li > ol{display:none}
+.toc li.is-open > ol{display:block}
+.toc a[aria-current="true"]{border-left-color:var(--amber);background:var(--paper-2);color:var(--ink);font-weight:500}
+.toc a{transition:background .15s}
+@media (prefers-reduced-motion:reduce){.toc a{transition:none}}
+.toc{padding:2px 8px 2px 2px}
+/* the manual's rail numbers go to 9; these run to 3.8, and a part heading has
+   no number at all */
+.toc .num{width:3em}
+.toc .num:empty{display:none}
+/* Search. The rail already sticks to the viewport; with ~190 entries it also
+   scrolls inside itself, so the field is sticky again within the rail and stays
+   reachable however far down the contents you are. Results replace the contents
+   list rather than overlaying it, because the rail clips its own overflow. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.toc-top{position:sticky;top:0;z-index:3;background:var(--paper);padding:0 0 8px}
+.toc-field{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:8px;background:var(--paper-2);padding:0 8px;height:34px}
+.toc-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.toc-field input{flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);font:400 13.5px var(--font-head)}
+.toc-field input::placeholder{color:var(--steel)}
+.toc-field input::-webkit-search-cancel-button{display:none}
+.toc-key{font:500 11px/1 var(--font-mono);padding:2px 5px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;background:var(--paper);color:var(--steel)}
+.toc-field:focus-within .toc-key{display:none}
+.toc-clear{border:0;background:transparent;color:var(--steel);font:400 17px/1 var(--font-head);cursor:pointer;padding:0 2px;border-radius:4px}
+.toc-clear:hover{color:var(--ink)}
+.doc-count{margin:6px 0 0;font:400 11.5px/1.4 var(--font-mono);color:var(--steel);min-height:1em}
+.doc-results{list-style:none;margin:0;padding:0}
+.doc-results li{margin:0 0 2px}
+.doc-results a{display:block;padding:7px 8px;border-left:2px solid transparent;border-radius:0 4px 4px 0;text-decoration:none;color:var(--ink-2)}
+.doc-results a:hover,.doc-results a:focus-visible{background:var(--paper-2);border-left-color:var(--amber);color:var(--ink)}
+.doc-results .r-title{display:block;color:var(--ink);font-weight:500;line-height:1.35}
+.doc-results .r-crumb{display:block;font:400 11px/1.5 var(--font-mono);color:var(--steel);margin-top:1px}
+.doc-results .r-snip{display:block;font-size:12.5px;line-height:1.45;color:var(--steel);margin-top:3px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.doc-none{padding:10px 8px;font-size:13px;line-height:1.5;color:var(--steel)}
+mark{background:var(--amber-soft);color:var(--ink);border-radius:2px;padding:0 1px}
+/* while results show, the contents list and the part chips step aside */
+.toc.searching .parts,.toc.searching > ol{display:none}
+@media print{.toc-top,.doc-results{display:none}}
+.toc .parts{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.toc .parts a{border:1px solid var(--rule);border-radius:999px;padding:3px 10px;font-size:12.5px;border-left-width:1px}
+@media (max-width:900px){.toc li.is-open > ol{display:none}}
+figure.shot{margin:0 0 22px;max-width:var(--figure-max);background:var(--shot-mat);border:1px solid var(--rule);border-radius:8px;padding:10px}
+figure.shot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff}
+figure.shot img[data-portrait]{max-width:330px;margin-inline:auto}
+figure.shot figcaption{font:400 13.5px/1.5 var(--font-head);color:var(--ink-2);margin-top:8px}
+.fig-no{font:500 11.5px/1 var(--font-mono);color:var(--steel);letter-spacing:.06em;margin-right:8px}
+.shot-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--phone-col));gap:16px;align-items:start;max-width:var(--figure-max);margin:0 0 22px}
+.shot-pair figure.shot{margin:0}
+@media (max-width:700px){.shot-pair{grid-template-columns:1fr}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) figure.shot img{opacity:.94}}
+code.ref{font:500 11.5px/1 var(--font-mono);color:var(--steel);background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:2px 5px;white-space:nowrap}
+.sev{display:inline-block;font:700 11px/1 var(--font-head);letter-spacing:.06em;width:22px;height:22px;line-height:22px;text-align:center;border:1.5px solid var(--ink);border-radius:5px;margin-right:8px;color:var(--ink);vertical-align:middle}
+.sev[data-sev="H"]{border-color:var(--bad);color:var(--bad)}
+.sev[data-sev="M"]{border-color:var(--warn);color:var(--warn)}
+.sev[data-sev="L"]{border-color:var(--steel);color:var(--steel)}
+.status{display:inline-block;font:500 11.5px/1 var(--font-mono);padding:3px 7px;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.status.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.status.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.status.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.entry{margin:0 0 40px;padding:0 0 28px;border-bottom:1px solid var(--rule-soft)}
+.entry:last-child{border-bottom:0}
+/* the manual styles h4 as an uppercase eyebrow; a section that needs that look
+   directly under its h2 uses h3.eyebrow instead, so heading levels never skip */
+main h3.eyebrow{font:700 12px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:24px 0 8px}
+.entry h3 .loc{display:block;font:400 12px/1.6 var(--font-mono);color:var(--steel);letter-spacing:.02em;margin-top:2px}
+.kv{display:grid;grid-template-columns:minmax(120px,160px) 1fr;gap:6px 16px;margin:0 0 16px;font-size:16px}
+.kv dt{font:500 12px/1.6 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+.kv dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){.kv{grid-template-columns:1fr;gap:2px 0}.kv dd{margin-bottom:8px}}
+.tbl-compact{font-size:14px}
+.tbl-compact td.m{font-size:11.5px}
+.tablewrap table{min-width:560px}
+table caption{text-align:left;font:500 12px/1.6 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);padding:0 0 8px}
+.matrix-scroll{overflow-x:auto;margin:0 0 18px}
+.matrix{font-size:13px;min-width:1100px}
+.matrix th[scope="row"]{position:sticky;left:0;background:var(--paper);font:500 13px/1.4 var(--font-head);letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap}
+/* 36 rows: the column heads stay put while you read down, the option names
+   while you read across. The corner needs the higher stacking order. */
+.matrix th[scope="col"]{font-size:11px;white-space:nowrap;position:sticky;top:0;background:var(--paper);z-index:2}
+.matrix thead th:first-child{left:0;z-index:3}
+.matrix td{text-align:center;font:500 12px/1.4 var(--font-mono);padding:7px 8px}
+.matrix td.y{color:var(--ink)}
+.matrix td.via{color:var(--accent-ink)}
+.matrix td.gap{color:var(--bad);font-weight:700}
+.matrix td.ro{color:var(--warn)}
+.matrix td.no{color:var(--steel)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;font:400 13.5px/1.5 var(--font-head);color:var(--ink-2);margin:0 0 10px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:var(--figure-max);margin:0 0 22px}
+.strip figure.shot{margin:0}
+.decision{border:1px solid var(--rule);border-radius:10px;padding:18px 20px;margin:0 0 28px;background:var(--paper)}
+.decision h3{margin-top:0}
+.decision dl.kv{grid-template-columns:minmax(120px,150px) 1fr}
+.decision dl.kv dd{color:var(--ink)}
+.callout{border-left:3px solid var(--amber);padding:2px 0 2px 16px;margin:0 0 18px;color:var(--ink-2)}
+/* Formulas, selectors and endpoints are single unbreakable tokens; without this
+   they push the page wider than a phone screen. The short line references keep
+   their own nowrap. Grid items need min-width:0 for the same reason. */
+code{overflow-wrap:anywhere}
+/* A control-name chip never breaks mid-name on a desktop column. Some of the
+   prototype's labels are whole sentences, so below the prototype's own 760px
+   breakpoint they wrap at spaces rather than push the page sideways. */
+.ui{max-width:100%}
+@media (max-width:760px){.ui{white-space:normal}}
+code.ref{overflow-wrap:normal}
+.kv dt,.kv dd{min-width:0}
+/* break-word, not anywhere: `anywhere` also shrinks a column's min-content width,
+   which chopped short labels like Default and Mobile down the middle */
+td,th,.controls .v{overflow-wrap:break-word}
+img,svg{max-width:100%;height:auto}
+@media (max-width:600px){.masthead{padding:20px 16px}.frame{padding:24px 16px 64px;gap:16px}}
+@media print{
+  :root{color-scheme:light}
+  .skip,.toc,.masthead .meta{display:none}
+  .frame{display:block;padding:0;max-width:none}
+  main > section{margin:0 0 18pt}
+  main h2{break-before:page;border-top:0;padding-top:0}
+  main > section:first-of-type h2{break-before:auto}
+  figure.shot,.tablewrap,.note,.controls,tr,.decision,.entry-edge{break-inside:avoid}
+  figure.shot{max-width:none;background:none;border:0;padding:0}
+  figure.shot img{max-height:68vh;width:auto;max-width:100%}
+  .shot-pair,.strip{grid-template-columns:1fr}
+  a{color:inherit} a[href]::after{content:none}
+  body{font-size:11pt;line-height:1.45}
+  @page{margin:16mm 14mm}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to contents</a>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="brand">LIFT · Structural steel takeoff · Case study</div>
+      <h1>How LIFT turns a drawing set into a number an estimator can defend.</h1>
+      <p>A design case study of the LIFT v2 prototype, then a reference of every screen, option, flow and edge case in it. Part 1 reads; Parts 2 and 3 are looked up. Control names are set in <span class="ui">this style</span> exactly as they appear on screen; <code class="ref">L3444</code> points at a line of <code>LIFT_Sample_v2.dc.html</code>. The contents rail searches every word in the page, including the line references; press <kbd>/</kbd> to reach it.</p>
+    </div>
+    <div class="meta">LIFT v2 prototype · build 2026.9.1<br>PRD v1.1 on disk · v1.2 cited<br>Manual rev. 2026-09-07 · captured 2026-09-11<br>1440×900 and 390×844</div>
+  </div>
+</header>
+
+<div class="frame">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-top">
+    <h2 id="toc-head">Contents</h2>
+    <div class="toc-field">
+      <label class="sr-only" for="doc-q">Search this document</label>
+      <input id="doc-q" type="search" placeholder="Search every word" autocomplete="off" spellcheck="false"
+             aria-describedby="doc-count" aria-controls="doc-results">
+      <kbd class="toc-key" aria-hidden="true">/</kbd>
+      <button type="button" id="doc-clear" class="toc-clear" aria-label="Clear the search" hidden>&times;</button>
+    </div>
+    <p id="doc-count" class="doc-count" role="status" aria-live="polite"></p>
+  </div>
+  <ul id="doc-results" class="doc-results" hidden></ul>
+<!-- gen:toc -->
+<!-- /gen:toc -->
+</nav>
+
+<main id="main">

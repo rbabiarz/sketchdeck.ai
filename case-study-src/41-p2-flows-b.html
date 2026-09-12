@@ -1,0 +1,871 @@
+<section id="p2-6b">
+
+<article class="entry" id="flow-calibrate">
+  <h3 id="flow-calibrate-h">Calibrate a sheet with two points</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Calibrate with 2 points</span> in the Scale panel footer <code class="ref">L1441</code>, then two clicks on the 2D canvas.</dd>
+    <dt>Precondition</dt><dd>Workspace open with the 2D view; a sheet selected in the Scale table (<code>scaleSheet</code>, seeded to <code>'S3.11'</code>, the only unknown sheet <code class="ref">L2650–2651</code>). Optionally a value in <span class="ui">Known distance (for 2-point check)</span> <code class="ref">L1438</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-scale">Scale panel</a>; the status ribbon over the canvas <code class="ref">L1766–1771</code>.</dd>
+    <dt>Exit</dt><dd>Second click writes the scale and toasts; <kbd>Esc</kbd> <code class="ref">L3473</code>, the ribbon's <span class="ui">Cancel (Esc)</span> <code class="ref">L1769</code>, or switching to 3D <code class="ref">L3465</code>, <code class="ref">L4239</code> abandons it.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Pick a row in the Scale table → <code>scaleSheet</code> and <code>activeSheet</code> both change <code class="ref">L4103</code>, so the canvas shows the sheet being calibrated.</li>
+    <li>Type a distance. <code>calibDist</code> updates on every keystroke <code class="ref">L4267</code>; the footer note reads “Distance 30'-0"” or “Distance not recognised” <code class="ref">L4271</code>, and “Enter a known dimension, then click its two ends on the drawing.” while empty.</li>
+    <li>Press the button → <code>calibrating: true</code>, adding cleared, <code>activeSheet</code> forced to the selected sheet, selection cleared <code class="ref">L4269</code>. The label becomes <span class="ui">Calibrating…</span> <code class="ref">L4270</code>, the cursor a crosshair <code class="ref">L4413</code>, and the ribbon says “Click the first point of a known distance on S3.11” <code class="ref">L4270</code>.</li>
+    <li>First canvas click → <code>addStart</code> set <code class="ref">L2785</code>; the ribbon changes to “Click the second point of the known distance” and a preview line follows the pointer <code class="ref">L4494</code>. Calibration clicks are accepted even with the Pan tool active <code class="ref">L2782</code>.</li>
+    <li>Second click → the span in canvas units is measured <code class="ref">L2786</code>; <code>known = parseLen(calibDist) || 360</code> <code class="ref">L2787</code>; inches-per-unit ÷ 2.25 gives a ratio <code class="ref">L2788–2789</code>; the ratio is bucketed to a label <code class="ref">L2790</code>; <code>sheetScales[scaleSheet]</code> becomes <code>[label, '2-point calibration', 'calibrated']</code> <code class="ref">L2791</code>; a toast confirms <code class="ref">L2792</code>.</li>
+  </ol>
+  <h4>Parse rules and buckets</h4>
+  <p>The class defines <code>parseLen</code> twice. The unit-aware version at <code class="ref">L2808–2812</code> (“mm”, “m”, feet-inches) is shadowed by the later definition at <code class="ref">L3343–3350</code>, which is the one that runs: in ft mode a <code>12'-6"</code> pattern or a bare number read as feet; in mm mode every non-digit is stripped and the result divided by 25.4. So the field's own placeholder example “9144 mm” is read in ft mode as 9,144 feet. A blank or unparseable field silently defaults to 360 in, that is 30'-0" <code class="ref">L2787</code>. Buckets: ratio &gt; 1.6 → 1/16" = 1'-0"; &gt; 0.8 → 1/8"; &gt; 0.4 → 3/16"; otherwise 1/4" <code class="ref">L2790</code>. Nothing else is written: member lengths are never recomputed, the scale is provenance and a gate (<a href="#opt-scale">Scale option</a>).</p>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Calibration branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Second click within 1 canvas unit of the first</td><td>Ignored; still calibrating <code class="ref">L2786</code></td><td>none</td><td>Click again farther away, or Esc</td></tr>
+      <tr><td>Known distance empty or not parseable</td><td>Uses 360 in <code class="ref">L2787</code></td><td>Note says “Distance not recognised” beforehand <code class="ref">L4271</code>; the toast then reports the default</td><td>Re-enter and calibrate again</td></tr>
+      <tr><td>Scale select set directly instead</td><td><code>['—','none found','unknown']</code> or <code>[v,'set by estimator','calibrated']</code> <code class="ref">L4268</code></td><td>none</td><td>—</td></tr>
+      <tr><td>Esc / Cancel / 3D during calibration</td><td><code>calibrating:false</code>, start cleared <code class="ref">L3473</code>, <code class="ref">L4270</code></td><td>none</td><td>Start again</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“{sheet} calibrated · {scale label} · {known distance} over {px} px” — success (#9aefbc), no action <code class="ref">L2792</code>. The distance is rendered by <code>fmtLen</code> in the current units.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>There is no failed state: every second click produces a calibrated sheet. The two ways to get a wrong answer are silent — a blank distance becomes 30'-0", and a metric distance typed in ft mode is read as feet (<a href="#edge-calibration-length">edge-calibration-length</a>, <a href="#edge-silent-input">edge-silent-input</a>). Recovery is to calibrate again or to pick a scale from the select; there is no undo toast on this action. Once calibrated the red dot leaves the rail tile <code class="ref">L3888</code> and the sheets strip <code class="ref">L3838</code>, the canvas band stops saying “unknown ⚠” <code class="ref">L4489</code>, and the export gate and bid-ready chip re-evaluate (<a href="#flow-export-bom">Export BOM</a>, <a href="#flow-bid-ready">Bid-ready</a>).</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-ws-scale-fb"><img src="assets/case-study/ws-scale.jpg" alt="Scale panel with three band tiles — Calibrated, Inferred — verify, Unknown — blocks export — an eight-row sheet table and the footer with Drawing scale, Known distance and Calibrate with 2 points." loading="lazy" decoding="async"><figcaption>Scale panel before calibration, S3.11 selected and unknown. Desktop 1440×900. <code class="ref">L1409–1445</code></figcaption></figure>
+    <figure class="shot" id="fig-ws-ribbon-calibrate-fb"><img src="assets/case-study/ws-ribbon-calibrate.jpg" alt="Canvas in calibrating state: a dark ribbon at the top reads Click the first point of a known distance on S3.11 with an amber Cancel (Esc), cursor as crosshair." loading="lazy" decoding="async"><figcaption>Calibrating: the ribbon carries the hint and the cancel. Desktop 1440×900. <code class="ref">L1766–1771</code></figcaption></figure>
+  </div>
+</article>
+
+<article class="entry" id="flow-apply-scale">
+  <h3 id="flow-apply-scale-h">Apply one scale to every plan sheet</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Apply to all sheets</span> in the Scale footer <code class="ref">L1442</code> → <code>applyScaleAll</code> <code class="ref">L4272</code>.</dd>
+    <dt>Precondition</dt><dd>The selected sheet (<code>scaleSheet</code>) has a scale whose status is not <code>'unknown'</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-scale">Scale panel</a>.</dd>
+    <dt>Exit</dt><dd>Immediate; a toast reports the result. No dialog, no undo.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Click → the handler reads <code>sheetScales[scaleSheet]</code> <code class="ref">L4272</code>.</li>
+    <li>If missing or unknown → red toast, nothing written.</li>
+    <li>Otherwise every sheet in <code>sheetsSrc</code> whose number does not match <code>/^S3\.0/</code> is set to <code>[label, 'applied from {scaleSheet}', 'calibrated']</code> <code class="ref">L4272</code>. S3.02 and S3.03 (the schedule sheets, seeded NTS) are skipped; S3.11 is not, because its number begins “S3.1”, so the details sheet receives a plan scale.</li>
+    <li>Green toast. The Scale table's Source column now reads “applied from S2.03” on the copied rows <code class="ref">L4103</code>, the bands re-count <code class="ref">L4104–4105</code>, and downstream gates re-evaluate.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Apply-to-all branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Selected sheet unknown (the default, S3.11)</td><td>Guarded; no write</td><td>“Set a scale first”</td><td>Pick a scale in the select or calibrate, then retry</td></tr>
+      <tr><td>Selected sheet calibrated or inferred</td><td>Overwrites every non-S3.0x sheet, including sheets that were calibrated from their title block</td><td>“{scale} applied to all plan sheets”</td><td>None in the build; recalibrate sheet by sheet</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Set a scale first” — error (#ff8a80), no action <code class="ref">L4272</code>.</li>
+    <li>“{scale} applied to all plan sheets” — success (#9aefbc), no action <code class="ref">L4272</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The action is destructive and unconfirmed: it replaces title-block and 2-point calibrations on every plan sheet with a copy of one sheet's value, marks them all <code>'calibrated'</code>, and offers no Undo (<a href="#edge-no-confirm">edge-no-confirm</a>, <a href="#d14">D14</a>). Because the seeded selection is the unknown sheet, the first click a new user makes lands on the guard toast rather than on the overwrite, which is the safer default. Inferred sheets (S2.04, S2.14) are promoted to calibrated by the copy, which also removes them from the “Inferred — verify” band without anyone verifying them. There is no partial-failure state.</p>
+</article>
+
+<article class="entry" id="flow-schedules">
+  <h3 id="flow-schedules-h">Cross-check a schedule against the plans</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>Open SCHEDULES from the rail's Setup group <code class="ref">L3886–3887</code> or the phone More sheet <code class="ref">L3896</code>.</dd>
+    <dt>Precondition</dt><dd>None; the schedule data is a literal <code class="ref">L4111–4116</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-schedules">Schedules panel</a>.</dd>
+    <dt>Exit</dt><dd>A row click leaves for Quantities; otherwise the panel stays until closed.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>The caption explains the idea: “Schedules read from the drawing set are cross-checked against detected members. Conflicts mean a plan callout disagrees with the schedule.” <code class="ref">L1452</code></li>
+    <li>Three tabs <code class="ref">L1454</code>, <code class="ref">L4117–4118</code>: <span class="ui">Beam schedule</span> (source S3.03, nine marks B1–B9), <span class="ui">Column schedule</span> (S3.02, three), <span class="ui">Brace schedule</span> (S2.14, two). Columns change per tab <code class="ref">L4120</code>: Camber and Studs for beams, Extent for columns, Finish for braces.</li>
+    <li>The source line reads “Source S3.03 · 9 marks · {n} conflicts” <code class="ref">L1457</code>.</li>
+    <li>For each mark three counts are taken from the live member list <code class="ref">L4124–4126</code>: <code>schedQty</code> (members of that size on the base issue — changed members count under their previous label; added and manual members are excluded), <code>detected</code> (current label, deducted excluded), <code>changedAway</code> (changed members whose previous label was this size).</li>
+    <li>Verdict precedence <code class="ref">L4127–4131</code>: <em>Not on plans</em> (both zero; note “Scheduled but no plan callout found”) → <em>Not scheduled</em> (schedule zero, plan has some; “{n} plan callout(s) with no schedule entry”) → <em>Conflict</em> (any changed away; “{n} plan callout(s) revised away from schedule size”) → <em>Count differs</em> (“Schedule {a} · detected {b}”) → <em>Matches</em>.</li>
+    <li><code>isConflict</code> is true for Conflict, Count differs and Not scheduled <code class="ref">L4132</code>; <span class="ui">Conflicts only</span> <code class="ref">L1456</code> filters to those <code class="ref">L4135</code>.</li>
+    <li>Clicking a row sets <code>tab</code> to the schedule's type, clears the type filter, puts the size into <code>search</code> and opens Quantities <code class="ref">L4132</code> — the table now lists that size only.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Schedule actions</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Conflicts only with no conflicts</td><td>Empty state <code class="ref">L1475</code></td><td>“No conflicts in this schedule.”</td><td>Untick</td></tr>
+      <tr><td><span class="ui">Apply schedule values</span> <code class="ref">L1478</code></td><td>Sets <code>schedApplied: true</code> only; no member is patched <code class="ref">L4262</code></td><td>“Schedule values applied · grade, camber and studs written to {n} members”</td><td>Nothing to recover; nothing changed</td></tr>
+      <tr><td><span class="ui">Re-read from sheet</span> <code class="ref">L1479</code></td><td>Toast only <code class="ref">L4263</code></td><td>“Re-reading S3.03…”</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Schedule values applied · grade, camber and studs written to {n} members” — success (#9aefbc), no action <code class="ref">L4262</code>. The count is every member of the tab's type, matched or not.</li>
+    <li>“Re-reading {sheet}…” — success (#9aefbc), no action <code class="ref">L4263</code>.</li>
+    <li>Footnote under the buttons: “Applying writes grade, camber and studs onto matched members. Plan labels are kept where they conflict.” <code class="ref">L1480</code></li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The cross-check itself is live and honest: it reads the member list every render, so confirming a conflict in the <a href="#flow-review-queue">review queue</a> changes the verdict here. The two footer actions are not: <span class="ui">Apply schedule values</span> reports a write that never happens and <code>schedApplied</code> is read by nothing <code class="ref">L2652</code> (<a href="#edge-schedule-apply-noop">edge-schedule-apply-noop</a>, <a href="#edge-unread-state">edge-unread-state</a>); <span class="ui">Re-read from sheet</span> never finishes. The brace tab's “Source S2.14” is the braced-frames plan, not a schedule sheet. Nothing here is destructive, so there is nothing to undo.</p>
+  <figure class="shot" id="fig-ws-schedules-fb"><img src="assets/case-study/ws-schedules.jpg" alt="Schedules panel on the Beam schedule tab: Source S3.03 · 9 marks, a table of marks B1–B9 with Size, Grade, Camber, Studs and a Check column of coloured dots reading Matches, Count differs or Conflict." loading="lazy" decoding="async"><figcaption>Beam schedule cross-check with the seeded conflicts. Desktop 1440×900. <code class="ref">L1448–1482</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-levels">
+  <h3 id="flow-levels-h">Assign sheets to levels</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>Open LEVELS from the Setup group <code class="ref">L3887</code> or the phone More sheet.</dd>
+    <dt>Precondition</dt><dd>None. Four levels are seeded: Roof +42'-0" S2.04, Level 03 +28'-0" S2.03, Level 02 +14'-0" S2.02, Foundation 0'-0" S2.01 <code class="ref">L2653–2658</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-levels">Levels panel</a>.</dd>
+    <dt>Exit</dt><dd>Close the panel; edits are already in state.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Caption: “Sheets are assigned to building levels so tonnage can be grouped by floor and columns get a level-to-level length. Levels were read from the elevation on S3.02.” <code class="ref">L1488</code></li>
+    <li>Each card <code class="ref">L1491–1501</code> shows a name input (<code>aria-label="Level name"</code>; any text accepted, no validation) → <code>rename</code> <code class="ref">L4143</code>; “Elev.” as read-only text; a live member count (deducted excluded) and tons <code class="ref">L4140</code>.</li>
+    <li>Sheet chips carry an × (<code>aria-label="Unassign S2.04"</code>) → <code>remove</code> <code class="ref">L1499</code>, <code class="ref">L4141</code>. The <span class="ui">+ assign sheet</span> select lists <code>unassignedSheets</code>: every sheet not on a level and not matching <code>/^S3\./</code> <code class="ref">L4139</code>, so schedule and detail sheets can never be assigned <code class="ref">L1500</code>, <code class="ref">L4142</code>.</li>
+    <li>When plan sheets are unassigned a warning reads “{n} sheets not assigned to a level: S2.14” <code class="ref">L1504</code>, <code class="ref">L4264</code>. In the seed only S2.14 is.</li>
+    <li><span class="ui">Add level</span> <code class="ref">L1507</code> unshifts <code>{ name: 'New level', elev: "+0'-0\"", sheets: [] }</code> to the top <code class="ref">L4265</code>. The elevation is not editable anywhere.</li>
+    <li><span class="ui">Auto-assign from sheet titles</span> <code class="ref">L1508</code> applies a fixed map — Roof ← S2.04 + S2.14, Level 03 ← S2.03, Level 02 ← S2.02, Foundation ← S2.01 — matched by level <em>name</em>, leaving renamed or new levels untouched <code class="ref">L4266</code>, then toasts.</li>
+    <li>Downstream: <code>levelElev(sheet)</code> parses the elevation string <code class="ref">L3034–3039</code> — a sheet on no level returns 168 in; S3.01/S3.02 return 0. The 3D build uses it for Z, column heights and the slab between levels <code class="ref">L3054–3060</code>; <code>levels</code> is part of the rebuild key <code class="ref">L3006</code> and the reframe key <code class="ref">L3091</code>, so a change re-extrudes the model.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Levels branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Auto-assign with the seeded names</td><td>All five plan sheets placed; warning disappears</td><td>“Sheets assigned from title-block level names”</td><td>× on a chip</td></tr>
+      <tr><td>Auto-assign after renaming “Roof”</td><td>That level keeps whatever it had <code class="ref">L4266</code></td><td>same toast</td><td>Assign by hand</td></tr>
+      <tr><td>New level added</td><td>Elevation fixed at +0'-0"; members there extrude at 0 <code class="ref">L3034</code></td><td>none</td><td>none in the build</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Sheets assigned from title-block level names” — success (#9aefbc), no action <code class="ref">L4266</code>.</li>
+    <li>Footer note: “Level grouping is available in the BOM and export.” <code class="ref">L1509</code> — the BOM's Group by offers Shape, Shape + length and Member type only <code class="ref">L1394</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>Unassigning is instant with no confirmation and no undo; the sheet simply reappears in every select. Because elevation is never editable, a level added by hand sits at 0'-0" for the life of the session, and any sheet left unassigned floats at 168 in (14 ft) in 3D (<a href="#edge-level-elevation">edge-level-elevation</a>). The promise of level grouping in BOM and export is not in the build. See <a href="#opt-levels">Levels option</a> and <a href="#flow-3d">3D</a>.</p>
+  <figure class="shot" id="fig-ws-levels-fb"><img src="assets/case-study/ws-levels.jpg" alt="Levels panel with four cards — Roof, Level 03, Level 02, Foundation — each with an elevation, member count, tonnage and sheet chips, an amber warning that S2.14 is unassigned, and Add level / Auto-assign buttons." loading="lazy" decoding="async"><figcaption>Seeded levels with one plan sheet still unassigned. Desktop 1440×900. <code class="ref">L1486–1510</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-connections">
+  <h3 id="flow-connections-h">Run connections analysis</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Analyze</span> in the Connections panel <code class="ref">L1301</code> → <code>runConnections</code> <code class="ref">L3615</code>; also the palette command “Run connections analysis”, which only opens the panel <code class="ref">L4154</code>.</dd>
+    <dt>Precondition</dt><dd>Not already running <code class="ref">L3616</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-connections">Connections panel</a>.</dd>
+    <dt>Exit</dt><dd>Completion after roughly two seconds; no cancel.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Scope checkboxes <code class="ref">L1290–1291</code> from <code>scopeDefs</code> <code class="ref">L3960</code>: Copes “Flange cuts at beam-to-beam framing”, Framing code “BB / WW / BW → labor code”, Moments “Moment connections from detail callouts”, Holes. Defaults copes, framing, holes on; moments off <code class="ref">L2659</code>. Each toggles <code>connScope</code> <code class="ref">L3961</code>.</li>
+    <li>Click → <code>connRunning: true, connPct: 0</code> <code class="ref">L3617</code>; the button reads <span class="ui">Analyzing…</span> and the note “About 20 s per sheet” <code class="ref">L4403</code>; a progress bar appears <code class="ref">L1304–1306</code>.</li>
+    <li>A 220 ms interval adds 12% per tick <code class="ref">L3619–3620</code>, <code class="ref">L3631</code>; at ≥ 100 the beams are rewritten: holes, copes and framing code filled from position-based patterns only where empty, and moments set to “M” on every seventh beam <em>only if</em> the Moments scope is on <code class="ref">L3625</code>. Existing values are preserved by the <code>||</code>; Copes, Framing and Holes scopes are never consulted.</li>
+    <li><code>connDone: true</code> <code class="ref">L3627</code>; 50 ms later the toast <code class="ref">L3626</code>. The button becomes <span class="ui">Re-run analysis</span> and the note “Last run just now · 68 beams” <code class="ref">L4403</code>.</li>
+    <li>Downstream: the sandbox banner's second chip ticks on <code>connDone</code> <code class="ref">L4294</code>; Insights → Shop hours switches from “Estimated — run Connections to score this set’s own framing; using your 22% shop average” to “Measured from {n} framed ends on this set” once more than eight beams carry a framing code <code class="ref">L4192</code>, <code class="ref">L4196</code>; the moment share feeds hours per ton and the bid-fit factor <code class="ref">L4195</code>, <code class="ref">L4197</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Connections branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Click while running</td><td>Ignored <code class="ref">L3616</code></td><td>none</td><td>Wait</td></tr>
+      <tr><td>Moments off (default)</td><td>No moments written; everything else identical <code class="ref">L3625</code></td><td>same toast</td><td>Tick Moments, re-run</td></tr>
+      <tr><td>Project other than the first</td><td>Writes into <code>membersByProject[idx]</code> <code class="ref">L3627</code></td><td>same toast</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Connections analysis complete · 68 beams updated” — success (#9aefbc), no action <code class="ref">L3626</code>. The 68 is literal, whatever the project.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The run cannot fail and cannot be stopped. Three controls in the panel are inert: the Sheets chips “Selected pages ({n})” / “All pages (8)” <code class="ref">L1297</code>, <span class="ui">Keep my manual edits (do not overwrite user-entered values)</span> <code class="ref">L1299</code>, and <span class="ui">Edit dictionary</span> <code class="ref">L1308</code> — the dictionary <code class="ref">L3962</code> is a constant, and the copy of it in Settings → Organization is uncontrolled (<a href="#flow-settings">Settings</a>). The stated “About 20 s per sheet” is copy; the timer finishes in about two seconds. Two of the four scope boxes change nothing (<a href="#edge-connections-scope-partial">edge-connections-scope-partial</a>). Manual values survive only because of the <code>||</code> at <code class="ref">L3625</code>, not because of the checkbox.</p>
+  <figure class="shot" id="fig-ws-connections-fb"><img src="assets/case-study/ws-connections.jpg" alt="Connections panel: four scope checkboxes with descriptions, Sheets chips, a Keep my manual edits checkbox, an amber Analyze button, and the read-only Framing code → labor code dictionary." loading="lazy" decoding="async"><figcaption>Connections before the first run. Desktop 1440×900. <code class="ref">L1284–1312</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-pricing">
+  <h3 id="flow-pricing-h">Price the takeoff and fix an unpriced line</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>Open PRICING from the rail; edit a rate; or click a <span class="ui">No rate</span> pill in the priced table <code class="ref">L1378</code>.</dd>
+    <dt>Precondition</dt><dd>None. Rates seed with Misc metals deliberately <code>null</code>: “Misc metals ship unpriced so the "No rate" state is on screen from the start.” <code class="ref">L2642–2643</code></dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-pricing">Pricing panel</a>.</dd>
+    <dt>Exit</dt><dd>None needed; every edit is live.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Each live member (not deducted, not rejected <code class="ref">L3750</code>) is costed by <code>costOf</code> <code class="ref">L3745–3747</code>: family from <code>famOf</code> <code class="ref">L3743</code> (misc, deck, HSS, three-digit-S cold-formed, K joists, else W); material = lbs × rate, or <code>null</code> when the rate is null; labour = (mhrs or 0.5) × qty × $/h; coating = surface area × the finish's $/sqft.</li>
+    <li>Rows group by displayed label <code class="ref">L3751–3752</code>; a group is unpriced if any member in it is <code class="ref">L3752</code>. Rows sort by material + labour descending <code class="ref">L3753</code>.</li>
+    <li>Five tiles <code class="ref">L3760–3766</code>: Material with “{n} lines unpriced” or “all lines priced”; Labor “{h} h · ${rate}/h”; Coating “by finish and surface area”; Estimated package cost “not a bid - no margin, freight or contingency”; Hours per ton “shop history 4.8-5.6”.</li>
+    <li>The rate library <code class="ref">L1365–1370</code> — “Blank means unpriced - the line is flagged, never zeroed.” — has a number input per family with a warn border when null <code class="ref">L4443</code>; typing writes <code>rates.material[f]</code>, an empty field writes <code>null</code>, negatives clamp to 0 <code class="ref">L4445</code>. Labor and coating inputs likewise <code class="ref">L4446–4447</code>.</li>
+    <li>Clicking <span class="ui">No rate</span> on an unpriced row runs <code>fix</code> <code class="ref">L3756</code>: it focuses and selects that family's input via the stored ref <code class="ref">L4444</code> and toasts an amber prompt. Entering a value re-prices on the next render; the tile note flips to “all lines priced”.</li>
+    <li>Downstream: <code>unpricedCount</code> <code class="ref">L3758</code> is a bid-ready blocker (“{n} unpriced”) <code class="ref">L4449</code>; the tonnage strip's Price cell uses the price delta <code class="ref">L3767–3772</code>; hours per ton <code class="ref">L3759</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Pricing branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Rate null for a family</td><td>Material “—”, row flagged, package cost still accrues labour and coating for that group <code class="ref">L3747</code>, <code class="ref">L3754–3755</code></td><td>“{n} lines unpriced”; pill “No rate”</td><td>Enter a rate</td></tr>
+      <tr><td>Rate cleared to blank</td><td>Back to null; warn border returns <code class="ref">L4445</code></td><td>same</td><td>—</td></tr>
+      <tr><td>Negative typed</td><td>Clamped to 0 (priced at $0) <code class="ref">L4445</code></td><td>none</td><td>Retype</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Enter a $/lb rate for {family label}” — attention (#f7b21c), no action <code class="ref">L3756</code>. Family labels: W shapes, HSS, K joists, Cold-formed, Misc metals, Deck <code class="ref">L3744</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>Nothing here can fail; the risk is a silent one. A zero rate is a valid price and clears the flag, so “flagged, never zeroed” holds only while the field is blank. The package total is honest about what it excludes but still includes labour and coating for unpriced groups, so it is neither a floor nor a ceiling while a line is flagged. Rates live only in session state (<a href="#p2-11">Persistence</a>). See <a href="#d10">D10</a> and <a href="#opt-rates">Rates option</a>.</p>
+  <figure class="shot" id="fig-ws-pricing-fb"><img src="assets/case-study/ws-pricing.jpg" alt="Pricing panel: five tiles including Material with 1 lines unpriced, the rate library with a warn-bordered blank Misc metals input, and the priced table with a No rate pill on one row." loading="lazy" decoding="async"><figcaption>Pricing with the seeded unpriced Misc metals line. Desktop 1440×900. <code class="ref">L1355–1382</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-export-bom">
+  <h3 id="flow-export-bom-h">Export a BOM, and the unknown-scale gate</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Export BOM</span> in the Export panel <code class="ref">L1553</code> → <code>doExportBom</code> <code class="ref">L4407</code>. The panel opens from the rail, the <kbd>E</kbd> key <code class="ref">L3468</code>, the palette, the home BOM tab <code class="ref">L4313</code>, or an Activity “Open export” link <code class="ref">L4079</code>.</dd>
+    <dt>Precondition</dt><dd>Gate: not (any sheet's scale unknown <em>and</em> the page scope is All pages).</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-export">Export panel</a>; the scope control in the <a href="#ws-control-row">control row</a> <code class="ref">L1600–1601</code>.</dd>
+    <dt>Exit</dt><dd>A toast; nothing downloads.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>With a delta, a tonnage summary card heads the panel <code class="ref">L1517–1526</code>.</li>
+    <li>Pick a preset <code class="ref">L1528–1533</code> from <code>presetDefs</code> <code class="ref">L3954</code>: Tekla PowerFab “Paired −1/+1 delta rows”, Excel / Sheets, Bluebeam PDF “Marked-up set with member IDs”, Custom mapping, and four more. Only <code>preset</code> changes <code class="ref">L3955</code>.</li>
+    <li>Contents checkboxes <code class="ref">L1535–1541</code> toggle <code>exportOpts</code> <code class="ref">L3957</code>, seeded all on <code class="ref">L2661</code>. No export action reads them.</li>
+    <li>“Preview first rows ({preset})” is a <code>&lt;details&gt;</code> <code class="ref">L1543–1548</code> built from the first eight non-unchanged members, a changed member giving two rows (−1 previous, +1 new), capped at ten <code class="ref">L4208</code>.</li>
+    <li>Footer: “Units ft · lb · Selected pages ({n}) · revision metadata in header rows” <code class="ref">L1549</code>, <code class="ref">L4406</code>.</li>
+    <li>Click → if <code>scaleCounts.unknown &gt; 0 &amp;&amp; scope === 'all'</code> a red toast with <span class="ui">Open Scale</span>; otherwise a green “BOM exported ({preset name})” <code class="ref">L4407</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Export BOM branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Unknown scale, scope All pages</td><td>Blocked</td><td>“1 sheet has no scale — calibrate it or export selected pages only” + Open Scale</td><td>Open Scale → <a href="#flow-calibrate">calibrate</a>; or switch to Selected pages</td></tr>
+      <tr><td>Unknown scale, scope Selected pages (default <code>'sel'</code>)</td><td>Exports — the escape hatch, even if the unknown sheet is among the selected ones</td><td>“BOM exported (Tekla PowerFab)”</td><td>—</td></tr>
+      <tr><td>All scales known</td><td>Exports</td><td>“BOM exported ({preset})”</td><td>—</td></tr>
+      <tr><td>Sandbox</td><td>Identical; the “exports unlock when you create an account” copy is not enforced</td><td>same</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“{n} sheet has no scale — calibrate it or export selected pages only” — error (#ff8a80), action <span class="ui">Open Scale</span> → <code>panel: 'scale'</code> <code class="ref">L4407</code>. The noun does not pluralise.</li>
+    <li>“BOM exported ({preset name})” — success (#9aefbc), no action <code class="ref">L4407</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The gate is the only hard stop in the product and it is deliberately narrow: it fires on the combination of an unknown scale and All pages, so an estimator who has selected pages keeps working (<a href="#d11">D11</a>). The cost is that the hatch is wider than the copy implies — “export selected pages only” exports whatever is selected, unknown sheet included. Nothing is written to disk; the contents checkboxes are decoration (<a href="#edge-export-contents-unread">edge-export-contents-unread</a>); the sandbox export lock exists only in copy (<a href="#edge-sandbox-export">edge-sandbox-export</a>). See <a href="#opt-export">Export option</a>, <a href="#opt-sheets">Sheets option</a>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-ws-export-fb"><img src="assets/case-study/ws-export.jpg" alt="Export panel: tonnage summary card, eight preset radios with descriptions, six Contents checkboxes, a collapsed Preview first rows (Tekla PowerFab), the units footer, and four buttons ending in an amber Export BOM." loading="lazy" decoding="async"><figcaption>Export panel with the PowerFab preset. Desktop 1440×900. <code class="ref">L1515–1556</code></figcaption></figure>
+    <figure class="shot" id="fig-toast-scale-block-fb"><img src="assets/case-study/toast-scale-block.jpg" alt="Red toast at the bottom of the workspace reading 1 sheet has no scale — calibrate it or export selected pages only, with an amber Open Scale action." loading="lazy" decoding="async"><figcaption>The gate firing with All pages selected. Desktop 1440×900. <code class="ref">L4407</code></figcaption></figure>
+  </div>
+</article>
+
+<article class="entry" id="flow-bid-pack">
+  <h3 id="flow-bid-pack-h">Build a bid pack</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Bid pack</span> in the Export panel <code class="ref">L1551</code> → <code>doBidPack</code> <code class="ref">L4460</code>.</dd>
+    <dt>Precondition</dt><dd>None; readiness changes the label and tone, never the availability.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-export">Export panel</a>; also the fifth getting-started step deep-links here <code class="ref">L4649</code>.</dd>
+    <dt>Exit</dt><dd>Toast; the onboarding step “Export a bid pack” is marked done <code class="ref">L4461</code>.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>The button's tooltip states the contents: “Priced BOM, annotated PDF, evidence appendix and scorecard in one action” <code class="ref">L1551</code>.</li>
+    <li>Click → <code>ready</code> is recomputed from the same three conditions as the chip: no review items, no unpriced lines, no unknown scale <code class="ref">L4460</code>.</li>
+    <li>Toast text is assembled: “Bid pack” or “Bid pack (DRAFT)”, then “ · priced BOM, annotated PDF, evidence appendix, scorecard”, then “, Delta + Summary” when the file has a delta <code class="ref">L4461</code>. Colour is green when ready, amber otherwise.</li>
+    <li><code>obDone('export')</code> marks the checklist step whatever the readiness <code class="ref">L4461</code>, <code class="ref">L3561</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Bid pack branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Not ready (the seed: review items, one unpriced line, S3.11 unknown)</td><td>Draft</td><td>“Bid pack (DRAFT) · priced BOM, annotated PDF, evidence appendix, scorecard, Delta + Summary”</td><td>Clear the blockers via the <a href="#flow-bid-ready">chip</a>, then click again</td></tr>
+      <tr><td>Ready, delta file</td><td>Final</td><td>“Bid pack · priced BOM, annotated PDF, evidence appendix, scorecard, Delta + Summary”</td><td>—</td></tr>
+      <tr><td>Ready, no delta</td><td>Final</td><td>“Bid pack · priced BOM, annotated PDF, evidence appendix, scorecard”</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Bid pack (DRAFT) · priced BOM, annotated PDF, evidence appendix, scorecard[, Delta + Summary]” — attention (#f7b21c), no action <code class="ref">L4461</code>.</li>
+    <li>“Bid pack · priced BOM, annotated PDF, evidence appendix, scorecard[, Delta + Summary]” — success (#9aefbc), no action <code class="ref">L4461</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The bid pack is never blocked — the PRD's position that a draft is always obtainable — and the DRAFT suffix is the whole difference (<a href="#d11">D11</a>). Nothing is generated or downloaded, and the toast is the only record; there is no list of packs anywhere. Because the checklist step is marked on a draft as well, a new user can complete “Export a bid pack” with three blockers still open. In the sandbox the same toast appears; the “exports unlock when you create an account” promise is not enforced (<a href="#edge-sandbox-export">edge-sandbox-export</a>).</p>
+  <figure class="shot" id="fig-toast-bidpack-draft-fb"><img src="assets/case-study/toast-bidpack-draft.jpg" alt="Amber-toned toast reading Bid pack (DRAFT) · priced BOM, annotated PDF, evidence appendix, scorecard, Delta + Summary over the Export panel." loading="lazy" decoding="async"><figcaption>Draft bid pack with blockers still open. Desktop 1440×900. <code class="ref">L4461</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-share-link">
+  <h3 id="flow-share-link-h">Share a view-only link</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Share view-only link</span> in the Export panel <code class="ref">L1552</code> → <code>doShareLink</code> <code class="ref">L4462</code>.</dd>
+    <dt>Precondition</dt><dd>None.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-export">Export panel</a>.</dd>
+    <dt>Exit</dt><dd>Toast after the clipboard promise settles.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Tooltip: “A read-only, expiring link for a GC or PM - no seat needed, access logged” <code class="ref">L1552</code>.</li>
+    <li>Click → the current file's name is hashed (a 31-multiplier fold, base-36, eight characters) <code class="ref">L4462–4463</code> and appended to <code>https://lift.sketchdeck.ai/s/{project number}</code> <code class="ref">L4464</code>. The same file always yields the same link.</li>
+    <li><code>navigator.clipboard.writeText(link)</code> with a swallowed rejection, or a resolved promise where the API is absent; <code>.then</code> toasts either way <code class="ref">L4466</code>. The source comment is explicit: “The clipboard can refuse outside a user gesture; the link is still made.” <code class="ref">L4465</code></li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Share-link branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Clipboard permitted</td><td>Link copied</td><td>“View-only link copied · expires in 14 days · access is logged”</td><td>—</td></tr>
+      <tr><td>Clipboard refused (insecure context, permissions)</td><td>Rejection caught; same toast</td><td>same</td><td>None — the link is shown nowhere else</td></tr>
+      <tr><td>No file (a Draft project)</td><td>Name falls back to <code>'x'</code> <code class="ref">L4462</code>; a link is still produced</td><td>same</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“View-only link copied · expires in 14 days · access is logged” — success (#9aefbc), no action <code class="ref">L4466</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The action claims success on failure: the catch discards the clipboard error and the toast fires regardless (<a href="#edge-clipboard-toasts">edge-clipboard-toasts</a>). The link is never displayed, so a user whose clipboard was refused has no way to see or retry it. Expiry and access logging are copy; there is no server. The same pattern is used by <span class="ui">Draft RFI</span> in the <a href="#flow-review-queue">review queue</a> <code class="ref">L3940</code>.</p>
+</article>
+
+<article class="entry" id="flow-export-pdf">
+  <h3 id="flow-export-pdf-h">Export a marked-up PDF</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Export marked-up PDF</span> in the Export panel <code class="ref">L1554</code> → <code>doExportPdf</code> <code class="ref">L4408</code>.</dd>
+    <dt>Precondition</dt><dd>None. The unknown-scale gate does not apply.</dd>
+    <dt>Entry surface</dt><dd><a href="#pnl-export">Export panel</a>.</dd>
+    <dt>Exit</dt><dd>Toast.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>The two PDF-related Contents rows — “Print member IDs on PDF” and “Colour-code Added / Changed / Deducted” <code class="ref">L3956</code> — and the Bluebeam preset “Marked-up set with member IDs” <code class="ref">L3954</code> describe what a marked-up PDF would carry.</li>
+    <li>Click → a single green toast <code class="ref">L4408</code>. The handler reads no state: neither preset, contents, scope, nor scale.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>PDF export branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Any state, including an unknown scale on All pages</td><td>Toast</td><td>“PDF exported”</td><td>—</td></tr>
+      <tr><td>Reports tab → preview → <span class="ui">Download PDF</span> (the other PDF path)</td><td>Toast <code class="ref">L4314</code></td><td>“{report name} downloaded as PDF”</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“PDF exported” — success (#9aefbc), no action <code class="ref">L4408</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>This is the thinnest of the four export actions: no gate, no preset in the toast, no reference to the sheet set. The asymmetry with <a href="#flow-export-bom">Export BOM</a> is a design choice only by accident — a marked-up PDF of an uncalibrated sheet is harmless in a way a BOM is not, but the build does not say so. Colour PDF export is listed in PRD §42 as not observed (<a href="#p3-8">PRD status</a>); what exists is the toast.</p>
+</article>
+
+<article class="entry" id="flow-bid-ready">
+  <h3 id="flow-bid-ready-h">Read the bid-ready chip and open the first blocker</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>The chip in the control row <code class="ref">L1643</code> re-renders on every state change; clicking it runs <code>openBlocker</code> <code class="ref">L4458</code>.</dd>
+    <dt>Precondition</dt><dd>Workspace open. The three inputs are <code>reviewCount</code> <code class="ref">L3885</code>, <code>unpricedCount</code> <code class="ref">L3758</code> and the unknown-scale test over <code>sheetScales</code> <code class="ref">L4451</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#ws-control-row">Control row</a>; the fifth stop of the delta tour points at it <code class="ref">L4685</code>.</dd>
+    <dt>Exit</dt><dd>A panel opens; the chip stays.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Derived each render <code class="ref">L4448–4457</code>: <code>bidReady</code> is true when all three counts are clear. Label “Bid-ready” with the Verified icon on the ok palette, else “Not bid-ready” with the Rule icon on the warn palette <code class="ref">L4452</code>, <code class="ref">L4454–4457</code>.</li>
+    <li>Tooltip <code class="ref">L4453</code>: ready reads “Review queue clear, every line priced, scale confirmed on every sheet”; blocked reads “Blocked by: {n} to review · {n} unpriced · sheet scale unconfirmed - click to open the first”, listing only the blockers present. The <code>title</code> and the <code>aria-label</code> (“{label} - {tip}”) carry it <code class="ref">L1643</code>.</li>
+    <li>A parallel <code>bidBlockers</code> list <code class="ref">L4449–4450</code> uses the counted form “{n} sheet scale unconfirmed” and feeds the assistant's bid reply and the help context.</li>
+    <li>Click → <code>panel</code> becomes <code>'flags'</code> if anything is to review, else <code>'pricing'</code> if anything is unpriced, else <code>'scale'</code> <code class="ref">L4458</code>. The order is fixed; clicking when ready opens Scale.</li>
+    <li>Clearing a blocker — confirming the queue (<a href="#flow-review-queue">Review queue</a>), entering the missing rate (<a href="#flow-pricing">Pricing</a>), calibrating S3.11 (<a href="#flow-calibrate">Calibrate</a>) — flips the chip on the next render; nothing needs saving.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Chip states and click targets</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Review items remain</td><td>Click → Review queue</td><td>“Not bid-ready” · “Blocked by: {n} to review …”</td><td>Work the queue</td></tr>
+      <tr><td>Queue clear, a rate blank</td><td>Click → Pricing</td><td>“Blocked by: {n} unpriced …”</td><td>Enter the rate</td></tr>
+      <tr><td>Only a scale unknown</td><td>Click → Scale</td><td>“Blocked by: sheet scale unconfirmed - click to open the first”</td><td>Calibrate</td></tr>
+      <tr><td>All clear</td><td>Click → Scale</td><td>“Bid-ready” · “Review queue clear, every line priced, scale confirmed on every sheet”</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>No toasts. The chip's two labels and two tooltips above are the whole copy <code class="ref">L4452–4453</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The chip is advisory: it never disables anything, and <a href="#flow-bid-pack">Bid pack</a> reads the same three conditions to choose DRAFT rather than to refuse (<a href="#d11">D11</a>). Its inputs are unscoped — <code>reviewCount</code> counts every project member regardless of sheet selection or scope chips (<a href="#edge-counts-unscoped">edge-counts-unscoped</a>), so hiding a sheet does not clear its blockers. Meaning survives without colour: the label text, the icon and the tooltip all change. On a narrow canvas the chip still renders; on a phone the control row is present but the chip is easy to miss under the panel (<a href="#flow-mobile">Mobile</a>).</p>
+  <figure class="shot" id="fig-ws-bidchip-hover-fb"><img src="assets/case-study/ws-bidchip-hover.jpg" alt="The amber Not bid-ready chip in the control row with its tooltip open: Blocked by: 7 to review · 1 unpriced · sheet scale unconfirmed - click to open the first." loading="lazy" decoding="async"><figcaption>Blocked chip with the tooltip listing all three blockers. Desktop 1440×900. <code class="ref">L1643</code>, <code class="ref">L4453</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-3d">
+  <h3 id="flow-3d-h">View the takeoff in 3D and download the model</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>The <span class="ui">3D</span> tab in the View tablist <code class="ref">L1677</code> → <code>set3d</code> <code class="ref">L4239</code>, or the <kbd>3</kbd> key <code class="ref">L3465</code>. Back with <span class="ui">2D</span> or <kbd>2</kbd> <code class="ref">L3466</code>.</dd>
+    <dt>Precondition</dt><dd>Workspace open; the <code>three-d-stage</code> element mounted <code class="ref">L4251</code>. The build loads three.js from a CDN (README).</dd>
+    <dt>Entry surface</dt><dd><a href="#ws-canvas-3d">3D canvas</a>; the Download menu and <span class="ui">All levels</span> appear in the control row only in 3D <code class="ref">L1679–1693</code>.</dd>
+    <dt>Exit</dt><dd>Switching to 2D; the model is rebuilt on the next entry if its key changed.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><code>set3d</code> clears adding, calibrating and moving <code class="ref">L4239</code>. The tab's title explains the source: “Extrudes detected members using the Levels elevations” <code class="ref">L1677</code>.</li>
+    <li>After render, a key of selection, overlay, All levels, scope, sheet selection, levels, member count, project and file is compared <code class="ref">L3006–3007</code>; on change <code>build3d</code> runs <code class="ref">L3040</code>.</li>
+    <li>Membership: every project member if <span class="ui">All levels</span> is on or scope is All pages, else only selected sheets <code class="ref">L3046</code>. Deducted members are skipped unless the delta overlay is on, and then drawn at 35% opacity <code class="ref">L3059</code>. Colour follows selection → member colours → delta status → type <code class="ref">L3050</code>. Depth is read from the label (W-depth, K-depth, HSS size) <code class="ref">L3053</code>; Z from <code>levelElev</code> <code class="ref">L3060</code>.</li>
+    <li>The group is handed to the stage; if the shape key changed the camera reframes <code class="ref">L3091–3092</code>. The first successful build forces one re-render so the Download trigger can enable <code class="ref">L3093–3095</code>.</li>
+    <li>A click that moved less than 4 px is a pick <code class="ref">L3116</code>: a raycast hit selects the member and moves the type tab (braces land on the beam tab); a miss clears the selection <code class="ref">L3102–3108</code>. Selecting from the table dollies the camera via <code>focus3d</code> <code class="ref">L2913</code>, <code class="ref">L2945</code>.</li>
+    <li><span class="ui">All levels</span> toggles <code>show3dAll</code> <code class="ref">L1692</code>, <code class="ref">L4251</code>. The Download trigger opens a two-item menu, <span class="ui">OBJ + MTL</span> and <span class="ui">GLB</span> <code class="ref">L1685–1686</code>, each calling the stage's export <code class="ref">L4249–4250</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>3D branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Model not yet built</td><td>Trigger <code>aria-disabled</code>, 45% opacity, menu will not open <code class="ref">L4241</code>, <code class="ref">L4245–4247</code></td><td>tooltip “Building the model…”</td><td>Wait for the build</td></tr>
+      <tr><td>Model built</td><td>Menu opens</td><td>tooltip “Download the 3D model”</td><td>—</td></tr>
+      <tr><td>three.js fails to load or the stage throws</td><td><code>catch</code> → red toast <code class="ref">L3122</code>; canvas stays empty</td><td>“3D view unavailable: {message}”</td><td>Return to 2D; nothing retries</td></tr>
+      <tr><td><span class="ui">Move / resize</span> pressed in 3D</td><td>Toast with an action <code class="ref">L4253</code></td><td>“Switch to 2D to move or resize members” + Go to 2D</td><td>Take the action</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“3D view unavailable: {error message}” — error (#ff8a80), no action <code class="ref">L3122</code>. One of the two genuine async failure toasts in the build.</li>
+    <li>“Switch to 2D to move or resize members” — success tone (#9aefbc), action <span class="ui">Go to 2D</span> → 2D with moving on <code class="ref">L4253</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>Network failure is the one real failure path and it is handled honestly, though the message is the library's, not the product's, and nothing offers a retry (<a href="#edge-3d-network">edge-3d-network</a>). Everything else is a rebuild. The sheet strip and scope chips do gate 3D through <code>sheetSel</code> and <code>scope</code> <code class="ref">L3046</code>, but <span class="ui">All levels</span> (on by default) bypasses both, so the first 3D view always shows the whole project. Labels and the delta-only Display items are disabled in 3D (<a href="#opt-view">View option</a>).</p>
+  <figure class="shot" id="fig-ws-canvas-3d-fb"><img src="assets/case-study/ws-canvas-3d.jpg" alt="3D canvas showing extruded beams and columns across four levels in delta colours, with the control row's Download menu trigger, All levels checkbox and the 2D/3D tabs above." loading="lazy" decoding="async"><figcaption>3D view built from the Levels elevations. Desktop 1440×900. <code class="ref">L3040–3122</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-assistant-ask">
+  <h3 id="flow-assistant-ask-h">Ask the assistant</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>Open with the rail's ASSISTANT tile <code class="ref">L1126</code>, the phone header button <code class="ref">L1117</code>, or <kbd>⌘J</kbd> <code class="ref">L3440</code>; then a prompt chip <code class="ref">L2449–2451</code> or the composer with <kbd>Enter</kbd> / <span class="ui">Ask</span> <code class="ref">L2454–2455</code>.</dd>
+    <dt>Precondition</dt><dd>None; the assistant is not disabled on a project with no files (<a href="#edge-assistant-empty-project">edge-assistant-empty-project</a>).</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-assistant">Assistant drawer</a>, 470 px docked on desktop <code class="ref">L4521</code>, full width on a phone <code class="ref">L4356</code>.</dd>
+    <dt>Exit</dt><dd>Close button <code class="ref">L2422</code>, <kbd>Esc</kbd> <code class="ref">L3456</code>, <kbd>⌘J</kbd> again <code class="ref">L3442</code>, panel fullscreen (<a href="#edge-fullscreen-closes-assistant">edge-fullscreen-closes-assistant</a>), or a citation that leaves the workspace.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><code>openCopilot</code> <code class="ref">L4518</code> lands on Proposals when any are pending, else Ask; it closes Help, Jobs and the account menu and shows a skeleton for 480 ms <code class="ref">L2404–2418</code>, <code class="ref">L3446</code>. The header reads “Grounded in {project} · {version} · {n} members, 8 sheets” <code class="ref">L4537</code>.</li>
+    <li>The thread seeds with four turns <code class="ref">L2677</code>. The composer placeholder is “Ask about this project, or ask for a check”; the disclaimer beneath: “Answers come only from this project's sheets, members and your shop's rules. It proposes edits — it never changes a quantity on its own.” <code class="ref">L2454</code>, <code class="ref">L2457</code></li>
+    <li><code>askCopilot</code> <code class="ref">L3124</code> trims the question and returns on empty <code class="ref">L3126</code>; live values are read — unconfirmed count, total tons, W21-and-heavier count <code class="ref">L3128–3130</code>.</li>
+    <li>Intent routing <code class="ref">L3131</code>, first match wins: <code>/chang|delta|revision/i</code> → delta; <code>/tonnage|weight|heavy/i</code> → tonnage; <code>/export|bid|check|ready/i</code> → bid; <code>/set |change all|grade|rule/i</code> → rule; <code>/misc|stair|rail|deck|scope|missing/i</code> → scope; else general. A chip passes its key directly <code class="ref">L4544</code>.</li>
+    <li>The user turn is appended and <code>copilotThinking</code> set <code class="ref">L3141</code>; “Reading the set…” with a spinner shows <code class="ref">L2443–2444</code>; 900 ms later the reply and its citations arrive <code class="ref">L3142</code>. The rule branch adds a toast at 1,100 ms <code class="ref">L3143</code>.</li>
+    <li>Citation chips route by shape <code class="ref">L4543</code>: a member id → Quantities with that member selected; a sheet → <code>activeSheet</code>; a panel → that panel; insights → home Insights tab; a settings page → Settings, closing the drawer; proposals / roster → the drawer's other tabs.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Reply branches (text at <code class="ref">L3132–3138</code>)</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>bid</td><td>Cites Review queue, S3.11, Scale</td><td>“Two blockers. {n} members are still unconfirmed, most of them on the 150 dpi scan S3.11. Scale is not calibrated on S2.14, so lengths from that sheet cannot be trusted yet. Connections have been run and are current.”</td><td>Follow a chip</td></tr>
+      <tr><td>rule</td><td>Second toast; cites Open proposals, Automation rules</td><td>“… It would apply to 11 members here. I have drafted it as a proposal — nothing changes until you accept.”</td><td>Review → Proposals</td></tr>
+      <tr><td>general</td><td>Cites Agents</td><td>“I can answer from this project only: what changed between revisions, where tonnage sits, why a member is flagged, what a schedule row says, and what stands between you and an export. I can also turn a repeated correction into a rule.”</td><td>Rephrase</td></tr>
+      <tr><td>Empty question</td><td>Nothing happens <code class="ref">L3126</code></td><td>none</td><td>Type</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Assistant drafted a proposal · 11 HSS members” — success (#9aefbc), action <span class="ui">Review</span> → Proposals tab <code class="ref">L3143</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The replies are canned per intent with three live numbers, so the bid reply's “Scale is not calibrated on S2.14” stays true after S2.14 is calibrated, and the rule reply promises a proposal that the Proposals tab does not gain — its list is a fixed seed (<a href="#flow-assistant-proposals">Proposals</a>). <kbd>⌘J</kbd> throws on open because <code>this.state.proposals</code> is undeclared <code class="ref">L3444</code> (<a href="#edge-cmdj-throws">edge-cmdj-throws</a>); the mouse path is safe. <code>copilotThinking</code> is set without being declared (<a href="#edge-undeclared-state">edge-undeclared-state</a>). On an empty project the header prints “undefined · 0 members”. See <a href="#d13">D13</a>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-assistant-skeleton-fb"><img src="assets/case-study/assistant-skeleton.jpg" alt="Assistant drawer during its 480 ms skeleton: grey blocks standing in for the header, three tabs, three message bubbles and the composer." loading="lazy" decoding="async"><figcaption>Loading skeleton on open. Desktop 1440×900. <code class="ref">L2404–2418</code></figcaption></figure>
+    <figure class="shot" id="fig-assistant-ask-fb"><img src="assets/case-study/assistant-ask.jpg" alt="Assistant Ask tab: the Grounded in header, a thread with citation chips such as S2.02 and Review queue, four prompt chips and the composer with its disclaimer." loading="lazy" decoding="async"><figcaption>Ask tab with the seeded thread and citations. Desktop 1440×900. <code class="ref">L2433–2457</code></figcaption></figure>
+  </div>
+</article>
+
+<article class="entry" id="flow-assistant-proposals">
+  <h3 id="flow-assistant-proposals-h">Accept or reject agent proposals</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>The <span class="ui">Proposals · {n}</span> tab <code class="ref">L4547</code>; the drawer opens here automatically when <code>pendingCount</code> is non-zero <code class="ref">L4518</code>.</dd>
+    <dt>Precondition</dt><dd>Undecided proposals. Five are seeded — three from Review Agent bound to the first three low-confidence, un-overridden members, two from Cross-check Agent bound to members 7 and 10 — and filtered by <code>decided</code> <code class="ref">L3851–3858</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-assistant">Assistant drawer</a>, Proposals tab <code class="ref">L2461–2504</code>.</dd>
+    <dt>Exit</dt><dd>Each decision toasts with Undo; the row leaves the list.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Header: “Waiting on you {n}”, “If you accept all {±tons}”, <span class="ui">Accept all</span> <code class="ref">L2462–2465</code>, <code class="ref">L3880–3881</code>.</li>
+    <li>Groups per agent <code class="ref">L3860–3879</code> with meta “{n} proposals · suggest mode” <code class="ref">L3865</code> and <span class="ui">Accept group</span> <code class="ref">L2473</code>. Each row: #id (click locates it in Quantities, panel kept open <code class="ref">L3874</code>), struck old label → new, the reason, “{n}% confident · {sheet} (p.{n}) · {±tons}”, ✓ and ✕ <code class="ref">L2476–2491</code>.</li>
+    <li><span class="ui">Show how it got here</span> toggles a four-step trace per group <code class="ref">L3866–3868</code>, <code class="ref">L2493–2500</code> — for Cross-check: “Parsed 2 schedule tables into 46 rows”, “Joined rows to detected members by mark”, “Flagged 2 where plan and schedule disagree, or no row exists”, “Applied your rule: schedule governs on this set” <code class="ref">L3859</code>.</li>
+    <li>Accept <code class="ref">L3875</code>: if the target matches <code>/^W|^HSS|^\d+K/</code> the member gets the new label and <code>conf: 'high'</code> with history “Agent: {from} → {to}”; otherwise (“Confirm on sheet”) only <code>conf: 'review'</code> with history “Agent flagged for a person”. <code>agentPatch</code> stamps <code>overridden: true</code> and <code>who: 'Agent'</code> <code class="ref">L4712–4715</code>. Then <code>decided[id] = 'accepted'</code> and a toast.</li>
+    <li>Reject <code class="ref">L3876</code>: <code>decided[id] = 'rejected'</code> only, plus a toast.</li>
+    <li>Accept group <code class="ref">L3869</code>: one <code>agentPatch</code> setting every member high, then a label patch for each qualifying row, then all ids decided, one toast. <span class="ui">Accept all</span> runs every group's handler in turn <code class="ref">L4551</code>, so two toasts fire and the second replaces the first.</li>
+    <li>Undo on any of these <code class="ref">L3869</code>, <code class="ref">L3875–3876</code> removes the <code>decided</code> entries so the row returns — the member patch is left in place.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Proposal decisions</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Accept a label proposal</td><td>Label + conf high + history</td><td>“#{id} → {to} · agent proposal accepted” + Undo</td><td>Undo restores the row only</td></tr>
+      <tr><td>Accept “Confirm on sheet”</td><td>conf review + history</td><td>same pattern, “#{id} → Confirm on sheet · agent proposal accepted”</td><td>same</td></tr>
+      <tr><td>Reject</td><td>Hidden for the session</td><td>“Proposal dismissed · the agent will not raise it again on this set” + Undo</td><td>Undo</td></tr>
+      <tr><td>Accept group</td><td>All rows</td><td>“{n} proposals accepted · logged to {agent}” + Undo</td><td>Undo restores rows only</td></tr>
+      <tr><td>Nothing pending</td><td>Empty state <code class="ref">L2503</code></td><td>“Nothing waiting” · “Run an agent from the Agents tab, or ask the assistant to check something.”</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“#{id} → {to} · agent proposal accepted” — success (#9aefbc), action <span class="ui">Undo</span> <code class="ref">L3875</code>.</li>
+    <li>“Proposal dismissed · the agent will not raise it again on this set” — success (#9aefbc), action <span class="ui">Undo</span> <code class="ref">L3876</code>.</li>
+    <li>“{n} proposals accepted · logged to {agent}” — success (#9aefbc), action <span class="ui">Undo</span> <code class="ref">L3869</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>Undo is partial: it un-decides the proposal but the label, confidence, <code>overridden</code> flag and the “Agent:” history line all stay on the member (<a href="#edge-agent-undo">edge-agent-undo</a>, <a href="#d14">D14</a>). Accepting the same proposal again patches the same values again and appends a second history line. Because the review rows bind to <code>lowConf[0..2]</code>, recomputed every render <code class="ref">L3851–3855</code>, confirming a low-confidence member anywhere else re-targets the remaining rows to different members while their reasons stay the same. Guardrails in Settings do not constrain any of this (<a href="#edge-guardrails-unread">edge-guardrails-unread</a>).</p>
+  <figure class="shot" id="fig-assistant-proposals-trace-fb"><img src="assets/case-study/assistant-proposals-trace.jpg" alt="Proposals tab: Waiting on you 5, If you accept all, Accept all; a Review Agent group with three rows of old → new labels and reasons, and its four-step Hide how it got here trace expanded." loading="lazy" decoding="async"><figcaption>Proposals with a trace open. Desktop 1440×900. <code class="ref">L2461–2500</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-assistant-agents">
+  <h3 id="flow-assistant-agents-h">Run an agent</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Run</span> on a card in the drawer's Agents tab <code class="ref">L2519</code> → the card's <code>run</code> <code class="ref">L4549</code>.</dd>
+    <dt>Precondition</dt><dd>The agent's autonomy is not <code>'off'</code>. Defaults: Review, Cross-check and Delta suggest; Scope Sweeper off; Bid Readiness auto <code class="ref">L2674</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-assistant">Assistant drawer</a>, Agents tab <code class="ref">L2508–2523</code>; autonomy is set in <a href="#scr-settings-agents">Settings → Agents &amp; autonomy</a>.</dd>
+    <dt>Exit</dt><dd>1.4 s later the drawer switches itself to Proposals.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>Five cards from <code>agentDefs</code> <code class="ref">L3842–3848</code>: Review Agent, Cross-check Agent, Delta Auditor, Scope Sweeper, Bid Readiness, each with a mode chip (Off / Suggest / Auto <code class="ref">L3849</code>), a description and a last-run line — “Ran 11:04 · 3 proposals”, “Never run” for Scope Sweeper <code class="ref">L3850</code>. Caption: “Agents read this project and propose work. Autonomy is set per agent in Settings.” <code class="ref">L2509</code></li>
+    <li>Click Run on an off agent → red toast with a <span class="ui">Settings</span> action that deep-links to the Agents page <code class="ref">L4549</code>.</li>
+    <li>Otherwise <code>agentRunning</code> is set and the button reads <span class="ui">Running…</span> <code class="ref">L4549</code>; after 1,400 ms it clears and <code>copilotTab</code> becomes <code>'inbox'</code>; after 1,500 ms a green toast reports a fixed result per agent.</li>
+    <li><span class="ui">Autonomy and guardrails →</span> at the foot of the list goes to Settings and closes the drawer <code class="ref">L2522</code>, <code class="ref">L4550</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Run branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Agent off (Scope Sweeper by default)</td><td>Guard, no run</td><td>“Scope Sweeper is off · turn it on in Settings” + Settings</td><td>Set Suggest or Auto, return, Run</td></tr>
+      <tr><td>Review Agent</td><td>Runs; inbox shown</td><td>“Review Agent finished · 3 proposals waiting on you”</td><td>—</td></tr>
+      <tr><td>Cross-check Agent</td><td>same</td><td>“Cross-check Agent finished · 2 disagreements waiting on you”</td><td>—</td></tr>
+      <tr><td>Bid Readiness</td><td>same</td><td>“Bid Readiness finished · 2 blockers before export waiting on you”</td><td>—</td></tr>
+      <tr><td>Delta Auditor / Scope Sweeper (when on)</td><td>same</td><td>“{name} finished · narrative ready waiting on you”</td><td>—</td></tr>
+      <tr><td>Run clicked twice quickly</td><td>No guard; the timers stack</td><td>two toasts, last wins</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“{agent} is off · turn it on in Settings” — error (#ff8a80), action <span class="ui">Settings</span> → <code>screen: 'settings', settingsTab: 'agents'</code> <code class="ref">L4549</code>.</li>
+    <li>“{agent} finished · {3 proposals | 2 disagreements | 2 blockers before export | narrative ready} waiting on you” — success (#9aefbc), no action <code class="ref">L4549</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>A run changes nothing except which tab is showing: the proposal list is the same seed before and after, so “3 proposals waiting on you” is true only if none have been decided. There is no re-entrancy guard, no cancel and no progress. The Auto mode advertised for Bid Readiness applies nothing — no code path distinguishes auto from suggest at run time — and the guardrail sliders are display-only <code class="ref">L4553–4554</code> (<a href="#edge-guardrails-unread">edge-guardrails-unread</a>, <a href="#d13">D13</a>). The off-guard is the one honest disabled state: it says why and offers the fix.</p>
+  <figure class="shot" id="fig-assistant-agents-fb"><img src="assets/case-study/assistant-agents.jpg" alt="Agents tab listing five agent cards with Suggest, Off or Auto mode chips, descriptions, last-run lines such as Ran 11:04 · 3 proposals, and a Run button on each." loading="lazy" decoding="async"><figcaption>Agent roster with default autonomy. Desktop 1440×900. <code class="ref">L2508–2523</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-palette">
+  <h3 id="flow-palette-h">Search or run a command from the palette</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> toggles it and clears the query <code class="ref">L3438</code>; focusing the home header search pill opens it <code class="ref">L542</code>; the phone search icon <code class="ref">L550</code>.</dd>
+    <dt>Precondition</dt><dd>None; it works on every screen.</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-palette">Command palette</a> <code class="ref">L2345–2362</code>.</dd>
+    <dt>Exit</dt><dd>Running an item closes it and clears the query <code class="ref">L4147</code>; <kbd>Esc</kbd> <code class="ref">L3439</code>; the scrim or × <code class="ref">L2345</code>, <code class="ref">L2350</code>.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>The input's placeholder is “Search projects, sheets, member IDs, or type a command” <code class="ref">L2349</code>. Every keystroke sets <code>paletteQ</code> <code class="ref">L4211</code>.</li>
+    <li>Groups are rebuilt each render <code class="ref">L4146–4161</code>. <strong>Members</strong> appear only when the query matches <code>/^\d|^w\d|^hss|^\d+k/</code>, filtered on “{id} {label}”, at most eight; running one opens the workspace with the member selected on its type tab <code class="ref">L4159</code>. <strong>Commands</strong> are seven <code class="ref">L4148–4156</code>: Add project, Upload PDF, Add version (LIFT-Delta), Export BOM, Open review queue, Run connections analysis, Settings. <strong>Projects</strong> switch via <code>goHome</code> <code class="ref">L4157</code>. <strong>Sheets</strong> are listed only with a query and set <code>activeSheet</code> <code class="ref">L4158</code>, <code class="ref">L4161</code>.</li>
+    <li>Commands and projects filter on label + meta substring <code class="ref">L4160</code>; empty groups are dropped.</li>
+    <li><kbd>Enter</kbd> runs the first item of the first non-empty group <code class="ref">L4212</code>. There is no arrow-key navigation; the mouse or <kbd>Tab</kbd> reaches the rest.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Palette branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Empty query</td><td>Commands and Projects only</td><td>group labels “Commands”, “Projects”</td><td>—</td></tr>
+      <tr><td>Query “1004”</td><td>Members first, then any command/project containing it</td><td>“#1004 W18x35 · Member · S2.03”</td><td>—</td></tr>
+      <tr><td>No group matches</td><td>Empty state <code class="ref">L2359</code></td><td>“No matches”</td><td>Retype</td></tr>
+      <tr><td>Enter with no results</td><td>Nothing <code class="ref">L4212</code></td><td>none</td><td>—</td></tr>
+      <tr><td>Workspace command from home</td><td>Sets <code>screen</code> and <code>panel</code>; <code>fileIdx</code> unchanged</td><td>none</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>No toasts. Meta strings: “Action”, “Navigate”, “Project · {state}”, “Sheet · p.{n}”, “Member · {sheet}” <code class="ref">L4148–4159</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The palette cannot fail, but its member search is gated by a prefix regex, so “beam” or a label like “L4x4” finds nothing while “w18” does. Enter always takes the first row of the first group, which after a numeric query is a member even when a command was meant. Keyboard users have no arrow path through results (<a href="#edge-shortcuts-missing">edge-shortcuts-missing</a>) and the dialog does not trap or restore focus (<a href="#edge-no-focus-trap">edge-no-focus-trap</a>). On a phone the dialog keeps its 600 px width rule <code class="ref">L2346</code> and relies on the viewport clamp.</p>
+  <figure class="shot" id="fig-dlg-palette-fb"><img src="assets/case-study/dlg-palette.png" alt="Command palette over the projects home: the search input, a Commands group of seven actions with Action or Navigate meta, and a Projects group listing four projects with their states." loading="lazy" decoding="async"><figcaption>Palette with an empty query. Desktop 1440×1400. <code class="ref">L2345–2362</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-jobs">
+  <h3 id="flow-jobs-h">Follow a processing job</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>An upload or new version calls <code>startProcessing</code> <code class="ref">L3639</code>, <code class="ref">L3648</code>; the header pill “{n} processing” appears while any file is processing <code class="ref">L552–555</code>; clicking it toggles the drawer <code class="ref">L4213</code>.</dd>
+    <dt>Precondition</dt><dd><code>jobs</code> non-empty: it scans every project's files for <code>processing</code> <code class="ref">L4163</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-jobs">Jobs drawer</a> <code class="ref">L2366–2380</code>, 380 px at top-right.</dd>
+    <dt>Exit</dt><dd>Scrim click <code class="ref">L2367</code>, <kbd>Esc</kbd> <code class="ref">L3457</code>, any root click <code class="ref">L4310</code>, or opening the assistant or help <code class="ref">L4518</code>, <code class="ref">L4558</code>.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li>The pill shows a spinner and “{n} processing” <code class="ref">L554</code>.</li>
+    <li>The drawer is a <code>role="dialog"</code> titled “Processing” <code class="ref">L2368–2369</code>. Each job row <code class="ref">L2371–2375</code>: file name and project, a progress bar, “{stage} · {done} / {pages} pages”, and an ETA “{a}–{b} min” computed as 1.5 minutes per remaining page and 1.4× that <code class="ref">L4163</code>.</li>
+    <li>Progress comes from the single interval in <code>startProcessing</code> <code class="ref">L3485–3496</code>: one page per 700 ms; stage index 1 under two pages, 2 through the middle, 3 for the last two, 4 at the end <code class="ref">L3492</code>; stages named Uploading, Processing, Analyzing, Detecting, Ready <code class="ref">L3670</code>.</li>
+    <li>On the last page the file becomes ready with state “Ready for review”, the interval is cleared, and 100 ms later the completion toast fires <code class="ref">L3493</code>. The job leaves the drawer and the pill disappears.</li>
+    <li>A checkbox “Notify me when each job finishes” is checked by default and has no handler <code class="ref">L2377</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Jobs branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Job completes</td><td>Toast with an action</td><td>“{file name} is ready” + Open</td><td>Open → <code>openFile</code></td></tr>
+      <tr><td>Second upload while one runs</td><td><code>clearInterval(this._pi)</code> orphans the first job; its card stays processing forever <code class="ref">L3486</code></td><td>none</td><td>None in the build</td></tr>
+      <tr><td>Drawer open when the last job finishes</td><td>Empty dialog with only the checkbox</td><td>“Processing”</td><td>Close</td></tr>
+      <tr><td>Navigating between screens mid-job</td><td>Pill and drawer persist; progress continues</td><td>same</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“{file name} is ready” — success (#9aefbc), action <span class="ui">Open</span> → <code>openFile(idx)</code> <code class="ref">L3493</code>. This toast is the only notification the build sends.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>There is no failure state for processing: PRD §36's “12 pages couldn't be analyzed” with View affected pages · Retry analysis · Continue is not built (<a href="#edge-processing-failure">edge-processing-failure</a>). The one real defect is structural — one interval handle for all jobs, so a second upload strands the first (<a href="#edge-second-upload">edge-second-upload</a>). The completion toast shares the single 4,200 ms slot with every other toast <code class="ref">L3428–3431</code>, so an Undo showing at that moment is lost (<a href="#edge-toast-single-slot">edge-toast-single-slot</a>). Notification preferences in Settings are never read (<a href="#opt-notify">Notify option</a>).</p>
+  <figure class="shot" id="fig-dlg-jobs-fb"><img src="assets/case-study/dlg-jobs.png" alt="Jobs drawer under the header pill: Processing, one job row with file name, project, a progress bar, Analyzing · 5 / 12 pages, an ETA, and the Notify me when each job finishes checkbox." loading="lazy" decoding="async"><figcaption>Jobs drawer during an upload. Desktop 1440×1400. <code class="ref">L2366–2380</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-help">
+  <h3 id="flow-help-h">Search help, go there, read the manual</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>HELP in the rail <code class="ref">L1146</code>, the phone header <code class="ref">L1119</code>, the account menu's <span class="ui">Help &amp; shortcuts</span> <code class="ref">L570</code>, or a sandbox hint's <span class="ui">Read in manual</span> <code class="ref">L4638</code> — all through <code>openHelp</code> <code class="ref">L4558</code>.</dd>
+    <dt>Precondition</dt><dd>The generated index <code>LIFT_HELP_INDEX</code> <code class="ref">L2628</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-help">Help drawer</a>, 420 px on desktop, full width on a phone <code class="ref">L4356</code>.</dd>
+    <dt>Exit</dt><dd>× <code class="ref">L2531</code>, scrim <code class="ref">L2527</code>, <kbd>Esc</kbd> (two-stage), a <span class="ui">Go there →</span>, or a Modules card.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><code>openHelp</code> clears the query and closes Jobs and the account menu — but not the assistant <code class="ref">L4558</code>.</li>
+    <li>Five tabs <code class="ref">L4561</code>: This screen, Manual, Shortcuts, Modules, Support. Typing in the search (“Ask anything: what are levels, camber, Esc”) hides the tab body <code class="ref">L4615</code> and shows results.</li>
+    <li>Pipeline <code class="ref">L4587–4604</code>: lower-case; split; drop stop words (including “lift”) <code class="ref">L4590</code>; stem plurals <code class="ref">L4591</code>; detect intent — “what/define/explain” or a trailing “?” is <em>defining</em>, “how/where/which/when” is <em>doing</em> <code class="ref">L4595</code>. Each index item scores per word: title word 12, alias 10, title prefix 8, title substring 5, description 2, and a word matching nothing zeroes the item (AND) <code class="ref">L4599</code>. Defining adds 6 to terms and 4 to sections; doing adds 6 to sections and 2 to controls; otherwise controls get 1 <code class="ref">L4600</code>. Top 40 by score then title <code class="ref">L4602</code>, <code class="ref">L4605</code>.</li>
+    <li>Each result has a kind chip (Control, Term, Section, Shortcut) and, where the section maps to a place, <span class="ui">Go there →</span> <code class="ref">L2539–2543</code>. The map inverts panel → manual section and adds copilot, settings, home; the canvas section deliberately has no target <code class="ref">L4597</code>, <code class="ref">L4609</code>. Going there closes help and opens the panel, settings, home or the assistant <code class="ref">L4610–4611</code>.</li>
+    <li><kbd>Enter</kbd> clicks the first <span class="ui">Go there</span> in the dialog <code class="ref">L4586</code>. <kbd>Esc</kbd> is two-stage: clears the query if there is one, else closes <code class="ref">L4585</code>.</li>
+    <li>Manual tab: a contents list of sections with definitions <code class="ref">L2565–2572</code>, <code class="ref">L4614</code>; a section renders through <code>syncHelpDoc</code> <code class="ref">L2973–2981</code>, which sets <code>innerHTML</code> from the index, converts every in-page <code>href</code> to <code>data-goto</code> with <code>role="link"</code> so cross-references stay inside the drawer, and scrolls to top. Breadcrumb, parent, prev and next <code class="ref">L2574–2584</code>, <code class="ref">L4566–4576</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Help branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>No hit</td><td>Empty state <code class="ref">L2546</code></td><td>“No matches for “{q}”.”</td><td>Rephrase; Esc clears</td></tr>
+      <tr><td>This screen, delta file</td><td>Context card <code class="ref">L4616–4618</code></td><td>“Confirming a revision” · “LIFT compared Rev 03 against Rev 02. Your job is the changed members and the {n} the AI is unsure about — not every outline.”</td><td>—</td></tr>
+      <tr><td>This screen, first takeoff</td><td>Context card <code class="ref">L4619–4622</code></td><td>“Confirming a first takeoff”</td><td>—</td></tr>
+      <tr><td>Desktop, not sandbox</td><td>Links <code class="ref">L2563</code></td><td>“Replay the guided tour” · “Show the getting-started checklist”</td><td>—</td></tr>
+      <tr><td>Sandbox</td><td>Checklist link swapped <code class="ref">L2563</code>, <code class="ref">L4640</code></td><td>“Show panel hints again” → toast “Panel hints will show again the first time each module opens”</td><td>—</td></tr>
+      <tr><td>Support links <code class="ref">L4629</code></td><td>Toasts only</td><td>“Draft started to support@sketchdeck.ai with this project attached” · “Sheet {sheet} and {n} flagged members sent to the model team” · “Booking link sent to robert.bell@kingsteel.com”</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>The three Support toasts above — success (#9aefbc), no action <code class="ref">L4629</code>; the second also closes the drawer.</li>
+    <li>“Panel hints will show again the first time each module opens” — success (#9aefbc), no action <code class="ref">L4640</code>.</li>
+    <li>Build string on the Support tab: “LIFT 2026.9.1 · project {n} · sheet {sheet}” <code class="ref">L4708</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The search is the strongest piece of onboarding in the build (<a href="#d12">D12</a>): a question reads like a question and the AND semantics keep results tight. Its costs are honest ones — a word the index lacks returns nothing, and the “Go there” for a canvas term is withheld rather than pointing at nowhere. The Shortcuts tab is not honest: of its seventeen rows <code class="ref">L4624–4627</code>, nine name keys the build does not handle (], [, +/−, F, Space + drag, A, R, ⌘Z, N), “Close panel or clear selection · Esc” only clears selection <code class="ref">L3479</code>, and ⌘J throws on open (<a href="#edge-shortcuts-missing">edge-shortcuts-missing</a>, <a href="#edge-esc-panel">edge-esc-panel</a>, <a href="#p2-9">Keyboard</a>). Nothing in Support reaches anyone.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-help-search-fb"><img src="assets/case-study/help-search.jpg" alt="Help drawer with a typed question; results carry kind chips such as Term, Section and Control, a breadcrumb line and a Go there → link on the sections that map to a place." loading="lazy" decoding="async"><figcaption>Search results with kind chips and Go there. Desktop 1440×900. <code class="ref">L2536–2546</code></figcaption></figure>
+    <figure class="shot" id="fig-help-manual-fb"><img src="assets/case-study/help-manual.jpg" alt="Help drawer Manual tab reading a section: Contents breadcrumb, the section title, the manual's own control list rendered inside the drawer, and previous / next links at the foot." loading="lazy" decoding="async"><figcaption>Reading a manual section in the drawer. Desktop 1440×900. <code class="ref">L2574–2584</code></figcaption></figure>
+  </div>
+</article>
+
+<article class="entry" id="flow-getting-started">
+  <h3 id="flow-getting-started-h">Work the getting-started checklist</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>Sign-in <code class="ref">L3537</code> and sign-up <code class="ref">L4290</code> call <code>obStart</code>; the header pill <code class="ref">L557</code> and Help's <span class="ui">Show the getting-started checklist</span> <code class="ref">L2563</code> call <code>obReopen</code> <code class="ref">L4665</code>.</dd>
+    <dt>Precondition</dt><dd>Desktop only — the modal and pill are suppressed when <code>mobile</code> <code class="ref">L4653</code>. Not hidden by <code>localStorage['lift.onboarded']</code> <code class="ref">L3557–3560</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-getting-started">Getting started dialog</a> <code class="ref">L2144–2170</code>, 860 px.</dd>
+    <dt>Exit</dt><dd>× <code class="ref">L2147</code>, <span class="ui">Later</span> / <span class="ui">Close</span> <code class="ref">L2166</code>, scrim <code class="ref">L2145</code>, <kbd>Esc</kbd> <code class="ref">L3455</code>, or picking a step.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><code>obStart</code> reads the flag; if absent the checklist is on and open with nothing done <code class="ref">L3559</code>.</li>
+    <li>Title “Get started with LIFT”, subtitle “Five steps, about ten minutes, all on the sample project.”, count “{n} of 5 done”, a five-segment progress bar <code class="ref">L4654–4657</code>, <code class="ref">L2152</code>.</li>
+    <li>Five steps <code class="ref">L4644–4649</code> with times: Take the two-minute tour (2 min) → <code>startTour</code>; Open the sample takeoff (1 min) → <code>openFile(0)</code>; Work the review queue (5 min) → open file + Review panel; Check pricing and bid-readiness (2 min) → Pricing; Export a bid pack (1 min) → Export. Clicking a step closes the modal first, then runs the link <code class="ref">L4659</code>. The current step is ringed and tinted; done steps are struck through with ✓ and “Done” in place of the time <code class="ref">L4658–4663</code>.</li>
+    <li>Steps mark themselves <code class="ref">L3585–3591</code>: entering the workspace marks Open; the Review panel marks Review; the Pricing panel marks Pricing; finishing the tour marks Tour <code class="ref">L3582</code>; a bid pack, draft or not, marks Export <code class="ref">L4461</code>.</li>
+    <li>While closed and incomplete the header shows “Getting started · {n} of 5 done” <code class="ref">L557</code>, <code class="ref">L4653</code>. When all five are done the title is “You are set up”, the subtitle “Every step is done. Hide this card whenever you like.”, the button <span class="ui">Close</span>, and the pill disappears.</li>
+    <li>“Don't show this on my next sign-in” writes or removes the flag immediately <code class="ref">L2164</code>, <code class="ref">L4667</code>; reopening from Help removes it <code class="ref">L4665</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Checklist branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Flag set</td><td><code>on: false</code>; no modal, no pill <code class="ref">L3559</code></td><td>none</td><td>Help → Show the getting-started checklist</td></tr>
+      <tr><td>Phone</td><td>Suppressed <code class="ref">L4653</code></td><td>none</td><td>Widen the window</td></tr>
+      <tr><td>Reopen from Help while in the workspace</td><td><code>goHome</code> with the checklist open — leaves the workspace <code class="ref">L4665</code></td><td>“Get started with LIFT”</td><td>—</td></tr>
+      <tr><td>Sandbox</td><td>Help swaps the link for panel hints <code class="ref">L2563</code>; the checklist is not offered</td><td>“Show panel hints again”</td><td>Create an account</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>No toasts. Copy is the title, subtitle, step titles and descriptions at <code class="ref">L4644–4655</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The only persisted value in the whole prototype is this one flag (<a href="#p2-11">Persistence</a>); progress itself resets on reload. Self-marking is generous — opening Pricing counts as “Check pricing”, a DRAFT bid pack counts as “Export” — so the card can read “You are set up” with every blocker open. Dialogs do not trap focus and do not return it on close (<a href="#edge-no-focus-trap">edge-no-focus-trap</a>). The three onboarding layers are kept from colliding: starting the tour closes the checklist <code class="ref">L3567</code>. See <a href="#opt-onboarding">Onboarding option</a>, <a href="#d12">D12</a>.</p>
+  <figure class="shot" id="fig-dlg-getting-started-fb"><img src="assets/case-study/dlg-getting-started.png" alt="Get started with LIFT dialog: 0 of 5 done, a five-segment progress bar, five numbered step cards with times, the Don't show this on my next sign-in checkbox and a Later button." loading="lazy" decoding="async"><figcaption>Checklist as it opens after sign-in. Desktop 1440×1400. <code class="ref">L2144–2170</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-tour">
+  <h3 id="flow-tour-h">Take the guided tour</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><code>startTour</code> <code class="ref">L3562</code> from the checklist's first step <code class="ref">L4645</code>, Help's <span class="ui">Replay the guided tour</span> <code class="ref">L4630</code>, or automatically on <code>openSandbox</code> the first time per load <code class="ref">L4292</code>.</dd>
+    <dt>Precondition</dt><dd><code>winW ≥ 760</code> <code class="ref">L3563</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#dlg-tour">Tour card</a> <code class="ref">L2389–2397</code>, a <code>role="dialog"</code> with a scrim and an amber ring.</dd>
+    <dt>Exit</dt><dd><span class="ui">Done</span> on the last stop, <span class="ui">Skip</span> <code class="ref">L2394</code>, ×, <kbd>Esc</kbd> <code class="ref">L3450</code>, or the window shrinking below 760 <code class="ref">L2999</code>.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><code>startTour</code> closes help, assistant, More and the account menu, forces the workspace with the Quantities panel and file 0 (or the current file if already there), closes the checklist, sets <code>tour: 0</code> <code class="ref">L3564–3568</code>.</li>
+    <li>The script is chosen at render <code class="ref">L4676–4691</code>: <strong>Sandbox</strong> — Your path, Confirm by member type, Only what the AI is unsure of, Run connections, Export; <strong>Delta</strong> (file has a delta) — Start in the review queue, Read the delta on the drawing, Correct anything in Quantities, Watch the tonnage strip, Export when it is bid-ready; <strong>First takeoff</strong> — Set the scale first, Confirm by member type, Work the review queue, Run connections, Export. Each stop is a selector, a title and a body; sandbox stops also name a panel.</li>
+    <li>Moving to a stop with a panel opens it and spends that panel's first-open hint <code class="ref">L3571–3574</code>.</li>
+    <li>Anchoring <code class="ref">L3596–3611</code>: the selector is measured after paint; the tour's own layers are made pointer-transparent and <code>elementFromPoint</code> at the target's centre must be the target, inside it, or an ancestor; otherwise the ring is dropped and the card centres. The component re-renders only when the rectangle actually moved.</li>
+    <li>Card placement <code class="ref">L4695–4701</code>: 340 × 200, to the right of the ring if it fits, else below, else above, clamped 12 px from the edges. The card takes focus on mount <code class="ref">L4705</code>.</li>
+    <li>Keys <code class="ref">L3449–3454</code>: <kbd>Esc</kbd> ends; <kbd>→</kbd> or <kbd>Enter</kbd> (unless a control is focused) advances; <kbd>←</kbd> goes back. Footer: “{n} of {total}”, Skip, Back, Next / Done <code class="ref">L2393–2397</code>, <code class="ref">L4704</code>.</li>
+    <li><code>endTour(true)</code> marks the checklist step and sets <code>tourSeen</code> <code class="ref">L3581–3582</code>; in the sandbox it also toasts.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Tour branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Window under 760 px</td><td>Refuses to start <code class="ref">L3563</code></td><td>none</td><td>Widen</td></tr>
+      <tr><td>Window shrinks mid-tour</td><td><code>endTour(false)</code>; step not marked <code class="ref">L2999</code></td><td>none</td><td>Replay from Help</td></tr>
+      <tr><td>Target hidden or covered</td><td>No ring; card centred <code class="ref">L4696</code></td><td>same title and body</td><td>—</td></tr>
+      <tr><td>Finished in sandbox</td><td>Toast with action <code class="ref">L3583</code></td><td>“That is the path. Create an account to keep your edits.” + Create account</td><td>→ signup</td></tr>
+      <tr><td>Sandbox already toured this load</td><td><code>openSandbox</code> sets <code>tour: null</code> <code class="ref">L4292</code></td><td>none</td><td>Help → Replay</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“That is the path. Create an account to keep your edits.” — success (#9aefbc), action <span class="ui">Create account</span> → signup <code class="ref">L3583</code>.</li>
+    <li>Sandbox stop 5: “Export” · “PowerFab, STRUMIS, SDS2, Bluebeam or Excel. Exports unlock when you create an account — your edits come with you.” <code class="ref">L4681</code> — the unlock is not implemented.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>Ending on resize is the deliberate failure mode: better to stop than to ring a hidden target (<a href="#edge-tour-resize">edge-tour-resize</a>). The occlusion test is the careful part — it is why the rail's active tile, which is <code>pointer-events:none</code>, still passes. The delta script's last stop rings the bid-ready chip <code class="ref">L4685</code>, which may sit under the panel when it is fullscreen; the test then centres the card rather than pointing at nothing. The CSS bottom-sheet variant of the card <code class="ref">L224–232</code> is unreachable in practice because the tour refuses phones.</p>
+  <figure class="shot" id="fig-sandbox-tour-fb"><img src="assets/case-study/sandbox-tour.jpg" alt="Sandbox workspace dimmed by the tour scrim; an amber ring around the banner's path chips and the coach card beside it reading 1 of 5, Your path, with Skip, and Next." loading="lazy" decoding="async"><figcaption>Sandbox tour, first stop. Desktop 1440×900. <code class="ref">L4676–4681</code></figcaption></figure>
+</article>
+
+<article class="entry" id="flow-settings">
+  <h3 id="flow-settings-h">Change a setting</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>Account-menu items deep-link to a page <code class="ref">L4083–4090</code>; the palette's Settings command <code class="ref">L4155</code>; the assistant's Settings action and citations.</dd>
+    <dt>Precondition</dt><dd>Signed in (any screen).</dd>
+    <dt>Entry surface</dt><dd><a href="#scr-settings">Settings</a>: nine pages in <code>settingsNavDefs</code> order <code class="ref">L4094</code>; sidebar on desktop, bottom nav plus a More sheet on a phone <code class="ref">L4359–4372</code>.</dd>
+    <dt>Exit</dt><dd><span class="ui">Back to projects</span> <code class="ref">L904</code> or the phone back arrow <code class="ref">L901</code> → <code>goHome</code>.</dd>
+  </dl>
+  <h4>Path</h4>
+  <p>What each page actually does, in order. “Live” means it writes state something reads; “stored” means it writes state nothing reads; “inert” means no handler.</p>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Settings pages: live, stored and inert controls</caption>
+    <thead><tr><th scope="col">Page</th><th scope="col">Live</th><th scope="col">Stored only / inert</th><th scope="col">Save</th></tr></thead>
+    <tbody>
+      <tr><td>Profile &amp; preferences <code class="ref">L919–929</code></td><td><span class="ui">Default units</span> → <code>units</code> at once, everywhere <code class="ref">L926</code>, <code class="ref">L4310</code></td><td>Full name, Email uncontrolled <code class="ref">L923–924</code>; Role read-only <code class="ref">L925</code>; <span class="ui">Change password</span> inert <code class="ref">L928</code></td><td>toast</td></tr>
+      <tr><td>Organization <code class="ref">L932–946</code></td><td>none</td><td>Labor-code inputs and Defaults uncontrolled <code class="ref">L938</code>, <code class="ref">L942–943</code>; the dictionary Connections uses is a constant <code class="ref">L3962</code></td><td>toast</td></tr>
+      <tr><td>Automation rules <code class="ref">L976–1002</code></td><td>Enable, Delete <code class="ref">L980</code>, <code class="ref">L985</code>, <code class="ref">L4302</code>; Add with validation <code class="ref">L992</code>, <code class="ref">L4304</code>; four templates <code class="ref">L997</code>, <code class="ref">L4305</code>. Rules are read by the member card's Rule evidence, the account menu count <code class="ref">L4088</code> and the caption “{n} active” <code class="ref">L977</code></td><td>“Share 'Org' rules…” static</td><td>—</td></tr>
+      <tr><td>Agents &amp; autonomy <code class="ref">L1004–1034</code></td><td>Off / Suggest / Auto radios → <code>autonomy</code> <code class="ref">L1012–1016</code>, <code class="ref">L4552</code> (read by Run guards and mode chips)</td><td>Guardrail sliders and “Never auto-change” boxes stored, never enforced <code class="ref">L1021–1025</code>, <code class="ref">L4553–4554</code>; <span class="ui">Download log</span> inert <code class="ref">L1031</code></td><td>—</td></tr>
+      <tr><td>Team &amp; roles <code class="ref">L956–966</code></td><td><span class="ui">Invite</span> → toast <code class="ref">L956</code>, <code class="ref">L4310</code></td><td>Role selects uncontrolled <code class="ref">L961</code></td><td>—</td></tr>
+      <tr><td>Notifications <code class="ref">L968–973</code></td><td>Toggles write <code>notify</code> <code class="ref">L4098</code></td><td>nothing reads <code>notify</code> back</td><td>—</td></tr>
+      <tr><td>Integrations</td><td>Every button toasts “{name} · {action}” <code class="ref">L4099</code></td><td>no state</td><td>—</td></tr>
+      <tr><td>API &amp; MCP <code class="ref">L1038–1049</code></td><td><span class="ui">Reveal</span> toggles the masked key <code class="ref">L1041</code>, <code class="ref">L4307</code></td><td>The label stays “Reveal”; Copy and New key toast only; webhooks static <code class="ref">L4308</code></td><td>—</td></tr>
+      <tr><td>Security <code class="ref">L1053–1074</code></td><td>SSO toggle reveals the SAML fields <code class="ref">L1063–1070</code>, <code class="ref">L4306</code>; Data retention → <code>retention</code> <code class="ref">L1072</code></td><td>IdP URL, domain, “Require SSO for all members (disables password login)” uncontrolled <code class="ref">L1066–1069</code>; <span class="ui">Download audit log</span> inert <code class="ref">L1073</code>; nothing reads <code>retention</code></td><td>toast</td></tr>
+    </tbody></table></div>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Rule-page branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Add with either field blank</td><td>Guard <code class="ref">L4304</code></td><td>“Fill in both the condition and the action”</td><td>Fill both</td></tr>
+      <tr><td>Add with both</td><td>Appended, on, scope Mine; fields cleared</td><td>“Rule added · applies to new detections”</td><td>—</td></tr>
+      <tr><td>Template <span class="ui">Use</span></td><td>Appended, scope Org <code class="ref">L4305</code></td><td>“Template added”</td><td>—</td></tr>
+      <tr><td>Delete</td><td>Removed at once <code class="ref">L4302</code></td><td>none</td><td>None — no confirmation, no undo</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“Settings saved” — success (#9aefbc) <code class="ref">L4310</code>. “Invitation sent” — success <code class="ref">L4310</code>. “Fill in both the condition and the action” — error (#ff8a80) <code class="ref">L4304</code>. “Rule added · applies to new detections” and “Template added” — success <code class="ref">L4304–4305</code>. “{name} · {action}” (e.g. “Tekla PowerFab · configure”) — success <code class="ref">L4099</code>. “API key copied”, “New key created · shown once” — success <code class="ref">L4307</code>. None carry an action.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>Only two settings change the product: units and rules (and autonomy, which changes what the Run button says). <span class="ui">Save changes</span> saves nothing on any page; its toast is the same whether a field was touched or not. Rule deletion is the sharpest edge — instant and irrecoverable in a list that the member card reads (<a href="#edge-no-confirm">edge-no-confirm</a>). The guardrails card is the most consequential inert surface: it describes limits on auto-apply that no code checks (<a href="#edge-guardrails-unread">edge-guardrails-unread</a>). There is no danger zone, archive or delete for a project (PRD §38; audit #25). See <a href="#opt-rules">Rules</a>, <a href="#opt-autonomy">Autonomy</a>, <a href="#opt-security">Security</a>, <a href="#p3-4">Inert controls</a>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-settings-rules-fb"><img src="assets/case-study/settings-rules.png" alt="Automation rules page: four rule rows with an enable checkbox, When and Then, Org or Mine scope and a delete icon; a New row with When… and Then… inputs and Add; a template library of four cards." loading="lazy" decoding="async"><figcaption>Rules page with the seeded rules and templates. Desktop 1440×1400. <code class="ref">L976–1002</code></figcaption></figure>
+    <figure class="shot" id="fig-settings-security-fb"><img src="assets/case-study/settings-security.png" alt="Security page: SOC 2, Encryption and Model training tiles; the Single sign-on toggle; Data retention select; Save changes and Download audit log." loading="lazy" decoding="async"><figcaption>Security page with SSO off. Desktop 1440×1400. <code class="ref">L1053–1074</code></figcaption></figure>
+  </div>
+</article>
+
+<article class="entry" id="flow-home-tabs">
+  <h3 id="flow-home-tabs-h">Use the project home tabs and their deep links</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>The tablist <code class="ref">L624</code> from <code>homeTabDefs</code> <code class="ref">L3990</code> — Drawings &amp; revisions, BOM, Carbon, Insights, Reports, Activity — or the phone bottom nav <code class="ref">L888</code>, <code class="ref">L4358</code>.</dd>
+    <dt>Precondition</dt><dd>A project selected. Drawings is covered in <a href="#flow-open-file">Open a file</a>.</dd>
+    <dt>Entry surface</dt><dd><a href="#scr-home">Projects home</a>.</dd>
+    <dt>Exit</dt><dd>Several links leave for the workspace with a panel and filters preset.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><strong>BOM</strong> <code class="ref">L634–665</code>: a price-refresh banner with <span class="ui">Re-price BOM</span> → toast <code class="ref">L4300</code>; a version select built from ready files (“{name} · v3 · delta”, or “No processed drawings yet”) <code class="ref">L3995–3996</code> whose value nothing reads (<a href="#edge-bom-version-unread">edge-bom-version-unread</a>); <span class="ui">Changes only</span> with a delta <code class="ref">L647</code>, <code class="ref">L4312</code>; <span class="ui">Export BOM</span> → workspace Export <code class="ref">L4313</code>. The Δ column compares each group's weight with the previous-issue weight rebuilt from <code>prev</code> labels <code class="ref">L3998–4001</code>; Changes only keeps |Δ| ≥ 1 lb <code class="ref">L4002</code>.</li>
+    <li><strong>Carbon</strong> <code class="ref">L675–689</code>: EPD source select → <code>epd</code> <code class="ref">L4179</code>; limits are always the California set while factors follow the choice <code class="ref">L4177–4178</code>; rows per category with GWP, Δ and Within / Over limit <code class="ref">L4182–4184</code>; <span class="ui">Export Buy Clean submittal</span> toasts <code class="ref">L4298</code>.</li>
+    <li><strong>Insights</strong> <code class="ref">L700–749</code>, three segments <code class="ref">L4200</code>. Accuracy: per-class correction rates coloured bad above 5%, warn above 2%, BETA on misc and deck <code class="ref">L4187</code>; calibration against a 70% target with fallback 74% <code class="ref">L4189–4190</code>; the opt-in checkbox is static <code class="ref">L715</code>. Shop hours: measured once more than eight beams carry framing <code class="ref">L4192</code>, else the 22% shop average <code class="ref">L4193</code>; hours per ton = 15.5 + moment% × 0.28 + 1.8 if misc present <code class="ref">L4195</code>; <span class="ui">Refresh</span> toasts <code class="ref">L4299</code>. Bid-fit: five factors averaged <code class="ref">L4197–4198</code>; verdict Bid ≥ 70, Bid with caution ≥ 55, else No-bid <code class="ref">L4199</code>.</li>
+    <li><strong>Reports</strong> <code class="ref">L771–779</code>: four types <code class="ref">L4008–4012</code>; <span class="ui">Generate</span> toasts and adds nothing <code class="ref">L4013</code>; <span class="ui">Preview</span> renders a pane of non-unchanged members <code class="ref">L4014–4016</code> with Close and <span class="ui">Download PDF</span> <code class="ref">L4314</code>; the history list's Download toasts <code class="ref">L4031</code>.</li>
+    <li><strong>Activity</strong> <code class="ref">L808</code>: chips All · AI · Estimator edits · Versions &amp; uploads · Exports &amp; reports <code class="ref">L4075–4077</code>; each row's link <code class="ref">L4079</code>: <em>Open export</em> → workspace, file 0, Export panel; <em>Locate</em> → Quantities with <code>members[18]</code> selected, whatever the row said; <em>Review changes</em> → Quantities, status filter cleared, sorted by status; <em>Download</em> → toast.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Home-tab branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>BOM, Changes only, no group moved</td><td>Empty state <code class="ref">L665</code></td><td>“No changed groups in this version.”</td><td>Untick</td></tr>
+      <tr><td>Reports, no delta</td><td>Delta report meta <code class="ref">L4008</code></td><td>“Needs a second version”</td><td>Add a version</td></tr>
+      <tr><td>Maccabee (no files)</td><td>BOM select and reports fall to their empties</td><td>“No processed drawings yet”</td><td>Upload</td></tr>
+      <tr><td>Locate on any row</td><td>Always member 19 of the list <code class="ref">L4079</code></td><td>none</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date” — success <code class="ref">L4300</code>.</li>
+    <li>“Buy Clean submittal exported · PDF + XLSX” — success <code class="ref">L4298</code>.</li>
+    <li>“Shop profile refreshed from PowerFab · 214 jobs” — success <code class="ref">L4299</code>.</li>
+    <li>“{report} generated · added to the list below” <code class="ref">L4013</code>; “{report} downloaded as PDF” <code class="ref">L4314</code>; “{report} downloaded” <code class="ref">L4031</code>; “Report downloaded” <code class="ref">L4079</code> — all success (#9aefbc), no action.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The analytics tabs are live arithmetic over the member list, which is their strength: confirming members on the workspace moves the scorecard, and running connections flips Shop hours from estimated to measured. The actions around them are toasts. Two links mislead — Locate ignores the row it sits on, and the BOM version selector is decoration — and “Generate” promises a list entry it never adds. None of the numbers are scoped by sheet selection or scope chips (<a href="#edge-counts-unscoped">edge-counts-unscoped</a>). See <a href="#scr-home-bom">BOM tab</a>, <a href="#scr-home-carbon">Carbon</a>, <a href="#scr-home-insights">Insights</a>, <a href="#scr-home-reports">Reports</a>, <a href="#scr-home-activity">Activity</a>, <a href="#opt-epd">EPD option</a>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-home-bom-fb"><img src="assets/case-study/home-bom.png" alt="Project home BOM tab: the material price refresh banner with Re-price BOM, a toolbar with version select, Group by, Changes only and Export BOM, four tiles and a grouped table with a Δ vs previous column." loading="lazy" decoding="async"><figcaption>Home BOM tab for Riverside. Desktop 1440×1400. <code class="ref">L634–665</code></figcaption></figure>
+    <figure class="shot" id="fig-home-activity-fb"><img src="assets/case-study/home-activity.png" alt="Activity tab with filter chips All, AI, Estimator edits, Versions & uploads, Exports & reports, an event count, and rows with timestamps, avatars, descriptions and links such as Locate and Open export." loading="lazy" decoding="async"><figcaption>Activity tab with all events. Desktop 1440×1400. <code class="ref">L808</code>, <code class="ref">L4075–4079</code></figcaption></figure>
+  </div>
+</article>
+
+<article class="entry" id="flow-public">
+  <h3 id="flow-public-h">Read the public pages: pricing basis, ROI, benchmark</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd>The shared public header's links → <code>goPricing</code>, <code>goRoi</code>, <code>goBenchmark</code>, <code>goSignup</code>, <code>goLogin</code> <code class="ref">L4286–4288</code>; the account menu's Plans &amp; pricing.</dd>
+    <dt>Precondition</dt><dd>None; reachable signed out.</dd>
+    <dt>Entry surface</dt><dd><a href="#scr-pricing">Pricing</a> <code class="ref">L2030–2062</code>, <a href="#scr-roi">ROI calculator</a> <code class="ref">L2065–2104</code>, <a href="#scr-benchmark">Accuracy benchmark</a> <code class="ref">L2107–2138</code>.</dd>
+    <dt>Exit</dt><dd><span class="ui">Start free</span> → signup on every page <code class="ref">L2039</code>, <code class="ref">L2074</code>, <code class="ref">L2116</code>.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><strong>Pricing basis.</strong> Two <code>aria-pressed</code> buttons, <span class="ui">Per active project</span> and <span class="ui">Per ton processed</span> <code class="ref">L2045–2046</code>, write <code>pricingBasis</code> <code class="ref">L4295</code>. The Shop tier's figure follows: “$450” with “per active project / month”, or “$0.90” with “per ton processed” <code class="ref">L4295</code>. Free and Enterprise do not change. The disclaimer reads “Prices shown are proposed tiers for review, not published rates.” <code class="ref">L2059</code>. The Enterprise card's <span class="ui">Talk to us</span> has no handler <code class="ref">L2052</code>.</li>
+    <li><strong>ROI maths</strong> <code class="ref">L4172</code>. Inputs (<code>roi</code>, seeded hours 8, bids 12, rate 52, win 4, gp 18000, cut 60 <code class="ref">L2682</code>) come from six range sliders through <code>roiSet</code> <code class="ref">L4171</code> and three presets — SSE 8/10/80, King Steel 32/6/50, MotionSteel 6/35/50 <code class="ref">L4174</code>. Then: hoursSaved = hours × bids × cut%; extraBids = hoursSaved ÷ (hours × (1 − cut%)); extraWins = extraBids × 12 × win%; extraGp = extraWins × gp; planCost = 450 × 12; payback = max(0.5, planCost ÷ (extraGp ÷ 12)) months, or “—” when extraGp is 0.</li>
+    <li>Outputs <code class="ref">L4173</code>: “{n} h / mo”, “${n} / yr” labour value (hoursSaved × rate × 12), “+{n} bids / mo”, “{n.n} extra awards / yr”, “${n} / yr”, “{n.n} months”. The method footnote states the model in words <code class="ref">L2099</code>.</li>
+    <li><span class="ui">Download one-page PDF</span> toasts <code class="ref">L4296</code>; <span class="ui">Try it on the sandbox</span> goes to signup, where the sandbox card lives <code class="ref">L2098</code>.</li>
+    <li><strong>Benchmark.</strong> Six literal rows <code class="ref">L4298</code> — Beams 98.6 / 98.9 / 94.1 / 96.2 / 1.4 through Misc metals (beta) 88.4 / 91.0 / 79.2 / 84.5 / 7.9 — rendered as recall and precision for vector and scanned sheets with a correction-rate bar <code class="ref">L2129</code>; a Method card explains the set <code class="ref">L2133</code>.</li>
+  </ol>
+  <h4>Branches</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Public-page branches</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Win rate slider at its minimum 1%</td><td>extraGp small; payback grows, floored at 0.5</td><td>“{n.n} months”</td><td>—</td></tr>
+      <tr><td>Reduction 80% (“reported”)</td><td>extraBids = hoursSaved ÷ (hours × 0.2)</td><td>“+{n} bids / mo”</td><td>—</td></tr>
+      <tr><td>Per ton selected</td><td>Shop card re-labels; the payback card and ROI still assume $450 × 12 <code class="ref">L4172</code></td><td>“$0.90 per ton processed”</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>“ROI one-pager downloaded · PDF” — success (#9aefbc), no action <code class="ref">L4296</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>Nothing here fails. The one inconsistency is in the model: switching the basis to per-ton changes the price shown but not the plan cost the payback is computed from, so the ROI page and the pricing page disagree once the toggle is used. The benchmark is static copy with no link to the project's own scorecard, although the Insights tab computes one. See <a href="#opt-pricing-basis">Pricing basis</a>, <a href="#opt-roi">ROI option</a>, <a href="#flow-sign-up">Sign up</a>, <a href="#flow-sandbox">Sandbox</a>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-public-roi-fb"><img src="assets/case-study/public-roi.png" alt="ROI calculator page: three shop presets, six labelled sliders, output tiles for hours freed, extra bids, awards and labour value, a dark payback card, and Download one-page PDF." loading="lazy" decoding="async"><figcaption>ROI calculator with the default inputs. Desktop 1440×1400. <code class="ref">L2065–2104</code></figcaption></figure>
+    <figure class="shot" id="fig-public-pricing-ton-fb"><img src="assets/case-study/public-pricing-ton.png" alt="Pricing page with the Per ton processed basis pressed; the Shop tier shows $0.90 per ton processed beside the Free and Enterprise cards, with the proposed-tiers disclaimer beneath." loading="lazy" decoding="async"><figcaption>Pricing with the per-ton basis. Desktop 1440×1400. <code class="ref">L2043–2059</code></figcaption></figure>
+  </div>
+</article>
+
+<article class="entry" id="flow-mobile">
+  <h3 id="flow-mobile-h">Work on a phone</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><code>mobile = winW &lt; 760</code> <code class="ref">L3891</code>; <code>winW</code> updates on resize only when the width moves more than 8 px <code class="ref">L3434–3436</code>.</dd>
+    <dt>Precondition</dt><dd>None; every screen has a phone layout.</dd>
+    <dt>Entry surface</dt><dd>Bottom navs on home <code class="ref">L888</code>, settings <code class="ref">L1101</code> and the workspace <code class="ref">L1904</code>; the More sheets <code class="ref">L1094</code>, <code class="ref">L1893</code>; <a href="#dlg-mobile-sheets">the option sheet</a> for every <code>&lt;select&gt;</code> <code class="ref">L4720–4889</code>.</dd>
+    <dt>Exit</dt><dd>Widen the window; the layout swaps back with no state lost.</dd>
+  </dl>
+  <h4>Path</h4>
+  <ol>
+    <li><strong>Home.</strong> The project list becomes a <code>&lt;select aria-label="Project"&gt;</code> and the tabs a five-item bottom nav <code class="ref">L4357–4358</code>.</li>
+    <li><strong>Settings.</strong> Bottom nav Profile · Organization · Rules · Agents · More <code class="ref">L4359–4368</code>; More opens the “More settings” sheet listing the other five pages <code class="ref">L1094–1099</code>, <code class="ref">L4372</code>; the More tab stays lit while one of them is showing <code class="ref">L4367</code>.</li>
+    <li><strong>Workspace.</strong> A header with Back, project name, “{file} · {version}”, Assistant, theme and Help <code class="ref">L1114–1120</code>. The rail is desktop-only <code class="ref">L1123</code>. Bottom nav Drawing · Quantities · Review (badge) · BOM · More <code class="ref">L3895</code>, <code class="ref">L1904–1907</code>: the active tab is <code>aria-disabled</code> except More, which is a menu trigger and “never inert” <code class="ref">L3897</code>. More opens “More modules” — Connections, Pricing, Export, Scale, Schedules, Levels — and a <span class="ui">Log out</span> item <code class="ref">L1893–1902</code>, <code class="ref">L3898</code>.</li>
+    <li>When a panel is open it takes 100% <code class="ref">L4391</code> and the canvas is not rendered at all (<code>canvasShow: !(mobile &amp;&amp; s.panel)</code>) <code class="ref">L4344</code>; Drawing in the nav sets <code>panel: null</code> to bring it back <code class="ref">L3897</code>. The panel header's fullscreen and close buttons are desktop-only <code class="ref">L1164–1167</code>; the splitter is off <code class="ref">L4375</code>; the sheets strip is never shown <code class="ref">L4344</code>, <code class="ref">L1860</code>.</li>
+    <li><strong>Selects.</strong> Below 759.98 px a pointer on any <code>&lt;select&gt;</code> opens a bottom sheet instead of the native list <code class="ref">L4720–4728</code>: the sheet is <code>role="dialog" aria-modal="true"</code> with a listbox of options <code class="ref">L4820–4838</code>; real scrollers behind it are frozen <code class="ref">L4735–4746</code>; <kbd>Esc</kbd> closes <code class="ref">L4800</code>; <kbd>Tab</kbd> wraps <code class="ref">L4805–4806</code>; focus returns to the select <code class="ref">L4770–4771</code>; keyboard users open it with <kbd>Enter</kbd>, <kbd>Space</kbd> or the arrows <code class="ref">L4881</code>. The select stays the source of truth.</li>
+    <li><strong>Menus.</strong> Every <code>.lift-menu</code> becomes a bottom sheet by CSS <code class="ref">L259–279</code>, and a second script supplies what CSS cannot: focus moves in on open <code class="ref">L4975–4980</code>, <kbd>Tab</kbd> is trapped <code class="ref">L4949–4955</code>, <kbd>Esc</kbd> closes through the app's own scrim or trigger <code class="ref">L4937–4949</code>, focus is restored <code class="ref">L4987–4988</code>, and a <code>MutationObserver</code> re-arms after every render <code class="ref">L5007</code>.</li>
+    <li>Dialogs are <code>calc(100vw − 24px)</code>, the assistant and help full width <code class="ref">L4356</code>; the member card docks as a sheet above the nav <code class="ref">L340–342</code>; the toast rises to 76 px plus the safe area <code class="ref">L4524</code>.</li>
+  </ol>
+  <h4>What is disabled on a phone</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Phone omissions</caption>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Path taken</th><th scope="col">Copy shown (exact)</th><th scope="col">Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Getting-started checklist and pill</td><td>Suppressed <code class="ref">L4653</code></td><td>none</td><td>Desktop</td></tr>
+      <tr><td>Guided tour</td><td>Refuses; ends if the window shrinks <code class="ref">L3563</code>, <code class="ref">L2999</code></td><td>none</td><td>Desktop</td></tr>
+      <tr><td>Sandbox panel hints</td><td>Not built when <code>mobile</code> <code class="ref">L4633</code></td><td>none</td><td>—</td></tr>
+      <tr><td>Help “Replay the guided tour” row</td><td>Desktop-only <code class="ref">L2563</code></td><td>none</td><td>—</td></tr>
+      <tr><td>Sheet selection</td><td>No strip; <code>sheetSel</code> cannot be changed <code class="ref">L4344</code></td><td>none</td><td>Desktop (<a href="#edge-phone-no-sheets">edge-phone-no-sheets</a>)</td></tr>
+      <tr><td>Sandbox auto-tour</td><td><code>tour: null</code> when mobile <code class="ref">L4292</code></td><td>none</td><td>—</td></tr>
+    </tbody></table></div>
+  <h4>Copy and toasts</h4>
+  <ul>
+    <li>No phone-specific toasts. Sheet labels: “More modules” <code class="ref">L1895</code>, “More settings” <code class="ref">L1094</code>; nav labels Drawing, Quantities, Review, BOM, More <code class="ref">L3895</code>.</li>
+  </ul>
+  <h4>Failure and recovery</h4>
+  <p>The responsive strategy is structural rather than fluid — lists become selects, tabs become navs, the rail becomes a nav and a sheet, the panel replaces the canvas — and the two mobile scripts give the app's own sheets the modal behaviour the design system's Drawer would have supplied (<a href="#p1-responsive">Responsive</a>). The costs follow from the omissions: with no sheets strip, page scope is stuck at whatever the desktop left, and the export footer's “Selected pages ({n})” cannot be changed; with the canvas unmounted behind a panel, the bid-ready chip and scope chips are out of sight while editing. The <code>&lt;select&gt;</code> sheet is the one place in the build with a focus trap and focus restore (<a href="#edge-no-focus-trap">edge-no-focus-trap</a>).</p>
+  <div class="strip">
+    <figure class="shot" id="fig-phone-ws-canvas-fb"><img src="assets/case-study/phone-ws-canvas.png" alt="Phone workspace with the drawing showing: dark header with project name and file, the 2D framing plan filling the screen, and the bottom nav Drawing · Quantities · Review · BOM · More." loading="lazy" decoding="async"><figcaption>Phone workspace, Drawing tab. Phone 390×844. <code class="ref">L1114–1120</code>, <code class="ref">L1904</code></figcaption></figure>
+    <figure class="shot" id="fig-phone-ws-more-fb"><img src="assets/case-study/phone-ws-more.png" alt="More modules bottom sheet over the phone workspace listing Connections, Pricing, Export, Scale, Schedules, Levels and a Log out row, with a drag handle at the top." loading="lazy" decoding="async"><figcaption>“More modules” sheet. Phone 390×844. <code class="ref">L1893–1902</code></figcaption></figure>
+    <figure class="shot" id="fig-phone-settings-more-fb"><img src="assets/case-study/phone-settings-more.png" alt="More settings bottom sheet on the phone settings screen listing Team & roles, Notifications, Integrations, API & MCP and Security above the bottom nav." loading="lazy" decoding="async"><figcaption>“More settings” sheet. Phone 390×844. <code class="ref">L1094–1099</code></figcaption></figure>
+  </div>
+</article>
+
+</section>

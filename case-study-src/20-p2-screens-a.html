@@ -1,0 +1,1102 @@
+<section id="p2">
+<h2>Part 2 · Reference</h2>
+<p>Part 1 argued the design. Part 2 records it. Every screen, option, flow, derived value, edge case and string in <code>LIFT_Sample_v2.dc.html</code> is written down here with the line that produces it, so a reader can open the prototype beside this page and check any claim in it.</p>
+<p>The reference is descriptive, not aspirational: where a control is decorative, where a state was never built, and where the build disagrees with the PRD, the entry says so rather than quietly describing the intent. Nothing in Part 2 proposes a change; the fixes belong to <a href="#p3-2">Part 3</a>.</p>
+</section>
+
+<section id="p2-1">
+<h2><span class="num">2.1</span>How entries are structured</h2>
+<p>Four entry shapes carry the reference: a <b>screen</b> (2.2), an <b>option</b> (2.3), a <b>flow</b> (2.6) and an <b>edge case</b> (2.7). They share one vocabulary, set out below, so that a fact reads the same wherever it appears.</p>
+
+<h3 class="eyebrow">Status vocabulary</h3>
+<p>Every statement about how finished something is uses one of six chips. The word carries the meaning; the colour only reinforces it.</p>
+<div class="tablewrap"><table class="tbl-compact"><caption>Status chips</caption><thead><tr><th scope="col">Chip</th><th scope="col">Means</th><th scope="col">Example in this build</th></tr></thead><tbody>
+  <tr><td><span class="status ok">Shipped</span></td><td>Built, wired end to end, and it does what its label says.</td><td>The password gate on <a href="#scr-login">Sign in</a>.</td></tr>
+  <tr><td><span class="status warn">Partial</span></td><td>Built, but one arm of it is missing or narrower than the copy implies.</td><td><span class="ui">Save changes</span> in Settings: it toasts, and only Default units is actually persisted.</td></tr>
+  <tr><td><span class="status">Inert</span></td><td>Rendered and focusable, but the click either fires a toast and changes nothing, or does nothing at all.</td><td><span class="ui">Talk to us</span> on <a href="#scr-pricing">Pricing</a>.</td></tr>
+  <tr><td><span class="status">Not built</span></td><td>Named in the PRD or the manual, absent from the build.</td><td>A processing-failure path (PRD §36).</td></tr>
+  <tr><td><span class="status bad">Defect</span></td><td>Built, reachable, and it does the wrong thing.</td><td>The rail <span class="ui">Logout</span> tile, wired to <code>goHome</code> <code class="ref">L1150</code>.</td></tr>
+  <tr><td><span class="status">By design</span></td><td>Looks like an omission, is a decision, with the decision named.</td><td>A blank rate is flagged, never treated as zero (<a href="#d10">D10</a>).</td></tr>
+</tbody></table></div>
+<p>Inert controls are listed in the Controls table like any other, with Kind <b>inert (toast)</b> when the click produces a message and nothing else, or <b>inert (silent)</b> when it produces nothing at all. Leaving them out would make the surface look more finished than it is.</p>
+
+<h3 class="eyebrow">Severity</h3>
+<p>Defects and gaps carry the UX audit's three-point scale: <span class="sev" data-sev="H">H</span> blocks or misleads the estimator · <span class="sev" data-sev="M">M</span> slows the hero workflow · <span class="sev" data-sev="L">L</span> polish. Severity is about the estimator's day, not about how hard the fix is.</p>
+
+<h3 class="eyebrow">Line references, labels and keys</h3>
+<ul class="controls">
+  <li><span class="k">Line reference</span><span class="v"><code class="ref">L1978</code> or a range <code class="ref">L1915–1985</code>, always into <code>LIFT_Sample_v2.dc.html</code> at its 5,439-line state. A claim without a line is a claim about intent, not about the build.</span></li>
+  <li><span class="k">On-screen label</span><span class="v">Set in a chip exactly as it reads on the surface: <span class="ui">Keep me signed in</span>. Copy quoted in prose is verbatim, including its punctuation and its American spellings — "Organization", "Analyzing", "anonymised".</span></li>
+  <li><span class="k">State and handler</span><span class="v">Code voice: <code>login.password</code>, <code>submitLogin</code>, <code>loginPwToggle</code>. Keys are <kbd>Esc</kbd>, <kbd>Enter</kbd>, <kbd>⌘K</kbd>.</span></li>
+  <li><span class="k">Location line</span><span class="v">The grey line beside an entry heading gives the template range and, where the element carries one, its <code>data-screen-label</code> — the attribute the route-feedback script reads to decide whether a screen actually changed <code class="ref">L5020–5027</code>.</span></li>
+</ul>
+
+<h3 class="eyebrow">Figures</h3>
+<p>Every figure is a capture of this build, not a mock-up. The caption names the state shown, gives the viewport (Desktop 1440×900, the taller 1440×1400 for the public pages, home tabs and settings, or Phone 390×844) and the line that produces it. Figure numbers are added at build time. The alt text describes what the reader sees and the one thing the figure proves, so the page survives without images.</p>
+
+<h3 class="eyebrow">The four templates</h3>
+<p>Each template is shown once below, filled with real content from <a href="#scr-login">Sign in</a>. The samples deliberately carry no <code>id</code> attributes, so they neither collide with the real entries nor appear in the contents rail.</p>
+
+<p><b>Screen entry (2.2).</b> The workhorse. Six fixed blocks after the figure, always in the same order, so a reader can scan sideways across twenty-four screens.</p>
+<article class="entry">
+  <h3>Sign in <span class="loc">L1915–1985 · data-screen-label="Sign in"</span></h3>
+  <p>What the screen is and when it appears, in one or two sentences. Then a figure, then the six fixed blocks below.</p>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Brand column</span><span class="v">Wordmark, eyebrow, headline, the <span class="ui">New</span> feature card and the prototype colophon <code class="ref">L1918–1950</code>.</span></li>
+    <li><span class="k">Form column</span><span class="v">Heading, error panel, one password field, the remember checkbox and the CTA <code class="ref">L1952–1983</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Log in</span></td><td>button</td><td>Compares the field to the literal <code>'sampledeck'</code>; on a match, goes home and toasts <em>Logged in</em>.</td><td><code>submitLogin</code></td><td><code class="ref">L1978</code>, <code class="ref">L3532–3539</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <p>A seven-row table in a fixed order — Default · Empty · Loading · Error · Disabled · Selected/active · Mobile — with columns State · Trigger · What changes · Line. A state the build does not have reads "none — no such state exists in the build" rather than being quietly dropped, because the absence is itself the finding.</p>
+  <h4>Entry and exit</h4>
+  <ul><li>Every way in, with its handler; every way out, including <kbd>Esc</kbd> and the scrim where they apply.</li></ul>
+  <h4>On a phone</h4>
+  <p>What the responsive rule actually does below 760 px, and what stops being reachable.</p>
+  <h4>See also</h4>
+  <p>Manual and PRD sections, decisions, flows and edge cases.</p>
+</article>
+<p>Panels add a <b>Sandbox hint</b> line to Regions, because each of the nine module panels carries a first-open hint in the sandbox. Dialogs add a <b>Dismissal</b> block: the <kbd>Esc</kbd> branch, the scrim, Cancel, and what happens to focus.</p>
+
+<p><b>Option entry (2.3).</b> One state key per entry. The heading line gives the key, its domain and its default; the key/value block answers where it is set, whether it survives, and who reads it.</p>
+<article class="entry">
+  <h3>Units <span class="loc">state.units · 'ft' | 'mm' · default 'ft'</span></h3>
+  <dl class="kv">
+    <dt>Where set</dt><dd>Display menu switch <code class="ref">L1617</code>; Settings → Profile <span class="ui">Default units</span> <code class="ref">L926</code>; the project form on save; forced by a non-AISC section standard.</dd>
+    <dt>Persistence</dt><dd>None. Session only — the sole persisted value in the build is <code>localStorage['lift.onboarded']</code> <code class="ref">L3558</code>.</dd>
+    <dt>Read by</dt><dd><code>fmtLen</code>, <code>fmtWt</code>, <code>tons</code>, <code>parseLen</code> — and through them every table cell, the tonnage strip, BOM, Pricing and the export footer.</dd>
+  </dl>
+  <p>Then <b>What it changes</b> (Surface · Effect · Line), <b>Interactions</b> (what it forces, what forces it, what it is exclusive with) and <b>Edge cases</b> linking into 2.7.</p>
+</article>
+
+<p><b>Flow entry (2.6).</b> One task, start to finish, with its branches and its copy.</p>
+<article class="entry">
+  <h3>Sign in</h3>
+  <dl class="kv">
+    <dt>Trigger</dt><dd><span class="ui">Log in</span>, or <kbd>Enter</kbd> in the password field <code class="ref">L4282</code>.</dd>
+    <dt>Precondition</dt><dd>None. <code>screen</code> starts at <code>'login'</code> <code class="ref">L2636</code>.</dd>
+    <dt>Entry surface</dt><dd><a href="#scr-login">Sign in</a>.</dd>
+    <dt>Exit</dt><dd>Projects home with the getting-started checklist open, plus a toast.</dd>
+  </dl>
+  <p>Then <b>Path</b> as a numbered list — user action → state keys changed → what renders, each step with its line; <b>Branches</b> as a table of Condition · Path taken · Copy shown · Recovery; <b>Copy and toasts</b> with the exact string, its tone and its action label; and <b>Failure and recovery</b>, which names what the user cannot do as plainly as what they can.</p>
+</article>
+
+<p><b>Edge-case article (2.7).</b> One defect or gap, reproducible in numbered steps, with a severity and a one-line fix that is a fix and not a redesign.</p>
+<article class="entry entry-edge">
+  <h4><span class="sev" data-sev="M">M</span> The rail <span class="ui">Logout</span> tile goes home instead of signing out</h4>
+  <dl class="kv">
+    <dt>Reproduce</dt><dd>1. Open any file into the workspace. 2. Click <span class="ui">Logout</span> at the foot of the rail. 3. The projects home appears; the session is untouched.</dd>
+    <dt>Cause</dt><dd>The tile's <code>onClick</code> is bound to <code>goHome</code>, not <code>logout</code> <code class="ref">L1150</code>.</dd>
+    <dt>Severity</dt><dd>M — the account menu and the phone More sheet both still sign out, so the workflow is slowed, not blocked.</dd>
+    <dt>Reference</dt><dd>Appendix C4 Logout; Appendix C8 #7.</dd>
+    <dt>Status</dt><dd><span class="status bad">Defect</span></dd>
+    <dt>Suggested fix</dt><dd>Bind the tile to <code>logout</code>.</dd>
+  </dl>
+</article>
+<p>Edge articles use an h4 carrying the article id, so they are addressable from Part 3 without crowding the contents rail.</p>
+</section>
+
+<section id="p2-2">
+<h2><span class="num">2.2</span>Screens</h2>
+<p>Eight top-level screens switch on one key, <code>s.screen</code>: home <code class="ref">L534–895</code>, settings <code class="ref">L898–1108</code>, workspace <code class="ref">L1111–1911</code>, login <code class="ref">L1915–1985</code>, signup <code class="ref">L1988–2027</code>, pricing <code class="ref">L2030–2062</code>, roi <code class="ref">L2065–2104</code> and benchmark <code class="ref">L2107–2138</code>; the modal stack <code class="ref">L2140–2624</code> floats over any of them. This section takes them in the order a new user meets them — the sign-in gate, the four public pages, the projects home and its six tabs, then the nine settings pages. The workspace, its panels and the dialogs continue in the next section. Home tabs and settings pages are given their own entries because each has its own controls, its own empty state and its own <code>data-screen-label</code>; the shell entries (<a href="#scr-home">Projects home</a>, <a href="#scr-settings">Settings</a>) cover only the chrome they share.</p>
+
+<article class="entry" id="scr-login">
+  <h3 id="scr-login-h">Sign in <span class="loc">L1915–1985 · data-screen-label="Sign in"</span></h3>
+  <p>The application's first screen and its only gate. It is a two-column grid: a navy brand column that argues the product, and a form column with exactly one field. The password is the literal string <code>sampledeck</code>, compared in <code>submitLogin</code> <code class="ref">L3533</code>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-signin-default-sa"><img src="assets/case-study/signin-default.jpg" alt="Sign in screen: navy left column with the headline Every member counted, and easy to check, and a right column with one password field, a Show link, Keep me signed in, and a full-width Log in button" loading="lazy" decoding="async"><figcaption>Default: no error panel, password empty, <span class="ui">Keep me signed in</span> pre-ticked. Desktop 1440×1400. <code class="ref">L1952–1983</code></figcaption></figure>
+    <figure class="shot" id="fig-signin-error-sa"><img src="assets/case-study/signin-error.jpg" alt="Sign in screen after a wrong password: a red alert panel reading That password is not right. Try again. sits above the password field, which has a red border" loading="lazy" decoding="async"><figcaption>Error: any password other than <code>sampledeck</code>. The panel is <code>role="alert"</code>; the field border turns <code>#e5a0a0</code>. Desktop 1440×1400. <code class="ref">L1959–1964</code>, <code class="ref">L4277</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Brand column</span><span class="v">LIFT wordmark; eyebrow "Structural steel takeoff"; H1 "Every member counted, and easy to check."; a paragraph that states the spine — upload, confirm, export, and "When a revision comes in, you see what changed instead of counting the whole job again." <code class="ref">L1918–1926</code>.</span></li>
+    <li><span class="k">"New" feature card</span><span class="v">A <span class="ui">New</span> badge, a split icon and the title <span class="ui">Layout</span> <span class="ui">(in Sidebar)</span>, describing the splitter: "A wide table wants width, a drawing wants height. Now you can have both, and change your mind halfway through a take-off." <code class="ref">L1927–1934</code>. This is the sign-in screen doubling as a release note (<a href="#d4">D4</a>).</span></li>
+    <li><span class="k">Colophon</span><span class="v">"LIFT | Product Design Exploration" / "Exploratory prototype by Robert Babiarz", with an ⓘ button that expands "Independent product exploration" <code class="ref">L1935–1949</code>.</span></li>
+    <li><span class="k">Form column</span><span class="v">H2 "Sign in"; sub "Enter your password to reach your projects."; the error panel when present; one password field; the remember checkbox; the CTA; and the trial line <code class="ref">L1952–1983</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Password</span></td><td>input, <code>autoComplete="current-password"</code></td><td>Placeholder "Your password". Typing clears any error in the same write, so the red panel disappears on the first keystroke.</td><td><code>login.password</code>; <code>loginSet.password</code></td><td><code class="ref">L1967–1969</code>, <code class="ref">L4279</code></td></tr>
+    <tr><td><span class="ui">Show</span> / <span class="ui">Hide</span></td><td>button</td><td>Flips the input between <code>password</code> and <code>text</code>; the label flips with it.</td><td><code>toggleLoginPw</code> → <code>login.show</code>; <code>loginPwType</code>, <code>loginPwToggle</code></td><td><code class="ref">L1970</code>, <code class="ref">L4278</code>, <code class="ref">L4280</code></td></tr>
+    <tr><td><span class="ui">Keep me signed in</span></td><td>inert (silent) checkbox</td><td>Writes <code>login.remember</code>, which nothing ever reads. Pre-ticked by the constructor. Decorative.</td><td><code>toggleRemember</code></td><td><code class="ref">L1975</code>, <code class="ref">L2636</code>, <code class="ref">L4281</code></td></tr>
+    <tr><td><span class="ui">Log in</span></td><td>button, full width</td><td>On a match: home, sandbox cleared, <code>ob</code> re-seeded from localStorage, toast <em>Logged in</em>. Otherwise the error is written and the function returns.</td><td><code>submitLogin</code></td><td><code class="ref">L1978</code>, <code class="ref">L3532–3539</code></td></tr>
+    <tr><td><span class="ui">Start free</span></td><td>link, <code>role="link"</code></td><td>Goes to the signup screen. The trailing copy reads "· no card, no demo".</td><td><code>goSignup</code></td><td><code class="ref">L1980</code>, <code class="ref">L4288</code></td></tr>
+    <tr><td><span class="ui">About this prototype</span> (ⓘ)</td><td>button, <code>aria-expanded</code></td><td>Expands the disclosure that this is an independent exploration, not SketchDeck's roadmap.</td><td><code>toggleAbout</code> → <code>loginAbout</code></td><td><code class="ref">L1941–1948</code>, <code class="ref">L4355</code></td></tr>
+    <tr><td><kbd>Enter</kbd> in the field</td><td>key</td><td>Submits. Handled on the input, not globally.</td><td><code>loginKey</code></td><td><code class="ref">L1969</code>, <code class="ref">L4282</code></td></tr>
+  </tbody></table></div>
+  <div class="note">No email field is rendered, although <code>login.email</code> exists in state <code class="ref">L2636</code> and <code>loginSet.email</code> is defined <code class="ref">L4279</code>. <code>forgotPw</code> and <code>ssoLogin</code> are likewise written and never bound — each name occurs exactly once in the file, at its own definition <code class="ref">L4284–4285</code> — so their toasts, <em>Reset link sent to your email</em> and <em>SSO is configured per organisation in Settings → Security</em>, are unreachable. <span class="status">Inert</span> See <a href="#p3-5">3.5 Dead handlers</a>.</div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Load, or any return to <code>screen:'login'</code></td><td>Two columns, no error panel, field border <code>var(--line)</code>, <span class="ui">Keep me signed in</span> ticked</td><td><code class="ref">L2636</code>, <code class="ref">L4276–4277</code></td></tr>
+    <tr><td>Empty</td><td>none — an empty password is not distinguished from a wrong one; both fail the string comparison and raise the same panel</td><td>—</td><td><code class="ref">L3533</code></td></tr>
+    <tr><td>Loading</td><td>Submit that actually changes the screen</td><td>A progress bar plus a full-viewport skeleton for 900 ms. It is armed on a 120 ms delay and aborts if the sign-in screen is still in the DOM, so a rejected password never flashes a loader</td><td><code class="ref">L5328–5336</code>, <code class="ref">L5341</code></td></tr>
+    <tr><td>Error</td><td>Password ≠ <code>sampledeck</code></td><td><code>role="alert"</code> panel with "That password is not right. Try again."; field border <code>#e5a0a0</code>; cleared by the next keystroke</td><td><code class="ref">L1959–1964</code>, <code class="ref">L3534</code>, <code class="ref">L4277</code>, <code class="ref">L4279</code></td></tr>
+    <tr><td>Disabled</td><td>none — <span class="ui">Log in</span> is never disabled; an empty submit is an error, not a blocked click</td><td>—</td><td><code class="ref">L1978</code></td></tr>
+    <tr><td>Selected/active</td><td><span class="ui">Show</span>, or the remember checkbox</td><td>Input type and toggle label flip; the checkbox's tick is the only other persistent visual state on the screen</td><td><code class="ref">L4278</code>, <code class="ref">L4281</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td><code>loginCols</code> collapses to one column, brand padding drops to 24px 20px, the column gap to 18px, and the 17ch / 44ch measure caps are removed so the text uses the full width</td><td><code class="ref">L4351</code>, <code class="ref">L4354</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the initial state — <code>screen: 'login'</code> in the constructor <code class="ref">L2636</code>; <span class="ui">Log out</span> in the account menu <code class="ref">L571</code> → <code>logout</code> <code class="ref">L4275</code>; <span class="ui">Log out</span> in the workspace More sheet on a phone; <span class="ui">Sign in</span> in the public header on all four public pages <code class="ref">L1996</code>, <code class="ref">L2038</code>, <code class="ref">L2073</code>, <code class="ref">L2115</code>.</li>
+    <li>Exit: a correct password → home, <code>sandbox:false</code>, <code>ob</code> re-seeded, toast <em>Logged in</em> (green <code>#9aefbc</code>) <code class="ref">L3537–3538</code>; <span class="ui">Start free</span> → signup <code class="ref">L1980</code>.</li>
+    <li>Not an entry: the rail <span class="ui">Logout</span> tile in the workspace, which is bound to <code>goHome</code> <code class="ref">L1150</code> — see <a href="#edge-rail-logout">edge</a>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>One column, brand above form, the whole grid scrolling as a unit (<code>overflow:auto</code> on the screen div <code class="ref">L1916</code>). Nothing is hidden: the feature card, the colophon and the ⓘ expander all survive. The CTA is already full width at 44px, so it needs no mobile variant. What the phone user loses is on the other side of the gate — the getting-started checklist and the guided tour are both suppressed below 760 px (<a href="#d12">D12</a>).</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s1-1">Manual §1.1</a>; PRD §38; <a href="#d4">D4</a>, <a href="#d12">D12</a>; <a href="#flow-sign-in">Sign in</a>, <a href="#flow-log-out">Log out</a>, <a href="#flow-sign-up">Sign up</a>; <a href="#edge-rail-logout">rail Logout goes home</a>, <a href="#edge-no-confirm">no confirmation on logout</a>.</p>
+</article>
+
+<article class="entry" id="scr-signup">
+  <h3 id="scr-signup-h">Start free · Instant sandbox <span class="loc">L1988–2027 · data-screen-label="Signup &amp; sandbox"</span></h3>
+  <p>The first of four public pages, all sharing a 60px navy header. It offers two doors side by side: create an account on the left, or open a finished takeoff with no account at all on the right. The sandbox door is the one the ROI page and the guided tour both point at.</p>
+  <figure class="shot" id="fig-public-signup-sa"><img src="assets/case-study/public-signup.png" alt="Start free page: a white form card with Work email, Company, Shop size and Estimating system fields beside a dark Instant sandbox card listing three numbered steps and an amber Open the sandbox button" loading="lazy" decoding="async"><figcaption>Default: form empty, shop size defaulted to 10–30, estimating system to Tekla PowerFab. Desktop 1440×1400. <code class="ref">L2000–2024</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Public header</span><span class="v">Wordmark, then <span class="ui">Pricing</span> · <span class="ui">ROI calculator</span> · <span class="ui">Accuracy benchmark</span> · <span class="ui">Sign in</span> · <span class="ui">Start free</span>. The active page's link is amber <code>#f7b21c</code>; on this page none of them is, because signup has no self-link <code class="ref">L1990–1998</code>.</span></li>
+    <li><span class="k">Signup card</span><span class="v">"Start free. No card, no demo." and the pricing promise in prose: "Three sheets or one project free. You pay when you make your first real export. LIFT-Delta revision management is included on every plan." <code class="ref">L2001</code>.</span></li>
+    <li><span class="k">Sandbox card</span><span class="v">Dark, eyebrow "Instant sandbox", headline "Open a finished takeoff in 60 seconds", and three numbered steps that name the spine — Confirm detection, Run connections, Export <code class="ref">L2012–2021</code>.</span></li>
+    <li><span class="k">"What buyers ask first"</span><span class="v">The accuracy, review-queue, encryption and SOC 2 answers in one paragraph <code class="ref">L2023</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Work email</span></td><td>input</td><td>Placeholder "you@yourshop.com". The only validated field.</td><td><code>signup.email</code>; <code>signupSet.email</code></td><td><code class="ref">L2002</code>, <code class="ref">L4289</code></td></tr>
+    <tr><td><span class="ui">Company</span></td><td>input</td><td>Placeholder "Fabricator name". Stored, never read.</td><td><code>signup.company</code></td><td><code class="ref">L2003</code></td></tr>
+    <tr><td><span class="ui">Shop size</span></td><td>select</td><td>1–9 · 10–30 · 31–100 · 100+; defaults to 10–30. Stored, never read.</td><td><code>signup.size</code></td><td><code class="ref">L2005</code>, <code class="ref">L2682</code></td></tr>
+    <tr><td><span class="ui">Estimating system</span></td><td>select</td><td>Tekla PowerFab · STRUMIS · SDS2 · FabTrol (migrating) · Excel · Other. Stored, never read.</td><td><code>signup.mis</code></td><td><code class="ref">L2006</code></td></tr>
+    <tr><td><span class="ui">Create free account</span></td><td>button</td><td>Requires only that the email contains "@". On success: home, sandbox cleared, onboarding started, toast <em>Account created · 3 sheets free, no card</em>.</td><td><code>createAccount</code></td><td><code class="ref">L2008</code>, <code class="ref">L4290</code></td></tr>
+    <tr><td><span class="ui">See Shop and Enterprise tiers</span></td><td>link</td><td>Goes to <a href="#scr-pricing">Pricing</a>.</td><td><code>goPricing</code></td><td><code class="ref">L2009</code></td></tr>
+    <tr><td><span class="ui">Open the sandbox</span></td><td>button, amber</td><td>Jumps straight into the workspace on project 0, file 0, Quantities panel, BEAMS tab, with <code>sandbox:true</code> and — on desktop, once per load — the guided tour.</td><td><code>openSandbox</code></td><td><code class="ref">L2021</code>, <code class="ref">L4292</code></td></tr>
+    <tr><td><span class="ui">Pricing</span> · <span class="ui">ROI calculator</span> · <span class="ui">Accuracy benchmark</span> · <span class="ui">Sign in</span> · <span class="ui">Start free</span></td><td>links</td><td>Screen switches. <span class="ui">Start free</span> in the header re-renders the page the user is already on.</td><td><code>goPricing</code>, <code>goRoi</code>, <code>goBenchmark</code>, <code>goLogin</code>, <code>goSignup</code></td><td><code class="ref">L1993–1997</code>, <code class="ref">L4288</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>screen:'signup'</code></td><td>Both cards side by side in an auto-fit grid with a 200px minimum and a 1100px cap</td><td><code class="ref">L1999</code></td></tr>
+    <tr><td>Empty</td><td>Every field blank</td><td>No visual change; placeholders only. There is no required-field marking anywhere on the form</td><td><code class="ref">L2002–2006</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build; account creation is synchronous</td><td>—</td><td><code class="ref">L4290</code></td></tr>
+    <tr><td>Error</td><td>Submit with an email that has no "@"</td><td>Red toast <em>Enter a work email</em> (<code>#ff8a80</code>). The field itself is not marked, and focus is not moved to it</td><td><code class="ref">L4290</code></td></tr>
+    <tr><td>Disabled</td><td>none — the CTA is always live</td><td>—</td><td><code class="ref">L2008</code></td></tr>
+    <tr><td>Selected/active</td><td>none — no link on this page is the active one, so no header link is amber here</td><td>—</td><td><code class="ref">L1993–1997</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Header padding drops to 16px and the header scrolls sideways; the two cards stack. <span class="ui">Open the sandbox</span> still works, but <code>openSandbox</code> passes <code>tour:null</code> on a phone, so the sandbox tour never starts</td><td><code class="ref">L4350</code>, <code class="ref">L1990</code>, <code class="ref">L4292</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Start free</span> from Sign in <code class="ref">L1980</code>; <span class="ui">Start free</span> in the header of any public page <code class="ref">L1997</code>, <code class="ref">L2039</code>, <code class="ref">L2074</code>, <code class="ref">L2116</code>; <span class="ui">Try it on the sandbox</span> on the ROI page, which lands here rather than in the sandbox <code class="ref">L2098</code>; <span class="ui">Create account</span> on the workspace sandbox banner <code class="ref">L1582</code>.</li>
+    <li>Exit: <span class="ui">Create free account</span> → home with onboarding and a toast <code class="ref">L4290</code>; <span class="ui">Open the sandbox</span> → workspace <code class="ref">L4292</code>; any header link.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The cards stack and every field is reachable. The one thing that changes silently is the sandbox: <code>openSandbox</code> computes <code>tour: s.tourSeen || mobile ? null : 0</code> <code class="ref">L4292</code>, so a phone user gets the sandbox without the five coach marks that explain it, and the banner's three path chips become the only guidance. The nine per-panel first-open hints do still render.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s1-2">Manual §1.2</a>; PRD §42, §45; <a href="#d12">D12</a>; <a href="#flow-sign-up">Sign up</a>, <a href="#flow-sandbox">Sandbox</a>, <a href="#flow-public">Public pages</a>; <a href="#edge-sandbox-export">the sandbox export lock is copy only</a>, <a href="#edge-silent-input">silent input rejection</a>.</p>
+</article>
+
+<article class="entry" id="scr-pricing">
+  <h3 id="scr-pricing-h">Pricing <span class="loc">L2030–2062 · data-screen-label="Pricing"</span></h3>
+  <p>Three tiers under one toggle. The toggle is the argument: a 10-to-100-person shop should not be asked to buy seats, so the Shop tier is priced per active project or per ton and the estimator count is explicitly unlimited.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-public-pricing-project-sa"><img src="assets/case-study/public-pricing-project.png" alt="Pricing page with the Per active project basis selected: Free at $0, Shop at $450 per active project per month with a MOST SHOPS badge, and Enterprise at Per seat" loading="lazy" decoding="async"><figcaption>Basis <span class="ui">Per active project</span>: the Shop tile reads "$450 / per active project / month". Desktop 1440×1400. <code class="ref">L4295</code></figcaption></figure>
+    <figure class="shot" id="fig-public-pricing-ton-sa"><img src="assets/case-study/public-pricing-ton.png" alt="The same pricing page with Per ton processed selected: the Shop tile now reads $0.90 per ton processed; the Free and Enterprise tiles are unchanged" loading="lazy" decoding="async"><figcaption>Basis <span class="ui">Per ton processed</span>: only the Shop tile's two strings change. Desktop 1440×1400. <code class="ref">L2051</code>, <code class="ref">L4295</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header row</span><span class="v">H1 "Priced for a 10-to-100-person shop" with the positioning sentence, and the basis toggle right-aligned <code class="ref">L2042–2048</code>.</span></li>
+    <li><span class="k">Tier grid</span><span class="v">Three cards in an auto-fit grid, 190px minimum, stretched to equal height. The Shop card carries a 2px amber border and a <span class="ui">MOST SHOPS</span> badge that overhangs the top edge <code class="ref">L2049–2053</code>.</span></li>
+    <li><span class="k">Supporting cards</span><span class="v"><span class="ui">Add-ons</span>, <span class="ui">Payback</span> (with an inline link to the ROI calculator) and <span class="ui">Metric and international</span> <code class="ref">L2054–2058</code>.</span></li>
+    <li><span class="k">Disclaimer</span><span class="v">"Prices shown are proposed tiers for review, not published rates." — the one line that keeps the page honest about being an exploration <code class="ref">L2059</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Per active project</span></td><td>button, <code>aria-pressed</code></td><td>Sets the Shop price to "$450" and the unit to "per active project / month".</td><td><code>setBasisProject</code> → <code>pricingBasis:'project'</code></td><td><code class="ref">L2045</code>, <code class="ref">L4295</code></td></tr>
+    <tr><td><span class="ui">Per ton processed</span></td><td>button, <code>aria-pressed</code></td><td>Sets them to "$0.90" and "per ton processed". Nothing else on the page reads the basis.</td><td><code>setBasisTon</code> → <code>pricingBasis:'ton'</code></td><td><code class="ref">L2046</code>, <code class="ref">L4295</code></td></tr>
+    <tr><td><span class="ui">Start free</span> (Free tier)</td><td>button, outlined</td><td>Goes to signup. The tier's feature list ends "Exports unlock on upgrade".</td><td><code>goSignup</code></td><td><code class="ref">L2050</code></td></tr>
+    <tr><td><span class="ui">Start free, upgrade on first export</span> (Shop)</td><td>button, amber</td><td>Goes to signup. The label states the conversion moment rather than a trial length.</td><td><code>goSignup</code></td><td><code class="ref">L2051</code></td></tr>
+    <tr><td><span class="ui">Talk to us</span> (Enterprise)</td><td>inert (silent)</td><td>No <code>onClick</code> is bound. The button renders, takes focus and does nothing.</td><td>—</td><td><code class="ref">L2052</code></td></tr>
+    <tr><td><span class="ui">ROI calculator</span> (in the Payback card)</td><td>link</td><td>Goes to the ROI page.</td><td><code>goRoi</code></td><td><code class="ref">L2056</code></td></tr>
+    <tr><td>Header links</td><td>links</td><td>As on every public page; <span class="ui">Pricing</span> is the amber active link here.</td><td><code>goPricing</code> …</td><td><code class="ref">L2035–2039</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>pricingBasis:'project'</code> from the constructor</td><td>"$450 / per active project / month"; the left half of the toggle is filled</td><td><code class="ref">L2682</code>, <code class="ref">L4297</code></td></tr>
+    <tr><td>Empty</td><td>none — the page is entirely static content; there is nothing to be empty of</td><td>—</td><td><code class="ref">L2041–2059</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — <span class="ui">Talk to us</span> looks enabled and is not disabled; it is simply unwired, which is the worse of the two</td><td>—</td><td><code class="ref">L2052</code></td></tr>
+    <tr><td>Selected/active</td><td>Either basis button</td><td>Background <code>var(--accent)</code>, text <code>var(--surface)</code>, and <code>aria-pressed="true"</code> — so the state survives without colour</td><td><code class="ref">L4297</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Header padding 16px, the header strip scrolls sideways, the tier grid reflows to one column, and the toggle wraps under the headline</td><td><code class="ref">L4350</code>, <code class="ref">L2042</code>, <code class="ref">L2049</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Pricing</span> in any public header <code class="ref">L1993</code>, <code class="ref">L2036</code>, <code class="ref">L2070</code>, <code class="ref">L2112</code>; <span class="ui">See Shop and Enterprise tiers</span> on signup <code class="ref">L2009</code>; <span class="ui">Plans &amp; pricing</span> in the account menu, which is the one route from inside the signed-in application <code class="ref">L4091</code>.</li>
+    <li>Exit: any header link; either <span class="ui">Start free</span>; <span class="ui">ROI calculator</span>. There is no "back to projects" — a signed-in user who reaches Pricing from the account menu returns through <span class="ui">Sign in</span>, which is a dead end in the other direction. <span class="status warn">Partial</span></li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>One column, cards full width, the amber Shop border and its overhanging badge intact. The basis toggle keeps both halves on one row with <code>white-space:nowrap</code> <code class="ref">L2045–2046</code>, so it stays a two-state control rather than wrapping into two buttons that read as separate actions.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s1-3">Manual §1.3</a>; PRD §42, §46; <a href="#opt-pricing-basis">Pricing basis</a>; <a href="#flow-public">Public pages</a>; <a href="#p3-4">3.4 Inert controls</a>.</p>
+</article>
+
+<article class="entry" id="scr-roi">
+  <h3 id="scr-roi-h">ROI calculator <span class="loc">L2065–2104 · data-screen-label="ROI calculator"</span></h3>
+  <p>Six sliders on the left, six outputs on the right, recomputed on every input event. The framing is deliberate: the question at the top is "How many more bids can the same team send?", not "how much will you save", because capacity is the number a fabricator's owner acts on.</p>
+  <figure class="shot" id="fig-public-roi-sa"><img src="assets/case-study/public-roi.png" alt="ROI calculator: six labelled sliders with monospace values on the left, and four output tiles plus a dark card showing Additional gross profit in amber and a payback figure on the right" loading="lazy" decoding="async"><figcaption>Defaults: 8 h, 12 bids, $52/h, 4% win, $18,000 GP, 60% reduction. Desktop 1440×1400. <code class="ref">L2682</code>, <code class="ref">L4172–4173</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Preset row</span><span class="v">"Pre-fill from a case study" with three chips <code class="ref">L2078–2080</code>.</span></li>
+    <li><span class="k">Input card</span><span class="v">Six range inputs, each with its label on the left and its current value in mono on the right, so the number is readable while dragging <code class="ref">L2082–2089</code>.</span></li>
+    <li><span class="k">Output tiles</span><span class="v">Four tiles — hours freed, extra bids (in accent ink), expected extra awards, labour value <code class="ref">L2091–2096</code>.</span></li>
+    <li><span class="k">Headline card</span><span class="v">Navy, with <span class="ui">Additional gross profit</span> in amber and <span class="ui">Payback on Shop plan</span> beside it <code class="ref">L2097</code>.</span></li>
+    <li><span class="k">Method footnote</span><span class="v">The formula in prose, and the provenance of the defaults: "3–5% win rate, $48–56/h" <code class="ref">L2099</code>. This is the page's own evidence line (<a href="#d2">D2</a>).</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">SSE</span> · <span class="ui">King Steel</span> · <span class="ui">MotionSteel</span></td><td>buttons</td><td>Patch three keys each: 8/10/80, 32/6/50, 6/35/50 (hours, bids, reduction). Rate, win rate and gross profit are left as the user set them.</td><td><code>roiPresets[n].click</code></td><td><code class="ref">L2079</code>, <code class="ref">L4174</code></td></tr>
+    <tr><td><span class="ui">Hours per takeoff today</span></td><td>range 1–40</td><td>Drives both the hours freed and the divisor for extra bids.</td><td><code>roi.hours</code>; <code>roiSet.hours</code></td><td><code class="ref">L2083</code>, <code class="ref">L4171</code></td></tr>
+    <tr><td><span class="ui">Bids per month</span></td><td>range 1–60</td><td>Multiplies hours freed.</td><td><code>roi.bids</code></td><td><code class="ref">L2084</code></td></tr>
+    <tr><td><span class="ui">Loaded estimator rate</span></td><td>range 35–90</td><td>Only feeds <span class="ui">Labor value of freed hours</span>; it does not touch gross profit or payback.</td><td><code>roi.rate</code></td><td><code class="ref">L2085</code>, <code class="ref">L4173</code></td></tr>
+    <tr><td><span class="ui">Win rate</span></td><td>range 1–20 (%)</td><td>Converts extra bids into extra awards.</td><td><code>roi.win</code></td><td><code class="ref">L2086</code></td></tr>
+    <tr><td><span class="ui">Gross profit per awarded job</span></td><td>range 2000–120000, step 1000</td><td>Converts awards into money; drives payback.</td><td><code>roi.gp</code></td><td><code class="ref">L2087</code></td></tr>
+    <tr><td><span class="ui">Takeoff time reduction scenario</span></td><td>range 40–80, step 20</td><td>Three stops, captioned beneath the track: "40% conservative", "60% typical", "80% reported".</td><td><code>roi.cut</code>; <code>roiOut.cutLabel</code></td><td><code class="ref">L2088</code></td></tr>
+    <tr><td><span class="ui">Download one-page PDF</span></td><td>inert (toast)</td><td>Toasts <em>ROI one-pager downloaded · PDF</em> (green). No file is produced.</td><td><code>roiPdf</code></td><td><code class="ref">L2098</code>, <code class="ref">L4296</code></td></tr>
+    <tr><td><span class="ui">Try it on the sandbox</span></td><td>button, outlined</td><td>Goes to the <a href="#scr-signup">signup</a> page, not to the sandbox. The sandbox is one more click, behind <span class="ui">Open the sandbox</span>. <span class="status warn">Partial</span></td><td><code>goSignup</code></td><td><code class="ref">L2098</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Constructor values</td><td>57 h/mo freed, +18 bids/mo and the derived money figures, all recomputed each render</td><td><code class="ref">L2682</code>, <code class="ref">L4172–4173</code></td></tr>
+    <tr><td>Empty</td><td>none — sliders cannot be empty; every one has a minimum of at least 1</td><td>—</td><td><code class="ref">L2083–2088</code></td></tr>
+    <tr><td>Loading</td><td>none — the arithmetic is synchronous, inside <code>renderVals</code></td><td>—</td><td><code class="ref">L4172</code></td></tr>
+    <tr><td>Error</td><td>none — the only division that could fail is guarded by <code>|| 1</code>, and payback collapses to "—" rather than infinity when extra gross profit is zero</td><td>—</td><td><code class="ref">L4172–4173</code></td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Selected/active</td><td>A preset chip</td><td>Border lightens to <code>var(--accent)</code> on hover only; nothing marks which preset is currently loaded, so after a manual drag the page cannot say whose numbers these are. <span class="status warn">Partial</span></td><td><code class="ref">L2079</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The two columns stack (auto-fit, 200px minimum), the tile grid goes to one column, and the header padding drops to 16px. Range inputs stay native, so they get the platform's own touch target</td><td><code class="ref">L2081</code>, <code class="ref">L2091</code>, <code class="ref">L4350</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">ROI calculator</span> in any public header <code class="ref">L1994</code>, <code class="ref">L2036</code>, <code class="ref">L2071</code>, <code class="ref">L2113</code>; the <span class="ui">ROI calculator</span> link inside the Pricing page's Payback card <code class="ref">L2056</code>.</li>
+    <li>Exit: any header link; <span class="ui">Try it on the sandbox</span> → signup; <span class="ui">Download one-page PDF</span> stays put and toasts.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Everything is present and usable; the layout is entirely auto-fit, so no rule hides anything. The one weakness is the reduction slider's three captions, which sit in a <code>space-between</code> row under a track that is now much narrower — the words stay legible but stop aligning with their stops <code class="ref">L2088</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s1-3">Manual §1.3</a>; PRD §4 (G1), §40; <a href="#opt-roi">ROI inputs</a>; <a href="#flow-public">Public pages</a>.</p>
+</article>
+
+<article class="entry" id="scr-benchmark">
+  <h3 id="scr-benchmark-h">Accuracy benchmark <span class="loc">L2107–2138 · data-screen-label="Accuracy benchmark"</span></h3>
+  <p>The only screen in the build with no interactive control of its own. It exists to answer the claim every vendor in this category makes — 95–99% accuracy — by splitting it: recall and precision per member class, vector sheets against scanned sheets, next to the correction rate actually observed in production.</p>
+  <figure class="shot" id="fig-public-benchmark-sa"><img src="assets/case-study/public-benchmark.png" alt="Accuracy benchmark page: four summary tiles reading 42 sheets, 97.4% recall, 98.1% precision and 2.3% production correction rate, above a six-row table by member class with a correction-rate bar in each row" loading="lazy" decoding="async"><figcaption>Static content. Misc metals (beta) is the only row whose scanned figures fall below 90% and shift colour. Desktop 1440×1400. <code class="ref">L4298</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Headline</span><span class="v">"Accuracy, with the method attached", then the paragraph that names the problem: "Every vendor claims 95–99%. This page shows recall and precision by member class on a public drawing set, split by vector and scanned sheets…" <code class="ref">L2119</code>.</span></li>
+    <li><span class="k">Tiles</span><span class="v">Four: <span class="ui">Public set</span> (42 sheets · 6 projects, "AISC-member donated, ground truth by two estimators"), <span class="ui">Overall recall</span> 97.4%, <span class="ui">Overall precision</span> 98.1%, <span class="ui">Production correction rate</span> 2.3% with "1.9M members · last 90 days · opt-in" <code class="ref">L2120–2125</code>.</span></li>
+    <li><span class="k">Table</span><span class="v">Six rows — Beams, Columns, Joists, Bracing, Grids &amp; levels, Misc metals (beta) — across Recall · vector, Precision · vector, Recall · scanned, Precision · scanned and a Production correction rate bar <code class="ref">L2126–2131</code>, <code class="ref">L4298</code>.</span></li>
+    <li><span class="k">Method cards</span><span class="v"><span class="ui">Method</span> (a detection counts as correct within 6 in; scanned = 150–300 dpi with field markup; the rate is overrides ÷ detections) and <span class="ui">What is not in this number</span> (misc metals and deck below 90% recall, hand-drawn symbols, sheets under 150 dpi) <code class="ref">L2132–2135</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Table wrapper</td><td><code>role="group"</code>, <code>tabIndex="0"</code>, aria-label "Table, scrolls sideways"</td><td>Makes the sideways-scrolling table reachable and announced from the keyboard — the same pattern used on every wide table in the build.</td><td>—</td><td><code class="ref">L2126</code></td></tr>
+    <tr><td>Header links</td><td>links</td><td>The five public links; <span class="ui">Accuracy benchmark</span> is amber here.</td><td><code>goPricing</code>, <code>goRoi</code>, <code>goBenchmark</code>, <code>goLogin</code>, <code>goSignup</code></td><td><code class="ref">L2112–2116</code></td></tr>
+    <tr><td colspan="5">There are no other controls on this screen. Nothing filters, sorts or downloads, although the Method card offers that "the drawing set and scoring script are downloadable" <code class="ref">L2133</code>. <span class="status">Not built</span></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>screen:'benchmark'</code></td><td>Four tiles, six rows, two method cards. <code>benchRows</code> is a constant — it never reads project data</td><td><code class="ref">L4298</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; the rows are literals</td><td>—</td><td><code class="ref">L4298</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Selected/active</td><td>Per-row thresholds, not user action</td><td>A scanned figure under 90% is drawn in <code>var(--warn-fg)</code>, and the correction bar is red above 5%, orange above 2%, green below — but the number is always printed beside the bar, so the threshold never rides on colour alone</td><td><code class="ref">L4298</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Tiles reflow to one column; the table keeps its five numeric columns and scrolls sideways inside its focusable wrapper rather than reflowing, because a recall figure detached from its class is worthless</td><td><code class="ref">L2120</code>, <code class="ref">L2126</code>, <code class="ref">L4350</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Accuracy benchmark</span> in any public header <code class="ref">L1995</code>, <code class="ref">L2037</code>, <code class="ref">L2072</code>, <code class="ref">L2114</code>. There is no route to it from inside the signed-in application; the nearest equivalent is the per-project <a href="#scr-home-insights">Accuracy scorecard</a>, whose opt-in checkbox claims to feed this page.</li>
+    <li>Exit: any header link only.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Readable throughout. The table is the only element wider than the viewport and it is the one element allowed to be, inside <code>overflow-x:auto</code> with a focusable, labelled wrapper <code class="ref">L2126</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s1-3">Manual §1.3</a>; PRD §12, §18, §37; <a href="#d1">D1</a>, <a href="#d2">D2</a>; <a href="#scr-home-insights">Insights</a>; <a href="#flow-public">Public pages</a>.</p>
+</article>
+
+<article class="entry" id="scr-home">
+  <h3 id="scr-home-h">Projects home · the shell <span class="loc">L534–895 · data-screen-label="Projects home"</span></h3>
+  <p>The signed-in landing screen and the hub every route returns to. It is a four-part frame — header, project list, project header, tab strip — around one content pane that swaps between six tabs. The whole screen sits inside a root <code>onClick={{ closeMenus }}</code> <code class="ref">L535</code>, so a click anywhere dismisses the file menu, the account menu and the jobs popover at once <code class="ref">L4310</code>.</p>
+  <div class="strip">
+    <figure class="shot" id="fig-home-drawings-sa"><img src="assets/case-study/home-drawings.png" alt="Projects home: navy header with a search pill, a 280px project list grouped Active and Complete, the Riverside project header with a 12 to review badge, a six-tab strip, and three drawing cards" loading="lazy" decoding="async"><figcaption>Default: project 0, Drawings &amp; revisions tab. Desktop 1440×1400. <code class="ref">L534–895</code></figcaption></figure>
+    <figure class="shot" id="fig-dlg-getting-started-sa"><img src="assets/case-study/dlg-getting-started.png" alt="The same projects home dimmed behind the Getting started dialog, which lists five steps with times and a five-segment progress bar" loading="lazy" decoding="async"><figcaption>The shell immediately after sign-in: the <a href="#dlg-getting-started">checklist</a> opens over it. Desktop 1440×1400. <code class="ref">L3537</code>, <code class="ref">L4653</code></figcaption></figure>
+    <figure class="shot" id="fig-phone-home-sa"><img src="assets/case-study/phone-home.png" alt="Projects home on a phone: the list column is replaced by a full-width project select, and the tab strip is replaced by a six-icon bottom navigation bar" loading="lazy" decoding="async"><figcaption>Below 760 px: list → select, tabs → bottom nav. Phone 390×844. <code class="ref">L599–610</code>, <code class="ref">L887–893</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">Sticky, <code>calc(56px + env(safe-area-inset-top))</code>, a three-column grid so the search pill is optically centred regardless of what is in the right cluster <code class="ref">L536</code>. Detailed in <a href="#scr-home-header">2.2 Home header</a>.</span></li>
+    <li><span class="k">Project list</span><span class="v">280px, desktop only, grouped Active / Complete <code class="ref">L580–595</code>. On a phone it becomes a 44px select <code class="ref">L599–610</code>. Detailed in <a href="#scr-home-list">2.2 Project list</a>.</span></li>
+    <li><span class="k">Project header</span><span class="v">24px name; a meta line built as "{desc} · {tons} tons · {members} members · {estimator}"; an amber "{n} to review" badge when anything is below high confidence; then <span class="ui">Edit</span> and <span class="ui">Upload PDF</span> <code class="ref">L611–620</code>.</span></li>
+    <li><span class="k">Tab strip</span><span class="v"><code>role="tablist"</code> with <code>aria-label="Project sections"</code>: Drawings &amp; revisions · BOM · Carbon · Insights · Reports · Activity <code class="ref">L622–628</code>, <code class="ref">L3990</code>.</span></li>
+    <li><span class="k">Content pane</span><span class="v">One <code>sc-if</code> per tab <code class="ref">L631–884</code>. Five of the six carry their own <code>data-screen-label</code>; Drawings does not, so a switch into Drawings is detected by the tab signature alone <code class="ref">L5020–5027</code>.</span></li>
+    <li><span class="k">Mobile nav</span><span class="v">A sticky bottom <code>&lt;nav aria-label="Project sections"&gt;</code> of six 52px icon tabs, padded for the home indicator <code class="ref">L887–893</code>, <code class="ref">L4358</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Edit</span> (title and aria-label "Edit project details")</td><td>button, outlined</td><td>Opens the project dialog in edit mode. The icon-plus-label pair carries a title because the label alone reads ambiguously beside a project name.</td><td><code>openEditProject</code> → <code>modal:'project'</code>, <code>editIdx</code></td><td><code class="ref">L617</code>, <code class="ref">L4322</code></td></tr>
+    <tr><td><span class="ui">Upload PDF</span></td><td>button, outlined</td><td>Opens the upload dialog in the <code>'new'</code> context with <code>picked:false</code>.</td><td><code>openUpload</code></td><td><code class="ref">L618</code>, <code class="ref">L4318</code></td></tr>
+    <tr><td><span class="ui">Drawings &amp; revisions</span> · <span class="ui">BOM</span> · <span class="ui">Carbon</span> · <span class="ui">Insights</span> · <span class="ui">Reports</span> · <span class="ui">Activity</span></td><td>tabs, <code>aria-selected</code></td><td>Set <code>homeTab</code> and close any open file menu in the same write.</td><td><code>homeTabs[n].click</code></td><td><code class="ref">L624–626</code>, <code class="ref">L3994</code></td></tr>
+    <tr><td>Bottom nav: <span class="ui">Drawings</span> · <span class="ui">BOM</span> · <span class="ui">Carbon</span> · <span class="ui">Insights</span> · <span class="ui">Reports</span> · <span class="ui">Activity</span></td><td>tabs, phone only</td><td>Same handler, shorter labels, each with its own icon; the active one turns amber and keeps <code>aria-selected</code>.</td><td><code>hnav[n].click</code></td><td><code class="ref">L889–891</code>, <code class="ref">L4358</code></td></tr>
+    <tr><td>Screen background</td><td>click target</td><td>Closes the file menu, the account menu and the jobs popover — but only if one of them is open, so an ordinary click does not cause a re-render.</td><td><code>closeMenus</code></td><td><code class="ref">L535</code>, <code class="ref">L598</code>, <code class="ref">L4310</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>projectIdx:0</code>, <code>homeTab:'drawings'</code></td><td>Riverside Distribution Center · "Structural steel package · Vigilant Engineering · bid due Sep 12 · 428.6 tons · 1,284 members · R. Bell" with a "{n} to review" badge</td><td><code class="ref">L2636</code>, <code class="ref">L2696</code>, <code class="ref">L4404</code></td></tr>
+    <tr><td>Empty</td><td>Maccabee Warehouse Ph. 2 (<code>projectIdx:3</code>), which seeds no files</td><td>Tonnage and member count both render "—" because <code>projectTons</code> and <code>projectMembers</code> fall back when the member list is empty; the Drawings tab shows the four-step setup checklist; Reports shows no history; Activity shows one row</td><td><code class="ref">L3992–3993</code>, <code class="ref">L2756</code>, <code class="ref">L826</code>, <code class="ref">L4030</code>, <code class="ref">L4054</code></td></tr>
+    <tr><td>Loading</td><td>A tab or project switch that changes the screen signature</td><td>A progress bar plus a skeleton over the changed region; the skeleton is armed one frame later and only if the signature moved, so an ordinary button press never flashes one</td><td><code class="ref">L5013–5027</code>, <code class="ref">L5410</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; nothing on this screen can fail</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build at shell level; the disabled cases live inside the tabs</td><td>—</td><td><code class="ref">L3540</code></td></tr>
+    <tr><td>Selected/active</td><td>Project row, or tab</td><td>Selected project row takes <code>var(--surface-2)</code>; the active tab takes a 2px accent bottom border, accent ink and weight 500, and carries <code>aria-selected="true"</code></td><td><code class="ref">L3668</code>, <code class="ref">L3994</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The 280px list column is removed and replaced by <span class="ui">Projects</span> + <span class="ui">Add project</span> + a labelled select; the tab strip is removed and replaced by the bottom nav; content padding drops to "16px 16px 24px"</td><td><code class="ref">L579</code>, <code class="ref">L599–610</code>, <code class="ref">L622</code>, <code class="ref">L887</code>, <code class="ref">L4350</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <code>submitLogin</code> <code class="ref">L3537</code>; <code>createAccount</code> <code class="ref">L4290</code>; <code>goHome</code>, which also closes the panel, its fullscreen, the More sheet, the member card, the assistant, help, jobs and the open menus in one write <code class="ref">L3545–3551</code>; the workspace rail <span class="ui">HOME</span> tile, and — wrongly — the rail <span class="ui">Logout</span> tile <code class="ref">L1150</code>; Settings <span class="ui">Back to projects</span> <code class="ref">L901</code>, <code class="ref">L904</code>; the getting-started pill, through <code>obReopen</code> <code class="ref">L557</code>.</li>
+    <li>Exit: opening a file → workspace <code class="ref">L3540</code>; any account-menu item → Settings or Pricing <code class="ref">L4083–4091</code>; <span class="ui">Log out</span> → Sign in <code class="ref">L4275</code>; <span class="ui">Export BOM</span> on the BOM tab and the Activity deep links, all of which jump into the workspace with a panel pre-opened <code class="ref">L4313</code>, <code class="ref">L4079</code>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The shell is restructured, not shrunk: a list becomes a select, a tab strip becomes a bottom bar, and the content column becomes the single scroller. That last point is deliberate — <code>paneFlex</code>, <code>paneMinH</code> and <code>listMinH</code> all switch to <code>auto</code> below 760 px <code class="ref">L4349</code>, so the BOM and Activity lists stop being nested scrollers and let the page scroll instead. What a phone user cannot reach at all is the getting-started checklist and the guided tour, both gated on <code>!mobile</code> <code class="ref">L4653</code>, <code class="ref">L3563</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-1">Manual §2.1</a>, <a href="LIFT_Manual.html#s2-3">§2.3</a>; PRD §9.2, §10, R10.1–R10.3; <a href="#d3">D3</a>, <a href="#d12">D12</a>; <a href="#flow-select-project">Select a project</a>, <a href="#flow-home-tabs">Home tabs</a>, <a href="#flow-mobile">Mobile</a>; <a href="#edge-stale-meta">stale project meta</a>, <a href="#edge-rail-logout">rail Logout</a>; audit #4.</p>
+</article>
+
+<article class="entry" id="scr-home-header">
+  <h3 id="scr-home-header-h">Home header and account menu <span class="loc">L536–576 · inside data-screen-label="Projects home"</span></h3>
+  <p>A 56px navy bar carrying one search affordance, three status affordances and the account menu. It is the only place in the build where background work is visible from outside the workspace, which is why the jobs pill lives here rather than on the file card.</p>
+  <figure class="shot" id="fig-home-account-menu-sa"><img src="assets/case-study/home-account-menu.png" alt="The account menu open under the RB avatar: a header reading Robert Bell, Estimator, King Steel Inc., then ten menu items each with a grey meta value on the right, a divider, Help and shortcuts, and Log out" loading="lazy" decoding="async"><figcaption>Account menu open. Each item carries a live meta value — "2 connected", "{n} active", "{n} on". Desktop 1440×1400. <code class="ref">L4082–4093</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Left cell</span><span class="v">The LIFT wordmark at 20px <code class="ref">L537</code>.</span></li>
+    <li><span class="k">Centre cell</span><span class="v">Desktop only: a 320px search pill with a magnifier, an input and a ⌘K badge <code class="ref">L539–545</code>.</span></li>
+    <li><span class="k">Right cluster</span><span class="v">Theme toggle, then — conditionally — the phone search icon, the jobs pill, the getting-started pill, and always the avatar <code class="ref">L547–575</code>.</span></li>
+    <li><span class="k">Account menu</span><span class="v">A 260px <code>role="menu"</code> panel: an identity block, ten <code>role="menuitem"</code> rows each with a right-aligned meta value, a divider, then <span class="ui">Help &amp; shortcuts</span> and <span class="ui">Log out</span> <code class="ref">L561–572</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Search or type a command</span></td><td>input, aria-label same as placeholder</td><td>Two behaviours in one control: typing filters the project list and the file grid; focusing opens the command palette over it. The filter is a plain substring match on the name.</td><td><code>homeSearch</code>; <code>setHomeSearch</code>; <code>openPalette</code> on focus</td><td><code class="ref">L542</code>, <code class="ref">L3668</code>, <code class="ref">L3680</code>, <code class="ref">L4211</code>, <code class="ref">L4316</code></td></tr>
+    <tr><td>⌘K badge</td><td>static</td><td>Advertises the palette shortcut, which is handled globally.</td><td><code>this._kd</code></td><td><code class="ref">L543</code>, <code class="ref">L3438</code></td></tr>
+    <tr><td><span class="ui">Switch to dark mode</span> / <span class="ui">Switch to light mode</span></td><td>button, <code>aria-pressed</code>, title = aria-label</td><td>Flips <code>theme</code>, which writes <code>data-theme</code> on the document element and re-keys the SVG and three.js palettes.</td><td><code>toggleTheme</code>; <code>themeTip</code>, <code>themeIcon</code>, <code>themeDark</code></td><td><code class="ref">L548</code>, <code class="ref">L4380–4383</code>, <code class="ref">L2989</code></td></tr>
+    <tr><td><span class="ui">Search</span> (magnifier, phone only)</td><td>button</td><td>Opens the palette directly, since the pill is not rendered below 760 px.</td><td><code>openPalette</code></td><td><code class="ref">L549–551</code></td></tr>
+    <tr><td><span class="ui">{n} processing</span></td><td>button, <code>aria-expanded</code></td><td>Only rendered when at least one file anywhere is processing. A spinning ring plus the count; opens the jobs drawer. This is the global job indicator the audit asked for (#6).</td><td><code>toggleJobs</code>; <code>jobsCount</code> from every project's files</td><td><code class="ref">L552–556</code>, <code class="ref">L4213</code></td></tr>
+    <tr><td><span class="ui">Getting started</span> <span class="ui">{n} of 5 done</span></td><td>button, title "Show getting started"</td><td>Only when onboarding is on, the card is closed, the five steps are not all done, and the viewport is at least 760 px. Removes the localStorage key and reopens the card.</td><td><code>obReopen</code>; <code>obPill</code>, <code>obCount</code></td><td><code class="ref">L557</code>, <code class="ref">L4653</code>, <code class="ref">L4656</code>, <code class="ref">L4665</code></td></tr>
+    <tr><td><span class="ui">Account menu</span> (avatar "RB")</td><td>button, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code></td><td>Toggles the menu and closes any open file menu; stops propagation so the root <code>closeMenus</code> does not immediately undo it.</td><td><code>toggleAccount</code> → <code>accountOpen</code></td><td><code class="ref">L559</code>, <code class="ref">L4274</code></td></tr>
+    <tr><td><span class="ui">Profile &amp; preferences</span> · <span class="ui">Organization</span> (King Steel Inc.) · <span class="ui">Team</span> (4 members) · <span class="ui">Notifications</span> · <span class="ui">Integrations</span> (2 connected) · <span class="ui">Automation rules</span> ({n} active) · <span class="ui">Agents &amp; autonomy</span> ({n} on) · <span class="ui">API &amp; MCP</span></td><td>menu items</td><td>Each sets <code>screen:'settings'</code> with its own <code>settingsTab</code> and closes the menu. The rules and agents metas are computed live from state, so the menu doubles as a status readout.</td><td><code>accountItems[n].click</code></td><td><code class="ref">L566–568</code>, <code class="ref">L4082–4090</code></td></tr>
+    <tr><td><span class="ui">Plans &amp; pricing</span> (Shop plan)</td><td>menu item</td><td>Leaves the application for the public <a href="#scr-pricing">Pricing</a> page. There is no billing page in Settings.</td><td>→ <code>screen:'pricing'</code></td><td><code class="ref">L4091</code></td></tr>
+    <tr><td><span class="ui">Help &amp; support</span></td><td>inert (toast)</td><td>Closes the menu and toasts <em>Support responds within hours · support@sketchdeck.ai</em>.</td><td><code>accountItems[9].click</code></td><td><code class="ref">L4092</code></td></tr>
+    <tr><td><span class="ui">Help &amp; shortcuts</span></td><td>menu item</td><td>Opens the help drawer on its This screen tab.</td><td><code>openHelp</code></td><td><code class="ref">L570</code></td></tr>
+    <tr><td><span class="ui">Log out</span></td><td>menu item</td><td>Back to Sign in, sandbox cleared, panel reset to Quantities. No confirmation, and edits stay in memory.</td><td><code>logout</code></td><td><code class="ref">L571</code>, <code class="ref">L4275</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Signed in, nothing processing, onboarding complete or dismissed</td><td>Wordmark, search pill, theme toggle, avatar. Both pills are absent</td><td><code class="ref">L536–575</code></td></tr>
+    <tr><td>Empty</td><td>Search string that matches nothing</td><td>The project list and the file grid both render zero rows and no message; the header gives no count and no "clear" affordance. <span class="status warn">Partial</span></td><td><code class="ref">L3668</code>, <code class="ref">L3680</code></td></tr>
+    <tr><td>Loading</td><td>A file is processing in any project</td><td>The jobs pill appears with a 1 s spin animation and the count; it survives tab and project switches, which is the whole point of putting it in the header</td><td><code class="ref">L552–555</code>, <code class="ref">L4213</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; there is no failed-job state to report</td><td>—</td><td>PRD §36</td></tr>
+    <tr><td>Disabled</td><td>none — no header control is ever disabled; the two pills are rendered or absent</td><td>—</td><td><code class="ref">L552</code>, <code class="ref">L557</code></td></tr>
+    <tr><td>Selected/active</td><td>Account menu or jobs popover open</td><td><code>aria-expanded="true"</code> on the trigger; the avatar lightens on hover only. The theme toggle carries <code>aria-pressed</code> for its on state</td><td><code class="ref">L553</code>, <code class="ref">L559</code>, <code class="ref">L548</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The centre search pill is not rendered; a 40px magnifier appears in the right cluster instead and goes straight to the palette. The getting-started pill is suppressed entirely. The header keeps the safe-area top padding</td><td><code class="ref">L539</code>, <code class="ref">L549–551</code>, <code class="ref">L4653</code>, <code class="ref">L536</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the header renders with the home screen; Settings has a different, simpler header <code class="ref">L900–905</code> and the workspace has none on desktop.</li>
+    <li>Exit: <kbd>Esc</kbd> closes the account menu through the global cascade <code class="ref">L3476</code>; a click anywhere on the screen closes it through <code>closeMenus</code> <code class="ref">L4310</code>; any menu item closes it as part of its own write.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The account menu keeps its 260px absolute panel rather than becoming a bottom sheet, so on a 390px viewport it sits under the avatar at the right edge. The phone bottom-sheet treatment applies to native selects and to <code>.lift-menu</code> elements through the focus and Escape handling at <code class="ref">L4890–5011</code>, but the account menu is positioned, not re-templated.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-1">Manual §2.1</a>, <a href="LIFT_Manual.html#s3-6">§3.6</a>; PRD §33, §34; <a href="#d12">D12</a>; <a href="#dlg-account-menu">Account menu</a>, <a href="#dlg-palette">Command palette</a>, <a href="#dlg-jobs">Jobs drawer</a>; <a href="#flow-log-out">Log out</a>, <a href="#flow-palette">Palette</a>, <a href="#flow-jobs">Jobs</a>; <a href="#opt-theme">Theme</a>; audit #1, #6.</p>
+</article>
+
+<article class="entry" id="scr-home-list">
+  <h3 id="scr-home-list-h">Project list <span class="loc">L579–610 · desktop column and phone select</span></h3>
+  <p>A 280px column of four seeded projects, grouped into Active and Complete by a single predicate. It is the only navigation between projects, and the responsive rule replaces it wholesale rather than collapsing it.</p>
+  <p>The desktop column is visible in the <a href="#scr-home">shell figure</a>; the phone select is visible in the phone figure beside it.</p>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Caption row</span><span class="v">"Projects" and <span class="ui">Add project</span> <code class="ref">L581–584</code>.</span></li>
+    <li><span class="k">Group heading</span><span class="v">An uppercase 11px "Active" or "Complete" emitted before the first row of each group; a project is Complete when its state matches <code>/Exported|Complete|Archived/</code> <code class="ref">L586</code>, <code class="ref">L3666</code>.</span></li>
+    <li><span class="k">Rows</span><span class="v">Name, meta, and state, each truncated with an ellipsis and given a <code>title</code> so the full string is still available <code class="ref">L587–593</code>.</span></li>
+    <li><span class="k">Phone header</span><span class="v">"Projects", a 44px-tall wrapper around the 36px <span class="ui">Add project</span> button, and a labelled select <code class="ref">L600–608</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Add project</span> (desktop)</td><td>button, outlined, size sm</td><td>Opens the project dialog in new mode, clearing name, client, due date, summary and status but keeping the last estimator, units, scope and upload-next choice.</td><td><code>openNewProject</code></td><td><code class="ref">L583</code>, <code class="ref">L4319–4320</code></td></tr>
+    <tr><td><span class="ui">Add project</span> (phone)</td><td>button, size md in a 44px wrapper</td><td>Same handler. The wrapper carries the click so the touch target is 44px even though the button draws at 36 — the comment at <code class="ref">L603</code> says so explicitly.</td><td><code>openNewProject</code></td><td><code class="ref">L604</code></td></tr>
+    <tr><td>Project row</td><td><code>role="button"</code>, <code>tabIndex="0"</code></td><td>Switches project and resets five keys with it: <code>menuFile</code>, <code>fileIdx</code>, <code>selectedId</code>, <code>reportPreview</code>, <code>connDone</code> and <code>checked</code>. Changing project therefore discards the bulk selection and the connections result, which is correct — both belong to the project you left.</td><td><code>projects[n].select</code></td><td><code class="ref">L587</code>, <code class="ref">L3668</code></td></tr>
+    <tr><td><span class="ui">Project</span> (select, phone)</td><td>select, aria-label "Project"</td><td>Options read "{name} · {state}". Resets <code>fileIdx</code> and <code>menuFile</code> but — unlike the desktop row — does not clear <code>selectedId</code>, <code>reportPreview</code>, <code>connDone</code> or <code>checked</code>. <span class="status warn">Partial</span></td><td><code>setProjectSel</code>; <code>projectOpts</code>, <code>projectSelVal</code></td><td><code class="ref">L606–607</code>, <code class="ref">L4357</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Four seeds</td><td>Active: Riverside Distribution Center ("Rev 03 · Addendum 2 · updated 2h ago" / Revision available), O'Neill Car Dealership (In review), Maccabee Warehouse Ph. 2 (Draft · no drawings yet). Complete: Tacoma Learning Center (Exported · Aug 28)</td><td><code class="ref">L2694–2701</code>, <code class="ref">L3666–3668</code></td></tr>
+    <tr><td>Empty</td><td>A header search that matches no project name</td><td>The column renders the caption row and nothing else — no "no matches" copy, no result count. The same is true of the file grid. <span class="status warn">Partial</span></td><td><code class="ref">L3668</code></td></tr>
+    <tr><td>Loading</td><td>none — the list is seeded synchronously and never fetches</td><td>—</td><td><code class="ref">L2694</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — every row is selectable, including the empty Draft project</td><td>—</td><td><code class="ref">L587</code></td></tr>
+    <tr><td>Selected/active</td><td><code>projectIdx</code></td><td>Row background <code>var(--surface-2)</code>. A <code>border</code> value of amber is computed for the selected row but the row's style never consumes it, so the marker is background alone — the one place on this screen where state leans on tone rather than on a second cue. <span class="status warn">Partial</span></td><td><code class="ref">L3668</code>, <code class="ref">L587</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The whole column is removed and the select takes its place; group headings are lost, and the state moves into each option's label after a middot. Tapping the select opens the phone bottom sheet built at <code class="ref">L4720–4889</code>, with a real scroll lock</td><td><code class="ref">L579</code>, <code class="ref">L599–609</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: rendered with the home screen; also reachable indirectly through the command palette, whose Projects group calls the same selection.</li>
+    <li>Exit: a row or option sets <code>projectIdx</code> and the content pane re-renders in place; <span class="ui">Add project</span> opens <a href="#dlg-project">New project</a>, which on success appends the project, switches to it and adopts its units globally.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The select is the entire navigation, which means the Active/Complete grouping — the audit's finding #4 and the one thing that tells a returning estimator where to look — exists only on desktop. Each option compensates by appending the state to the name, so "Tacoma Learning Center · Exported" still reads as finished work.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-2">Manual §2.2</a>; PRD §9.2, §10, R10.2; <a href="#dlg-project">New project</a>; <a href="#flow-select-project">Select a project</a>, <a href="#flow-project-form">Project form</a>; <a href="#edge-stale-meta">stale project meta</a>; audit #4.</p>
+</article>
+
+<article class="entry" id="scr-home-drawings">
+  <h3 id="scr-home-drawings-h">Drawings &amp; revisions tab <span class="loc">L825–884 · no data-screen-label of its own</span></h3>
+  <p>The default tab and the way into the workspace. It is either a four-step setup checklist, when the project has no files, or a grid of file cards, each of which is a thumbnail, a revision badge, a headline and a menu. A processing card replaces its thumbnail with a live stage readout.</p>
+  <div class="strip">
+    <figure class="shot" id="fig-home-file-menu-sa"><img src="assets/case-study/home-file-menu.png" alt="A drawing card with its overflow menu open, showing Open, Add version, Rename, a divider, and Delete in red" loading="lazy" decoding="async"><figcaption>File ⋮ menu. <span class="ui">Rename</span> and <span class="ui">Delete</span> carry no handler. Desktop 1440×1400. <code class="ref">L872–879</code></figcaption></figure>
+    <figure class="shot" id="fig-home-drawings-processing-sa"><img src="assets/case-study/home-drawings-processing.png" alt="A drawing card in the processing state: the thumbnail is replaced by a stage name, a pages counter, a progress bar, a five-segment stage strip and a remaining-time range" loading="lazy" decoding="async"><figcaption>Processing: stage, "{done} / {pages} pages", bar, five stage segments, "{eta} remaining · you'll be notified". Desktop 1440×1400. <code class="ref">L841–849</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Setup checklist</span><span class="v">Only when the project has no files: a 560px card titled "Set up this takeoff" with four numbered steps <code class="ref">L826–836</code>.</span></li>
+    <li><span class="k">Card grid</span><span class="v"><code>repeat(auto-fill, minmax(260px, 1fr))</code> with a 20px gap <code class="ref">L837</code>.</span></li>
+    <li><span class="k">Thumbnail</span><span class="v">140px. Ready cards draw a miniature sheet — a hatched framing field and a title-block strip — rather than showing a placeholder image <code class="ref">L851–856</code>. Processing cards show the stage block instead <code class="ref">L841–849</code>.</span></li>
+    <li><span class="k">Badges</span><span class="v">Over the thumbnail: a navy "Rev 03" chip and a meta chip built from the file's reason and issue date <code class="ref">L857</code>, <code class="ref">L3675</code>.</span></li>
+    <li><span class="k">Card body</span><span class="v">Name, sub, the ⋮ button, then the headline and the state line <code class="ref">L859–871</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Upload the drawing set</span> · "PDF, any page count. Detection starts on upload."</td><td>step, enabled</td><td>Opens the upload dialog in the <code>'new'</code> context.</td><td><code>setupSteps[0].run</code></td><td><code class="ref">L829–833</code>, <code class="ref">L4165</code></td></tr>
+    <tr><td><span class="ui">Confirm detection</span> · <span class="ui">Run connections</span> · <span class="ui">Export</span></td><td>inert (toast), dimmed to .55</td><td>Each toasts <em>Upload a drawing set first</em> — in green, because it is a redirection and not an error.</td><td><code>setupSteps[n].run</code> fallback</td><td><code class="ref">L4165</code></td></tr>
+    <tr><td>Thumbnail</td><td><code>role="button"</code></td><td>Opens the file into the workspace with the Quantities panel and no selection. While the file is processing this is a silent no-op — <code>openFile</code> returns early and nothing is said. <span class="status bad">Defect</span></td><td><code>files[n].open</code> → <code>openFile</code></td><td><code class="ref">L840</code>, <code class="ref">L3540</code></td></tr>
+    <tr><td><span class="ui">File actions</span> (⋮)</td><td>button, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code></td><td>Toggles the card's menu and raises that card's <code>z-index</code> to 90 so the menu is not clipped by its neighbours.</td><td><code>files[n].menu</code> → <code>menuFile</code></td><td><code class="ref">L865</code>, <code class="ref">L3677</code></td></tr>
+    <tr><td><span class="ui">Open</span></td><td>menu item</td><td>Same handler as the thumbnail.</td><td><code>files[n].open</code></td><td><code class="ref">L874</code></td></tr>
+    <tr><td><span class="ui">Add version</span></td><td>menu item</td><td>Opens the upload dialog in the <code>'version'</code> context against this file, which continues into <a href="#dlg-version">Create a new version</a>.</td><td><code>files[n].addVersion</code></td><td><code class="ref">L875</code>, <code class="ref">L3679</code></td></tr>
+    <tr><td><span class="ui">Rename</span></td><td>inert (silent)</td><td>Styled as a live menu item with a hover state; no <code>onClick</code>.</td><td>—</td><td><code class="ref">L876</code></td></tr>
+    <tr><td><span class="ui">Delete</span></td><td>inert (silent)</td><td>Drawn in <code>var(--bad-fg)</code> below a divider, with a red hover — the full visual language of a destructive action, and no handler.</td><td>—</td><td><code class="ref">L878</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Project 0</td><td>Three cards: "S2 Framing Set — Rev 03" (Addendum 2 · 8 sheets · 1,284 members; headline "44 changes · +2 −1 ~41"; Ready for review), "S2 Framing Set — Rev 02" (Exported), "S3 Details &amp; Sections.pdf" (14 sheets · not in scope; Complete)</td><td><code class="ref">L2687–2692</code>, <code class="ref">L3674</code></td></tr>
+    <tr><td>Empty</td><td><code>noFiles</code> — the Maccabee project</td><td>The setup checklist replaces the grid; step 1 is amber-ringed and filled, steps 2–4 sit at .55 opacity and toast. This is the audit's finding #2, shipped</td><td><code class="ref">L826</code>, <code class="ref">L4165</code>, <code class="ref">L4311</code></td></tr>
+    <tr><td>Loading</td><td><code>startProcessing</code>, one page every 700 ms</td><td>Stage name in accent, "{done} / {pages} pages", a progress bar, a five-segment strip (Uploading · Processing · Analyzing · Detecting · Ready) and "{eta} remaining · you'll be notified" where the ETA is a range, <code>left</code> to <code>left × 1.4</code> minutes. On completion the card flips to Ready for review and a toast offers <span class="ui">Open</span></td><td><code class="ref">L841–849</code>, <code class="ref">L3485–3496</code>, <code class="ref">L3670–3676</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. PRD §36 specifies "12 pages couldn't be analyzed" with View affected pages · Retry analysis · Continue with completed pages; none of it is implemented. <span class="status">Not built</span></td><td>—</td><td>PRD §36; <a href="#edge-processing-failure">edge</a></td></tr>
+    <tr><td>Disabled</td><td>A processing card</td><td>Nothing visually marks the card as unopenable; the click is simply swallowed <code>if (!f || f.processing) return;</code>. Every other disabled affordance in the build carries a reason, so this one is out of pattern. <span class="status bad">Defect</span></td><td><code class="ref">L3540</code>; <a href="#edge-no-confirm">edge</a></td></tr>
+    <tr><td>Selected/active</td><td>⋮ open</td><td>That card's <code>z-index</code> goes to 90; the menu is absolutely positioned at <code>top:184px</code>, which assumes the card's standard height</td><td><code class="ref">L839</code>, <code class="ref">L873</code>, <code class="ref">L3677</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The auto-fill grid drops to one column at its 260px minimum; nothing is hidden. The ⋮ menu keeps its absolute placement</td><td><code class="ref">L837</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the default <code>homeTab</code> <code class="ref">L2636</code>; the tab strip or the phone bottom nav; any project switch, which leaves <code>homeTab</code> alone but resets <code>fileIdx</code>.</li>
+    <li>Exit: a thumbnail or <span class="ui">Open</span> → workspace <code class="ref">L3540</code>; <span class="ui">Add version</span> → the upload dialog; a step of the setup checklist → the upload dialog or a toast.</li>
+    <li>Second upload while one is processing: <code>startProcessing</code> keeps a single interval handle, <code>this._pi</code>, and clears it before starting the next, so the first card is left processing forever <code class="ref">L3486</code>. See <a href="#edge-second-upload">edge</a>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>One column of full-width cards. The drop target is unaffected by viewport, because there is none: the upload dropzone is click-only and no drag handlers are bound anywhere <code class="ref">L2202</code>, which is the audit's finding #5, still open (<a href="#edge-drag-drop">edge</a>).</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-4">Manual §2.4</a>; PRD §11, R11.1, R11.2, §36; <a href="#d14">D14</a>; <a href="#dlg-upload">Upload</a>, <a href="#dlg-version">New version</a>, <a href="#dlg-jobs">Jobs</a>; <a href="#flow-upload">Upload</a>, <a href="#flow-open-file">Open a file</a>, <a href="#flow-new-version">New version</a>; <a href="#edge-second-upload">second upload orphans the first</a>, <a href="#edge-processing-failure">no failure path</a>, <a href="#edge-drag-drop">no drag and drop</a>; audit #2, #3, #5, #6, #7.</p>
+</article>
+
+<article class="entry" id="scr-home-bom">
+  <h3 id="scr-home-bom-h">BOM tab <span class="loc">L631–668 · data-screen-label="Project BOM"</span></h3>
+  <p>The project-level bill of materials: the same grouping engine as the workspace BOM panel, plus two things the panel does not have — a material price-refresh banner, and a Δ column against the previous version.</p>
+  <figure class="shot" id="fig-home-bom-sa"><img src="assets/case-study/home-bom.png" alt="Project BOM tab: a price refresh banner naming a Nucor-Yamato list reissue and four movers, then a toolbar with version, Group by and Changes only, four summary tiles, and a grouped table with a delta column" loading="lazy" decoding="async"><figcaption>Default: grouped by Shape, changes-only off, Δ column live because the file carries a delta. Desktop 1440×1400. <code class="ref">L3998–4002</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Price refresh banner</span><span class="v">"Material price refresh" and, in prose, "Nucor-Yamato list reissued Aug 28. Exposure on this BOM since bid date <b>+$14,200 (+3.1%)</b>. Escalation clause language is ready to paste." Then four movers — W-shapes (Nucor-Yamato) +4.1% · +$9,400, HSS (Atlas) +2.6% · +$3,100, Plate +1.8% · +$1,700, Joists (SJI) 0.0% · — <code class="ref">L633–638</code>, <code class="ref">L4202</code>.</span></li>
+    <li><span class="k">Toolbar</span><span class="v">Version select, <span class="ui">Group by</span>, <span class="ui">Changes only</span> (delta files only), then <span class="ui">Export BOM</span> pushed right <code class="ref">L640–650</code>.</span></li>
+    <li><span class="k">Tiles</span><span class="v">Members · Total weight · Beams · Columns, all computed from members that are not deducted <code class="ref">L651–655</code>, <code class="ref">L3951</code>.</span></li>
+    <li><span class="k">Table</span><span class="v">Group | Qty | Length | Weight | Δ vs previous, sticky header, sorted by current weight descending <code class="ref">L656–666</code>, <code class="ref">L4001</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Re-price BOM</span></td><td>inert (toast)</td><td>Toasts <em>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</em>. No rate, no total and no tile changes.</td><td><code>repriceBom</code></td><td><code class="ref">L638</code>, <code class="ref">L4300</code></td></tr>
+    <tr><td><span class="ui">BOM version</span> (select)</td><td>inert (silent) select</td><td>Options read "{file} · {version} · delta" for every ready file. The value is stored in <code>bomVersion</code> and no computation ever reads it — the table always reflects the current member set. <span class="status bad">Defect</span></td><td><code>setBomVersion</code>; <code>bomVersions</code></td><td><code class="ref">L641–643</code>, <code class="ref">L3995–3996</code>, <code class="ref">L4312</code></td></tr>
+    <tr><td><span class="ui">Group by</span></td><td>select</td><td>Shape · Shape + length · Member type. Shares its handler with the workspace BOM panel, so the two stay in step, and also keys the previous-version totals used by Δ.</td><td><code>setBomGroup</code> → <code>bomGroup</code></td><td><code class="ref">L645</code>, <code class="ref">L3999</code>, <code class="ref">L4405</code></td></tr>
+    <tr><td><span class="ui">Changes only</span></td><td>checkbox, delta files only</td><td>Drops every group whose weight moved by less than 1 lb against the previous version.</td><td><code>toggleBomChanges</code> → <code>bomChangesOnly</code></td><td><code class="ref">L647</code>, <code class="ref">L4002</code></td></tr>
+    <tr><td><span class="ui">Export BOM</span></td><td>button, amber</td><td>Leaves home for the workspace with the Export panel already open on file 0. It does not export anything itself.</td><td><code>openExportFromHome</code></td><td><code class="ref">L649</code>, <code class="ref">L4313</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Project 0, <code>bomGroup:'label'</code></td><td>One row per shape, weight descending, Δ green for a gain and red for a loss, "—" when the movement is under 1 lb</td><td><code class="ref">L4001</code></td></tr>
+    <tr><td>Empty</td><td><span class="ui">Changes only</span> on a version where nothing moved</td><td>"No changed groups in this version." centred in the table body</td><td><code class="ref">L665</code>, <code class="ref">L4312</code></td></tr>
+    <tr><td>Loading</td><td>none — grouping happens inside <code>renderVals</code></td><td>—</td><td><code class="ref">L3998–4002</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>A project with no processed drawings</td><td>The version select falls back to a single option reading "No processed drawings yet" — the select stays enabled, and the fallback label does the work</td><td><code class="ref">L3996</code></td></tr>
+    <tr><td>Selected/active</td><td>File without a delta</td><td><span class="ui">Changes only</span> is not rendered at all and the Δ header still shows, with every cell reading "—"; <code>hasDelta</code> gates the checkbox but not the column</td><td><code class="ref">L647</code>, <code class="ref">L659</code>, <code class="ref">L3660</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The pane stops being a flex child and the table stops being a nested scroller (<code>paneFlex</code> and <code>listMinH</code> go to <code>auto</code>), so the page scrolls as one. The banner's movers wrap under the copy</td><td><code class="ref">L632</code>, <code class="ref">L656</code>, <code class="ref">L4349</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the <span class="ui">BOM</span> tab or the phone bottom nav <code class="ref">L624</code>, <code class="ref">L889</code>.</li>
+    <li>Exit: <span class="ui">Export BOM</span> → workspace Export panel <code class="ref">L4313</code>; any other tab.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Five numeric columns survive inside a horizontally scrolling wrapper that is focusable and labelled "Table, scrolls sideways" <code class="ref">L656</code>. The toolbar wraps; because the <span class="ui">Export BOM</span> button follows a <code>flex:1</code> spacer, it drops to its own row rather than being squeezed.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-5">Manual §2.5</a>, <a href="LIFT_Manual.html#s5-4">§5.4</a>; PRD §20, §28; <a href="#pnl-bom">BOM panel</a>, <a href="#pnl-export">Export panel</a>; <a href="#opt-bom-group">Group by</a>, <a href="#opt-changes-only">Changes only</a>; <a href="#flow-export-bom">Export the BOM</a>; <a href="#edge-bom-version-unread">the version select is never read</a>.</p>
+</article>
+
+<article class="entry" id="scr-home-carbon">
+  <h3 id="scr-home-carbon-h">Carbon tab <span class="loc">L671–694 · data-screen-label="Project carbon"</span></h3>
+  <p>Embodied carbon for the same member set, scored against Buy Clean California limits. The design point is that the limits stay fixed while the EPD source changes, so switching mills is a comparison rather than a re-baselining.</p>
+  <figure class="shot" id="fig-home-carbon-sa"><img src="assets/case-study/home-carbon.png" alt="Carbon tab: an EPD source select and an Export Buy Clean submittal button above three tiles, then a table of product categories with factor, limit, GWP, delta and a compliance verdict" loading="lazy" decoding="async"><figcaption>Default EPD source: "Buy Clean California limits (default)". Every category is Within limit at this source. Desktop 1440×1400. <code class="ref">L4177–4184</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Toolbar</span><span class="v"><span class="ui">EPD source</span> select; the fixed note "Limits: Buy Clean California, effective Jan 2025 · kg CO₂e per metric ton"; and <span class="ui">Export Buy Clean submittal</span> <code class="ref">L673–680</code>.</span></li>
+    <li><span class="k">Tiles</span><span class="v"><span class="ui">Project GWP · A1–A3</span> with the chosen EPD's name beneath it; <span class="ui">Intensity</span> with "Weighted across product categories"; <span class="ui">Revision delta</span> with "{n} categories over limit" <code class="ref">L681–685</code>, <code class="ref">L4184</code>.</span></li>
+    <li><span class="k">Table</span><span class="v">Product category | Tonnage | EPD factor | Limit | GWP t CO₂e | Δ vs prev | Compliance <code class="ref">L686–691</code>.</span></li>
+    <li><span class="k">Footnote</span><span class="v">"Facility-specific EPDs are required at bid in nine Buy Clean states. Factors shown are from the selected EPD; switch the source to compare mills." <code class="ref">L692</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">EPD source</span></td><td>select</td><td>Four options: "Buy Clean California limits (default)", "Nucor-Yamato facility EPD", "Gerdau Midlothian facility EPD", "Atlas Tube HSS EPD". Only the factors change; <code>limits</code> is pinned to the California set whatever is chosen.</td><td><code>setEpd</code> → <code>epd</code>; <code>epdDefs</code>, <code>epdOptions</code></td><td><code class="ref">L675</code>, <code class="ref">L4177–4179</code>, <code class="ref">L4298</code></td></tr>
+    <tr><td><span class="ui">Export Buy Clean submittal</span></td><td>inert (toast)</td><td>Toasts <em>Buy Clean submittal exported · PDF + XLSX</em>. No document is produced.</td><td><code>exportCarbon</code></td><td><code class="ref">L679</code>, <code class="ref">L4298</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>epd:'ca'</code></td><td>Categories bucketed by label — HSS, Plate, Deck, everything else Hot-rolled sections — with tonnage converted at 0.0004536 t per lb; every factor equals its limit, so every row reads "Within limit"</td><td><code class="ref">L2682</code>, <code class="ref">L4176</code>, <code class="ref">L4180–4182</code></td></tr>
+    <tr><td>Empty</td><td>A project whose member list is empty, or one whose members bucket into no limited category</td><td>The table renders its header and no rows, with no empty message; the Intensity tile falls back to "—". <span class="status warn">Partial</span></td><td><code class="ref">L4182</code>, <code class="ref">L4184</code></td></tr>
+    <tr><td>Loading</td><td>none — the whole calculation is a pair of reduces in <code>renderVals</code></td><td>—</td><td><code class="ref">L4180–4183</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — both controls are always live</td><td>—</td><td><code class="ref">L675</code>, <code class="ref">L679</code></td></tr>
+    <tr><td>Selected/active</td><td>An EPD whose factor exceeds the California limit — for example "Atlas Tube HSS EPD", which lowers HSS to 1,180, or "Nucor-Yamato", which lowers hot-rolled to 730</td><td>The Compliance cell reads "Over limit" in <code>var(--bad-fg)</code> and the Revision delta tile's sub-line counts the categories. The verdict is always a word, never a colour alone</td><td><code class="ref">L4177</code>, <code class="ref">L4182</code>, <code class="ref">L4184</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Toolbar wraps, tiles go to one column, and the seven-column table scrolls sideways in its labelled wrapper</td><td><code class="ref">L673</code>, <code class="ref">L681</code>, <code class="ref">L686</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the <span class="ui">Carbon</span> tab or the phone bottom nav; there is no route to it from the workspace.</li>
+    <li>Exit: another tab. Nothing on this screen navigates.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Unchanged except for reflow. The EPD select opens as a phone bottom sheet like every other native select <code class="ref">L4720–4889</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-5">Manual §2.5</a>; the file's own annotation "Carbon tab (C5)" <code class="ref">L670</code>; <a href="#opt-epd">EPD source</a>; <a href="#d7">D7</a> (scope chips do not reach this tab); <a href="#flow-home-tabs">Home tabs</a>.</p>
+</article>
+
+<article class="entry" id="scr-home-insights">
+  <h3 id="scr-home-insights-h">Insights tab <span class="loc">L697–759 · data-screen-label="Project insights"</span></h3>
+  <p>Three analyses behind one segmented control: how accurate the detection was, how many shop hours this set implies, and whether the job is worth bidding. All three are derived from the live member set, so they move as the estimator works.</p>
+  <div class="strip">
+    <figure class="shot" id="fig-home-insights-accuracy-sa"><img src="assets/case-study/home-insights-accuracy.png" alt="Insights, Accuracy scorecard: three tiles for members detected, corrected by estimator and overrides in the low-confidence band, above a per-class table with BETA chips on Misc metals and Deck" loading="lazy" decoding="async"><figcaption>Accuracy scorecard. The third tile is a calibration check, not a score. Desktop 1440×1400. <code class="ref">L4187–4190</code></figcaption></figure>
+    <figure class="shot" id="fig-home-insights-hours-sa"><img src="assets/case-study/home-insights-hours.png" alt="Insights, Shop hours: a large predicted hours-per-ton figure with a range and a basis line, a drivers list, and a shop profile card listing four labor codes" loading="lazy" decoding="async"><figcaption>Shop hours before Connections has run: the basis line reads "Estimated". Desktop 1440×1400. <code class="ref">L4192–4196</code></figcaption></figure>
+    <figure class="shot" id="fig-home-insights-bidfit-sa"><img src="assets/case-study/home-insights-bidfit.png" alt="Insights, Bid-fit: a large score with a verdict and a win-rate line, beside five weighted factors each with a value, a note and a bar" loading="lazy" decoding="async"><figcaption>Bid-fit: score, verdict, and the five factors that produced it. Desktop 1440×1400. <code class="ref">L4197–4199</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Segmented control</span><span class="v">A <code>role="tablist"</code> of three: <span class="ui">Accuracy scorecard</span> · <span class="ui">Shop hours</span> · <span class="ui">Bid-fit</span> <code class="ref">L699–701</code>, <code class="ref">L4200</code>.</span></li>
+    <li><span class="k">Accuracy</span><span class="v">Three tiles, a per-class table (Class | Detected | Confirmed | Corrected | Pending review | Correction rate) with BETA chips on Misc metals and Deck, and the benchmark opt-in checkbox <code class="ref">L703–716</code>.</span></li>
+    <li><span class="k">Shop hours</span><span class="v">A headline card (per ton, range, basis), a drivers list captioned "Drivers · from this set's connection mix", and a Shop profile card <code class="ref">L718–737</code>.</span></li>
+    <li><span class="k">Bid-fit</span><span class="v">A score card carrying score, verdict, win history and method note, beside five weighted factor rows <code class="ref">L739–757</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Accuracy scorecard</span> · <span class="ui">Shop hours</span> · <span class="ui">Bid-fit</span></td><td>tabs, <code>aria-selected</code></td><td>Set <code>insightsTab</code>. The active segment is filled with <code>var(--accent)</code>.</td><td><code>insightsTabs[n].click</code></td><td><code class="ref">L700</code>, <code class="ref">L4200</code></td></tr>
+    <tr><td><span class="ui">Contribute anonymised scorecard to the published accuracy benchmark (opt-in; your drawings never leave the project)</span></td><td>inert (silent) checkbox</td><td><code>defaultChecked</code>, no <code>onChange</code>, no state key. It describes the pipeline that feeds <a href="#scr-benchmark">Accuracy benchmark</a> and controls nothing.</td><td>—</td><td><code class="ref">L715</code></td></tr>
+    <tr><td><span class="ui">Refresh</span> (Shop profile)</td><td>inert (toast)</td><td>Toasts <em>Shop profile refreshed from PowerFab · 214 jobs</em>. The four labor codes are literals and never change.</td><td><code>importProfile</code></td><td><code class="ref">L732</code>, <code class="ref">L4299</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>insightsTab:'accuracy'</code></td><td>One row per class that has any detections; the correction rate is red above 5%, amber above 2%, green below, with the percentage printed beside it</td><td><code class="ref">L2682</code>, <code class="ref">L4187</code></td></tr>
+    <tr><td>Empty</td><td>A project with no members</td><td>The scorecard filters to zero rows; the tiles read 0. Bid-fit still renders a score, because four of its five factors are literals</td><td><code class="ref">L4187</code>, <code class="ref">L4197</code></td></tr>
+    <tr><td>Loading</td><td>none — every figure is derived synchronously</td><td>—</td><td><code class="ref">L4187–4199</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — the opt-in checkbox is interactive but unbound, which is worse than disabled: it accepts a click and remembers nothing</td><td>—</td><td><code class="ref">L715</code></td></tr>
+    <tr><td>Selected/active</td><td>Connections has run on this project (more than eight framed ends)</td><td>Shop hours flips from estimated to measured: the basis line changes from "Estimated — run Connections to score this set's own framing; using your 22% shop average" to "Measured from {n} framed ends on this set", and the moment share becomes the set's own rather than the 22% default</td><td><code class="ref">L4191–4196</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The Shop hours and Bid-fit two-column grids collapse through the <code>.lift-cols</code> rule; the segmented control keeps all three segments on one row and scrolls if it must</td><td><code class="ref">L719</code>, <code class="ref">L740</code>, <code class="ref">L750</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the <span class="ui">Insights</span> tab or the phone bottom nav.</li>
+    <li>Exit: another tab. Nothing here links onward, which is a gap: the accuracy table names classes that still have pending review without offering a way into the <a href="#pnl-review">review queue</a>. <span class="status warn">Partial</span></li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>All three views reflow to one column. The Bid-fit factor rows — a four-column grid of name, value, note and bar — stack, so the bar loses its alignment with the others and the comparison between factors becomes a scroll rather than a glance.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-5">Manual §2.5</a>; PRD §18, §39; the file's own annotation "Insights tab (A10, C2, C3)" <code class="ref">L696</code>; <a href="#d1">D1</a>; <a href="#pnl-connections">Connections</a>, <a href="#scr-benchmark">Accuracy benchmark</a>; <a href="#flow-connections">Run connections</a>; <a href="#p3-4">3.4 Inert controls</a>.</p>
+</article>
+
+<article class="entry" id="scr-home-reports">
+  <h3 id="scr-home-reports-h">Reports tab <span class="loc">L762–802 · data-screen-label="Project reports"</span></h3>
+  <p>Four report types as cards, an inline preview, and a history list. The split against Export is deliberate — Export makes machine files, Reports makes human documents (audit #24) — but only the preview is actually built.</p>
+  <figure class="shot" id="fig-home-reports-preview-sa"><img src="assets/case-study/home-reports-preview.png" alt="Reports tab with the revision delta preview open: a tonnage strip across the top of the pane, then a table of changed members with before and after labels and a weight delta, and Close and Download PDF buttons" loading="lazy" decoding="async"><figcaption>Preview open for the Revision delta report. Desktop 1440×1400. <code class="ref">L777–794</code>, <code class="ref">L4016</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Type cards</span><span class="v">Four, in an auto-fill grid at a 300px minimum: <span class="ui">Revision delta report</span>, <span class="ui">Tonnage summary</span>, <span class="ui">Bill of materials</span>, <span class="ui">Review log</span>, each with a description, a meta line and two buttons <code class="ref">L764–776</code>, <code class="ref">L4007–4013</code>.</span></li>
+    <li><span class="k">Preview pane</span><span class="v">Only when a preview is open: title, meta, a five-cell tonnage strip, a table of changed members, then <span class="ui">Close</span> and <span class="ui">Download PDF</span> <code class="ref">L777–794</code>.</span></li>
+    <li><span class="k">Generated reports</span><span class="v">A list captioned "Generated reports": name, version, author, timestamp and a download link <code class="ref">L795–800</code>, <code class="ref">L4017–4032</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Generate</span> (×4)</td><td>inert (toast)</td><td>Toasts "{report name} generated · added to the list below". Nothing is added to the list below. <span class="status bad">Defect</span></td><td><code>reportTypes[n].generate</code></td><td><code class="ref">L771</code>, <code class="ref">L4013</code></td></tr>
+    <tr><td><span class="ui">Preview</span> (×4)</td><td>button, text</td><td>Sets <code>reportPreview</code> to the type key and renders the pane below the cards. All four types render the same body — a tonnage strip plus every member whose status is not "same".</td><td><code>reportTypes[n].preview</code></td><td><code class="ref">L772</code>, <code class="ref">L4013–4016</code></td></tr>
+    <tr><td><span class="ui">Close</span></td><td>button, text</td><td>Clears <code>reportPreview</code>.</td><td><code>closeReport</code></td><td><code class="ref">L790</code>, <code class="ref">L4314</code></td></tr>
+    <tr><td><span class="ui">Download PDF</span></td><td>inert (toast)</td><td>Toasts "{report name} downloaded as PDF".</td><td><code>downloadReport</code></td><td><code class="ref">L791</code>, <code class="ref">L4314</code></td></tr>
+    <tr><td><span class="ui">Download</span> (history rows)</td><td>inert (toast)</td><td>Toasts "{name} downloaded". Calls <code>preventDefault</code> first, so it behaves as a link that goes nowhere.</td><td><code>reportHistory[n].download</code></td><td><code class="ref">L798</code>, <code class="ref">L4032</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Project 0</td><td>Four cards; the delta card's meta reads "Rev 03 vs Rev 02 · PDF + XLSX"; three history rows, the newest first</td><td><code class="ref">L4005–4008</code>, <code class="ref">L4019–4021</code></td></tr>
+    <tr><td>Empty</td><td>A project with no generated reports (Maccabee)</td><td>The history card renders its caption and nothing under it — no empty copy. <span class="status warn">Partial</span></td><td><code class="ref">L4030</code>, <code class="ref">L795–800</code></td></tr>
+    <tr><td>Loading</td><td>none — generation is a toast, so there is nothing to wait for</td><td>—</td><td><code class="ref">L4013</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>A file without a delta</td><td>The Revision delta card's meta reads "Needs a second version" instead of the version pair. The buttons stay live and still preview and toast, so the copy is the only gate. <span class="status warn">Partial</span></td><td><code class="ref">L4008</code></td></tr>
+    <tr><td>Selected/active</td><td><code>reportPreview</code> set</td><td>The pane appears between the cards and the history; the card that opened it is not marked, so after scrolling there is nothing tying the pane to its source</td><td><code class="ref">L777</code>, <code class="ref">L4014–4015</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Cards go to one column; the preview's six-column table is the widest thing on the tab and scrolls inside the pane</td><td><code class="ref">L764</code>, <code class="ref">L783</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the <span class="ui">Reports</span> tab or the phone bottom nav; the Activity tab's <span class="ui">Download</span> links, which toast rather than navigating here <code class="ref">L4079</code>.</li>
+    <li>Exit: another tab. <code>reportPreview</code> is cleared on a project switch, so the pane never outlives its project <code class="ref">L3668</code>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Identical content, one column. The preview's tonnage strip is itself an auto-fit grid at a 140px minimum, so it wraps to two rows of cells rather than scrolling <code class="ref">L780</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-5">Manual §2.5</a>; PRD §28, §29; <a href="#pnl-export">Export panel</a>, <a href="#ws-tonnage">Tonnage strip</a>; <a href="#flow-export-pdf">Export a PDF</a>; <a href="#p3-4">3.4 Inert controls</a>; audit #24.</p>
+</article>
+
+<article class="entry" id="scr-home-activity">
+  <h3 id="scr-home-activity-h">Activity tab <span class="loc">L805–823 · data-screen-label="Project activity"</span></h3>
+  <p>A per-project audit trail with five filters and, on some rows, a deep link back into the work. Agent rows are drawn with a navy avatar so an automated action is never mistaken for a person's.</p>
+  <figure class="shot" id="fig-home-activity-sa"><img src="assets/case-study/home-activity.png" alt="Activity tab: five filter chips with an event count on the right, then rows of timestamp, circular avatar, actor and action, a monospace detail line, and a blue action link such as Open export or Locate" loading="lazy" decoding="async"><figcaption>Filter <span class="ui">All</span> on project 0. Agent and AI rows carry a navy avatar; people carry accent initials. Desktop 1440×1400. <code class="ref">L4057–4079</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Filter row</span><span class="v">Five chips — <span class="ui">All</span> · <span class="ui">AI</span> · <span class="ui">Estimator edits</span> · <span class="ui">Versions &amp; uploads</span> · <span class="ui">Exports &amp; reports</span> — then "{n} events" right-aligned <code class="ref">L807–811</code>, <code class="ref">L4075–4076</code>.</span></li>
+    <li><span class="k">Rows</span><span class="v">A four-column grid: 120px timestamp in mono, a 24px avatar, the actor and action with an optional mono detail line, and the action link <code class="ref">L813–820</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">All</span> · <span class="ui">AI</span> · <span class="ui">Estimator edits</span> · <span class="ui">Versions &amp; uploads</span> · <span class="ui">Exports &amp; reports</span></td><td>buttons, <code>aria-pressed</code></td><td>Set <code>activityFilter</code>. <span class="ui">Versions &amp; uploads</span> matches two kinds, <code>version</code> and <code>upload</code>, so an upload and the version it produced stay together.</td><td><code>activityFilters[n].click</code>; <code>actMatch</code></td><td><code class="ref">L808</code>, <code class="ref">L4076–4077</code></td></tr>
+    <tr><td><span class="ui">Open export</span></td><td>link</td><td>Workspace, file 0, Export panel.</td><td><code>activity[n].go</code></td><td><code class="ref">L818</code>, <code class="ref">L4079</code></td></tr>
+    <tr><td><span class="ui">Locate</span></td><td>link</td><td>Workspace, file 0, Quantities panel, with <code>selectedId</code> set to <code>members[18]</code> — a fixed index, not the member the row names. <span class="status bad">Defect</span></td><td><code>activity[n].go</code></td><td><code class="ref">L4079</code></td></tr>
+    <tr><td><span class="ui">Review changes</span></td><td>link</td><td>Workspace, file 0, Quantities panel, status filter cleared and the table sorted by status.</td><td><code>activity[n].go</code></td><td><code class="ref">L4079</code></td></tr>
+    <tr><td><span class="ui">Download</span></td><td>inert (toast)</td><td>Toasts <em>Report downloaded</em>; it is the <code>else</code> branch of the same handler.</td><td><code>activity[n].go</code></td><td><code class="ref">L4079</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Project 0, filter <span class="ui">All</span></td><td>Fifteen rows from "Today 11:12 · Agent · Bid Readiness flagged 2 blockers before export" back to "Aug 12 09:00 · J. Livesay · created project". Three of the top rows are agent rows, which is how an estimator learns that autonomy has been running</td><td><code class="ref">L4057–4073</code></td></tr>
+    <tr><td>Empty</td><td>A filter that matches nothing, or the Maccabee project on a narrow filter</td><td>The list renders zero rows under a "0 events" count. The count is the only empty affordance; there is no copy. <span class="status warn">Partial</span></td><td><code class="ref">L810</code>, <code class="ref">L4078</code>, <code class="ref">L4315</code></td></tr>
+    <tr><td>Loading</td><td>none — the log is seeded per project</td><td>—</td><td><code class="ref">L4034–4057</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — every chip is always clickable, including one that will empty the list</td><td>—</td><td><code class="ref">L808</code></td></tr>
+    <tr><td>Selected/active</td><td>A filter chip</td><td>Background <code>var(--accent-soft)</code>, text <code>var(--accent-ink)</code>, plus <code>aria-pressed="true"</code></td><td><code class="ref">L4076</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The four-column row grid collapses through <code>.lift-cols</code>, so timestamp, avatar, text and link stack; the pane stops being a nested scroller</td><td><code class="ref">L814</code>, <code class="ref">L4349</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the <span class="ui">Activity</span> tab or the phone bottom nav. A project beyond the four seeds gets a single synthesised row, "Just now · {estimator} · created project" <code class="ref">L4057</code>.</li>
+    <li>Exit: the three navigating links, each of which jumps to the workspace on file 0 regardless of which file the row was about <code class="ref">L4079</code>; otherwise another tab.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Rows stack into four lines. The action link keeps its full hit area because it is its own grid cell, not an inline span.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s2-5">Manual §2.5</a>; PRD §26, §32, §39; <a href="#d13">D13</a>; <a href="#scr-settings-agents">Agents &amp; autonomy</a>, <a href="#dlg-assistant">Assistant</a>; <a href="#flow-assistant-agents">Run an agent</a>; <a href="#edge-agent-undo">agent undo restores the decision, not the patch</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings">
+  <h3 id="scr-settings-h">Settings · the shell <span class="loc">L898–1108 · data-screen-label="Settings"</span></h3>
+  <p>Nine pages behind one navigation column, reached only from the account menu or the command palette. There is no billing page: <span class="ui">Plans &amp; pricing</span> leaves for the public <a href="#scr-pricing">Pricing</a> screen instead <code class="ref">L4091</code>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-phone-settings-profile-sa"><img src="assets/case-study/phone-settings-profile.png" alt="Settings on a phone: a back arrow and LIFT SETTINGS header, the profile page, and a five-icon bottom bar reading Profile, Organization, Rules, Agents and More" loading="lazy" decoding="async"><figcaption>Phone: the 240px sidebar becomes four icons plus <span class="ui">More</span>. Phone 390×844. <code class="ref">L4359–4368</code></figcaption></figure>
+    <figure class="shot" id="fig-phone-settings-more-sa"><img src="assets/case-study/phone-settings-more.png" alt="The More settings bottom sheet over the settings screen, listing Team and roles, Notifications, Integrations, API and MCP, and Security above the bottom bar" loading="lazy" decoding="async"><figcaption>The <span class="ui">More</span> sheet carries the five pages the bottom bar cannot hold. Phone 390×844. <code class="ref">L1092–1100</code>, <code class="ref">L4372</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">Sticky 56px navy: on a phone a back arrow labelled "Back to projects"; then "LIFT", a hairline divider and an uppercase "Settings"; on desktop a text button <span class="ui">Back to projects</span> at the right <code class="ref">L900–905</code>.</span></li>
+    <li><span class="k">Sidebar</span><span class="v">240px, desktop only, captioned "Settings"; nine <code>role="tab"</code> rows in nav order <code class="ref">L907–913</code>, <code class="ref">L4094–4095</code>.</span></li>
+    <li><span class="k">Content column</span><span class="v">Scrolls independently, padded 28px 36px, with a 760px measure cap and a 24px page title taken from the nav definition <code class="ref">L915–917</code>, <code class="ref">L4309</code>.</span></li>
+    <li><span class="k">Mobile bottom bar</span><span class="v">Five 52px tabs: <span class="ui">Profile</span>, <span class="ui">Organization</span>, <span class="ui">Rules</span>, <span class="ui">Agents</span>, <span class="ui">More</span> <code class="ref">L1101–1105</code>, <code class="ref">L4359–4368</code>.</span></li>
+    <li><span class="k">More sheet</span><span class="v">A scrim plus a rounded sheet holding the other five pages, sitting above the bar rather than over it <code class="ref">L1092–1100</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Back to projects</span> (arrow, phone)</td><td>button, title = aria-label</td><td>Calls <code>goHome</code>, which also closes every drawer and panel.</td><td><code>goHome</code></td><td><code class="ref">L901</code>, <code class="ref">L3545</code></td></tr>
+    <tr><td><span class="ui">Back to projects</span> (desktop)</td><td>button, text, white</td><td>Same handler.</td><td><code>goHome</code></td><td><code class="ref">L904</code></td></tr>
+    <tr><td><span class="ui">Profile &amp; preferences</span> · <span class="ui">Organization</span> · <span class="ui">Automation rules</span> · <span class="ui">Agents &amp; autonomy</span> · <span class="ui">Team &amp; roles</span> · <span class="ui">Notifications</span> · <span class="ui">Integrations</span> · <span class="ui">API &amp; MCP</span> · <span class="ui">Security</span></td><td>tabs, <code>aria-selected</code></td><td>Set <code>settingsTab</code>. The active row takes <code>var(--accent-soft)</code>, accent ink and weight 500.</td><td><code>settingsNav[n].click</code></td><td><code class="ref">L911</code>, <code class="ref">L4094–4095</code></td></tr>
+    <tr><td>Bottom bar: <span class="ui">Profile</span> · <span class="ui">Organization</span> · <span class="ui">Rules</span> · <span class="ui">Agents</span></td><td>tabs, phone only</td><td>Set <code>settingsTab</code> and close the More sheet in the same write.</td><td><code>snav[n].click</code></td><td><code class="ref">L1103</code>, <code class="ref">L4366</code></td></tr>
+    <tr><td><span class="ui">More</span></td><td>tab, phone only</td><td>Toggles the sheet. It is highlighted whenever the current page is one of its five, so the bar never shows nothing selected — and it is never inert.</td><td><code>snav[4].click</code>; <code>inMore</code></td><td><code class="ref">L4363</code>, <code class="ref">L4367</code></td></tr>
+    <tr><td>More sheet items: <span class="ui">Team &amp; roles</span> · <span class="ui">Notifications</span> · <span class="ui">Integrations</span> · <span class="ui">API &amp; MCP</span> · <span class="ui">Security</span></td><td>menu items, 48px</td><td>Set <code>settingsTab</code> and close the sheet. The current one carries <code>aria-selected</code> and a tick.</td><td><code>settingsMoreItems[n].click</code></td><td><code class="ref">L1096–1097</code>, <code class="ref">L4372</code></td></tr>
+    <tr><td>Scrim</td><td>click target</td><td>Closes the sheet.</td><td><code>closeSettingsMore</code></td><td><code class="ref">L1093</code>, <code class="ref">L4371</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>settingsTab:'profile'</code></td><td>Title "Profile &amp; preferences"; the first sidebar row is active</td><td><code class="ref">L2636</code>, <code class="ref">L4309</code></td></tr>
+    <tr><td>Empty</td><td>none — every page renders fixed content; there is no data-dependent emptiness anywhere in Settings</td><td>—</td><td><code class="ref">L919–1087</code></td></tr>
+    <tr><td>Loading</td><td>A page switch, through the route-feedback skeleton, since the selected tab changes the signature</td><td>Progress bar plus a skeleton over the changed region</td><td><code class="ref">L5020–5027</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. The only validation anywhere in Settings is the new-rule guard on <a href="#scr-settings-rules">Automation rules</a></td><td>—</td><td><code class="ref">L4304</code></td></tr>
+    <tr><td>Disabled</td><td>none — no navigation row or page control is ever disabled</td><td>—</td><td><code class="ref">L911</code></td></tr>
+    <tr><td>Selected/active</td><td><code>settingsTab</code></td><td>Sidebar row tinted and bolded with <code>aria-selected="true"</code>; on a phone the bar icon and label turn amber and the sheet row shows a tick</td><td><code class="ref">L4095</code>, <code class="ref">L4364</code>, <code class="ref">L1097</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The sidebar is removed; the layout direction follows <code>wsDir</code> to column; a back arrow appears and the desktop button goes; the bottom bar and its More sheet appear; content padding drops to "16px 16px 24px"</td><td><code class="ref">L906</code>, <code class="ref">L901</code>, <code class="ref">L1091</code>, <code class="ref">L4350</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: eight account-menu items, each carrying its own <code>settingsTab</code> <code class="ref">L4083–4090</code>; the command palette's <span class="ui">Settings</span> command; the Assistant's off-agent toast, whose <span class="ui">Settings</span> action lands on the agents page <code class="ref">L4549</code>; the Agents page's own "Autonomy and guardrails →" link from the Assistant roster.</li>
+    <li>Exit: <span class="ui">Back to projects</span> in either form; <kbd>Esc</kbd> does nothing here — the cascade has no settings branch <code class="ref">L3450–3477</code>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Four of the nine pages are one tap away and the other five are two. The choice of which four is a judgement about frequency — Profile, Organization, Rules and Agents — and it is hard-coded at <code class="ref">L4360</code>, so it cannot drift with use. The sheet itself uses the shared <code>.lift-menu</code> treatment, which does trap focus and handle <kbd>Esc</kbd> <code class="ref">L4890–5011</code> — unlike the modal dialogs, which do neither.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>; PRD §32, §38, audit #25; <a href="#d13">D13</a>; <a href="#dlg-account-menu">Account menu</a>, <a href="#dlg-mobile-sheets">Mobile sheets</a>; <a href="#flow-settings">Settings</a>, <a href="#flow-mobile">Mobile</a>; <a href="#edge-no-focus-trap">no focus trap on dialogs</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-profile">
+  <h3 id="scr-settings-profile-h">Profile &amp; preferences <span class="loc">L919–930 · settingsTab 'profile'</span></h3>
+  <p>The default settings page, and the only one that changes anything the rest of the application reads. Four fields; one of them is live.</p>
+  <figure class="shot" id="fig-settings-profile-sa"><img src="assets/case-study/settings-profile.png" alt="Profile and preferences: an RB avatar beside Robert Bell and his email, then Full name, Email, a greyed read-only Role field and a Default units select, above Save changes and Change password" loading="lazy" decoding="async"><figcaption>Default. Role is <code>readOnly</code> and drawn on <code>var(--surface-2)</code>. Desktop 1440×1400. <code class="ref">L925</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Identity block</span><span class="v">A 56px initials avatar, "Robert Bell", and "robert.bell@kingsteel.com · Estimator" <code class="ref">L921</code>.</span></li>
+    <li><span class="k">Field grid</span><span class="v">Auto-fit at a 200px minimum: Full name, Email, Role, Default units <code class="ref">L922–927</code>.</span></li>
+    <li><span class="k">Actions</span><span class="v"><span class="ui">Save changes</span> and <span class="ui">Change password</span> <code class="ref">L928</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Full name</span></td><td>inert (silent) input</td><td><code>defaultValue="Robert Bell"</code> and no <code>onChange</code> — an uncontrolled field. It accepts typing and the value is never read, never saved and lost on the next re-render of the page.</td><td>—</td><td><code class="ref">L923</code></td></tr>
+    <tr><td><span class="ui">Email</span></td><td>inert (silent) input</td><td>Same: <code>defaultValue="robert.bell@kingsteel.com"</code>, uncontrolled.</td><td>—</td><td><code class="ref">L924</code></td></tr>
+    <tr><td><span class="ui">Role</span></td><td>input, <code>readOnly</code></td><td>"Estimator", drawn on the secondary surface in secondary text so the difference between "you may not" and "you may" is visible and not only announced.</td><td>—</td><td><code class="ref">L925</code></td></tr>
+    <tr><td><span class="ui">Default units</span></td><td>select</td><td>"ft/in · lb" or "mm · kg". Writes <code>units</code>, the single most far-reaching option in the build: every length, weight and tonnage figure, the tonnage strip, BOM, Pricing, Levels, the member card and the export footer re-render from it.</td><td><code>setUnits</code> → <code>units</code></td><td><code class="ref">L926</code>, <code class="ref">L4310</code>, <code class="ref">L3417–3423</code></td></tr>
+    <tr><td><span class="ui">Save changes</span></td><td>inert (toast)</td><td>Toasts <em>Settings saved</em>. It saves nothing — <code>units</code> was already written by its own select, and the two text fields were never in state. <span class="status warn">Partial</span></td><td><code>saveSettings</code></td><td><code class="ref">L928</code>, <code class="ref">L4310</code></td></tr>
+    <tr><td><span class="ui">Change password</span></td><td>inert (silent)</td><td>No handler. The sign-in screen has no password-reset path either, so the whole credential story is one literal string.</td><td>—</td><td><code class="ref">L928</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Page open</td><td>Fields carry their seeded defaults; <span class="ui">Default units</span> reflects the current <code>units</code>, which the project form and the section standard can both have changed elsewhere</td><td><code class="ref">L923–926</code>, <code class="ref">L4473</code></td></tr>
+    <tr><td>Empty</td><td>Clearing a text field</td><td>Nothing. The value is not in state, so nothing validates it and nothing notices</td><td><code class="ref">L923–924</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; nothing here can fail</td><td>—</td><td><code class="ref">L4310</code></td></tr>
+    <tr><td>Disabled</td><td>Role</td><td><code>readOnly</code> rather than <code>disabled</code>, so it stays focusable and its value stays selectable and copyable</td><td><code class="ref">L925</code></td></tr>
+    <tr><td>Selected/active</td><td>Units changed</td><td>No confirmation of its own; the change is visible the moment the estimator returns to a table. <span class="ui">Save changes</span> will toast whether or not anything changed</td><td><code class="ref">L926</code>, <code class="ref">L4310</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The field grid goes to one column; the identity block keeps its row. The units select opens as a bottom sheet</td><td><code class="ref">L922</code>, <code class="ref">L4720–4889</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the default <code>settingsTab</code> <code class="ref">L2636</code>; <span class="ui">Profile &amp; preferences</span> in the account menu <code class="ref">L4083</code>; the phone bottom bar's <span class="ui">Profile</span>.</li>
+    <li>Exit: any other settings page; <span class="ui">Back to projects</span>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>One column, everything reachable. This is the page the phone bottom bar opens first, which is right: units is the one preference a phone user might genuinely need to change.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>; PRD §38; <a href="#d6">D6</a>; <a href="#opt-units">Units</a>, <a href="#opt-standard">Section standard</a>; <a href="#flow-settings">Settings</a>; <a href="#edge-mm-weight">mm-mode weight edit</a>; <a href="#p3-4">3.4 Inert controls</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-org">
+  <h3 id="scr-settings-org-h">Organization <span class="loc">L932–947 · settingsTab 'org'</span></h3>
+  <p>The framing-code dictionary that the Connections analysis is supposed to consult, plus two defaults. Every control on the page is uncontrolled, so it documents the intended shape of the data without holding any.</p>
+  <figure class="shot" id="fig-settings-org-sa"><img src="assets/case-study/settings-org.png" alt="Organization page: a four-row table mapping framing codes BB, WW, BW and WB to descriptions and editable labor-code fields, then Default grade and Default connections scope inputs and a Save changes button" loading="lazy" decoding="async"><figcaption>Default. All four labor-code inputs and both defaults are uncontrolled. Desktop 1440×1400. <code class="ref">L938</code>, <code class="ref">L942–943</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Dictionary</span><span class="v">Titled "Framing code → labor code dictionary" with the explanation "Connections analysis assigns these labor codes. Edit to match your PowerFab labor library." Columns Code | Description | Labor code <code class="ref">L934–939</code>.</span></li>
+    <li><span class="k">Defaults</span><span class="v">Two fields under a "Defaults" heading <code class="ref">L940–944</code>.</span></li>
+    <li><span class="k">Action</span><span class="v">One <span class="ui">Save changes</span> <code class="ref">L945</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Labor code fields (BB → LC-110, WW → LC-140, BW → LC-125, WB → LC-125)</td><td>inert (silent) inputs</td><td>Four uncontrolled inputs over the constant <code>framingDict</code>. Typing changes the DOM and nothing else; the Connections run and the member card both read the constant.</td><td><code>framingDict</code> (constant)</td><td><code class="ref">L938</code>, <code class="ref">L3962</code></td></tr>
+    <tr><td><span class="ui">Default grade</span></td><td>inert (silent) input</td><td><code>defaultValue="A992"</code>. New members take their grade from <code>seedMembers</code> and the automation rules, not from here.</td><td>—</td><td><code class="ref">L942</code></td></tr>
+    <tr><td><span class="ui">Default connections scope</span></td><td>inert (silent) input</td><td><code>defaultValue="Copes, Framing code, Holes"</code> — a comma string that mirrors <code>connScope</code>'s three default-on keys, and never sets them.</td><td>—</td><td><code class="ref">L943</code>, <code class="ref">L2659</code></td></tr>
+    <tr><td><span class="ui">Save changes</span></td><td>inert (toast)</td><td>The shared <code>saveSettings</code> toast, <em>Settings saved</em>.</td><td><code>saveSettings</code></td><td><code class="ref">L945</code>, <code class="ref">L4310</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Page open</td><td>Four dictionary rows: BB "Beam to beam, both ends" → LC-110; WW "Beam to column web, both ends" → LC-140; BW "Beam to beam / column web" → LC-125; WB "Column web / beam to beam" → LC-125</td><td><code class="ref">L3962</code></td></tr>
+    <tr><td>Empty</td><td>none — the dictionary is a constant of four rows and cannot be emptied; there is no add-row control either</td><td>—</td><td><code class="ref">L3962</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; nothing validates a labor code</td><td>—</td><td><code class="ref">L938</code></td></tr>
+    <tr><td>Disabled</td><td>none — every field is editable-looking and none of them is</td><td>—</td><td><code class="ref">L938</code>, <code class="ref">L942–943</code></td></tr>
+    <tr><td>Selected/active</td><td>none — no row or field has a selected state</td><td>—</td><td>—</td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The defaults grid goes to one column; the three-column dictionary table has no wrapper of its own and simply narrows</td><td><code class="ref">L941</code>, <code class="ref">L936</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Organization</span> in the account menu, whose meta reads "King Steel Inc." <code class="ref">L4084</code>; the sidebar; the phone bottom bar.</li>
+    <li>Exit: any other page. The Connections panel's read-only dictionary offers an <span class="ui">Edit dictionary</span> button which is itself inert, so there is no route from the panel to this page either. <span class="status">Inert</span></li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Usable but cramped: the dictionary keeps three columns at any width because it is a bare table with no scroll wrapper, unlike every data table elsewhere in the build.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>, <a href="LIFT_Manual.html#s5-3">§5.3</a>; PRD §16A; <a href="#pnl-connections">Connections</a>, <a href="#ws-member-card">Member card</a>; <a href="#opt-connections-scope">Connections scope</a>; <a href="#flow-connections">Run connections</a>; <a href="#p3-4">3.4 Inert controls</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-rules">
+  <h3 id="scr-settings-rules-h">Automation rules <span class="loc">L976–1002 · settingsTab 'rules'</span></h3>
+  <p>A condition-to-action list the estimator owns, with the point made in the caption: "No Customer Success ticket needed." It is the most functional page in Settings — rules can be enabled, added, deleted and templated — and the most dangerous, because deletion has neither a confirmation nor an undo.</p>
+  <figure class="shot" id="fig-settings-rules-sa"><img src="assets/case-study/settings-rules.png" alt="Automation rules: four rules with enable checkboxes, When and Then columns, an Org or Mine scope and a delete icon, then a New row with two inputs and an Add button, then four template cards and a share checkbox" loading="lazy" decoding="async"><figcaption>Default: four seeded rules, three enabled. Desktop 1440×1400. <code class="ref">L2682</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Caption</span><span class="v">"Condition → set field. Rules run on every new detection and on re-analysis. No Customer Success ticket needed. {n} active." <code class="ref">L977</code>, <code class="ref">L4302</code>.</span></li>
+    <li><span class="k">Rule rows</span><span class="v">A five-column grid: checkbox, When, Then (mono), scope, delete <code class="ref">L979–987</code>.</span></li>
+    <li><span class="k">New row</span><span class="v">The same grid on a tinted surface, with two inputs and <span class="ui">Add</span> spanning the last two columns <code class="ref">L988–993</code>.</span></li>
+    <li><span class="k">Template library</span><span class="v">Four cards, each with a <span class="ui">Use</span> button <code class="ref">L995–1000</code>.</span></li>
+    <li><span class="k">Share row</span><span class="v">One checkbox <code class="ref">L1001</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Enable rule</span> (checkbox, aria-label)</td><td>checkbox</td><td>Flips that rule's <code>on</code>. The caption count and the account menu's "{n} active" meta both follow.</td><td><code>rules[n].toggle</code></td><td><code class="ref">L981</code>, <code class="ref">L4302</code>, <code class="ref">L4088</code></td></tr>
+    <tr><td><span class="ui">Delete rule</span> (bin, aria-label)</td><td>button</td><td>Removes the rule from the array immediately. No confirmation, no toast, no undo. <span class="status bad">Defect</span></td><td><code>rules[n].remove</code></td><td><code class="ref">L985</code>, <code class="ref">L4302</code></td></tr>
+    <tr><td><span class="ui">Rule condition</span> ("When… e.g. Shape family is L")</td><td>input, aria-label</td><td>Live.</td><td><code>setRuleWhen</code> → <code>ruleWhen</code></td><td><code class="ref">L990</code>, <code class="ref">L4303</code></td></tr>
+    <tr><td><span class="ui">Rule action</span> ("Then… e.g. Grade = A36")</td><td>input, aria-label</td><td>Live.</td><td><code>setRuleThen</code> → <code>ruleThen</code></td><td><code class="ref">L991</code>, <code class="ref">L4303</code></td></tr>
+    <tr><td><span class="ui">Add</span></td><td>button</td><td>Requires both fields after trimming; otherwise a red toast <em>Fill in both the condition and the action</em>. On success appends an enabled rule scoped "Mine", clears both inputs and toasts <em>Rule added · applies to new detections</em>.</td><td><code>addRule</code></td><td><code class="ref">L992</code>, <code class="ref">L4304</code></td></tr>
+    <tr><td><span class="ui">Use</span> (×4 templates)</td><td>button</td><td>Appends an enabled rule scoped "Org" whose When is the template's name and whose Then is its description, then toasts <em>Template added</em>. Templates: AISC shape → grade, Framing code → labor code, Length bands, Surface area for paint.</td><td><code>ruleTemplates[n].use</code></td><td><code class="ref">L998</code>, <code class="ref">L4305</code></td></tr>
+    <tr><td><span class="ui">Share "Org" rules with every estimator at King Steel Inc.</span></td><td>inert (silent) checkbox</td><td><code>defaultChecked</code>, no handler, no state key.</td><td>—</td><td><code class="ref">L1001</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Four seeds</td><td>"Shape family is W" → "Grade = A992" (Org, on); "Shape family is HSS" → "Grade = A500 Gr. C" (Org, on); "Framing code is WW and Moments &gt; 0" → "Labor code = LC-210 · 3.4 h/pc" (Org, on); "Length &gt; 40 ft" → "Category = Long · +0.6 h/pc" (Mine, off)</td><td><code class="ref">L2682</code></td></tr>
+    <tr><td>Empty</td><td>Deleting all four rules</td><td>The card renders the New row alone, with no empty copy and no way back — the templates are the only route to a rule again. <span class="status warn">Partial</span></td><td><code class="ref">L978–993</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td><span class="ui">Add</span> with either field blank</td><td>Red toast <em>Fill in both the condition and the action</em> (<code>#ff8a80</code>). Neither field is marked and focus is not moved</td><td><code class="ref">L4304</code></td></tr>
+    <tr><td>Disabled</td><td>A rule with <code>on:false</code></td><td>Only the unticked checkbox marks it; the When and Then text is not dimmed, so a disabled rule reads at full strength. <span class="status warn">Partial</span></td><td><code class="ref">L980–984</code></td></tr>
+    <tr><td>Selected/active</td><td>none — rules are not selectable and cannot be reordered</td><td>—</td><td><code class="ref">L979</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Both five-column grids collapse through <code>.lift-cols</code>, so the enable checkbox, When, Then, scope and the bin stack vertically — and the bin ends up directly under the rule's text rather than at the far right</td><td><code class="ref">L980</code>, <code class="ref">L988</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Automation rules</span> in the account menu, meta "{n} active" <code class="ref">L4088</code>; the sidebar; the phone bottom bar's <span class="ui">Rules</span>.</li>
+    <li>Exit: any other page. Rules leave this screen in one direction only: the member card's Evidence block quotes the first enabled rule that matches a W or HSS label <code class="ref">L3824</code>, which is the whole of their effect on the takeoff.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Everything is reachable, and the delete bin becomes easier to hit by accident because the collapsed grid puts it in the flow rather than at the edge. With no confirmation and no undo, that is the build's sharpest mobile hazard.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>; PRD §16, §17; <a href="#d13">D13</a>, <a href="#d14">D14</a>; <a href="#ws-member-card">Member card evidence</a>; <a href="#opt-rules">Rules</a>; <a href="#flow-settings">Settings</a>; <a href="#edge-no-confirm">destructive actions without confirmation</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-agents">
+  <h3 id="scr-settings-agents-h">Agents &amp; autonomy <span class="loc">L1004–1036 · settingsTab 'agents'</span></h3>
+  <p>Five agents, each with a three-way autonomy switch, above a guardrails card and an activity log. The defaults are the argument: three agents propose, one is off, and only the read-only Bid Readiness check runs on its own.</p>
+  <figure class="shot" id="fig-settings-agents-sa"><img src="assets/case-study/settings-agents.png" alt="Agents and autonomy: five agent rows, each with an Off / Suggest / Auto radiogroup, above a guardrails card with two sliders and three checkboxes, and an agent activity log" loading="lazy" decoding="async"><figcaption>Defaults: Review, Cross-check and Delta Auditor on Suggest; Scope Sweeper Off; Bid Readiness Auto. Desktop 1440×1400. <code class="ref">L2674</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Caption</span><span class="v">"Each agent runs on your drawings and proposes changes. Autonomy decides whether a proposal waits for a person. Nothing an agent does escapes the audit trail." <code class="ref">L1005</code>.</span></li>
+    <li><span class="k">Agent table</span><span class="v">A header row (Agent | Autonomy), then five rows of name, description and a 300px <code>role="radiogroup"</code> <code class="ref">L1006–1018</code>.</span></li>
+    <li><span class="k">Guardrails card</span><span class="v">"Guardrails on auto-apply": two sliders, three checkboxes and an amber-ruled note <code class="ref">L1019–1029</code>.</span></li>
+    <li><span class="k">Agent activity</span><span class="v">A five-row log with a <span class="ui">Download log</span> button in its header <code class="ref">L1030–1035</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Off</span> · <span class="ui">Suggest</span> · <span class="ui">Auto</span> (per agent)</td><td><code>role="radio"</code>, <code>aria-checked</code>, title = tooltip</td><td>Set that agent's autonomy. Tooltips: "Never runs", "Proposes, waits for you", "Applies inside your guardrails". Agents: Review Agent, Cross-check Agent, Delta Auditor, Scope Sweeper, Bid Readiness.</td><td><code>autonomyRows[n].modes[m].click</code> → <code>autonomy[k]</code></td><td><code class="ref">L1011–1014</code>, <code class="ref">L3842–3849</code>, <code class="ref">L4552</code></td></tr>
+    <tr><td><span class="ui">Minimum confidence an agent may act on alone</span></td><td>range 90–100, display-only</td><td>Writes <code>minConf</code> and prints it in mono. Nothing reads it: no agent path consults it before patching. <span class="status bad">Defect</span></td><td><code>setMinConf</code></td><td><code class="ref">L1021</code>, <code class="ref">L4553</code></td></tr>
+    <tr><td><span class="ui">Stop and ask if a run would move tonnage by more than</span></td><td>range 0–10 step 0.5, display-only</td><td>Writes <code>maxTons</code>. Also never read. <span class="status bad">Defect</span></td><td><code>setMaxTons</code></td><td><code class="ref">L1022</code>, <code class="ref">L4553</code></td></tr>
+    <tr><td><span class="ui">Member size</span> · <span class="ui">Delta status</span> · <span class="ui">Drawing scale</span></td><td>checkboxes under "Never auto-change, whatever the confidence"</td><td>Write <code>guardFields</code>, all three on by default. Also never read.</td><td><code>guardToggles[n].toggle</code></td><td><code class="ref">L1023–1027</code>, <code class="ref">L2675</code>, <code class="ref">L4554</code></td></tr>
+    <tr><td><span class="ui">Download log</span></td><td>inert (silent)</td><td>No handler, in the header of a log that is five literal rows.</td><td>—</td><td><code class="ref">L1031</code>, <code class="ref">L4555</code></td></tr>
+  </tbody></table></div>
+  <div class="note amber">The guardrails are stated, not enforced. <code>minConf</code>, <code>maxTons</code> and <code>guardFields</code> are written by their controls and read by nothing but their own labels; <code>agentPatch</code> applies a proposal without consulting any of them. The card's own note — "A member size, a delta status and a drawing scale all move the number you are accountable for. They stay in your hands by default." — is therefore a promise the build does not keep. This is the honest half of <a href="#d13">D13</a>, and the prototype's largest single gap between copy and behaviour. <span class="status bad">Defect</span> <span class="sev" data-sev="H">H</span></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Constructor</td><td><code>autonomy</code> review/crosscheck/delta "suggest", scope "off", bid "auto"; <code>minConf</code> 98; <code>maxTons</code> 2; all three guard fields on</td><td><code class="ref">L2674–2675</code></td></tr>
+    <tr><td>Empty</td><td>none — five agents and five log rows are constants</td><td>—</td><td><code class="ref">L3842–3848</code>, <code class="ref">L4555</code></td></tr>
+    <tr><td>Loading</td><td>none on this page — an agent's "Running…" state lives in the <a href="#dlg-assistant">Assistant</a> roster, not here</td><td>—</td><td><code class="ref">L4549</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — every radio is live, including <span class="ui">Auto</span> on agents whose guardrails will not be checked</td><td>—</td><td><code class="ref">L1013</code></td></tr>
+    <tr><td>Selected/active</td><td>The current mode</td><td>Filled <code>var(--accent)</code> with inverted text and <code>aria-checked="true"</code>. The mode word is always visible, so the selection never rides on the fill alone</td><td><code class="ref">L4552</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The 1fr/300px agent grid and the log's 90/150/1fr grid both collapse through <code>.lift-cols</code>; the radiogroup keeps its three segments in one row</td><td><code class="ref">L1009</code>, <code class="ref">L1033</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Agents &amp; autonomy</span> in the account menu, meta "{n} on" <code class="ref">L4089</code>; the phone bottom bar's <span class="ui">Agents</span>; the Assistant's roster link and, when an off agent is run, the red toast's <span class="ui">Settings</span> action, which routes here and clears the toast in the same write <code class="ref">L4549</code>.</li>
+    <li>Exit: any other page. Changes take effect immediately — the Assistant's Agents tab and the account-menu meta both re-read <code>autonomy</code>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Everything reachable. The two sliders keep their native range control, and their values stay printed in mono beside the label, which matters because a range input has no visible value of its own.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>, <a href="LIFT_Manual.html#s5-10">§5.10</a>; PRD §19, §37; <a href="#d13">D13</a>; <a href="#dlg-assistant">Assistant</a>, <a href="#scr-home-activity">Activity</a>; <a href="#opt-autonomy">Autonomy</a>; <a href="#flow-assistant-agents">Run an agent</a>, <a href="#flow-assistant-proposals">Accept a proposal</a>; <a href="#edge-guardrails-unread">guardrails never enforced</a>, <a href="#edge-agent-undo">agent undo</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-team">
+  <h3 id="scr-settings-team-h">Team &amp; roles <span class="loc">L949–966 · settingsTab 'team'</span></h3>
+  <p>Three seat types explained in a header strip, then four members with a role select each. The seat descriptions do the commercial work — a reviewer seat costs "a fraction of estimator" — and the role selects do none.</p>
+  <figure class="shot" id="fig-settings-team-sa"><img src="assets/case-study/settings-team.png" alt="Team and roles: three seat-type cards, a row reading 4 members King Steel Inc. with an Invite button, then four member rows each with a role select and a last-seen value" loading="lazy" decoding="async"><figcaption>Default: four seeded members. Every role select is uncontrolled. Desktop 1440×1400. <code class="ref">L4096</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Seat strip</span><span class="v">Three cells: <span class="ui">Estimator seat</span> "Full takeoff, edits, exports · 2 of 3 used"; <span class="ui">Reviewer seat</span> "Read, comment, export Delta + audit trail · no edits · 1 used · $ fraction of estimator"; <span class="ui">Project Manager</span> "Change-order pack export, activity, no canvas edits" <code class="ref">L951–955</code>.</span></li>
+    <li><span class="k">Count row</span><span class="v">"4 members · King Steel Inc." and <span class="ui">Invite</span> <code class="ref">L956</code>.</span></li>
+    <li><span class="k">Member rows</span><span class="v">A four-column grid: initials avatar, name and email, role select, last-seen <code class="ref">L957–964</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Invite</span></td><td>inert (toast)</td><td>Toasts <em>Invitation sent</em>. No dialog, no email field, no pending row.</td><td><code>inviteMember</code></td><td><code class="ref">L956</code>, <code class="ref">L4310</code></td></tr>
+    <tr><td><span class="ui">Role for {name}</span> (select, aria-label)</td><td>inert (silent) select</td><td>Admin · Estimator · Reviewer · Project Manager · Viewer. Uses <code>defaultValue</code> with no <code>onChange</code>, so a change is visible in the DOM and nowhere else — no state, no toast, no activity entry. This is the audit's finding #26, still open. <span class="status bad">Defect</span></td><td>—</td><td><code class="ref">L961</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Four seeds</td><td>Robert Bell · Estimator · Active now; Jay Livesay · Admin · 2 days ago; Troy Ernst · Project Manager · Aug 28; Maya Chen · Reviewer · Aug 21. Initials are derived from the name, so a new member would not need an avatar</td><td><code class="ref">L4096</code></td></tr>
+    <tr><td>Empty</td><td>none — the roster is a constant of four and there is no removal control</td><td>—</td><td><code class="ref">L4096</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; <span class="ui">Invite</span> cannot fail because it does nothing</td><td>—</td><td><code class="ref">L4310</code></td></tr>
+    <tr><td>Disabled</td><td>none — the seat strip says "2 of 3 used" but nothing enforces the seat count on <span class="ui">Invite</span></td><td>—</td><td><code class="ref">L952</code>, <code class="ref">L956</code></td></tr>
+    <tr><td>Selected/active</td><td>none — no row is current, not even the signed-in user's own; Robert Bell's row is identical to the others</td><td>—</td><td><code class="ref">L958</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The seat strip's auto-fit grid drops to one column and the member rows collapse through <code>.lift-cols</code>, so avatar, identity, role and last-seen stack</td><td><code class="ref">L951</code>, <code class="ref">L958</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Team</span> in the account menu, meta "4 members" <code class="ref">L4085</code>; the sidebar; the phone More sheet.</li>
+    <li>Exit: any other page. Nothing on this page reaches the rest of the application: roles are never consulted by any control anywhere, so the permission model described in PRD §32 exists as copy only. <span class="status">Not built</span></li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The stacked rows make each member a small block. The role select opens as a bottom sheet, which makes an unbound control feel more consequential than it is.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>; PRD §31, §32; <a href="#scr-home-activity">Activity</a>; <a href="#flow-settings">Settings</a>; <a href="#p3-4">3.4 Inert controls</a>; audit #26.</p>
+</article>
+
+<article class="entry" id="scr-settings-notify">
+  <h3 id="scr-settings-notify-h">Notifications <span class="loc">L968–974 · settingsTab 'notify'</span></h3>
+  <p>Five switches with a channel label each. They are genuinely live — the checkbox state is real — and genuinely pointless, because no code path reads <code>notify</code> before deciding to toast.</p>
+  <figure class="shot" id="fig-settings-notify-sa"><img src="assets/case-study/settings-notify.png" alt="Notifications: five rows, each a checkbox, a title, a description and a right-aligned channel label reading Email plus in-app, In-app or Email" loading="lazy" decoding="async"><figcaption>Defaults: Analysis finished, Changes detected and Export complete on; Low-confidence members and Weekly digest off. Desktop 1440×1400. <code class="ref">L2636</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Rows</span><span class="v">One card holding five label rows; each is a checkbox, a 14px title, a 12px description and a right-aligned channel <code class="ref">L969–973</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Analysis finished</span> · "A file or version is ready to review" · Email + in-app</td><td>checkbox</td><td>Writes <code>notify.ready</code>. The completion toast fires from <code>startProcessing</code> regardless.</td><td><code>notifyOpts[0].toggle</code></td><td><code class="ref">L971</code>, <code class="ref">L4097–4098</code>, <code class="ref">L3493</code></td></tr>
+    <tr><td><span class="ui">Changes detected</span> · "AI comparison finished with a change count and net tonnage" · Email + in-app</td><td>checkbox</td><td>Writes <code>notify.delta</code>.</td><td><code>notifyOpts[1].toggle</code></td><td><code class="ref">L4097</code></td></tr>
+    <tr><td><span class="ui">Low-confidence members</span> · "Members flagged for review after detection" · In-app</td><td>checkbox, off by default</td><td>Writes <code>notify.review</code>.</td><td><code>notifyOpts[2].toggle</code></td><td><code class="ref">L4097</code></td></tr>
+    <tr><td><span class="ui">Export complete</span> · "BOM or PDF export ready to download" · In-app</td><td>checkbox</td><td>Writes <code>notify.export</code>.</td><td><code>notifyOpts[3].toggle</code></td><td><code class="ref">L4097</code></td></tr>
+    <tr><td><span class="ui">Weekly digest</span> · "Projects, versions and exports across the team" · Email</td><td>checkbox, off by default</td><td>Writes <code>notify.digest</code>.</td><td><code>notifyOpts[4].toggle</code></td><td><code class="ref">L4097</code></td></tr>
+  </tbody></table></div>
+  <div class="note">Every toggle here is <span class="status warn">Partial</span> in the same way: the write lands, and <code>notify</code> is never read. The build's only notification channel is the 4.2-second toast, and the jobs drawer's <span class="ui">Notify me when each job finishes</span> is itself inert. PRD R11.2 asks for out-of-session notification; nothing of it exists. <span class="status">Not built</span></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Constructor</td><td><code>{ ready: true, delta: true, review: false, export: true, digest: false }</code></td><td><code class="ref">L2636</code></td></tr>
+    <tr><td>Empty</td><td>none — five constant rows</td><td>—</td><td><code class="ref">L4097</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — nothing greys out, and no row explains that the Email channel it names is not implemented</td><td>—</td><td><code class="ref">L971</code></td></tr>
+    <tr><td>Selected/active</td><td>A ticked checkbox</td><td>The native tick alone; the row's text does not change weight or tone, so the state is carried entirely by the control</td><td><code class="ref">L971</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Rows keep their flex layout; the channel label stays on the same line and the description wraps under the title</td><td><code class="ref">L971</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Notifications</span> in the account menu <code class="ref">L4086</code>; the sidebar; the phone More sheet.</li>
+    <li>Exit: any other page. There is no save step — the toggles are immediate — and, unlike Profile and Organization, this page has no <span class="ui">Save changes</span> button at all, which is the more honest pattern of the two.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The most phone-friendly page in Settings: five full-width 48px-tall labels, each entirely tappable because the checkbox and its text share one <code>&lt;label&gt;</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>; PRD §33, R11.2; <a href="#d14">D14</a>; <a href="#dlg-jobs">Jobs drawer</a>, <a href="#dlg-toast">Toast</a>; <a href="#opt-notify">Notifications</a>; <a href="#flow-jobs">Jobs</a>; <a href="#edge-unread-state">state written and never read</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-integrations">
+  <h3 id="scr-settings-integrations-h">Integrations <span class="loc">L1077–1087 · settingsTab 'integrations'</span></h3>
+  <p>Seven cards naming the estimating and markup systems a fabricator already runs. Two are connected, four are not, and one is a saved spreadsheet mapping. Every button is the same toast.</p>
+  <figure class="shot" id="fig-settings-integrations-sa"><img src="assets/case-study/settings-integrations.png" alt="Integrations: seven cards, each with a product name, a green Connected or grey Not connected status, a one-line description, and a Configure, Connect or Edit mapping button" loading="lazy" decoding="async"><figcaption>Default. Tekla PowerFab and Bluebeam are Connected; the account menu's "2 connected" meta is a literal, not a count of this list. Desktop 1440×1400. <code class="ref">L4099</code>, <code class="ref">L4087</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Card grid</span><span class="v">Auto-fit at a 200px minimum; each card is name, status, description and one button <code class="ref">L1078–1086</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Configure</span> — Tekla PowerFab, "Delta rows post as line-item adjustments."</td><td>inert (toast)</td><td>Toasts "{name} · {action lowercased}", so "Tekla PowerFab · configure".</td><td><code>integrations[n].click</code></td><td><code class="ref">L1083</code>, <code class="ref">L4099</code></td></tr>
+    <tr><td><span class="ui">Configure</span> — Bluebeam, "Marked-up PDF with member IDs opens in Revu."</td><td>inert (toast)</td><td>Same handler.</td><td><code>integrations[n].click</code></td><td><code class="ref">L4099</code></td></tr>
+    <tr><td><span class="ui">Connect</span> — EJE, "Nesting export in EJE column order."</td><td>inert (toast)</td><td>Same handler; the status never flips to Connected.</td><td><code>integrations[n].click</code></td><td><code class="ref">L4099</code></td></tr>
+    <tr><td><span class="ui">Connect</span> — STRUMIS, "Native Estimate Import Wizard file with ± delta rows."</td><td>inert (toast)</td><td>Same handler.</td><td><code>integrations[n].click</code></td><td><code class="ref">L4099</code></td></tr>
+    <tr><td><span class="ui">Connect</span> — SDS2 Cost Estimator, "Native import plus IFC model handoff to detailing."</td><td>inert (toast)</td><td>Same handler.</td><td><code>integrations[n].click</code></td><td><code class="ref">L4099</code></td></tr>
+    <tr><td><span class="ui">Connect</span> — Procore, "Attach the change-order pack to a Procore RFI or CO."</td><td>inert (toast)</td><td>Same handler.</td><td><code>integrations[n].click</code></td><td><code class="ref">L4099</code></td></tr>
+    <tr><td><span class="ui">Edit mapping</span> — Custom spreadsheet, "1 preset", "Saved column mapping for your estimating sheet."</td><td>inert (toast)</td><td>Same handler. The Export panel's <span class="ui">Custom mapping</span> preset is the surface this card claims to configure.</td><td><code>integrations[n].click</code></td><td><code class="ref">L4099</code>, <code class="ref">L3954</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Seven constants</td><td>Status text is "Connected" in <code>var(--ok-fg)</code>, "Not connected" in secondary text, or "1 preset"; the word is always present, so the distinction never depends on the colour</td><td><code class="ref">L4099</code>, <code class="ref">L1081</code></td></tr>
+    <tr><td>Empty</td><td>none — the list is a constant</td><td>—</td><td><code class="ref">L4099</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build; a real connect would be the obvious place for one</td><td>—</td><td><code class="ref">L4099</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; there is no failed-connection state</td><td>—</td><td><code class="ref">L4099</code></td></tr>
+    <tr><td>Disabled</td><td>none — every button is live and every one does the same thing</td><td>—</td><td><code class="ref">L1083</code></td></tr>
+    <tr><td>Selected/active</td><td>none — a card is never current; "Connected" is data, not selection</td><td>—</td><td><code class="ref">L1081</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>One column of full-width cards; the description keeps <code>flex:1</code> so buttons stay aligned at the foot of each card</td><td><code class="ref">L1078</code>, <code class="ref">L1082</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Integrations</span> in the account menu, meta "2 connected" <code class="ref">L4087</code>; the sidebar; the phone More sheet.</li>
+    <li>Exit: any other page. The real integration surface is the <a href="#pnl-export">Export panel</a>'s eight presets, which work without anything on this page being connected.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Seven stacked cards, nothing hidden. The page is long, and no grouping separates connected from unconnected, so the two Connected cards can scroll out of view above four that are not.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>, <a href="LIFT_Manual.html#s5-6">§5.6</a>; PRD §30; <a href="#pnl-export">Export panel</a>; <a href="#opt-export">Export preset</a>; <a href="#flow-export-bom">Export the BOM</a>; <a href="#p3-4">3.4 Inert controls</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-api">
+  <h3 id="scr-settings-api-h">API &amp; MCP <span class="loc">L1038–1054 · settingsTab 'api'</span></h3>
+  <p>Three cards: a masked key with three buttons, a webhook table, and an MCP server block with a pasteable config. The MCP card is the page's argument — the takeoff should be answerable by an assistant the shop already uses, not only by LIFT's own.</p>
+  <figure class="shot" id="fig-settings-api-sa"><img src="assets/case-study/settings-api.png" alt="API and MCP: a masked key in a monospace box with Reveal, Copy and New key buttons, a webhooks table with three event rows, and an MCP server card showing a JSON configuration block and a list of exposed tools" loading="lazy" decoding="async"><figcaption>Default: the key is masked. Desktop 1440×1400. <code class="ref">L4307</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">API key card</span><span class="v">A mono <code>&lt;code&gt;</code> block, three buttons, then the scope line: "Read access to projects, members, statuses and deltas. <code>GET /v1/projects/{id}/versions/{v}/delta</code> · rate limit 600 req/min · docs at developers.sketchdeck.ai" <code class="ref">L1039–1043</code>.</span></li>
+    <li><span class="k">Webhooks</span><span class="v">Three rows of event, URL and status <code class="ref">L1044–1047</code>, <code class="ref">L4308</code>.</span></li>
+    <li><span class="k">MCP server</span><span class="v">The use case in one sentence — 'Let an assistant answer "what changed in Rev 3 and what's the net tonnage?" from your takeoff data' — a JSON block on the navy surface, and the tool list <code class="ref">L1048–1053</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Reveal</span></td><td>button</td><td>Flips <code>apiKeyShown</code>, swapping the block between twenty bullets and "lift_live_4f8a2c…e91b". The button's own label is a literal and never becomes "Hide", so the second press is unlabelled. <span class="status warn">Partial</span></td><td><code>toggleApiKey</code>; <code>apiKey</code></td><td><code class="ref">L1041</code>, <code class="ref">L4307</code></td></tr>
+    <tr><td><span class="ui">Copy</span></td><td>inert (toast)</td><td>Toasts <em>API key copied</em>. Nothing is written to the clipboard — unlike <span class="ui">Draft RFI</span> and <span class="ui">Share view-only link</span>, which do call the clipboard API.</td><td><code>copyKey</code></td><td><code class="ref">L1041</code>, <code class="ref">L4307</code></td></tr>
+    <tr><td><span class="ui">New key</span></td><td>inert (toast)</td><td>Toasts <em>New key created · shown once</em>. The displayed key does not change, and there is no confirmation that this would invalidate the old one. <span class="status bad">Defect</span></td><td><code>newKey</code></td><td><code class="ref">L1041</code>, <code class="ref">L4307</code></td></tr>
+    <tr><td>Webhook rows</td><td>static</td><td><code>processing.complete</code> → Active, <code>version.compared</code> → Active, <code>export.ready</code> → Not set. No add, edit, test or delete control exists.</td><td><code>webhooks</code></td><td><code class="ref">L1046</code>, <code class="ref">L4308</code></td></tr>
+    <tr><td>MCP config block</td><td>static <code>&lt;pre&gt;</code>, scrollable</td><td>Shows the server URL and bearer header. Not selectable by a copy button; the user selects the text.</td><td>—</td><td><code class="ref">L1051</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>apiKeyShown:false</code></td><td>Twenty bullet characters in the key block; webhooks show two Active and one Not set; the tool list reads "list_projects · get_members · get_delta · get_tonnage · export_bom"</td><td><code class="ref">L2682</code>, <code class="ref">L4307–4308</code>, <code class="ref">L1052</code></td></tr>
+    <tr><td>Empty</td><td>none — the key, the webhooks and the tool list are all literals</td><td>—</td><td><code class="ref">L4307–4308</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; a clipboard failure would still toast success</td><td>—</td><td><code class="ref">L4307</code>; <a href="#edge-clipboard-toasts">edge</a></td></tr>
+    <tr><td>Disabled</td><td>none — all three buttons are always live</td><td>—</td><td><code class="ref">L1041</code></td></tr>
+    <tr><td>Selected/active</td><td><span class="ui">Reveal</span> pressed</td><td>The key block shows the value. There is no <code>aria-pressed</code> on the button and no timeout that re-masks it, so the revealed state persists for the session</td><td><code class="ref">L1041</code>, <code class="ref">L4307</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The key row wraps (the <code>&lt;code&gt;</code> block is <code>flex:1 1 220px</code>), so the three buttons drop below it; the webhook grid collapses through <code>.lift-cols</code>; the JSON block scrolls sideways inside its <code>&lt;pre&gt;</code></td><td><code class="ref">L1041</code>, <code class="ref">L1046</code>, <code class="ref">L1051</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">API &amp; MCP</span> in the account menu <code class="ref">L4090</code>; the sidebar; the phone More sheet.</li>
+    <li>Exit: any other page.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The one page where the phone layout materially helps: the key block takes the full width rather than being squeezed beside three buttons, so the masked value and the revealed value both fit without truncation.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>; PRD §30, §38; <a href="#scr-settings-security">Security</a>; <a href="#flow-share-link">Share a view-only link</a>; <a href="#edge-clipboard-toasts">clipboard toasts claim success</a>; <a href="#p3-4">3.4 Inert controls</a>.</p>
+</article>
+
+<article class="entry" id="scr-settings-security">
+  <h3 id="scr-settings-security-h">Security <span class="loc">L1056–1075 · settingsTab 'security'</span></h3>
+  <p>The page a fabricator's IT reviewer opens first. Three assurance tiles, an SSO switch that reveals its own fields, and a retention select. It is also where the audit's finding #25 lands: there is no archive, no delete and no danger zone anywhere in the build.</p>
+  <figure class="shot" id="fig-settings-security-sa"><img src="assets/case-study/settings-security.png" alt="Security: three tiles for SOC 2 Type I, Encryption and Model training, then a single sign-on checkbox, a data retention select reading 24 months, and Save changes and Download audit log buttons" loading="lazy" decoding="async"><figcaption>Default: SSO off, so the IdP fields are not rendered; retention 24 months. Desktop 1440×1400. <code class="ref">L1063–1072</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Assurance tiles</span><span class="v"><span class="ui">SOC 2 Type I</span> "Report available" in <code>var(--ok-fg)</code> with "Type II observation period in progress"; <span class="ui">Encryption</span> "AES-256 at rest · TLS 1.3" with "AWS us-east-1 · ca-central-1 available"; <span class="ui">Model training</span> "Opt-in per org" with "Corrections only · drawings never shared" <code class="ref">L1057–1061</code>.</span></li>
+    <li><span class="k">SSO block</span><span class="v">A switch row, and — only when on — two fields and a second checkbox <code class="ref">L1063–1070</code>.</span></li>
+    <li><span class="k">Retention row</span><span class="v">Title, explanation and a select <code class="ref">L1072</code>.</span></li>
+    <li><span class="k">Actions</span><span class="v"><span class="ui">Save changes</span> and <span class="ui">Download audit log</span> <code class="ref">L1073</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Single sign-on (SAML 2.0)</span> · "Enterprise tier · Okta, Entra ID, Google Workspace"</td><td>checkbox</td><td>Writes <code>sso</code>, which is the only thing on this page that changes what is rendered: the two IdP fields and the require-SSO row appear beneath it.</td><td><code>toggleSso</code></td><td><code class="ref">L1063–1064</code>, <code class="ref">L4306</code></td></tr>
+    <tr><td><span class="ui">IdP metadata URL</span></td><td>inert (silent) input</td><td>Placeholder "https://…/metadata.xml"; uncontrolled.</td><td>—</td><td><code class="ref">L1066</code></td></tr>
+    <tr><td><span class="ui">Allowed email domain</span></td><td>inert (silent) input</td><td><code>defaultValue="kingsteel.com"</code>; uncontrolled.</td><td>—</td><td><code class="ref">L1067</code></td></tr>
+    <tr><td><span class="ui">Require SSO for all members (disables password login)</span></td><td>inert (silent) checkbox</td><td>No handler. The password gate would be unaffected in any case — it is a literal comparison in <code>submitLogin</code>.</td><td>—</td><td><code class="ref">L1069</code>, <code class="ref">L3533</code></td></tr>
+    <tr><td><span class="ui">Data retention</span> · "Drawings and takeoffs are deleted this long after a project is archived"</td><td>select</td><td>6 months · 12 months · 24 months · Keep until deleted. Writes <code>retention</code>; nothing reads it, and nothing in the build can archive a project in the first place.</td><td><code>setRetention</code></td><td><code class="ref">L1072</code>, <code class="ref">L4306</code></td></tr>
+    <tr><td><span class="ui">Save changes</span></td><td>inert (toast)</td><td>The shared <em>Settings saved</em> toast.</td><td><code>saveSettings</code></td><td><code class="ref">L1073</code>, <code class="ref">L4310</code></td></tr>
+    <tr><td><span class="ui">Download audit log</span></td><td>inert (silent)</td><td>No handler — the same shape as <span class="ui">Download log</span> on the Agents page.</td><td>—</td><td><code class="ref">L1073</code>, <code class="ref">L1031</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>sso:false</code>, <code>retention:'24'</code></td><td>Three tiles, an unticked SSO row with no fields beneath it, retention "24 months"</td><td><code class="ref">L2682</code>, <code class="ref">L4306</code></td></tr>
+    <tr><td>Empty</td><td>none — every value on the page is seeded</td><td>—</td><td><code class="ref">L1057–1072</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; the IdP URL is never validated because it is never read</td><td>—</td><td><code class="ref">L1066</code></td></tr>
+    <tr><td>Disabled</td><td>none — nothing is gated on the Enterprise tier the SSO row names</td><td>—</td><td><code class="ref">L1063</code></td></tr>
+    <tr><td>Selected/active</td><td>SSO ticked</td><td>An <code>sc-if</code> reveals the two-field grid and the require-SSO checkbox; unticking removes them and discards whatever was typed, since neither field is in state</td><td><code class="ref">L1064–1070</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Tiles and the IdP field grid both drop to one column; the retention row keeps its label and select on one line and the select opens as a bottom sheet</td><td><code class="ref">L1057</code>, <code class="ref">L1065</code>, <code class="ref">L1072</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the sidebar or the phone More sheet. Unlike the other eight pages, Security has no account-menu item of its own <code class="ref">L4082–4092</code>.</li>
+    <li>Exit: any other page. The unreachable <code>ssoLogin</code> toast on the sign-in screen points here — "SSO is configured per organisation in Settings → Security" — from a handler that is never bound. <span class="status">Inert</span></li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Fully reachable through <span class="ui">More</span>. Nothing is hidden and nothing is added; the page is the same set of claims at a narrower measure.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s6">Manual §6</a>; PRD §32, §38; <a href="#scr-login">Sign in</a>, <a href="#scr-settings-api">API &amp; MCP</a>; <a href="#flow-settings">Settings</a>, <a href="#flow-log-out">Log out</a>; <a href="#p3-3">3.3 Gaps</a>; audit #25.</p>
+</article>
+
+</section>

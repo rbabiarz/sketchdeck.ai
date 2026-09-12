@@ -1,0 +1,968 @@
+<section>
+
+<article class="entry" id="scr-workspace">
+  <h3 id="scr-workspace-h">Takeoff workspace — the shell <span class="loc">L1111–1911 · data-screen-label="Confirm Detection"</span></h3>
+  <p>The screen the product exists for. One <code>sc-if</code> on <code>isWorkspace</code> holds the rail, a slide-over panel, the splitter, the drawing, the sheets strip and — under 760 px — a header and a bottom nav. It is reached only through <code>openFile</code>, which returns silently while a file is still processing <code class="ref">L3540</code>.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-ws-canvas-sb"><img src="assets/case-study/ws-canvas.jpg" alt="LIFT workspace at desktop width: labelled module rail on the left, framing plan filling the centre with amber member labels, sheets strip on the right, tonnage strip above" loading="lazy" decoding="async"><figcaption>Panel closed, 2D drawing at full width, sheets strip open. Desktop 1440×900. <code class="ref">L1570–1855</code></figcaption></figure>
+    <figure class="shot" id="fig-phone-ws-canvas-sb"><img src="assets/case-study/phone-ws-canvas.png" alt="The same workspace on a phone: a 56px header with back, Assistant, theme and Help, the drawing below it, and a five-item bottom nav" loading="lazy" decoding="async"><figcaption>Phone: header replaces the rail, bottom nav replaces it again at the foot, no sheets strip. Phone 390×844. <code class="ref">L1113–1120</code>, <code class="ref">L1904–1908</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Mobile header</span><span class="v">56 px + safe area. Back to projects (<code>goHome</code>), project name over "{fileName} · {versionLabel}", Assistant with a proposals badge, theme, Help <code class="ref">L1113–1120</code>. Desktop gets none of it.</span></li>
+    <li><span class="k">Module rail</span><span class="v">84 px, desktop only <code class="ref">L1123–1155</code>. See <a href="#ws-rail">ws-rail</a>.</span></li>
+    <li><span class="k">Panel host</span><span class="v">Header (title, fullscreen, close), the sandbox first-open hint, then whichever of the nine panels <code>s.panel</code> names <code class="ref">L1160–1559</code>.</span></li>
+    <li><span class="k">Splitter</span><span class="v">Between panel and drawing, desktop only <code class="ref">L1563–1569</code>. See <a href="#ws-splitter">ws-splitter</a>.</span></li>
+    <li><span class="k">Canvas column</span><span class="v">Sandbox banner, breadcrumb and "Confirm detection" title, tonnage strip, the control row, then the drawing and the floating member card <code class="ref">L1570–1855</code>.</span></li>
+    <li><span class="k">Sheets strip</span><span class="v">168 px open, 40 px collapsed, desktop only <code class="ref">L1860–1890</code>.</span></li>
+    <li><span class="k">Mobile nav</span><span class="v">"More modules" sheet and the five-item bottom nav <code class="ref">L1892–1909</code>. See <a href="#dlg-mobile-sheets">dlg-mobile-sheets</a>.</span></li>
+  </ul>
+  <h4>Layout maths</h4>
+  <p>Width is derived from state, never measured during render — measuring inside <code>renderVals</code> loops. <code>mobile = winW &lt; 760</code> <code class="ref">L3891</code>. <code>shellW</code> subtracts the 470 px Assistant reserve and the 84 px rail <code class="ref">L3892</code>; the shell itself carries that reserve as <code>padding-right:{{ shellPad }}</code> <code class="ref">L531</code>. A notional even <code>panelPx</code> is half of what remains after the sheets strip <code class="ref">L3893</code>, and <code>canvasW</code> is the rest <code class="ref">L3894</code>. Below 620 px of canvas the member-type tablist collapses to a select <code class="ref">L4526–4527</code>. <code>wsDir</code> is a row on desktop and a column on a phone; <code>canvasShow</code> is false whenever a panel is open on a phone, and <code>sheetsShow</code> is simply <code>!mobile</code> <code class="ref">L4344</code>.</p>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls — shell chrome only; each region's controls are listed in its own entry</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Back to projects</span> (mobile)</td><td>button</td><td>Leaves the workspace; clears panel, selection, tour, Assistant, Help, jobs and both menus.</td><td><code>goHome</code></td><td><code class="ref">L1115</code>, <code class="ref">L3545–3551</code></td></tr>
+    <tr><td><span class="ui">Assistant</span> (mobile)</td><td>button</td><td>Opens the Assistant drawer; inert while already open (<code>aria-disabled</code>).</td><td><code>openCopilot</code>; <code>copilotDisabled</code></td><td><code class="ref">L1117</code></td></tr>
+    <tr><td><span class="ui">Switch to dark mode</span> / <span class="ui">Switch to light mode</span></td><td>button</td><td>Flips <code>data-theme</code> on the root; repaints the SVG and three.js palettes through <code>ink()</code>.</td><td><code>toggleTheme</code> → <code>theme</code></td><td><code class="ref">L1118</code>, <code class="ref">L4381–4383</code></td></tr>
+    <tr><td><span class="ui">Help</span> (mobile)</td><td>button</td><td>Opens the Help drawer; inert while open.</td><td><code>openHelp</code>; <code>helpDisabled</code></td><td><code class="ref">L1119</code>, <code class="ref">L4520</code></td></tr>
+    <tr><td><span class="ui">Close {panelTitle}</span></td><td>button, desktop</td><td>Closes the panel and clears fullscreen; the drawing takes the width back.</td><td><code>closePanel</code> → <code>panel:null</code></td><td><code class="ref">L1168</code>, <code class="ref">L4343</code></td></tr>
+    <tr><td><span class="ui">Fullscreen</span> / <span class="ui">Exit fullscreen</span></td><td>button, desktop</td><td>Pins the panel over the shell and force-closes the Assistant.</td><td><code>toggleFullscreen</code> → <code>panelFullscreen</code>, <code>copilot:false</code></td><td><code class="ref">L1165</code>, <code class="ref">L4393–4394</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>screen:'workspace'</code>, <code>panel:'quantities'</code> — what <code>openFile</code> sets</td><td>Rail, Quantities panel, drawing and sheets strip share the width evenly</td><td><code class="ref">L3540</code>, <code class="ref">L4391</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; the workspace is only entered through a ready file, and the seeds guarantee members</td><td>—</td><td><code class="ref">L3540</code>, <code class="ref">L3198</code></td></tr>
+    <tr><td>Loading</td><td>Route feedback after a tap that changes the screen signature</td><td>A skeleton for one frame; nothing in the workspace itself loads asynchronously</td><td><code class="ref">L5012–5015</code></td></tr>
+    <tr><td>Error</td><td>3D build failure only — <em>3D view unavailable: {message}</em>, red</td><td>Toast; the 2D shell is unaffected</td><td><code class="ref">L3122</code></td></tr>
+    <tr><td>Disabled</td><td>Active rail tile, active mobile nav item and the open Assistant / Help buttons carry <code>aria-disabled</code></td><td>Dimmed, click returns early</td><td><code class="ref">L414</code>, <code class="ref">L3888</code>, <code class="ref">L3897</code></td></tr>
+    <tr><td>Selected/active</td><td><code>panelFullscreen</code></td><td>Panel goes <code>position:fixed</code>, z 60 desktop / 15 mobile, splitter hidden, Assistant closed</td><td><code class="ref">L4375</code>, <code class="ref">L4392–4393</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code>, with 8 px hysteresis on resize</td><td>Header + bottom nav replace the rail; a panel replaces the drawing; sheets strip and splitter are not rendered; panel header buttons are desktop-only</td><td><code class="ref">L1113</code>, <code class="ref">L4344</code>, <code class="ref">L1164–1169</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: a Ready drawing card or its ⋮ <span class="ui">Open</span> <code class="ref">L3678</code>; the <em>{name} is ready</em> toast's <span class="ui">Open</span> action <code class="ref">L3493</code>; four of the five getting-started steps <code class="ref">L4646–4649</code>; <span class="ui">Open the sandbox</span> <code class="ref">L2021</code>, <code class="ref">L4292</code>; the command palette; an Assistant citation; an Activity deep link.</li>
+    <li>Exit: <code>goHome</code> from the rail HOME tile, the mobile back button or the breadcrumb project name <code class="ref">L1588</code>; <span class="ui">Log out</span> in the mobile More sheet <code class="ref">L1901</code>; <span class="ui">Exit</span> on the sandbox banner, which routes to sign-up <code class="ref">L4293</code>. <kbd>Esc</kbd> never closes a panel — the cascade stops at selection <code class="ref">L3477</code>.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The shell is restructured, not shrunk. The rail becomes a five-item bottom nav plus a More sheet; the panel takes the whole viewport because <code>canvasShow</code> is false while one is open <code class="ref">L4344</code>; the sheets strip is not rendered at all, which makes per-sheet selection unreachable on a phone (<a href="#edge-phone-no-sheets">edge-phone-no-sheets</a>). Onboarding is suppressed: no checklist, no tour, no panel hints <code class="ref">L4633</code>.</p>
+  <figure class="shot" id="fig-ws-dark-sb"><img src="assets/case-study/ws-dark.jpg" alt="The workspace in dark mode: navy chrome, dark sheet background behind the framing plan, amber accents unchanged, table text inverted" loading="lazy" decoding="async"><figcaption>Dark theme. The SVG and three.js palettes are re-read from <code>ink()</code>, not restyled. Desktop 1440×900. <code class="ref">L4383</code>, <code class="ref">L4487</code></figcaption></figure>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-8">Manual §4.8</a>, <a href="LIFT_Manual.html#s4-9">§4.9</a>; PRD §41, §42; <a href="#d3">D3</a>, <a href="#d4">D4</a>; <a href="#opt-layout">Layout</a>, <a href="#opt-theme">Theme</a>, <a href="#opt-panel-layout">Panel layout</a>; <a href="#flow-open-file">Open a file</a>, <a href="#flow-mobile">On a phone</a>, <a href="#flow-3d">3D</a>; <a href="#edge-phone-no-sheets">no sheets on a phone</a>, <a href="#edge-esc-panel">Esc never closes a panel</a>, <a href="#edge-fullscreen-closes-assistant">fullscreen closes the Assistant</a>.</p>
+</article>
+
+<article class="entry" id="ws-rail">
+  <h3 id="ws-rail-h">Module rail <span class="loc">L1123–1155 · railDefs L3886 · rail L3888</span></h3>
+  <p>Eighty-four pixels of labelled tiles down the left of the workspace, desktop only. Every tile carries an icon <em>and</em> a word — the decision recorded as <a href="#d3">D3</a>. Nine module tiles come from one array; three of them hide behind a collapsible <span class="ui">Setup</span> group.</p>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Top pair</span><span class="v"><span class="ui">HOME</span> <code class="ref">L1125</code> and <span class="ui">ASSISTANT</span> with <code>aria-expanded</code> and a "Proposals waiting on you" dot when <code>pendingCount</code> is non-zero <code class="ref">L1126–1129</code>, then a hairline <code class="ref">L1131</code>.</span></li>
+    <li><span class="k">Module tiles</span><span class="v">A <code>sc-for</code> over <code>rail</code>: <span class="ui">QUANTITIES</span>, <span class="ui">REVIEW</span>, <span class="ui">CONNECT.</span>, <span class="ui">BOM</span>, <span class="ui">PRICING</span>, <span class="ui">EXPORT</span>, then the Setup group <span class="ui">SCALE</span>, <span class="ui">SCHEDULES</span>, <span class="ui">LEVELS</span> <code class="ref">L1132–1142</code>, <code class="ref">L3886</code>.</span></li>
+    <li><span class="k">Setup divider</span><span class="v">The <code>scale</code> entry carries <code>divider:true</code>, so the row above it renders as a <span class="ui">Setup ▾</span> / <span class="ui">Setup ▴</span> toggle with <code>aria-expanded</code> <code class="ref">L1133</code>, <code class="ref">L3888</code>, <code class="ref">L4259</code>.</span></li>
+    <li><span class="k">Bottom four</span><span class="v"><span class="ui">Layout</span> (dock toggle) <code class="ref">L1144</code>, theme <code class="ref">L1145</code>, <span class="ui">Help</span> <code class="ref">L1146–1149</code>, <span class="ui">Logout</span> <code class="ref">L1150–1153</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">HOME</span></td><td>button</td><td>Leaves the workspace and clears nine keys.</td><td><code>goHome</code></td><td><code class="ref">L1125</code>, <code class="ref">L3545</code></td></tr>
+    <tr><td><span class="ui">ASSISTANT</span></td><td>button</td><td>Opens the drawer on Proposals when any are pending; ⌘J does the same and throws.</td><td><code>openCopilot</code>; <code>pendingCount</code></td><td><code class="ref">L1126</code>, <code class="ref">L3880</code></td></tr>
+    <tr><td><span class="ui">QUANTITIES</span></td><td>tile</td><td>Sets <code>panel:'quantities'</code>. Tip: "Takeoff table for the active member tab".</td><td><code>r.click</code>; inert when active</td><td><code class="ref">L3886</code>, <code class="ref">L3888</code></td></tr>
+    <tr><td><span class="ui">REVIEW</span></td><td>tile + badge</td><td>Opens the review queue. Badge is <code>reviewCount</code> — every member whose confidence is not high, unscoped by sheet or chip.</td><td><code>badge</code></td><td><code class="ref">L1138</code>, <code class="ref">L3885</code></td></tr>
+    <tr><td><span class="ui">CONNECT.</span></td><td>tile</td><td>Opens Connections. The label is truncated in the data, not by CSS.</td><td><code>r.click</code></td><td><code class="ref">L3886</code></td></tr>
+    <tr><td><span class="ui">BOM</span> · <span class="ui">PRICING</span> · <span class="ui">EXPORT</span></td><td>tiles</td><td>Open their panels.</td><td><code>panel</code></td><td><code class="ref">L3886</code></td></tr>
+    <tr><td><span class="ui">Setup ▾</span> / <span class="ui">Setup ▴</span></td><td>button</td><td>Shows or hides Scale, Schedules and Levels. An active Setup tile stays visible while collapsed (<code>show: … || on</code>).</td><td><code>toggleRailMore</code> → <code>railMore</code></td><td><code class="ref">L1133</code>, <code class="ref">L3888</code></td></tr>
+    <tr><td><span class="ui">SCALE</span></td><td>tile + dot</td><td>Opens Scale. A red "Needs attention" dot appears whenever any sheet's scale is <code>unknown</code> — the one alarm the rail raises.</td><td><code>dot</code></td><td><code class="ref">L1139</code>, <code class="ref">L3888</code></td></tr>
+    <tr><td><span class="ui">SCHEDULES</span> · <span class="ui">LEVELS</span></td><td>tiles</td><td>Open their panels.</td><td><code>panel</code></td><td><code class="ref">L3886</code></td></tr>
+    <tr><td><span class="ui">Place the panel beside the drawing</span> / <span class="ui">Stack the panel under the drawing</span></td><td>button</td><td>Flips <code>panelDock</code> and resets both splitter sizes to null.</td><td><code>toggleDock</code></td><td><code class="ref">L1144</code>, <code class="ref">L4386–4388</code></td></tr>
+    <tr><td><span class="ui">Help</span></td><td>button</td><td>Opens the Help drawer, offset 84 px to clear the rail.</td><td><code>openHelp</code></td><td><code class="ref">L1146</code></td></tr>
+    <tr><td><span class="ui">Logout</span></td><td>button</td><td><span class="status bad">Defect</span> Wired to <code>goHome</code>, not <code>logout</code>. It goes to the projects list; the user stays signed in.</td><td><code>goHome</code></td><td><code class="ref">L1150</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Desktop workspace, <code>railMore:false</code></td><td>Six module tiles plus the Setup toggle; icons at 85% white on the navy chrome</td><td><code class="ref">L1124</code>, <code class="ref">L3888</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; <code>railDefs</code> is a constant of nine</td><td>—</td><td><code class="ref">L3886</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. The SCALE dot is the only warning the rail carries</td><td>—</td><td><code class="ref">L1139</code></td></tr>
+    <tr><td>Disabled</td><td>The tile whose panel is open: <code>disabled: on</code>, and <code>.lift-rail[aria-disabled="true"]</code> dims it</td><td>Amber tint, no pointer response — but the element is still clickable and focusable (<a href="#edge-aria-disabled-clickable">edge-aria-disabled-clickable</a>)</td><td><code class="ref">L414</code>, <code class="ref">L3888</code></td></tr>
+    <tr><td>Selected/active</td><td><code>s.panel === r.key</code></td><td>Background <code>rgba(247,178,28,.16)</code>, foreground <code>#f7b21c</code></td><td><code class="ref">L3888</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Not rendered. The same nine modules arrive as four bottom-nav items plus a six-item More sheet <code>moreKeys</code></td><td><code class="ref">L1123</code>, <code class="ref">L3896</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: rendered whenever <code>desktop</code> and the workspace screen are both true <code class="ref">L1123</code>. Every tile is <code>role="button" tabIndex="0"</code>, so the global <kbd>Enter</kbd>/<kbd>Space</kbd> activator reaches it <code class="ref">L3479</code>.</li>
+    <li>Exit: HOME and the mis-wired Logout both call <code>goHome</code>. There is no keyboard route to a specific module — the eight shortcuts the Help drawer advertises for panels are not implemented (<a href="#edge-shortcuts-missing">edge-shortcuts-missing</a>).</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Replaced entirely. <code>mnavDefs</code> gives Drawing, Quantities, Review, BOM and More <code class="ref">L3895</code>; <code>moreItems</code> re-cases the rail labels — <span class="ui">CONNECT.</span> becomes <span class="ui">Connections</span>, <span class="ui">BOM</span> becomes <span class="ui">Bom</span> by the generic <code>label[0] + label.slice(1).toLowerCase()</code> rule <code class="ref">L3898</code>. Logout is reachable there, and works <code class="ref">L1901</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-1">Manual §4.1</a>; PRD R13.4; <a href="#d3">D3</a>; <a href="#opt-layout">Layout</a>, <a href="#opt-theme">Theme</a>; <a href="#flow-log-out">Log out</a>, <a href="#flow-mobile">On a phone</a>; <a href="#edge-rail-logout">rail Logout goes home</a>, <a href="#edge-aria-disabled-clickable">aria-disabled but clickable</a>, <a href="#edge-counts-unscoped">counts are unscoped</a>; audit #14.</p>
+</article>
+
+<article class="entry" id="ws-control-row">
+  <h3 id="ws-control-row-h">Canvas control row <span class="loc">L1586–1703 · one wrapping flex row</span></h3>
+  <p>Everything that changes what the drawing shows, in one row that wraps rather than scrolls. It is a <code>flex:0 0 100%</code> band under the breadcrumb and the tonnage strip, so its contents reflow together <code class="ref">L1598</code>. Listed here in DOM order.</p>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-ws-canvas-display-menu-sb"><img src="assets/case-study/ws-canvas-display-menu.jpg" alt="The Display menu open over the drawing: Member labels, Changes only, Delta overlay, Member colours, and a ft/in to mm units switch below a divider" loading="lazy" decoding="async"><figcaption>Display menu with a delta present, so all four items show. Desktop 1440×900. <code class="ref">L1608–1624</code></figcaption></figure>
+    <figure class="shot" id="fig-ws-canvas-standard-menu-sb"><img src="assets/case-study/ws-canvas-standard-menu.jpg" alt="The section standard menu open: AISC, CISC, EN, BS and AS/NZS rows, each with its units and a sample section, AISC ticked" loading="lazy" decoding="async"><figcaption>Section standard menu. Choosing a row forces the units and toasts. Desktop 1440×900. <code class="ref">L1633–1641</code>, <code class="ref">L4471–4474</code></figcaption></figure>
+  </div>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Scope segment</span><span class="v"><span class="ui">Selected pages · {n}</span> / <span class="ui">All pages · 8</span>, an <code>aria-pressed</code> pair <code class="ref">L1599–1602</code>.</span></li>
+    <li><span class="k">Delta-only chip</span><span class="v"><span class="ui">Page alignment</span>, present only when <code>hasDelta</code> <code class="ref">L1603–1605</code>.</span></li>
+    <li><span class="k">Display menu, Overlay, jobs</span><span class="v">Display trigger with a count badge and its scrim menu <code class="ref">L1606–1625</code>; <span class="ui">Overlay</span> (2D only) <code class="ref">L1626–1628</code>; the "{n} processing" spinner chip <code class="ref">L1629</code>.</span></li>
+    <li><span class="k">Standard, bid-ready, scope chips</span><span class="v">Globe chip <code class="ref">L1631–1642</code>; bid-ready chip <code class="ref">L1643</code>; four scope pills in a <code>role="group"</code> <code class="ref">L1644–1648</code>.</span></li>
+    <li><span class="k">Member type</span><span class="v">A select under 620 px of canvas <code class="ref">L1650–1654</code>, a <code>role="tablist"</code> above it <code class="ref">L1655–1661</code>.</span></li>
+    <li><span class="k">Tools, zoom, view</span><span class="v">Pan / Select and −/%/+/fit, both 2D only <code class="ref">L1663–1674</code>; the 2D/3D tablist <code class="ref">L1675–1678</code>; the 3D Download menu and <span class="ui">All levels</span> <code class="ref">L1679–1693</code>.</span></li>
+    <li><span class="k">Legend</span><span class="v">Added · Changed · Deducted · Unchanged, delta only <code class="ref">L1694–1701</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls, in DOM order</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Selected pages · {n}</span></td><td>toggle</td><td>Restricts member lists to ticked sheets; <code>{n}</code> counts <code>sheetSel</code>.</td><td><code>setScopeSel</code> → <code>scope:'sel'</code></td><td><code class="ref">L1600</code>, <code class="ref">L4410</code></td></tr>
+    <tr><td><span class="ui">All pages · 8</span></td><td>toggle</td><td>Ignores sheet selection — and the state in which an unknown scale blocks Export BOM.</td><td><code>setScopeAll</code></td><td><code class="ref">L1601</code>, <code class="ref">L4407</code></td></tr>
+    <tr><td><span class="ui">Page alignment</span></td><td>button</td><td>Opens the full-viewport alignment overlay. Delta only.</td><td><code>openAlignment</code> → <code>modal:'align'</code></td><td><code class="ref">L1604</code>, <code class="ref">L4417</code></td></tr>
+    <tr><td><span class="ui">Display</span> {n}</td><td>menu trigger</td><td>Opens a scrim menu; the mono count is how many of its four items are on.</td><td><code>toggleDispMenu</code>; <code>dispCount</code></td><td><code class="ref">L1607</code>, <code class="ref">L4485</code></td></tr>
+    <tr><td>— <span class="ui">Member labels</span></td><td>menu item</td><td>Label chips. Disabled in 3D, tip "Member labels are 2D only". Key <kbd>L</kbd>.</td><td><code>labels</code></td><td><code class="ref">L4431</code></td></tr>
+    <tr><td>— <span class="ui">Changes only</span></td><td>menu item</td><td>Hides unchanged members on the canvas. Delta only; canvas only.</td><td><code>changesOnlyCanvas</code></td><td><code class="ref">L4432</code></td></tr>
+    <tr><td>— <span class="ui">Delta overlay</span></td><td>menu item</td><td>Colours strokes by status; turning it on releases <span class="ui">Member colours</span>. Key <kbd>O</kbd>.</td><td><code>overlay</code>; clears <code>memberColors</code></td><td><code class="ref">L4433–4434</code></td></tr>
+    <tr><td>— <span class="ui">Member colours</span></td><td>menu item</td><td>"Colour the drawing by the Color column"; releases <span class="ui">Delta overlay</span>.</td><td><code>memberColors</code></td><td><code class="ref">L4437–4439</code></td></tr>
+    <tr><td>— <span class="ui">Units</span> ft/in ⇄ mm</td><td>switch</td><td><code>role="switch"</code>, aria-label "Display units in millimetres". Rewrites every length and weight.</td><td><code>toggleUnits</code> → <code>units</code></td><td><code class="ref">L1617</code>, <code class="ref">L4486</code></td></tr>
+    <tr><td><span class="ui">Overlay</span></td><td>toggle, 2D</td><td>Draws the scanned sheet under the vectors; per-sheet zoom and offset clamped so no bare edge shows.</td><td><code>toggleOverlay</code> → <code>underlay</code></td><td><code class="ref">L1627</code>, <code class="ref">L4422–4426</code></td></tr>
+    <tr><td><span class="ui">{n} processing</span></td><td>chip</td><td>Opens the jobs drawer. Present only while jobs exist.</td><td><code>toggleJobs</code>; <code>jobsCount</code></td><td><code class="ref">L1629</code>, <code class="ref">L4213</code></td></tr>
+    <tr><td><span class="ui">{stdName}</span> {units}</td><td>menu trigger</td><td>Title: "Section standard · labels are shown as the nearest equivalent section; weights stay from the source set".</td><td><code>toggleStdMenu</code>; <code>stdName</code>, <code>stdUnits</code></td><td><code class="ref">L1632</code>, <code class="ref">L4468–4470</code></td></tr>
+    <tr><td>— five standard rows</td><td><code>menuitemradio</code></td><td>Sets <code>standard</code>, <em>forces</em> <code>units</code> — ft for AISC, mm otherwise — and toasts <em>Labels shown in {name} · weights from the source set</em>.</td><td><code>o.click</code></td><td><code class="ref">L1638</code>, <code class="ref">L4471–4474</code></td></tr>
+    <tr><td><span class="ui">Bid-ready</span> / <span class="ui">Not bid-ready</span></td><td>chip button</td><td>Queue empty, nothing unpriced, no unknown scale. Click opens the first blocker.</td><td><code>bidReady</code>; <code>openBlocker</code></td><td><code class="ref">L1643</code>, <code class="ref">L4451</code>, <code class="ref">L4458</code></td></tr>
+    <tr><td><span class="ui">Structural</span> {n} · <span class="ui">Misc</span> {n} · <span class="ui">Deck</span> {n} · <span class="ui">CFS</span> {n}</td><td><code>aria-pressed</code> pills</td><td>Filter the table, canvas and tabs. Counts come from <code>allMembers()</code> and ignore sheet selection.</td><td><code>scopeChips</code></td><td><code class="ref">L1646</code>, <code class="ref">L4475–4483</code></td></tr>
+    <tr><td><span class="ui">BEAMS</span> … <span class="ui">GRIDS</span></td><td>tablist or select</td><td>Eight tabs with counts; picking one resets <code>typeFilter</code>. A chip turned off removes its tabs and moves the active one.</td><td><code>tabs</code>, <code>setTabSel</code></td><td><code class="ref">L1651</code>, <code class="ref">L1658</code>, <code class="ref">L3905</code></td></tr>
+    <tr><td><span class="ui">Pan (H) — drag to move the drawing</span></td><td>tool</td><td>Drag-pan; blocks selection while active.</td><td><code>setToolPan</code> → <code>tool:'pan'</code></td><td><code class="ref">L1665</code>, <code class="ref">L4411</code></td></tr>
+    <tr><td><span class="ui">Select (V)</span></td><td>tool</td><td>Default. Forced back on by Add and Move.</td><td><code>setToolSel</code></td><td><code class="ref">L1666</code>, <code class="ref">L4491</code></td></tr>
+    <tr><td><span class="ui">Zoom out</span> · {pct} · <span class="ui">Zoom in</span> · <span class="ui">Zoom to fit</span></td><td>buttons</td><td>×1.25 steps clamped to [0.5, 4]; fit resets zoom and both pans.</td><td><code>zoomIn</code>, <code>zoomOut</code>, <code>zoomFit</code></td><td><code class="ref">L1669–1672</code>, <code class="ref">L4414</code></td></tr>
+    <tr><td><span class="ui">2D</span> / <span class="ui">3D</span></td><td>tablist</td><td>3D's title: "Extrudes detected members using the Levels elevations". <code>set3d</code> clears adding, calibrating and moving. Keys <kbd>2</kbd>/<kbd>3</kbd>.</td><td><code>set2d</code>, <code>set3d</code></td><td><code class="ref">L1676–1677</code>, <code class="ref">L4239</code></td></tr>
+    <tr><td><span class="ui">Download</span> ▾ → <span class="ui">OBJ + MTL</span> / <span class="ui">GLB</span></td><td>menu, 3D</td><td>Disabled until the model exists; tip flips from "Building the model…" to "Download the 3D model".</td><td><code>dlOff</code>, <code>exportObj</code>, <code>exportGlb</code></td><td><code class="ref">L1681–1686</code>, <code class="ref">L4245–4250</code></td></tr>
+    <tr><td><span class="ui">All levels</span></td><td>checkbox, 3D</td><td>Builds every level regardless of sheet scope.</td><td><code>show3dAll</code></td><td><code class="ref">L1692</code>, <code class="ref">L3046</code></td></tr>
+    <tr><td><span class="ui">Added</span> · <span class="ui">Changed</span> · <span class="ui">Deducted</span> · <span class="ui">Unchanged</span></td><td>legend</td><td>Static swatches, present whenever a delta exists — not only with the overlay on.</td><td><code>hasDelta</code></td><td><code class="ref">L1694–1700</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>2D, delta present</td><td>All groups render; Display reads 1 (labels only)</td><td><code class="ref">L4485</code></td></tr>
+    <tr><td>Empty</td><td>No delta on the file</td><td>Page alignment, Changes only, Delta overlay, the tonnage strip and the legend all disappear</td><td><code class="ref">L1603</code>, <code class="ref">L1694</code>, <code class="ref">L4432–4433</code></td></tr>
+    <tr><td>Loading</td><td>Jobs running</td><td>A spinner chip "{n} processing" appears between Overlay and the standard chip</td><td><code class="ref">L1629</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; failures surface as toasts, not in the row</td><td>—</td><td><code class="ref">L3122</code></td></tr>
+    <tr><td>Disabled</td><td>3D: <span class="ui">Member labels</span> greyed at .45 with a reason; Download greyed until the model builds</td><td>Opacity and cursor change; the tip carries the reason</td><td><code class="ref">L4431</code>, <code class="ref">L4245–4247</code></td></tr>
+    <tr><td>Selected/active</td><td>Chip, tool, tab or view on</td><td>Amber fill for tabs and scope chips, accent-soft for tools, <code>aria-pressed</code>/<code>aria-selected</code> set</td><td><code class="ref">L4412</code>, <code class="ref">L4478</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code> with a panel open</td><td>The canvas column is unmounted with it; with no panel open the row wraps, and every select opens as a bottom sheet</td><td><code class="ref">L4344</code>, <code class="ref">L4720–4889</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: rendered with the canvas column. The Display, standard and download menus each close on their own fixed scrim at z 29 <code class="ref">L1609</code>, <code class="ref">L1634</code>, <code class="ref">L1683</code>.</li>
+    <li>Exit: <kbd>Esc</kbd> reaches the menus late in the cascade, after modals <code class="ref">L3476</code>. Keys that act here directly: <kbd>O</kbd>, <kbd>L</kbd>, <kbd>H</kbd>, <kbd>V</kbd>, <kbd>2</kbd>, <kbd>3</kbd> <code class="ref">L3437–3481</code>.</li>
+  </ul>
+  <figure class="shot" id="fig-ws-bidchip-hover-sb"><img src="assets/case-study/ws-bidchip-hover.jpg" alt="The amber Not bid-ready chip hovered, its tooltip reading Blocked by: 9 to review, 1 unpriced, sheet scale unconfirmed, click to open the first" loading="lazy" decoding="async"><figcaption>Blocked state. The tooltip names every blocker; the click opens the first. Desktop 1440×900. <code class="ref">L4453</code>, <code class="ref">L4458</code></figcaption></figure>
+  <h4>On a phone</h4>
+  <p>Nothing is removed. The row wraps as far as it needs, the member-type tablist becomes a select below 620 px of canvas <code class="ref">L4527</code>, and every <code>&lt;select&gt;</code> is intercepted by the bottom-sheet script <code class="ref">L4721–4725</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-2">Manual §4.2</a>; PRD R11.4, R12.3, R13.4, R20B.3; <a href="#d5">D5</a>, <a href="#d6">D6</a>, <a href="#d7">D7</a>, <a href="#d11">D11</a>; <a href="#opt-units">Units</a>, <a href="#opt-standard">Standard</a>, <a href="#opt-scope-chips">Scope chips</a>, <a href="#opt-tab">Tab</a>, <a href="#opt-delta-overlay">Delta overlay</a>, <a href="#opt-member-colours">Member colours</a>, <a href="#opt-underlay">Underlay</a>, <a href="#opt-labels">Labels</a>, <a href="#opt-changes-only">Changes only</a>, <a href="#opt-view">View</a>, <a href="#opt-tool">Tool</a>, <a href="#opt-zoom">Zoom</a>; <a href="#flow-bid-ready">Bid-ready</a>, <a href="#flow-alignment">Alignment</a>, <a href="#flow-3d">3D</a>; <a href="#edge-scope-chips-gap">scope chips stop short</a>, <a href="#edge-standard-unmapped">unmapped sections</a>, <a href="#edge-status-chips-nodelta">status chips without a delta</a>, <a href="#edge-counts-unscoped">unscoped counts</a>.</p>
+</article>
+
+<article class="entry" id="ws-canvas-2d">
+  <h3 id="ws-canvas-2d-h">The drawing (2D) <span class="loc">L1711–1758 · canvasMembers L3788 · canvasCols L3798</span></h3>
+  <p>One SVG, <code>role="img"</code>, labelled "Framing plan {sheet}: {n} detected members" <code class="ref">L1712</code>, <code class="ref">L4315</code>. A fixed 1000×700 sheet space; zoom and pan are a viewBox computed from <code>zoom</code>, <code>panX</code> and <code>panY</code> <code class="ref">L3799</code>, so nothing is re-laid-out when the view moves.</p>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Underlay</span><span class="v"><code>assets/sheet-underlay.png</code>, framed per sheet from an eight-entry zoom table and clamped so the image always covers the full extent <code class="ref">L1713–1715</code>, <code class="ref">L4422–4426</code>.</span></li>
+    <li><span class="k">Grid</span><span class="v">Six dashed verticals at x 100…900 and five horizontals at y 100…640, with bubbles 1–6 and A–E <code class="ref">L1716–1727</code>, <code class="ref">L3783–3784</code>.</span></li>
+    <li><span class="k">Members</span><span class="v">Each is a <code>role="button"</code> group of a transparent 14 px hit-line, the visible stroke, and an optional label chip <code class="ref">L1729–1738</code>. The hit-line is the whole affordance: a 3 px beam is not a target.</span></li>
+    <li><span class="k">Selection furniture</span><span class="v">Dashed amber evidence box around the text the label was read from <code class="ref">L1739–1741</code>, <code class="ref">L3819–3820</code>; a corner bracket <code class="ref">L1742–1744</code>; two r=7 move handles plus a body line <code class="ref">L1745–1749</code>; the add preview <code class="ref">L1750–1753</code>.</span></li>
+    <li><span class="k">Columns</span><span class="v">Squares, drawn after the lines so they sit on top <code class="ref">L1754–1756</code>, <code class="ref">L3798</code>.</span></li>
+    <li><span class="k">Ribbons</span><span class="v">Three mutually exclusive <code>role="status"</code> bars, centred 12 px from the top <code class="ref">L1760–1778</code>.</span></li>
+    <li><span class="k">Bottom band</span><span class="v">"{sheetTitle} · scale {scaleNote}" on the left of the add CTA <code class="ref">L1847–1853</code>.</span></li>
+  </ul>
+  <h4>Stroke precedence</h4>
+  <p>One stroke, one owner, resolved top-down in <code>canvasMembers</code>: type colour, then <span class="ui">Member colours</span>, then <span class="ui">Delta overlay</span>, then selection amber <code class="ref">L3790–3794</code>. Braces dash 8 4 always; a deducted member dashes 4 4 only while the overlay is on <code class="ref">L3790</code>, <code class="ref">L3793</code>. On the GRIDS tab everything drops to .25 opacity and labels are suppressed <code class="ref">L3790</code>, <code class="ref">L3796</code>. The BEAMS tab also draws braces, misc and deck <code class="ref">L3787</code>.</p>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Member hit-line</td><td>button (SVG group)</td><td>Selects and opens the member card. Guarded while adding, calibrating or panning.</td><td><code>m.select</code> → <code>selectedId</code></td><td><code class="ref">L1730–1731</code>, <code class="ref">L3796</code></td></tr>
+    <tr><td>Column square</td><td>button</td><td>Selects; <code>onMouseDown</code> starts a body move only when the column is already selected and moving.</td><td><code>c.select</code>, <code>c.down</code></td><td><code class="ref">L1755</code>, <code class="ref">L3798</code></td></tr>
+    <tr><td>Background</td><td>click target</td><td>Clears the selection, unless a drag or a move just ended (<code>_suppressClick</code>).</td><td><code>canvasClick</code></td><td><code class="ref">L2781</code>, <code class="ref">L2795</code></td></tr>
+    <tr><td>Wheel</td><td>gesture</td><td>Pointer-anchored zoom, clamped [0.5, 4]; registered natively as non-passive, because React's root listener is passive.</td><td><code>wheelZoom</code></td><td><code class="ref">L3010–3013</code>, <code class="ref">L2886–2900</code></td></tr>
+    <tr><td>Drag</td><td>gesture</td><td>Pans with the Pan tool or the middle mouse button; sets <code>_suppressClick</code> past 2 px.</td><td><code>canvasDown</code>, <code>canvasMove</code></td><td><code class="ref">L4256</code>, <code class="ref">L4495</code></td></tr>
+    <tr><td><span class="ui">Drag an end to resize, or the body to move · snaps to grid</span> + <span class="ui">Done (Enter)</span></td><td>Moving ribbon</td><td>Exit by Enter, Esc, the card button, clearing the selection or switching to 3D.</td><td><code>moving</code>; <code>stopMove</code></td><td><code class="ref">L1760–1765</code>, <code class="ref">L4253</code></td></tr>
+    <tr><td><span class="ui">Click the first point of the known distance</span> → <span class="ui">Click the second point of the known distance</span> + <span class="ui">Cancel (Esc)</span></td><td>Calibrating ribbon</td><td>Two clicks set the sheet scale; a second click under 1 px away is ignored.</td><td><code>calibrating</code>, <code>calibHint</code></td><td><code class="ref">L1766–1771</code>, <code class="ref">L4270</code>, <code class="ref">L2786</code></td></tr>
+    <tr><td><span class="ui">Click the start point of the {tab}</span> → <span class="ui">Click the end point</span>, a section select, <span class="ui">Cancel (Esc)</span></td><td>Adding ribbon</td><td>Two clicks create a member; the select changes the section at any point.</td><td><code>adding</code>, <code>addHint</code>, <code>setAddLabel</code></td><td><code class="ref">L1772–1778</code>, <code class="ref">L4492–4493</code></td></tr>
+    <tr><td><span class="ui">+ BEAM</span> / <span class="ui">+ COLUMN</span> / <span class="ui">+ JOIST</span> / <span class="ui">+ BRACING</span> / <span class="ui">+ MISC METAL</span> / <span class="ui">+ DECK</span> / <span class="ui">+ CF</span> / <span class="ui">+ GRID</span></td><td>CTA, 2D only</td><td>Title "Add a member by clicking two points". The label is the tab label with a trailing S stripped — which is why CFS reads <span class="ui">+ CF</span>.</td><td><code>addMember</code>; <code>addLabel</code></td><td><code class="ref">L1851</code>, <code class="ref">L4490–4491</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>view:'2d'</code></td><td>Grid, members for the active tab and scope, labels on, no ribbon</td><td><code class="ref">L1711</code>, <code class="ref">L3788</code></td></tr>
+    <tr><td>Empty</td><td>Every scope chip off, or a sheet with no members in scope</td><td>Grid and bubbles remain; <code>canvasMembers</code> is empty and the aria-label reads "0 detected members" — no empty-state copy is drawn</td><td><code class="ref">L3788</code>, <code class="ref">L4315</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build; the 2D members are already in state</td><td>—</td><td><code class="ref">L3788</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. A calibration click under 1 px, a zero-length add and an unparseable length all fail silently</td><td>—</td><td><code class="ref">L2786</code>, <code class="ref">L2799</code></td></tr>
+    <tr><td>Disabled</td><td>Pan tool active</td><td>Cursor becomes grab / grabbing; member clicks are suppressed while dragging</td><td><code class="ref">L4413</code>, <code class="ref">L4256</code></td></tr>
+    <tr><td>Selected/active</td><td><code>selectedId</code> set</td><td>Amber stroke at width 5, inverted label chip, corner bracket scaled by zoom, dashed evidence box; <code>focusMember</code> glides the view over 260 ms, instantly under reduced motion</td><td><code class="ref">L3794–3796</code>, <code class="ref">L2910–2941</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Rendered only when no panel is open; the add CTA and ribbons keep their positions; pinch is not handled — only the wheel path is</td><td><code class="ref">L4344</code>, <code class="ref">L3013</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: default view. A table row click sets <code>_focusOnSelect</code> <code class="ref">L3724</code>, and the update pass then calls <code>focusMember</code> <code class="ref">L3017</code>; a review-queue row does the same through <code>openOne</code> <code class="ref">L3930</code>; a schedule row and a palette hit both jump here.</li>
+    <li>Exit: <kbd>Esc</kbd> unwinds adding, then calibrating, then modals, then menus, then the selection <code class="ref">L3473–3477</code>. <span class="ui">3D</span> clears adding, calibrating and moving in one setState <code class="ref">L4239</code>.</li>
+  </ul>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-ws-ribbon-add-sb"><img src="assets/case-study/ws-ribbon-add.jpg" alt="The drawing in add mode: a navy ribbon reading Click the end point with a section select and Cancel (Esc), and a blue preview line from the first click" loading="lazy" decoding="async"><figcaption>Adding, second click pending. The preview line follows the cursor. Desktop 1440×900. <code class="ref">L1772–1778</code></figcaption></figure>
+    <figure class="shot" id="fig-ws-ribbon-calibrate-sb"><img src="assets/case-study/ws-ribbon-calibrate.jpg" alt="The drawing in calibrate mode: a navy ribbon reading Click the second point of the known distance with Cancel (Esc)" loading="lazy" decoding="async"><figcaption>Calibrating from the Scale panel. Same ribbon shape, different copy. Desktop 1440×900. <code class="ref">L1766–1771</code></figcaption></figure>
+  </div>
+  <h4>On a phone</h4>
+  <p>Unchanged in structure, and unmounted whenever a panel is open. The add CTA and the sheet-title band share one absolutely positioned band at <code>bottom:12px</code> <code class="ref">L1847</code>, <code class="ref">L4239</code>. With no sheets strip, the sheet on show can only be changed from Scale, the palette or a citation.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-4">Manual §4.4</a>, <a href="LIFT_Manual.html#s4-6">§4.6</a>; PRD R14.4, R18.2; <a href="#d2">D2</a>, <a href="#d5">D5</a>; <a href="#opt-underlay">Underlay</a>, <a href="#opt-labels">Labels</a>, <a href="#opt-delta-overlay">Delta overlay</a>, <a href="#opt-zoom">Zoom</a>, <a href="#opt-tool">Tool</a>; <a href="#flow-select-member">Select a member</a>, <a href="#flow-add-member">Add a member</a>, <a href="#flow-move">Move or resize</a>, <a href="#flow-calibrate">Calibrate</a>; <a href="#edge-silent-input">silent input rejection</a>, <a href="#edge-calibration-length">calibration length default</a>, <a href="#edge-pick-flag-persists">pick flag persists</a>; audit #9, #13.</p>
+</article>
+
+<article class="entry" id="ws-canvas-3d">
+  <h3 id="ws-canvas-3d-h">The model (3D) <span class="loc">L1706–1710 · build3d L3040–3123</span></h3>
+  <p>A single custom element, <code>&lt;three-d-stage&gt;</code>, with its own note and toolbar hidden and its background bound to the theme's sheet ink <code class="ref">L1708</code>. Members are extruded using the elevations from <a href="#pnl-levels">Levels</a> — the tooltip on the <span class="ui">3D</span> tab says exactly that <code class="ref">L1677</code>.</p>
+  <figure class="shot" id="fig-ws-canvas-3d-sb"><img src="assets/case-study/ws-canvas-3d.jpg" alt="The 3D view: extruded beams and columns on four levels over a pale slab, one member caged in amber, a Download menu and an All levels checkbox in the control row" loading="lazy" decoding="async"><figcaption>3D with a member selected; the amber cage draws over everything. Desktop 1440×900. <code class="ref">L3078–3086</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Stage</span><span class="v">Absolutely positioned over the canvas box; the 2D SVG and its ribbons are not rendered at all in 3D <code class="ref">L1706–1710</code>.</span></li>
+    <li><span class="k">Control-row additions</span><span class="v"><span class="ui">Download</span> ▾ and <span class="ui">All levels</span> appear; Pan / Select and the zoom group disappear <code class="ref">L1663</code>, <code class="ref">L1679–1693</code>.</span></li>
+    <li><span class="k">Selection cage</span><span class="v">A <code>THREE.BoxHelper</code> in <code>0xf7b21c</code> with <code>depthTest:false</code> and <code>renderOrder 999</code>, so it stays visible when the member sits behind other steel <code class="ref">L3078–3086</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">3D</span></td><td>tab</td><td>Enters the view and clears adding, calibrating and moving. Key <kbd>3</kbd>.</td><td><code>set3d</code></td><td><code class="ref">L1677</code>, <code class="ref">L4239</code></td></tr>
+    <tr><td>Orbit / dolly</td><td>pointer</td><td>Handled by the stage element. A pick is only treated as a click when the pointer moved 4 px or less.</td><td><code>_pick</code></td><td><code class="ref">L3102–3119</code></td></tr>
+    <tr><td>Mesh click</td><td>raycast</td><td>Sets <code>selectedId</code>, moves the member-type tab, and <code>focus3d</code> dollies to it over 320 ms while keeping the orbit.</td><td><code>focus3d</code></td><td><code class="ref">L2945</code>, <code class="ref">L2913</code></td></tr>
+    <tr><td><span class="ui">All levels</span></td><td>checkbox</td><td>Includes every member regardless of sheet scope: <code>show3dAll || scope === 'all' || sheetSel[m.sheet]</code>.</td><td><code>show3dAll</code></td><td><code class="ref">L1692</code>, <code class="ref">L3046</code></td></tr>
+    <tr><td><span class="ui">Download</span> ▾</td><td>menu trigger</td><td><code>aria-disabled</code> and .45 opacity until the stage has an object; tip "Building the model…".</td><td><code>dlOff</code>, <code>dlTip</code></td><td><code class="ref">L1681</code>, <code class="ref">L4245–4247</code></td></tr>
+    <tr><td><span class="ui">OBJ + MTL</span></td><td>menu item</td><td>Closes the menu and calls the stage's own exporter.</td><td><code>exportObj</code></td><td><code class="ref">L1685</code>, <code class="ref">L4249</code></td></tr>
+    <tr><td><span class="ui">GLB</span></td><td>menu item</td><td>Same path, GLB writer.</td><td><code>exportGlb</code></td><td><code class="ref">L1686</code>, <code class="ref">L4250</code></td></tr>
+    <tr><td><span class="ui">Move / resize (2D only)</span></td><td>card button, inert here</td><td>Toasts <em>Switch to 2D to move or resize members</em> with a <span class="ui">Go to 2D</span> action that returns and starts the move.</td><td><code>startMove</code> guard</td><td><code class="ref">L4252–4253</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>view:'3d'</code> and the model built</td><td>Extruded members on slabs; Download enabled; the tools group gone</td><td><code class="ref">L3040–3046</code></td></tr>
+    <tr><td>Empty</td><td>Sheet scope excludes everything and <span class="ui">All levels</span> is off</td><td>An empty scene. No empty-state copy; the only cue is an untenanted stage</td><td><code class="ref">L3046</code></td></tr>
+    <tr><td>Loading</td><td>Between <code>set3d</code> and the stage resolving <code>ready</code></td><td>Download stays disabled with "Building the model…"; the stage paints its own background</td><td><code class="ref">L4247</code>, <code class="ref">L3042</code></td></tr>
+    <tr><td>Error</td><td>The stage's <code>ready</code> promise rejects — the library is fetched, so this is the one genuine network failure in the build</td><td>Red toast <em>3D view unavailable: {message}</em>; the view stays on 3D with nothing drawn</td><td><code class="ref">L3122</code></td></tr>
+    <tr><td>Disabled</td><td>Download before the object exists; <span class="ui">Move / resize</span> in the member card</td><td>Opacity .45, <code>cursor:not-allowed</code>, a reason in the tip, a toast with a way out on click</td><td><code class="ref">L4245</code>, <code class="ref">L4252</code></td></tr>
+    <tr><td>Selected/active</td><td><code>selectedId</code> matches a mesh's <code>userData.id</code></td><td>Amber <code>BoxHelper</code> cage, depth-test off, drawn last</td><td><code class="ref">L3078–3086</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Same element, same controls; the Download menu carries <code>data-no-nav</code> so route feedback does not fire on it</td><td><code class="ref">L1684</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the <span class="ui">3D</span> tab or the <kbd>3</kbd> key. The scene is rebuilt when a coarse key changes — selection, overlay, All levels, scope, sheet selection, levels, member count <code class="ref">L3006</code> — and re-framed on a separate shape key <code class="ref">L3091</code>.</li>
+    <li>Exit: <span class="ui">2D</span> or <kbd>2</kbd>. A miss in the raycast clears the selection, as the 2D background does.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Available and unrestricted: nothing in the 3D path is gated on <code>mobile</code>. It is the heaviest surface in the build and the only one that fetches at runtime, so it is also the only place a phone on a poor connection sees a genuine failure toast <code class="ref">L3122</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-5">Manual §4.5</a>; PRD §36, §37; <a href="#d5">D5</a>; <a href="#opt-view">View</a>, <a href="#opt-levels">Levels</a>; <a href="#flow-3d">Open the 3D view</a>, <a href="#flow-move">Move or resize</a>; <a href="#edge-3d-network">3D is the only networked surface</a>, <a href="#edge-scope-chips-gap">scope chips do not reach 3D</a>.</p>
+</article>
+
+<article class="entry" id="ws-member-card">
+  <h3 id="ws-member-card-h">Member card and evidence <span class="loc">L1786–1845 · selected L3821–3833</span></h3>
+  <p>A fixed, draggable, collapsible card that floats over the drawing whenever a member is selected. Wide and short rather than narrow and tall — the comment at <code class="ref">L1780–1785</code> gives the reason: the card covers the drawing, so height is what costs context. Width is <code>min(480px, 100vw − 48px)</code>, height <code>calc(100vh − card-top − 12px)</code>, and it scrolls inside itself when the suggestion and reason boxes are both open <code class="ref">L1787</code>.</p>
+  <figure class="shot" id="fig-ws-member-card-sb"><img src="assets/case-study/ws-member-card.jpg" alt="The member card over the drawing: header #1011 W18x46 Changed, nine properties, an evidence crop beside Read as, Schedule, Rule, Confidence and Where, a change row, Move and Delete buttons, a history list" loading="lazy" decoding="async"><figcaption>A changed member with a schedule match and no open suggestion. Desktop 1440×900. <code class="ref">L1786–1845</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">Drag grip, <code>#{id}</code> in mono, the display label, a status or confidence word in the status colour, minimize, close <code class="ref">L1788–1795</code>. Dragging ignores anything with <code>role="button"</code>; double-clicking the header minimizes.</span></li>
+    <li><span class="k">Properties</span><span class="v">Nine: Type, Length, Unit weight, Total, Grade (default A992), Finish, Sheet, Framing, Holes / Copes — in an auto-fill grid with a 120 px minimum <code class="ref">L1796–1800</code>, <code class="ref">L3831</code>.</span></li>
+    <li><span class="k">Agent suggestion</span><span class="v">Accent-tinted box, shown only when confidence is not high, the member is not overridden and no decision is stored under <code>'card' + id</code> <code class="ref">L1801–1806</code>, <code class="ref">L3883</code>.</span></li>
+    <li><span class="k">Override reason</span><span class="v">Warning-tinted box, opened by a status change on this member <code class="ref">L1807–1813</code>, <code class="ref">L4227</code>.</span></li>
+    <li><span class="k">Evidence</span><span class="v">A cropped SVG of the member with 30 px of padding beside five rows <code class="ref">L1814–1829</code>, <code class="ref">L3822–3829</code>.</span></li>
+    <li><span class="k">Change row</span><span class="v">"Changed by AI comparison", before → after, and a signed weight delta; changed members only <code class="ref">L1830–1836</code>, <code class="ref">L3832</code>.</span></li>
+    <li><span class="k">Actions and history</span><span class="v">Two equal buttons <code class="ref">L1837–1840</code>, then the history list <code class="ref">L1841–1843</code>.</span></li>
+  </ul>
+  <h4>Evidence rows</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Evidence</caption><thead><tr><th scope="col">Row</th><th scope="col">What it says</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Read as</span></td><td>"{label} · vector text", or "OCR, 200 dpi" — 150 dpi on S3.11 — or "from schedule", or "entered by user".</td><td><code class="ref">L3826</code></td></tr>
+    <tr><td><span class="ui">Schedule</span></td><td>A conflict reads "{row} {label} on {sheet} - disagrees" in the bad colour. Otherwise beams match "B-{id%20+1} on S3.03" and columns "C{id%3+1} on S3.02"; every other class reads "No schedule for this class".</td><td><code class="ref">L3827</code>, <code class="ref">L3829</code></td></tr>
+    <tr><td><span class="ui">Rule</span></td><td>The first enabled Settings rule whose <em>when</em> matches the label's family, rendered "{when} → {then}", else "No rule applied". This is the only place the rules list is read.</td><td><code class="ref">L3824</code>, <code class="ref">L3828</code></td></tr>
+    <tr><td><span class="ui">Confidence</span></td><td>"High" / "Review recommended" / "Low" plus <code>confScore</code> — base .96 / .81 / .62 nudged by <code>((id×7)%5)/100</code>.</td><td><code class="ref">L3828</code>, <code class="ref">L3330</code></td></tr>
+    <tr><td><span class="ui">Where</span></td><td>"{sheet} · p.{n} · grid {ref}", the grid reference computed from the member's coordinates.</td><td><code class="ref">L3829</code>, <code class="ref">L3323</code></td></tr>
+  </tbody></table></div>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Minimize member details</span> / <span class="ui">Expand member details</span></td><td>button</td><td>Collapses to the header. <code>data-no-nav</code>, so route feedback ignores it. Reset on close.</td><td><code>toggleCardMin</code> → <code>cardMin</code></td><td><code class="ref">L1793</code>, <code class="ref">L4234</code>, <code class="ref">L3001</code></td></tr>
+    <tr><td><span class="ui">Close member details</span></td><td>button</td><td>Clears the selection and any in-progress move.</td><td><code>clearSel</code></td><td><code class="ref">L1794</code>, <code class="ref">L4488</code></td></tr>
+    <tr><td><span class="ui">Accept</span> (suggestion)</td><td>button</td><td>Patches the label through <code>agentPatch</code>, stamps <code>overridden</code> and a history line, records the decision and toasts "#{id} → {to}". No undo.</td><td><code>cardSuggest.accept</code></td><td><code class="ref">L1804</code>, <code class="ref">L4557</code></td></tr>
+    <tr><td><span class="ui">Dismiss</span></td><td>button</td><td>Writes <code>decided['card'+id] = 'rejected'</code>; the box does not return for that member.</td><td><code>cardSuggest.dismiss</code></td><td><code class="ref">L4557</code></td></tr>
+    <tr><td><span class="ui">Why did you change the status?</span></td><td>text input</td><td>Placeholder "Optional — e.g. member remains on architectural set".</td><td><code>reasonText</code></td><td><code class="ref">L1809–1810</code></td></tr>
+    <tr><td><span class="ui">Skip</span> / <span class="ui">Save</span></td><td>buttons</td><td>Skip writes nothing. Save appends "Reason: {text || —}" to history and toasts <em>Override recorded</em>. The status itself was already written.</td><td><code>skipReason</code>, <code>saveReason</code></td><td><code class="ref">L1811</code></td></tr>
+    <tr><td><span class="ui">Move / resize</span> / <span class="ui">Done moving</span> / <span class="ui">Move / resize (2D only)</span></td><td>toggle</td><td>Enters move mode, forcing the Select tool and cancelling add and calibrate. In 3D it toasts instead.</td><td><code>startMove</code>; <code>moveLabel</code></td><td><code class="ref">L1838</code>, <code class="ref">L4252–4253</code></td></tr>
+    <tr><td><span class="ui">Delete</span> / <span class="ui">Delete (mark Deducted)</span></td><td>button</td><td>Manual members are removed; detected members become Deducted and overridden. Both toast with Undo. No confirmation.</td><td><code>deleteSelected</code> → <code>deleteMember</code></td><td><code class="ref">L1839</code>, <code class="ref">L4254</code>, <code class="ref">L3166–3169</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>selectedId</code> set</td><td>Header, nine properties, evidence, actions, history; positioned from <code>cardPos</code> once dragged, otherwise <code>cardLeft</code>/<code>cardTop</code>/<code>cardRight</code> fall back to auto</td><td><code class="ref">L1786–1787</code></td></tr>
+    <tr><td>Empty</td><td>Properties with no value</td><td>Finish, Framing, Holes and Copes fall back to an em dash rather than disappearing</td><td><code class="ref">L3831</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td><code class="ref">L3821</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. A schedule conflict is shown in the bad colour but is data, not an error</td><td>—</td><td><code class="ref">L3827</code></td></tr>
+    <tr><td>Disabled</td><td><span class="ui">Move / resize</span> in 3D: <code>aria-disabled</code>, muted colours, <code>cursor:not-allowed</code> — but the click still fires and gives a route back</td><td>Toast with <span class="ui">Go to 2D</span></td><td><code class="ref">L1838</code>, <code class="ref">L4252–4253</code></td></tr>
+    <tr><td>Selected/active</td><td><code>cardMin</code> true, or <code>moving</code> true</td><td>Minimized to its header; the Move button turns amber on a warning ground and reads <span class="ui">Done moving</span></td><td><code class="ref">L4234</code>, <code class="ref">L4252</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Same card, width clamped to <code>100vw − 48px</code>; it is only reachable with no panel open, because the canvas is unmounted otherwise</td><td><code class="ref">L1787</code>, <code class="ref">L4344</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: a canvas member or column, a Quantities row, a review-queue row, a 3D mesh, an Assistant citation or a proposal's <span class="ui">Locate</span> <code class="ref">L3874</code>.</li>
+    <li>Exit: the ✕, a background click, <kbd>Esc</kbd> at the end of the cascade <code class="ref">L3477</code>, a 3D miss, deleting the member, <code>goHome</code> or switching project.</li>
+  </ul>
+  <h4>History</h4>
+  <p>Always opens with a synthetic first row — "10:31 · AI · Detected · {high|moderate|low} confidence" — followed by the member's own entries <code class="ref">L3833</code>. Estimator actions are appended as "now · R. Bell · {what}" <code class="ref">L3922</code>; agent actions as who "Agent" <code class="ref">L4712</code>.</p>
+  <h4>On a phone</h4>
+  <p>Functional but cramped: at 390 px the card is 342 px wide, the nine properties collapse to two columns, and the evidence crop and its facts stack. Dragging works, but there is nowhere useful to drag to.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-6">Manual §4.6</a>, <a href="LIFT_Manual.html#s5-2">§5.2</a>; PRD R18.2, R25.1; <a href="#d2">D2</a>, <a href="#d13">D13</a>, <a href="#d14">D14</a>; <a href="#opt-show-confidence">Show confidence</a>, <a href="#opt-rules">Rules</a>; <a href="#flow-select-member">Select a member</a>, <a href="#flow-override-status">Override a status</a>, <a href="#flow-delete">Delete</a>, <a href="#flow-assistant-proposals">Proposals</a>; <a href="#edge-agent-undo">agent undo restores the decision, not the patch</a>, <a href="#edge-no-confirm">no confirmation on destructive actions</a>; audit #11.</p>
+</article>
+
+<article class="entry" id="ws-sheets">
+  <h3 id="ws-sheets-h">Sheet strip <span class="loc">L1860–1890 · sheetsSrc L3836 · sheets L3837–3839</span></h3>
+  <p>A fixed right-hand column of eight sheet cards, 168 px open and 40 px collapsed <code class="ref">L4531</code>. It does two unrelated jobs: it says which sheet the drawing shows, and it says which sheets everything else counts. Those are separate keys — <code>activeSheet</code> and <code>sheetSel</code> — and the card carries both.</p>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v">"Sheets" and a chevron labelled <span class="ui">Hide the sheets panel</span> / <span class="ui">Show the sheets panel</span> with <code>aria-expanded</code> <code class="ref">L1862–1865</code>, <code class="ref">L4532–4533</code>.</span></li>
+    <li><span class="k">Collapsed rail</span><span class="v">A vertical-rl label "SHEETS · {n} of 8" that is itself the re-open button <code class="ref">L1866–1870</code>. The count is <code>selCount</code>, so it reports selection, not position.</span></li>
+    <li><span class="k">Cards</span><span class="v">Include checkbox, sheet number, "p.{n}", a hatched thumbnail stand-in, the title, and up to three markers <code class="ref">L1873–1886</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Hide the sheets panel</span> / <span class="ui">Show the sheets panel</span></td><td>button</td><td>168 px ⇄ 40 px. The canvas takes the difference through <code>canvasW</code>.</td><td><code>toggleSheets</code> → <code>sheetsOpen</code></td><td><code class="ref">L1864</code>, <code class="ref">L4535</code>, <code class="ref">L3894</code></td></tr>
+    <tr><td>Card body</td><td>button</td><td>Sets <code>activeSheet</code> only. It does <em>not</em> change what the table counts.</td><td><code>s.click</code></td><td><code class="ref">L1874</code>, <code class="ref">L3839</code></td></tr>
+    <tr><td><span class="ui">Include sheet {no}</span></td><td>checkbox</td><td>Toggles <code>sheetSel[no]</code>, which feeds <code>inScope</code>, the 3D membership and the <span class="ui">Selected pages · {n}</span> counter. Stops propagation so it does not also change the active sheet.</td><td><code>s.toggle</code></td><td><code class="ref">L1875</code>, <code class="ref">L3689</code>, <code class="ref">L3839</code></td></tr>
+    <tr><td><span class="ui">{n} to review</span></td><td>marker</td><td>Members on that sheet whose confidence is not high. Title "Members needing review".</td><td><code>s.review</code></td><td><code class="ref">L1881</code>, <code class="ref">L3838</code></td></tr>
+    <tr><td><span class="ui">OCR</span></td><td>marker</td><td>Title "Raster sheet · OCR path · lower confidence". Set by the upload pre-flight; S2.14 and S3.11 in the seed.</td><td><code>s.raster</code></td><td><code class="ref">L1882</code>, <code class="ref">L3838</code></td></tr>
+    <tr><td>Red scale dot</td><td>marker</td><td>Title "Scale not calibrated". The same condition that lights the rail's SCALE dot and blocks the export.</td><td><code>s.scaleUnknown</code></td><td><code class="ref">L1883</code>, <code class="ref">L3888</code></td></tr>
+  </tbody></table></div>
+  <h4>The eight sheets</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Seeded sheet set <code class="ref">L3836</code></caption><thead><tr><th scope="col">No</th><th scope="col">Page</th><th scope="col">Title</th><th scope="col">Notes</th></tr></thead><tbody>
+    <tr><td>S2.01</td><td>1</td><td>Foundation plan</td><td>1/8" from the title block, calibrated</td></tr>
+    <tr><td>S2.02</td><td>2</td><td>Level 02 framing</td><td>calibrated</td></tr>
+    <tr><td>S2.03</td><td>3</td><td>Level 03 framing</td><td>calibrated; the default <code>activeSheet</code></td></tr>
+    <tr><td>S2.04</td><td>4</td><td>Roof framing</td><td>1/8" inferred from the grid — verify</td></tr>
+    <tr><td>S2.14</td><td>5</td><td>Braced frames</td><td>1/4" inferred; raster, OCR path, 200 dpi</td></tr>
+    <tr><td>S3.02</td><td>6</td><td>Column schedule</td><td>NTS; excluded from <span class="ui">Apply to all sheets</span></td></tr>
+    <tr><td>S3.03</td><td>7</td><td>Beam schedule</td><td>NTS; excluded from <span class="ui">Apply to all sheets</span></td></tr>
+    <tr><td>S3.11</td><td>8</td><td>Typical details</td><td>no scale found — the one <span class="status warn">Partial</span> sheet that blocks a full-set export; raster at 150 dpi</td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Desktop, <code>sheetsOpen:true</code></td><td>Eight cards, S2.03 outlined in accent as the active sheet</td><td><code class="ref">L3837</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; <code>sheetsSrc</code> is a constant of eight for every project</td><td>—</td><td><code class="ref">L3836</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build. Thumbnails are CSS hatching, not images, so nothing is fetched</td><td>—</td><td><code class="ref">L1876–1878</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. The red dot is a warning about data, not a failure</td><td>—</td><td><code class="ref">L1883</code></td></tr>
+    <tr><td>Disabled</td><td>none — every card and checkbox stays live, including sheets with no members</td><td>—</td><td><code class="ref">L3837</code></td></tr>
+    <tr><td>Selected/active</td><td><code>activeSheet === no</code></td><td>1.5 px accent border and accent-soft fill. The include checkbox is a separate, independent tick</td><td><code class="ref">L1874</code>, <code class="ref">L3837</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Not rendered at all (<code>sheetsShow: !mobile</code>). Sheet selection and the active sheet become unreachable except through Scale, the palette or a citation</td><td><code class="ref">L1860</code>, <code class="ref">L4344</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: always present on desktop in the workspace. Other writers of <code>activeSheet</code>: a Scale table row, <code>startCalibrate</code> <code class="ref">L4269</code>, a palette sheet hit, an Assistant sheet citation.</li>
+    <li>Exit: collapse to the 40 px rail. There is no keyboard route — the <kbd>[</kbd> and <kbd>]</kbd> keys the Help drawer lists for previous/next sheet are not implemented.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Absent. This is the single largest capability gap in the responsive strategy: <code>scope</code> can still be flipped between <span class="ui">Selected pages · {n}</span> and <span class="ui">All pages · 8</span> from the control row, but <em>which</em> pages are selected cannot be changed, and the drawing is stuck on whatever <code>activeSheet</code> was last set.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-3">Manual §4.3</a>; PRD R12.3; <a href="#opt-sheets">Sheets</a>, <a href="#opt-scale">Scale</a>; <a href="#flow-calibrate">Calibrate</a>, <a href="#flow-export-bom">Export BOM</a>, <a href="#flow-mobile">On a phone</a>; <a href="#edge-phone-no-sheets">no sheets on a phone</a>, <a href="#edge-counts-unscoped">unscoped counts</a>; audit #16.</p>
+</article>
+
+<article class="entry" id="ws-tonnage">
+  <h3 id="ws-tonnage-h">Tonnage strip <span class="loc">L1591–1597 · tonnage L3773–3780</span></h3>
+  <p>Six tiles in a bordered row directly under the breadcrumb, rendered only when the open file carries a delta <code class="ref">L1591</code>. It is the answer to the question a revision raises — how much steel did this change add? — and it is deliberately the first thing on the page after the file's name.</p>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Row</span><span class="v">A 40 px-tall wrapping flex row, <code>flex:1 1 100%</code>, with <code>data-tour="tonnage"</code> so the delta tour can anchor to it <code class="ref">L1592</code>.</span></li>
+    <li><span class="k">Tiles</span><span class="v">Label over a mono value, each with its own hairline and colour <code class="ref">L1594</code>.</span></li>
+    <li><span class="k">Second home</span><span class="v">The same array is re-used as a summary card at the head of the Export panel <code class="ref">L1517–1526</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls — the strip is read-only; the tiles are not interactive</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Original</span></td><td>tile</td><td>Everything not Added, with changed members counted at their <em>previous</em> weight.</td><td><code>orig</code></td><td><code class="ref">L3734</code>, <code class="ref">L3774</code></td></tr>
+    <tr><td><span class="ui">Added</span></td><td>tile</td><td>Signed "+". Green ink on a pale green ground.</td><td><code>added</code></td><td><code class="ref">L3775</code></td></tr>
+    <tr><td><span class="ui">Deducted</span></td><td>tile</td><td>Signed "−". Red ink on a pale red ground.</td><td><code>ded</code></td><td><code class="ref">L3776</code></td></tr>
+    <tr><td><span class="ui">Changed</span></td><td>tile</td><td>The weight difference on changed members only, signed either way.</td><td><code>chg</code></td><td><code class="ref">L3777</code></td></tr>
+    <tr><td><span class="ui">Net</span></td><td>tile</td><td><code>added − ded + chg</code>, on the amber ground — the number an estimator quotes.</td><td><code>net</code></td><td><code class="ref">L3737</code>, <code class="ref">L3778</code></td></tr>
+    <tr><td><span class="ui">Price</span></td><td>tile</td><td>The same three statuses costed. Unpriced lines contribute nothing rather than zero, so this tile understates while any family has no rate.</td><td><code>pNet</code>; <code>priceOf</code></td><td><code class="ref">L3768–3772</code>, <code class="ref">L3779</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>hasDelta</code> true</td><td>Six tiles; values in the current units, recomputed on every render</td><td><code class="ref">L1591</code>, <code class="ref">L3773</code></td></tr>
+    <tr><td>Empty</td><td>No delta on the open file</td><td>The whole strip is absent — not zeroed. So are the status chips, the legend, the delta Display items and <span class="ui">Page alignment</span></td><td><code class="ref">L1591</code>, <code class="ref">L3660</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build; the figures are derived synchronously</td><td>—</td><td><code class="ref">L3773</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — the tiles carry no handlers at all</td><td>—</td><td><code class="ref">L1594</code></td></tr>
+    <tr><td>Selected/active</td><td>none — nothing in the strip can be selected; clicking a tile does not filter the table</td><td>—</td><td><code class="ref">L1594</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code> with no panel open</td><td>The row wraps; each tile is <code>flex:1 1 auto</code> and keeps its 40 px height, so six tiles become two or three lines</td><td><code class="ref">L1594</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: rendered with the canvas column whenever the file has a delta. It is the fourth stop of the delta tour <code class="ref">L1592</code>.</li>
+    <li>Exit: it does not close. Opening a panel on a phone unmounts the canvas column and takes the strip with it; the Export panel then carries the same numbers <code class="ref">L1519</code>.</li>
+  </ul>
+  <h4>A note on invariance</h4>
+  <p>Changing the <a href="#opt-standard">section standard</a> re-renders every label through <code>sectionMap</code> but never touches <code>wtft</code>, so the tonnage strip does not move — the comment at <code class="ref">L3291–3295</code> states the rule. Changing <a href="#opt-units">units</a> re-formats the same figures. Scope chips and sheet selection do <em>not</em> narrow it: the strip is computed from <code>members</code>, not from <code>rows</code> <code class="ref">L3734–3737</code>.</p>
+  <h4>On a phone</h4>
+  <p>Present and legible; the mono values stay at 13 px. Because it wraps rather than scrolls, it can take a third of a 390 px viewport before the control row begins.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-7">Manual §4.7</a>; PRD R27.1, R28.5; <a href="#d6">D6</a>, <a href="#d10">D10</a>; <a href="#opt-units">Units</a>, <a href="#opt-standard">Standard</a>; <a href="#flow-bid-ready">Bid-ready</a>, <a href="#flow-export-bom">Export BOM</a>; <a href="#edge-counts-unscoped">unscoped counts</a>, <a href="#edge-scope-chips-gap">scope chips stop short</a>.</p>
+</article>
+
+<article class="entry" id="ws-sandbox-banner">
+  <h3 id="ws-sandbox-banner-h">Sandbox banner <span class="loc">L1571–1585 · data-screen-label="Sandbox banner"</span></h3>
+  <p>A warning-tinted bar above the breadcrumb, present only while <code>sandbox</code> is true. It names where the user is, shows a three-step path, and states the bargain in one sentence. It is one of three onboarding layers that deliberately do not collide — see <a href="#d12">D12</a>.</p>
+  <figure class="shot" id="fig-sandbox-banner-hint-sb"><img src="assets/case-study/sandbox-banner-hint.jpg" alt="The amber sandbox banner across the top of the workspace with numbered path chips, and below it a panel first-open hint card with Read in manual and Got it links" loading="lazy" decoding="async"><figcaption>Banner plus a panel's first-open hint — the second onboarding layer. Desktop 1440×900. <code class="ref">L1571–1585</code>, <code class="ref">L1173–1182</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Label</span><span class="v">"Sandbox · Riverside sample set" <code class="ref">L1573</code>.</span></li>
+    <li><span class="k">Path chips</span><span class="v">Three numbered chips with <code>data-tour="path"</code>; the number becomes a tick once the step is done <code class="ref">L1574–1579</code>.</span></li>
+    <li><span class="k">Bargain</span><span class="v">"Nothing to upload, nothing saved. Create an account to keep your edits." <code class="ref">L1581</code>.</span></li>
+    <li><span class="k">Actions</span><span class="v"><span class="ui">Create account</span> and <span class="ui">Exit</span> <code class="ref">L1582–1583</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">Not in the banner but paired with it: each panel shows a one-off <code>role="note"</code> card on first open, with <span class="ui">Read in manual</span> and <span class="ui">Got it</span> <code class="ref">L1173–1182</code>, <code class="ref">L4633–4639</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">1 Confirm detection</span></td><td>chip</td><td>Opens Quantities. Ticks once <code>panel !== 'quantities'</code> — that is, once the user has been anywhere else.</td><td><code>st.click</code>; <code>done</code></td><td><code class="ref">L1577</code>, <code class="ref">L4294</code></td></tr>
+    <tr><td><span class="ui">2 Run connections</span></td><td>chip</td><td>Opens Connections. Ticks on <code>connDone</code>.</td><td><code>connDone</code></td><td><code class="ref">L4294</code>, <code class="ref">L3627</code></td></tr>
+    <tr><td><span class="ui">3 Export</span></td><td>chip</td><td><span class="status bad">Defect</span> Opens Export, but its <code>done</code> is the literal <code>false</code>. It can never tick, however many bid packs are built.</td><td><code>done: false</code></td><td><code class="ref">L4294</code></td></tr>
+    <tr><td><span class="ui">Create account</span></td><td>button</td><td>Routes to the sign-up screen, carrying nothing.</td><td><code>goSignup</code></td><td><code class="ref">L1582</code></td></tr>
+    <tr><td><span class="ui">Exit</span></td><td>button</td><td>Sets <code>screen:'signup'</code>, clears <code>sandbox</code> and any running tour. Exit and Create account land in the same place.</td><td><code>exitSandbox</code></td><td><code class="ref">L1583</code>, <code class="ref">L4293</code></td></tr>
+    <tr><td><span class="ui">Read in manual</span></td><td>link (hint)</td><td>Opens Help on the Manual tab at the panel's section — <code>PANEL_SEC</code> maps the nine panels to §5.1–§5.9.</td><td><code>hint.read</code></td><td><code class="ref">L1179</code>, <code class="ref">L3901</code>, <code class="ref">L4638</code></td></tr>
+    <tr><td><span class="ui">Got it</span></td><td>link (hint)</td><td>Marks <code>hintsSeen[panel]</code>. Leaving the panel spends the hint too, whether or not it was read.</td><td><code>hint.dismiss</code></td><td><code class="ref">L1179</code>, <code class="ref">L3003</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>sandbox:true</code> after <span class="ui">Open the sandbox</span></td><td>Banner with three pending chips; the sandbox tour starts once per load on desktop</td><td><code class="ref">L1571</code>, <code class="ref">L4292</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; the three steps are a constant</td><td>—</td><td><code class="ref">L4294</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. The copy promises exports "unlock when you create an account"; nothing in the build enforces it</td><td>—</td><td><code class="ref">L4635</code>, <code class="ref">L4407</code></td></tr>
+    <tr><td>Disabled</td><td>none — every chip stays clickable, including the one already showing a tick</td><td>—</td><td><code class="ref">L1577</code></td></tr>
+    <tr><td>Selected/active</td><td><code>s.panel === chip key</code></td><td>Chip ground goes to <code>var(--surface)</code>; a done chip swaps its number for a tick and its aria-label gains " · done"</td><td><code class="ref">L4294</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The banner still renders — it is inside the canvas column, not gated on <code>mobile</code> — but the panel hints do not, and the sandbox tour refuses below 760 px</td><td><code class="ref">L1571</code>, <code class="ref">L4633</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <span class="ui">Open the sandbox</span> on the sign-up screen <code class="ref">L2021</code>, which forces the workspace, project 0, the Quantities panel and the beam tab, and starts the tour unless it has been seen or the viewport is small <code class="ref">L4292</code>.</li>
+    <li>Exit: <span class="ui">Exit</span> or <span class="ui">Create account</span>, both to sign-up. Signing in normally never sets <code>sandbox</code>, so the banner cannot appear for an account holder.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The banner wraps to two or three lines and keeps both buttons. The two layers it depends on — the tour and the per-panel hints — are both suppressed, so a phone visitor gets the promise without the guidance.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s1-2">Manual §1.2</a>, <a href="LIFT_Manual.html#s3-6">§3.6</a>; PRD §41; <a href="#d12">D12</a>; <a href="#opt-sandbox">Sandbox</a>, <a href="#opt-onboarding">Onboarding</a>; <a href="#flow-sandbox">Sandbox</a>, <a href="#flow-tour">Tour</a>, <a href="#flow-sign-up">Sign up</a>; <a href="#edge-sandbox-export">the export lock is copy only</a>, <a href="#edge-tour-resize">the tour ends on resize</a>.</p>
+</article>
+
+<article class="entry" id="ws-splitter">
+  <h3 id="ws-splitter-h">Splitter and dock <span class="loc">L1563–1569 · splitDown L2827 · splitKey L2868</span></h3>
+  <p>A ten-pixel <code>role="separator"</code> between the panel and the drawing, present only when there is a second pane to trade with: not on a phone, not in fullscreen, and not with the panel closed <code class="ref">L4375</code>. The comment at <code class="ref">L4373–4374</code> states the rule; the sizes it writes are <code>panelPx</code> beside the drawing and <code>panelPy</code> under it.</p>
+  <figure class="shot" id="fig-ws-dock-bottom-sb"><img src="assets/case-study/ws-dock-bottom.jpg" alt="The workspace with the panel docked under the drawing: framing plan on top, Quantities table filling the lower 46 percent, a horizontal splitter between them" loading="lazy" decoding="async"><figcaption>Docked layout after <span class="ui">Layout</span>. Default height 46%, splitter horizontal. Desktop 1440×900. <code class="ref">L4391</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">The bar</span><span class="v"><code>lift-split</code> beside the drawing, <code>lift-split lift-split-h</code> under it <code class="ref">L1564</code>, <code class="ref">L4377</code>.</span></li>
+    <li><span class="k">Accessible name</span><span class="v">"Resize the panel · arrow keys to adjust, Home to reset", with <code>aria-orientation</code>, <code>aria-valuenow</code> and <code>aria-valuemin="180"</code> <code class="ref">L1565–1566</code>.</span></li>
+    <li><span class="k">Tooltip</span><span class="v">"Drag to resize · double-click to reset" <code class="ref">L1568</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Drag</td><td>pointer</td><td>Writes <code>panelPx</code> or <code>panelPy</code> on every move; sets <code>body.cursor = 'col-resize'</code> and <code>userSelect:none</code> for the duration, both cleared on pointer-up.</td><td><code>splitDown</code></td><td><code class="ref">L2827–2844</code></td></tr>
+    <tr><td><kbd>←</kbd> / <kbd>→</kbd> (beside) · <kbd>↑</kbd> / <kbd>↓</kbd> (under)</td><td>keys</td><td>±24 px, or ±96 px with <kbd>Shift</kbd>. From an unset size it first measures the current pane, so the first press does not jump.</td><td><code>splitKey</code></td><td><code class="ref">L2868–2880</code></td></tr>
+    <tr><td><kbd>Home</kbd></td><td>key</td><td>Clears <em>both</em> <code>panelPx</code> and <code>panelPy</code> — the layout goes back to the even split in either orientation.</td><td><code>splitKey</code></td><td><code class="ref">L2870</code></td></tr>
+    <tr><td>Double-click</td><td>pointer</td><td><span class="status warn">Partial</span> Clears <code>panelPx</code> only. Double-clicking the horizontal splitter therefore does nothing visible; the tooltip promises a reset either way.</td><td><code>splitReset</code></td><td><code class="ref">L1567</code>, <code class="ref">L4390</code></td></tr>
+    <tr><td><span class="ui">Place the panel beside the drawing</span> / <span class="ui">Stack the panel under the drawing</span></td><td>rail button</td><td>Flips <code>panelDock</code> and nulls both sizes, so a dock change always starts from the default.</td><td><code>toggleDock</code></td><td><code class="ref">L1144</code>, <code class="ref">L4388</code></td></tr>
+  </tbody></table></div>
+  <h4>Clamps</h4>
+  <p><code>splitSpace</code> budgets against the <em>next sibling's</em> right or bottom edge, not the whole row — the row also holds the fixed sheets column, and spending its width would be spending space that pane already owns <code class="ref">L2846–2857</code>. <code>splitClamp</code> then holds the panel to a 320 px minimum beside the drawing or 180 px under it, and reserves a 360 px / 220 px floor for the other side <code class="ref">L2859–2864</code>. Default sizes when unset: an even split beside, 46% under <code class="ref">L4391</code>.</p>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Desktop, a panel open, not fullscreen</td><td>Vertical bar; <code>aria-valuenow</code> reads "auto" until a size is written</td><td><code class="ref">L4375</code>, <code class="ref">L4378–4379</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; the clamp absorbs any out-of-range drag silently</td><td>—</td><td><code class="ref">L2861–2864</code></td></tr>
+    <tr><td>Disabled</td><td><code>panelFullscreen</code>, no panel, or mobile</td><td>Not rendered — there is no dimmed state, the separator simply does not exist</td><td><code class="ref">L4375</code></td></tr>
+    <tr><td>Selected/active</td><td>Pointer down</td><td>Body cursor becomes <code>col-resize</code> and text selection is suppressed until pointer-up</td><td><code class="ref">L2840–2841</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Hidden. The panel takes the viewport instead, because <code>canvasShow</code> is false whenever one is open</td><td><code class="ref">L4375</code>, <code class="ref">L4344</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: appears with any panel on desktop. It is focusable, so <kbd>Tab</kbd> reaches it and the arrow keys work without a pointer — the reason the handler exists at all <code class="ref">L2866–2867</code>.</li>
+    <li>Exit: closing the panel, entering fullscreen, or shrinking below 760 px. Sizes survive all three and are re-applied when the condition clears; only <kbd>Home</kbd> and <span class="ui">Layout</span> clear them.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Not rendered. The panel/canvas trade is replaced by a swap: the bottom nav decides which of the two is on screen, and <span class="ui">Drawing</span> is the way back <code class="ref">L3897</code>.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-8">Manual §4.8</a>; PRD R15.1; <a href="#d4">D4</a>; <a href="#opt-layout">Layout</a>, <a href="#opt-panel-layout">Panel layout</a>; <a href="#flow-mobile">On a phone</a>; <a href="#edge-splitter-dblclick">double-click resets one axis</a>, <a href="#edge-fullscreen-closes-assistant">fullscreen closes the Assistant</a>; audit #10.</p>
+</article>
+
+<article class="entry" id="pnl-quantities">
+  <h3 id="pnl-quantities-h">Quantities <span class="loc">L1185–1282 · panel key 'quantities' · colDefs L3703–3712</span></h3>
+  <p>The default panel and the centre of the product: a 22-column takeoff table for the active member tab, with the checkbox and member-number columns frozen. The comment at <code class="ref">L1217–1222</code> explains why sticky cells carry their hairlines as inset shadows and why the checkbox column is a fixed 44 px.</p>
+  <figure class="shot" id="fig-ws-quantities-sb"><img src="assets/case-study/ws-quantities.jpg" alt="The Quantities panel beside the drawing: search, type filter, saved view and Columns on one row, status chips below, and a dense table with frozen Beam No and editable cells" loading="lazy" decoding="async"><figcaption>Default: BEAMS tab, all statuses, Needs review off. Desktop 1440×900. <code class="ref">L1185–1282</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Toolbar row 1</span><span class="v">Search, type filter, saved view, and the Columns menu pushed right by <code>margin-left:auto</code> <code class="ref">L1188–1207</code>.</span></li>
+    <li><span class="k">Toolbar row 2</span><span class="v">Status chips and <span class="ui">Needs review</span> <code class="ref">L1208–1213</code>.</span></li>
+    <li><span class="k">Table</span><span class="v">Sticky head, sortable <code>th</code>s with <code>aria-sort</code>, rows carrying <code>data-mid</code> so canvas selection can scroll them into view <code class="ref">L1215–1259</code>, <code class="ref">L3018</code>.</span></li>
+    <li><span class="k">Bulk toolbar</span><span class="v"><code>role="toolbar"</code>, visible only while something is checked <code class="ref">L1260–1273</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">"{rowCount} members{ · 1 selected}", Total length, Weight, tons <code class="ref">L1274–1280</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Click a row to zoom the drawing to it; edit any cell — overrides are logged with a reason." with <span class="ui">Read in manual</span> → <a href="LIFT_Manual.html#s5-1">Manual §5.1</a> <code class="ref">L4635</code>, <code class="ref">L3901</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Label, member no, sheet</span></td><td>search input</td><td>Aria-label "Search members". Last filter in the pipeline.</td><td><code>setSearch</code> → <code>search</code></td><td><code class="ref">L1191</code>, <code class="ref">L3690</code></td></tr>
+    <tr><td><span class="ui">All types</span> / <span class="ui">Beams</span> / <span class="ui">Columns</span> / <span class="ui">Joists</span> / <span class="ui">Bracing</span> / <span class="ui">Misc metals</span> / <span class="ui">Deck</span> / <span class="ui">Cold-formed</span></td><td>select</td><td>Narrows within the tab; reset to All whenever a tab is picked.</td><td><code>setTypeFilter</code></td><td><code class="ref">L1193–1194</code>, <code class="ref">L3905</code></td></tr>
+    <tr><td><span class="ui">View: Default</span> / <span class="ui">Estimator</span> / <span class="ui">Connections</span> / <span class="ui">Change order</span> / <span class="ui">Custom</span> / <span class="ui">Save current as view…</span></td><td>select</td><td>Each named view overwrites <code>hiddenCols</code>. <span class="status">Inert</span> <span class="ui">Save current as view…</span> only toasts <em>View saved as "My view" · per user</em> and sets the value to Custom.</td><td><code>setSavedView</code></td><td><code class="ref">L1196</code>, <code class="ref">L4401</code></td></tr>
+    <tr><td><span class="ui">Columns</span> {on}/{total}</td><td>menu trigger</td><td>Aria-label "Columns — {n} of {m} shown". Opens a scrim menu; toggles preview live.</td><td><code>toggleColMenu</code>; snapshot in <code>colDraft</code></td><td><code class="ref">L1198–1205</code>, <code class="ref">L4401</code></td></tr>
+    <tr><td>— <span class="ui">Cancel</span> / <span class="ui">Done</span></td><td>buttons</td><td>Cancel restores the snapshot taken when the menu opened; Done keeps the preview. Any toggle forces the saved view to Custom.</td><td><code>cancelColMenu</code>, <code>confirmColMenu</code></td><td><code class="ref">L1203</code>, <code class="ref">L3715</code></td></tr>
+    <tr><td><span class="ui">All {n}</span> · <span class="ui">Added {n}</span> · <span class="ui">Changed {n}</span> · <span class="ui">Deducted {n}</span> · <span class="ui">Unchanged {n}</span></td><td>chips</td><td>Filter by delta status. Without a delta the row collapses to <span class="ui">All</span> alone; counts are unscoped by sheet and chip.</td><td><code>statusFilter</code></td><td><code class="ref">L1209–1211</code>, <code class="ref">L3730</code></td></tr>
+    <tr><td><span class="ui">Needs review</span></td><td>checkbox</td><td>Keeps only members whose confidence is not high.</td><td><code>toggleReviewOnly</code></td><td><code class="ref">L1212</code>, <code class="ref">L4397</code></td></tr>
+    <tr><td>Select-all</td><td>checkbox</td><td>Acts on the filtered rows only. There is no shift-range; hidden rows already checked stay checked.</td><td><code>checked</code></td><td><code class="ref">L1225</code>, <code class="ref">L4216</code></td></tr>
+    <tr><td>Column headers</td><td>sortable <code>th</code></td><td><code>aria-sort</code> and <code>tabIndex="0"</code>; status and confidence use custom orders, ties break on id.</td><td><code>col.sort</code></td><td><code class="ref">L1227</code>, <code class="ref">L3697</code></td></tr>
+    <tr><td><span class="ui">Status for member {id}</span></td><td>select + dot</td><td>Added / Changed / Deducted / Unchanged. Writes the status, marks <code>overridden</code>, then opens the reason box. The amber dot's title is "Estimator override".</td><td><code>r.setStatus</code></td><td><code class="ref">L1239–1242</code>, <code class="ref">L3725</code></td></tr>
+    <tr><td>Editable cells</td><td>text / number / select / colour</td><td>Five kinds; every write goes through <code>upd(id, {field, manual:true})</code>, and an undefined cast aborts the write silently.</td><td><code>rowCells</code>; <code>upd</code></td><td><code class="ref">L1246–1254</code>, <code class="ref">L3355–3415</code>, <code class="ref">L3432</code></td></tr>
+    <tr><td><span class="ui">{n} selected</span> · <span class="ui">Set status…</span> · <span class="ui">Set grade…</span> · <span class="ui">Set finish…</span> · <span class="ui">Set colour…</span> · <span class="ui">Custom colour</span> · <span class="ui">Mark reviewed</span> · <span class="ui">Delete</span> · <span class="ui">Clear</span></td><td>bulk toolbar</td><td>Bulk status never opens a reason box; bulk delete toasts without Undo and is the only thing that clears <code>checked</code>.</td><td><code>bulkStatus</code> … <code>clearChecked</code></td><td><code class="ref">L1260–1272</code>, <code class="ref">L4217–4226</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'quantities'</code> — what <code>openFile</code> sets</td><td>22 columns (Status only with a delta, Confidence only when enabled), sorted by id</td><td><code class="ref">L3703–3712</code></td></tr>
+    <tr><td>Empty</td><td>Filters exclude every member</td><td>The table renders its head and nothing else; the footer reads "0 members". <span class="status warn">Partial</span> — no empty-state copy exists here, unlike the review queue and Schedules</td><td><code class="ref">L1231–1257</code>, <code class="ref">L1275</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td><code class="ref">L3690</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. A bad length or number is dropped without a message</td><td>—</td><td><code class="ref">L3343</code>, <code class="ref">L3360</code></td></tr>
+    <tr><td>Disabled</td><td>Label cell outside AISC; every <code>ro</code> cell</td><td>Renders as muted text rather than an input — the label is read-only because it is a re-render, not a value</td><td><code class="ref">L1248</code>, <code class="ref">L3384</code></td></tr>
+    <tr><td>Selected/active</td><td>Row clicked, or <code>selectedId</code> set elsewhere</td><td>Accent row background, <code>aria-selected</code>, the drawing glides to the member, and reverse selection scrolls the row into view</td><td><code class="ref">L1233</code>, <code class="ref">L3016–3018</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The panel takes the viewport; the table keeps its horizontal scroll inside a <code>role="group"</code> labelled "Table, scrolls sideways"; every select opens as a bottom sheet</td><td><code class="ref">L1215</code>, <code class="ref">L4720–4889</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: <code>openFile</code>, the rail's QUANTITIES tile, the mobile nav, a schedule row (which also sets <code>search</code> to the size), a palette member hit, a proposal's <span class="ui">Locate</span> <code class="ref">L3874</code>.</li>
+    <li>Exit: the panel's ✕, another rail tile, <span class="ui">Drawing</span> on a phone. <kbd>Esc</kbd> does not close it.</li>
+  </ul>
+  <div class="shot-pair">
+    <figure class="shot" id="fig-ws-quantities-bulk-sb"><img src="assets/case-study/ws-quantities-bulk.jpg" alt="The Quantities table with six rows checked and a dark bulk toolbar reading 6 selected with Set status, Set grade, Set finish, Set colour, Mark reviewed, Delete and Clear" loading="lazy" decoding="async"><figcaption>Bulk toolbar, six filtered rows checked. Desktop 1440×900. <code class="ref">L1260–1272</code></figcaption></figure>
+    <figure class="shot" id="fig-ws-quantities-columns-sb"><img src="assets/case-study/ws-quantities-columns.jpg" alt="The Columns menu open over the table: a checkbox list of column names with Cancel and Done at the foot" loading="lazy" decoding="async"><figcaption>Columns menu with its live preview; Cancel restores the snapshot. Desktop 1440×900. <code class="ref">L1199–1205</code></figcaption></figure>
+  </div>
+  <h4>On a phone</h4>
+  <figure class="shot" id="fig-phone-ws-quantities-sb"><img src="assets/case-study/phone-ws-quantities.png" alt="The Quantities panel on a phone: the toolbar wrapped over three lines, status chips below it, and the takeoff table filling the rest of the screen above a five-item bottom nav" loading="lazy" decoding="async"><figcaption>Quantities at phone width; the table scrolls sideways rather than collapsing. Phone 390×844. <code class="ref">L1215</code></figcaption></figure>
+  <p>Full width and fully editable. The 22 columns still scroll sideways rather than collapsing to cards, which is the honest trade: an estimator checking a takeoff needs the same numbers, and a card list hides the comparison a table makes obvious.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-1">Manual §5.1</a>; PRD R15.1, R16.1, R17.1, R25.1; <a href="#d1">D1</a>, <a href="#d6">D6</a>, <a href="#d14">D14</a>; <a href="#opt-search">Search</a>, <a href="#opt-type-filter">Type filter</a>, <a href="#opt-status-chips">Status chips</a>, <a href="#opt-needs-review">Needs review</a>, <a href="#opt-sort">Sort</a>, <a href="#opt-columns">Columns</a>, <a href="#opt-density">Density</a>; <a href="#flow-edit-cell">Edit a cell</a>, <a href="#flow-override-status">Override a status</a>, <a href="#flow-bulk">Bulk edit</a>, <a href="#flow-delete">Delete</a>; <a href="#edge-silent-input">silent input rejection</a>, <a href="#edge-hidden-rows-checked">hidden rows stay checked</a>, <a href="#edge-bulk-undo-lost">bulk undo lost</a>, <a href="#edge-mm-weight">mm-mode weight edit</a>, <a href="#edge-typing-guard">typing guard</a>; audit #8, #10, #30.</p>
+</article>
+
+<article class="entry" id="pnl-review">
+  <h3 id="pnl-review-h">Review queue <span class="loc">L1317–1354 · panel key 'flags' · reviewRows L3933–3943</span></h3>
+  <p>Grouped by <em>why</em> a member needs a person, not by sheet — an estimator clears a reason at a time, and the comment at <code class="ref">L3910–3912</code> says so. Five reasons in a fixed priority order, each with a header, a note, a count and two group actions.</p>
+  <figure class="shot" id="fig-ws-review-sb"><img src="assets/case-study/ws-review.jpg" alt="The Review queue: three confidence band tiles, then rows grouped under Schedule conflict with Keep plan labels and Use schedule labels buttons; each row has a confidence dot, label, id, source chip and three icon buttons" loading="lazy" decoding="async"><figcaption>Default queue, no band filter, Schedule conflict group first. Desktop 1440×900. <code class="ref">L1317–1354</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Band tiles</span><span class="v"><span class="ui">High confidence</span>, <span class="ui">Review recommended</span>, <span class="ui">Low confidence</span> with counts; clicking one sets <code>confFilter</code>, clicking it again clears it <code class="ref">L1319–1326</code>, <code class="ref">L3909</code>.</span></li>
+    <li><span class="k">Caption</span><span class="v">"{reviewCount} of {totalCount} members need a person. Grouped by why. Click a row to locate it; open it for the evidence." <code class="ref">L1327</code>.</span></li>
+    <li><span class="k">Groups</span><span class="v">Header, note and two buttons; the group's rows follow <code class="ref">L1330–1336</code>.</span></li>
+    <li><span class="k">Rows</span><span class="v">Confidence dot, display label, <code>#{id}</code>, a source chip, the detail line, the sheet, then three icon buttons <code class="ref">L1337–1349</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Confirm, reject or fix, one reason at a time. J / K step through the queue." → <a href="LIFT_Manual.html#s5-2">Manual §5.2</a> <code class="ref">L4635</code>.</span></li>
+  </ul>
+  <h4>The five reasons</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Groups in priority order <code class="ref">L3914–3919</code></caption><thead><tr><th scope="col">Header</th><th scope="col">Note</th><th scope="col">Group buttons</th></tr></thead><tbody>
+    <tr><td><span class="ui">Schedule conflict</span></td><td>"Plan label disagrees with the schedule row it was matched to"</td><td><span class="ui">Keep plan labels</span> / <span class="ui">Use schedule labels</span></td></tr>
+    <tr><td><span class="ui">Low confidence</span></td><td>"Two candidate labels within 6 in. - pick the right one"</td><td><span class="ui">Confirm all</span> / <span class="ui">Reject all</span></td></tr>
+    <tr><td><span class="ui">OCR-derived</span></td><td>"Read from a raster sheet through OCR - check the label"</td><td><span class="ui">Confirm all</span> / <span class="ui">Reject all</span></td></tr>
+    <tr><td><span class="ui">Review recommended</span></td><td>"Label partially occluded by a dimension string"</td><td><span class="ui">Confirm all</span> / <span class="ui">Reject all</span></td></tr>
+    <tr><td><span class="ui">New in revision</span></td><td>"Added by AI comparison - confirm it is structural"</td><td><span class="ui">Confirm all</span> / <span class="ui">Reject all</span></td></tr>
+  </tbody></table></div>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Band tile</td><td>button</td><td>Toggles <code>confFilter</code>. <span class="ui">High confidence</span> is selectable and yields an empty queue, since the queue excludes high-confidence members.</td><td><code>b.click</code></td><td><code class="ref">L1321</code>, <code class="ref">L3909</code>, <code class="ref">L3920</code></td></tr>
+    <tr><td>Row body</td><td>button</td><td>Opens the member: sets <code>selectedId</code>, moves the tab (braces route to BEAMS) and glides the drawing to it.</td><td><code>openOne</code></td><td><code class="ref">L1337</code>, <code class="ref">L3930</code></td></tr>
+    <tr><td>✓ <span class="ui">Confirm</span> / <span class="ui">Keep the plan label</span></td><td>icon button</td><td>Confidence to high, schedule link cleared, history appended; toast "#{id} confirmed" with Undo. The tooltip and aria-label change on conflicts.</td><td><code>confirmOne</code></td><td><code class="ref">L1345</code>, <code class="ref">L3924–3926</code>, <code class="ref">L3941</code></td></tr>
+    <tr><td>✕ <span class="ui">Reject - not structural</span> / <span class="ui">Use the schedule label</span></td><td>icon button</td><td>Two meanings. On a conflict it takes the schedule label and weight and toasts "#{id} now {label} from {row}". Otherwise it sets <code>rejected</code>, which removes the member from the table, BOM, pricing and the queue.</td><td><code>rejectOne</code></td><td><code class="ref">L1346</code>, <code class="ref">L3927–3929</code></td></tr>
+    <tr><td>✎ <span class="ui">Open and edit</span></td><td>icon button</td><td>Same as the row body; aria-label "Open {label}".</td><td><code>r.edit</code></td><td><code class="ref">L1347</code></td></tr>
+    <tr><td><span class="ui">Draft RFI</span></td><td>inline link, conflicts only</td><td>Copies "RFI - {sheet} grid {ref} member #{id}: plan shows {label}, {schedSheet} schedule row {row} shows {schedLabel}. Which governs?" and toasts <em>RFI drafted and copied</em> — whether or not the clipboard write succeeded.</td><td><code>r.rfi</code>; <code>rfiOf</code></td><td><code class="ref">L1341</code>, <code class="ref">L3931</code>, <code class="ref">L3940</code></td></tr>
+    <tr><td>Group buttons</td><td>buttons</td><td>Run the single-row handler over every member in the group, firing N Undo toasts into one slot, then a summary toast with no Undo at all.</td><td><code>bulkConfirm</code>, <code>bulkReject</code></td><td><code class="ref">L1333–1334</code>, <code class="ref">L3936–3937</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'flags'</code>, no band filter</td><td>Three tiles, the caption, then groups in priority order sorted by sheet then id</td><td><code class="ref">L3920–3921</code></td></tr>
+    <tr><td>Empty</td><td>Queue cleared, or a band with nothing in it</td><td>"Nothing left to review on this filter." — the copy names the filter, so a <span class="ui">High confidence</span> selection reads correctly rather than claiming the work is done</td><td><code class="ref">L1351</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td><code class="ref">L3920</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. A failed clipboard write still reports success</td><td>—</td><td><code class="ref">L3940</code></td></tr>
+    <tr><td>Disabled</td><td>none — every row action stays live; a confirmed row simply leaves the list</td><td>—</td><td><code class="ref">L3920</code></td></tr>
+    <tr><td>Selected/active</td><td><code>selectedId</code> matches the row</td><td>Accent-soft row ground; the band tile in <code>confFilter</code> takes its own colour as a border</td><td><code class="ref">L3942</code>, <code class="ref">L3909</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Full-viewport panel; <span class="ui">Review</span> in the bottom nav carries the same badge as the rail tile</td><td><code class="ref">L3897</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail REVIEW tile, mobile <span class="ui">Review</span>, getting-started step 3 <code class="ref">L4647</code>, the bid-ready chip when the queue is the first blocker <code class="ref">L4458</code>, the palette command <span class="ui">Open review queue</span>, a help result. <kbd>J</kbd>/<kbd>K</kbd> open it only when no panel is already open.</li>
+    <li>Exit: ✕ or another module. Each decision removes its row; the rail badge and the bid chip recompute on the same pass.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>The best-adapted panel in the build: rows are already 44 px-plus targets with three icon buttons, and the group header wraps its two buttons onto a second line. The <kbd>J</kbd>/<kbd>K</kbd> route is unavailable, and so is locating the member — the canvas is unmounted while the panel is open.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-2">Manual §5.2</a>; PRD R13.3, R16.1, R23A; <a href="#d1">D1</a>, <a href="#d2">D2</a>, <a href="#d14">D14</a>; <a href="#opt-needs-review">Needs review</a>, <a href="#opt-show-confidence">Show confidence</a>; <a href="#flow-review-queue">Work the review queue</a>, <a href="#flow-confirm-by-type">Confirm by type</a>, <a href="#flow-select-member">Select a member</a>; <a href="#edge-clipboard-toasts">clipboard toasts claim success</a>, <a href="#edge-toast-single-slot">single toast slot</a>, <a href="#edge-counts-unscoped">unscoped counts</a>; audit #17, #18.</p>
+</article>
+
+<article class="entry" id="pnl-connections">
+  <h3 id="pnl-connections-h">Connections <span class="loc">L1285–1314 · panel key 'connections' · runConnections L3615–3631</span></h3>
+  <p>Four scope checkboxes, one button, a progress bar and a read-only dictionary. It is the shortest panel and the one with the most inert furniture: two of its five control groups do nothing.</p>
+  <figure class="shot" id="fig-ws-connections-sb"><img src="assets/case-study/ws-connections.jpg" alt="The Connections panel: Copes, Framing code, Moments and Holes checkboxes with descriptions, Selected pages and All pages chips, a Keep my manual edits checkbox, an Analyze button, and a framing code to labor code table" loading="lazy" decoding="async"><figcaption>Before a run: no note beside the button, no progress bar. Desktop 1440×900. <code class="ref">L1285–1314</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Scope</span><span class="v">Four labelled checkboxes, each with a one-line description <code class="ref">L1288–1294</code>, <code class="ref">L3960</code>.</span></li>
+    <li><span class="k">Sheets</span><span class="v">Two chips, <span class="ui">Selected pages ({n})</span> and <span class="ui">All pages (8)</span> <code class="ref">L1296–1298</code>.</span></li>
+    <li><span class="k">Preservation</span><span class="v">One checkbox <code class="ref">L1299</code>.</span></li>
+    <li><span class="k">Run</span><span class="v">The CTA, a note, and a progress bar that only exists while running <code class="ref">L1300–1306</code>.</span></li>
+    <li><span class="k">Dictionary</span><span class="v">A four-row table under "Framing code → labor code" <code class="ref">L1307–1312</code>, <code class="ref">L3962</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Choose a scope, then Analyze. Framing codes map to your labor codes in Settings → Automation rules." → <a href="LIFT_Manual.html#s5-3">Manual §5.3</a> <code class="ref">L4635</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Copes</span> — "Flange cuts at beam-to-beam framing"</td><td>checkbox, on</td><td>Part of <code>connScope</code>; the run writes copes on every beam regardless.</td><td><code>connScope.copes</code></td><td><code class="ref">L1291</code>, <code class="ref">L3960</code></td></tr>
+    <tr><td><span class="ui">Framing code</span> — "BB / WW / BW → labor code"</td><td>checkbox, on</td><td>Same.</td><td><code>connScope.framing</code></td><td><code class="ref">L3960</code></td></tr>
+    <tr><td><span class="ui">Moments</span> — "Moment connections from detail callouts"</td><td>checkbox, off</td><td>The only scope the run actually consults: moments are written only when this is ticked.</td><td><code>connScope.moments</code></td><td><code class="ref">L3625</code>, <code class="ref">L2659</code></td></tr>
+    <tr><td><span class="ui">Holes</span> — "Bolt hole counts from connection details"</td><td>checkbox, on</td><td>Part of <code>connScope</code>; not read by the run.</td><td><code>connScope.holes</code></td><td><code class="ref">L3960</code></td></tr>
+    <tr><td><span class="ui">Selected pages ({n})</span> · <span class="ui">All pages (8)</span></td><td>chips</td><td><span class="status">Inert</span> Static markup with no handler. They mirror the canvas control row's look but cannot be clicked to any effect.</td><td>none</td><td><code class="ref">L1297</code></td></tr>
+    <tr><td><span class="ui">Keep my manual edits (do not overwrite user-entered values)</span></td><td>checkbox</td><td><span class="status">Inert</span> <code>defaultChecked</code> with no <code>onChange</code>. The behaviour it describes is nevertheless real: the run preserves existing holes, copes and framing with <code>m.holes || …</code>.</td><td>none; <code class="ref">L3625</code></td><td><code class="ref">L1299</code></td></tr>
+    <tr><td><span class="ui">Analyze</span> → <span class="ui">Analyzing…</span> → <span class="ui">Re-run analysis</span></td><td>CTA</td><td>12% every 220 ms. Re-entrant calls return early. There is no cancel.</td><td><code>runConnections</code>; <code>connBtn</code></td><td><code class="ref">L1301</code>, <code class="ref">L3616–3630</code>, <code class="ref">L4403</code></td></tr>
+    <tr><td><span class="ui">About 20 s per sheet</span> / <span class="ui">Last run just now · 68 beams</span></td><td>note</td><td>Empty before the first run; the "just now" never ages.</td><td><code>connNote</code></td><td><code class="ref">L1302</code>, <code class="ref">L4403</code></td></tr>
+    <tr><td><span class="ui">Edit dictionary</span></td><td>link</td><td><span class="status">Inert</span> Styled as an accent link in the table head, with no handler.</td><td>none</td><td><code class="ref">L1308</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>connDone:false</code></td><td>Button reads <span class="ui">Analyze</span>, note empty, no bar</td><td><code class="ref">L4403</code></td></tr>
+    <tr><td>Empty</td><td>Every scope unticked</td><td>The button still runs and still writes holes, copes and framing — the scope is decorative except for Moments</td><td><code class="ref">L3625</code></td></tr>
+    <tr><td>Loading</td><td><code>connRunning</code></td><td>Button <span class="ui">Analyzing…</span>, note "About 20 s per sheet", a 6 px progress bar appears</td><td><code class="ref">L1304–1306</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build; the run cannot fail</td><td>—</td><td><code class="ref">L3619–3630</code></td></tr>
+    <tr><td>Disabled</td><td>none — the CTA is never dimmed; a second click while running returns early with no feedback</td><td>—</td><td><code class="ref">L3616</code></td></tr>
+    <tr><td>Selected/active</td><td><code>connDone</code></td><td>Button <span class="ui">Re-run analysis</span>, note "Last run just now · 68 beams", the sandbox chip 2 ticks, and the project Insights tab swaps its shop-hours basis to "Measured from {n} framed ends on this set"</td><td><code class="ref">L4403</code>, <code class="ref">L4294</code>, <code class="ref">L4196</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Reached from the More sheet as <span class="ui">Connections</span>; the panel scrolls as one column</td><td><code class="ref">L3898</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail CONNECT. tile, the mobile More sheet, sandbox path chip 2, the palette command <span class="ui">Run connections analysis</span>.</li>
+    <li>Exit: ✕ or another module — including while a run is in flight; the interval keeps ticking and the completion toast fires from wherever the user is.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>No structural change. The two inert chips are the only controls in the panel that look tappable and are not, and they are the ones a thumb lands on first.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-3">Manual §5.3</a>; PRD R19.1; <a href="#opt-connections-scope">Connections scope</a>, <a href="#opt-rules">Rules</a>; <a href="#flow-connections">Run connections</a>; <a href="#edge-connections-scope-partial">scope is read for Moments only</a>, <a href="#edge-undeclared-state">undeclared state</a>; Appendix C7 inert controls.</p>
+</article>
+
+<article class="entry" id="pnl-bom">
+  <h3 id="pnl-bom-h">Bill of materials <span class="loc">L1386–1407 · panel key 'bom' · groups L3946–3951</span></h3>
+  <p>Four tiles over a three-choice grouping select and a four-column table. The simplest panel in the workspace, and deliberately so: it is the list the shop orders from, not an analysis surface. It carries no delta column — the workspace BOM shows what exists now.</p>
+  <figure class="shot" id="fig-ws-bom-sb"><img src="assets/case-study/ws-bom.jpg" alt="The Bill of materials panel: Members, Total weight, Beams and Columns tiles, a Group by Shape select, and a table of Group, Qty, Length and Weight sorted heaviest first" loading="lazy" decoding="async"><figcaption>Grouped by shape, sorted by weight descending. Desktop 1440×900. <code class="ref">L1386–1407</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Tiles</span><span class="v"><span class="ui">Members</span>, <span class="ui">Total weight</span>, <span class="ui">Beams</span>, <span class="ui">Columns</span>, in an auto-fit grid with a 160 px minimum <code class="ref">L1388–1392</code>, <code class="ref">L3951</code>.</span></li>
+    <li><span class="k">Group-by row</span><span class="v">The word "Group by" and one select <code class="ref">L1393–1395</code>.</span></li>
+    <li><span class="k">Table</span><span class="v">Group | Qty | Length | Weight, inside a <code>role="group"</code> labelled "Table, scrolls sideways" <code class="ref">L1396–1405</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Members grouped by section and grade with lengths and weights — the list the shop orders from." → <a href="LIFT_Manual.html#s5-4">Manual §5.4</a> <code class="ref">L4635</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Shape</span></td><td>select option</td><td>Groups on the <em>display</em> label, so the grouping keys change with the section standard while the weights do not.</td><td><code>bomGroup:'label'</code></td><td><code class="ref">L1394</code>, <code class="ref">L3948</code></td></tr>
+    <tr><td><span class="ui">Shape + length</span></td><td>select option</td><td>Key becomes "{label} × {length}", so it also changes with the units switch.</td><td><code>bomGroup:'labelLen'</code></td><td><code class="ref">L3948</code></td></tr>
+    <tr><td><span class="ui">Member type</span></td><td>select option</td><td>Key is the capitalised type plus an "s" — Beams, Columns, Joists, Braces, Miscs, Decks, Cfss. The pluralisation is mechanical.</td><td><code>bomGroup:'type'</code></td><td><code class="ref">L3948</code></td></tr>
+    <tr><td>Aria-label <span class="ui">Group BOM by</span></td><td>select</td><td>One handler serves this select and the one on the project BOM tab, which is why the two views always agree.</td><td><code>setBomGroup</code></td><td><code class="ref">L1394</code>, <code class="ref">L4405</code></td></tr>
+    <tr><td>Table rows</td><td>read-only</td><td>No click handler, no sort control, no selection. Sorted by weight descending, always.</td><td><code>bomRows</code></td><td><code class="ref">L1402</code>, <code class="ref">L3949</code></td></tr>
+  </tbody></table></div>
+  <h4>What it counts</h4>
+  <p><code>live</code> excludes deducted and rejected members <code class="ref">L3946</code>, but <em>not</em> members outside the scope chips or the sheet selection — the BOM is computed from <code>members</code>, so a chip turned off changes the table and the canvas and leaves this panel alone. Quantity is a row count, not a sum of the QTY column.</p>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'bom'</code>, <code>bomGroup:'label'</code></td><td>Four tiles and one row per distinct shape, heaviest first</td><td><code class="ref">L3948–3951</code></td></tr>
+    <tr><td>Empty</td><td>Every member deducted or rejected</td><td>Tiles read 0 and the table body is empty. <span class="status warn">Partial</span> — no empty-state copy; the project-level BOM tab has one ("No changed groups in this version."), the panel does not</td><td><code class="ref">L1401–1403</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td><code class="ref">L3948</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>none — the only control is a select, always enabled</td><td>—</td><td><code class="ref">L1394</code></td></tr>
+    <tr><td>Selected/active</td><td>none — rows cannot be selected, and selecting a member elsewhere does not highlight its group here</td><td>—</td><td><code class="ref">L1402</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td><span class="ui">BOM</span> is one of the four named bottom-nav items, so it is a first-class destination on a phone; the select opens as a bottom sheet</td><td><code class="ref">L3895</code>, <code class="ref">L4720</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail BOM tile, the mobile nav's <span class="ui">BOM</span>, a help result. The project-level BOM tab on the projects home is a different surface with a version selector, a Δ column and a <span class="ui">Changes only</span> filter.</li>
+    <li>Exit: ✕ or another module.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Four columns fit at 390 px without sideways scroll, which makes this the one table in the build that reads as designed on a phone.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-4">Manual §5.4</a>, <a href="LIFT_Manual.html#s2-5">§2.5</a>; PRD R17.1; <a href="#d6">D6</a>; <a href="#opt-bom-group">BOM group</a>, <a href="#opt-units">Units</a>, <a href="#opt-standard">Standard</a>; <a href="#flow-export-bom">Export BOM</a>, <a href="#flow-home-tabs">Project tabs</a>; <a href="#edge-scope-chips-gap">scope chips stop short</a>, <a href="#edge-bom-version-unread">the version selector is never read</a>; audit #24.</p>
+</article>
+
+<article class="entry" id="pnl-pricing">
+  <h3 id="pnl-pricing-h">Pricing <span class="loc">L1357–1383 · panel key 'pricing' · costOf L3745–3747</span></h3>
+  <p>Five summary tiles, a rate library, and a priced BOM. The rule the whole panel is built around is stated in its own caption: "Blank means unpriced - the line is flagged, never zeroed" <code class="ref">L1365</code>. That is <a href="#d10">D10</a>, and it is why <span class="ui">Misc metals</span> ships with a null rate and a warning border.</p>
+  <figure class="shot" id="fig-ws-pricing-sb"><img src="assets/case-study/ws-pricing.jpg" alt="The Pricing panel: Material, Labor, Coating, Estimated package cost and Hours per ton tiles, a rate library row with a warning-bordered Misc metals input, and a priced table with a No rate pill" loading="lazy" decoding="async"><figcaption>One family unpriced: the tile note reads "{n} lines unpriced" and the table shows a <span class="ui">No rate</span> pill. Desktop 1440×900. <code class="ref">L1357–1383</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Tiles</span><span class="v">Five, auto-fit at a 150 px minimum <code class="ref">L1359–1363</code>, <code class="ref">L3760–3766</code>.</span></li>
+    <li><span class="k">Rate library</span><span class="v">The caption, six material inputs, one labour input, three coating inputs <code class="ref">L1364–1371</code>.</span></li>
+    <li><span class="k">Priced table</span><span class="v">Section | Qty | Weight | Material | Labor h | Coating | Ext. cost, in a <code>role="group"</code> labelled "Priced bill of materials, scrolls sideways" <code class="ref">L1372–1381</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Material and labor rates by family; the priced BOM and bid-ready status update as you confirm." → <a href="LIFT_Manual.html#s5-5">Manual §5.5</a> <code class="ref">L4635</code>.</span></li>
+  </ul>
+  <h4>The five tiles</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>priceSummary <code class="ref">L3760–3766</code></caption><thead><tr><th scope="col">Tile</th><th scope="col">Note</th></tr></thead><tbody>
+    <tr><td><span class="ui">Material</span></td><td>"{n} lines unpriced" or "all lines priced"</td></tr>
+    <tr><td><span class="ui">Labor</span></td><td>"{h} h · ${rate}/h"</td></tr>
+    <tr><td><span class="ui">Coating</span></td><td>"by finish and surface area"</td></tr>
+    <tr><td><span class="ui">Estimated package cost</span></td><td>"not a bid - no margin, freight or contingency"</td></tr>
+    <tr><td><span class="ui">Hours per ton</span></td><td>"shop history 4.8-5.6"</td></tr>
+  </tbody></table></div>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">W shapes</span> · <span class="ui">HSS</span> · <span class="ui">K joists</span> · <span class="ui">Cold-formed</span> · <span class="ui">Misc metals</span> · <span class="ui">Deck</span> $/lb</td><td>number inputs</td><td>Empty writes <code>null</code>, not 0. A null rate gives the input a warning border and marks every group in that family unpriced.</td><td><code>rateRows[].set</code> → <code>rates.material</code></td><td><code class="ref">L1367</code>, <code class="ref">L4443–4445</code></td></tr>
+    <tr><td><span class="ui">Labor</span> $/h</td><td>number input</td><td>Aria-label "Shop labor rate, dollars per hour". Clamped at 0.</td><td><code>setLabor</code></td><td><code class="ref">L1368</code>, <code class="ref">L4446</code></td></tr>
+    <tr><td><span class="ui">Primed</span> · <span class="ui">Painted</span> · <span class="ui">Galvanized</span> $/sqft</td><td>number inputs</td><td>Coating cost is surface area × rate; a member with no finish contributes nothing.</td><td><code>coatingRows[].set</code></td><td><code class="ref">L1369</code>, <code class="ref">L4447</code></td></tr>
+    <tr><td><span class="ui">No rate</span></td><td>pill button</td><td>Focuses <em>and selects</em> the matching rate input, then toasts <em>Enter a $/lb rate for {family}</em> in attention amber. The only control in the build that moves focus for the user.</td><td><code>fix</code>; <code>_rateInputs</code></td><td><code class="ref">L3756</code>, <code class="ref">L4444</code></td></tr>
+    <tr><td>Priced rows</td><td>read-only</td><td>Grouped by display label, sorted by material + labour descending. An unpriced group shows an em dash for Material but still accrues labour and coating into Ext. cost.</td><td><code>pricedRows</code></td><td><code class="ref">L3751–3755</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'pricing'</code> with the seeded rates</td><td>Five tiles, six material inputs, priced table; Misc metals unpriced from the start</td><td><code class="ref">L4443</code></td></tr>
+    <tr><td>Empty</td><td>Every rate cleared</td><td>Material reads $0 and every row shows <span class="ui">No rate</span>; the package cost is labour plus coating only. Nothing is presented as free</td><td><code class="ref">L3747</code>, <code class="ref">L3754</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build; costs are derived on every render</td><td>—</td><td><code class="ref">L3745</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. A negative entry is clamped to 0 silently by <code>Math.max(0, …)</code></td><td>—</td><td><code class="ref">L4445–4447</code></td></tr>
+    <tr><td>Disabled</td><td>none — every input stays editable</td><td>—</td><td><code class="ref">L1367</code></td></tr>
+    <tr><td>Selected/active</td><td><span class="ui">No rate</span> clicked</td><td>The rate input takes focus with its contents selected, so typing replaces rather than appends</td><td><code class="ref">L3756</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Reached from the More sheet; the rate library wraps to several lines and the seven-column table scrolls sideways</td><td><code class="ref">L1366</code>, <code class="ref">L1372</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail PRICING tile, the More sheet, getting-started step 4 <code class="ref">L4648</code>, the bid-ready chip when the queue is clear but something is unpriced <code class="ref">L4458</code>.</li>
+    <li>Exit: ✕ or another module. <code>unpricedCount</code> feeds the bid chip and the export gate on the same render pass, so a rate typed here changes the chip immediately.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Every rate input is a native <code>type="number"</code>, so the numeric keypad appears. The <span class="ui">No rate</span> focus jump works, but the input it jumps to may be above the fold.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-5">Manual §5.5</a>; PRD R20A, R20B.3; <a href="#d10">D10</a>, <a href="#d11">D11</a>; <a href="#opt-rates">Rates</a>, <a href="#opt-pricing-basis">Pricing basis</a>; <a href="#flow-pricing">Price the package</a>, <a href="#flow-bid-ready">Bid-ready</a>; <a href="#edge-counts-unscoped">unscoped counts</a>.</p>
+</article>
+
+<article class="entry" id="pnl-export">
+  <h3 id="pnl-export-h">Export <span class="loc">L1515–1557 · panel key 'export' · presetDefs L3954</span></h3>
+  <p>A tonnage summary, eight presets, six content toggles, a row preview and four actions. Two of the four actions are gated, and they are gated at different strengths — the subject of <a href="#d11">D11</a>.</p>
+  <figure class="shot" id="fig-ws-export-sb"><img src="assets/case-study/ws-export.jpg" alt="The Export panel: a tonnage summary card, eight preset radios with descriptions, six content checkboxes, a Preview first rows expander, and Bid pack, Share view-only link, Export BOM and Export marked-up PDF buttons" loading="lazy" decoding="async"><figcaption>Tekla PowerFab selected, all contents on. Desktop 1440×900. <code class="ref">L1515–1557</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Tonnage summary</span><span class="v">"Tonnage summary · {versionLabel}" over the same six tiles as the strip; delta only <code class="ref">L1517–1526</code>.</span></li>
+    <li><span class="k">Export preset</span><span class="v">Eight rows, each a radio with a name and a one-line description <code class="ref">L1527–1534</code>, <code class="ref">L3954</code>.</span></li>
+    <li><span class="k">Contents</span><span class="v">Six checkboxes, each tagged "sheet" or "pdf" <code class="ref">L1535–1542</code>, <code class="ref">L3956</code>.</span></li>
+    <li><span class="k">Preview</span><span class="v">A <code>&lt;details&gt;</code> reading <span class="ui">Preview first rows ({presetName})</span> over a mono table <code class="ref">L1543–1548</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">"Units {ft · lb | mm · kg} · Selected pages ({n}) · revision metadata in header rows" <code class="ref">L1549</code>.</span></li>
+    <li><span class="k">Actions</span><span class="v">Four buttons in one row <code class="ref">L1550–1555</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Pick a preset. In the sandbox, exports unlock when you create an account." → <a href="LIFT_Manual.html#s5-6">Manual §5.6</a> <code class="ref">L4635</code>. Nothing in the build enforces that lock.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Tekla PowerFab</span> — "Paired −1/+1 delta rows"</td><td>radio</td><td>Sets <code>preset</code>; the name appears in the preview summary and the success toast.</td><td><code>p.click</code></td><td><code class="ref">L1531</code>, <code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">Excel / Sheets</span> — "All · Grouped · Delta · Summary"</td><td>radio</td><td>Same.</td><td><code>preset</code></td><td><code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">Bluebeam PDF</span> — "Marked-up set with member IDs"</td><td>radio</td><td>Same.</td><td><code>preset</code></td><td><code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">Custom mapping</span> — "Your saved column order"</td><td>radio</td><td>Same. The mapping itself is not exposed anywhere.</td><td><code>preset</code></td><td><code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">Change-order pack</span> — "PDF + Delta + audit trail + tonnage, one file"</td><td>radio</td><td>Same.</td><td><code>preset</code></td><td><code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">Erection export</span> — "Pieces, bolts by size, field welds, picks"</td><td>radio</td><td>Same.</td><td><code>preset</code></td><td><code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">IFC model</span> — "Members on grids and levels for SDS2 / Tekla"</td><td>radio</td><td>Same.</td><td><code>preset</code></td><td><code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">STRUMIS native</span> — "Estimate Import Wizard format"</td><td>radio</td><td>Same.</td><td><code>preset</code></td><td><code class="ref">L3954</code></td></tr>
+    <tr><td><span class="ui">All members</span> · <span class="ui">Grouped BOM</span> · <span class="ui">Delta (paired rows)</span> · <span class="ui">Tonnage summary</span> · <span class="ui">Print member IDs on PDF</span> · <span class="ui">Colour-code Added / Changed / Deducted</span></td><td>checkboxes</td><td><span class="status">Inert</span> in effect: they write <code>exportOpts</code>, but nothing downstream reads it — the preview and the toasts ignore them.</td><td><code>exportOpts</code></td><td><code class="ref">L1539</code>, <code class="ref">L3956–3957</code></td></tr>
+    <tr><td><span class="ui">Preview first rows ({preset})</span></td><td>details</td><td>ID | Sheet | Qty | Shape | Weight | Status. A changed member becomes two rows, −1 and +1; a deducted member one. Built from the first eight non-unchanged members, so at most sixteen rows.</td><td><code>previewRows</code></td><td><code class="ref">L1543–1547</code>, <code class="ref">L4208</code></td></tr>
+    <tr><td><span class="ui">Bid pack</span></td><td>button</td><td>Title "Priced BOM, annotated PDF, evidence appendix and scorecard in one action". <span class="status warn">Partial</span> — a soft gate: when anything blocks bid-readiness it still runs, labels the toast "Bid pack (DRAFT)" and turns it amber. Also marks the export onboarding step.</td><td><code>doBidPack</code>; <code>obDone('export')</code></td><td><code class="ref">L1551</code>, <code class="ref">L4460–4461</code></td></tr>
+    <tr><td><span class="ui">Share view-only link</span></td><td>button</td><td>Title "A read-only, expiring link for a GC or PM - no seat needed, access logged". Builds a hashed URL, copies it, and toasts success even if the clipboard refused.</td><td><code>doShareLink</code></td><td><code class="ref">L1552</code>, <code class="ref">L4462–4466</code></td></tr>
+    <tr><td><span class="ui">Export BOM</span></td><td>CTA</td><td><span class="status warn">Partial</span> — a hard gate, but only in one configuration: an unknown scale blocks the export only while <code>scope === 'all'</code>. Red toast with an <span class="ui">Open Scale</span> action; otherwise green "BOM exported ({preset})".</td><td><code>doExportBom</code></td><td><code class="ref">L1553</code>, <code class="ref">L4407</code></td></tr>
+    <tr><td><span class="ui">Export marked-up PDF</span></td><td>button</td><td>Ungated. Toasts "PDF exported" unconditionally.</td><td><code>doExportPdf</code></td><td><code class="ref">L1554</code>, <code class="ref">L4408</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'export'</code>, delta present</td><td>Tonnage card, PowerFab selected, all six contents on, preview collapsed</td><td><code class="ref">L1517</code>, <code class="ref">L3957</code></td></tr>
+    <tr><td>Empty</td><td>No delta</td><td>The tonnage card and the paired delta rows disappear; the preset list and the four actions are unchanged</td><td><code class="ref">L1517</code>, <code class="ref">L3660</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build; every export is a toast, not a job</td><td>—</td><td><code class="ref">L4407–4408</code></td></tr>
+    <tr><td>Error</td><td>Unknown scale with <span class="ui">All pages · 8</span> selected</td><td>Red toast "{n} sheet has no scale — calibrate it or export selected pages only" with <span class="ui">Open Scale</span></td><td><code class="ref">L4407</code></td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build. Nothing here is ever dimmed; the gates are toasts after the click, not disabled buttons</td><td>—</td><td><code class="ref">L1550–1555</code></td></tr>
+    <tr><td>Selected/active</td><td>A preset radio</td><td>The radio fills; the preview summary and the export toast both take its name</td><td><code class="ref">L1531</code>, <code class="ref">L4207</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Reached from the More sheet; the four action buttons wrap, and the preview table scrolls inside the <code>&lt;details&gt;</code></td><td><code class="ref">L1550</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail EXPORT tile, the More sheet, sandbox path chip 3, getting-started step 5 <code class="ref">L4649</code>, the palette command <span class="ui">Export BOM</span>, the fifth stop of the delta tour.</li>
+    <li>Exit: ✕ or another module, or the <span class="ui">Open Scale</span> action on the blocked toast, which switches the panel underneath the user.</li>
+  </ul>
+  <figure class="shot" id="fig-toast-bidpack-draft-sb"><img src="assets/case-study/toast-bidpack-draft.jpg" alt="An amber toast at the foot of the workspace reading Bid pack (DRAFT), priced BOM, annotated PDF, evidence appendix, scorecard, Delta plus Summary" loading="lazy" decoding="async"><figcaption>The soft gate: a bid pack still builds when blocked, labelled DRAFT in attention amber. Desktop 1440×900. <code class="ref">L4460–4461</code></figcaption></figure>
+  <h4>On a phone</h4>
+  <p>Complete and usable. It is also where the sandbox copy is least honest on a phone: the hint that promises exports "unlock when you create an account" is suppressed below 760 px, so a phone visitor exports freely and is never told they were meant not to.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-6">Manual §5.6</a>; PRD R20B.1, R20B.2, R28.5; <a href="#d11">D11</a>, <a href="#d14">D14</a>; <a href="#opt-export">Export</a>, <a href="#opt-scale">Scale</a>, <a href="#opt-sheets">Sheets</a>; <a href="#flow-export-bom">Export BOM</a>, <a href="#flow-bid-pack">Bid pack</a>, <a href="#flow-share-link">Share link</a>, <a href="#flow-export-pdf">Export PDF</a>; <a href="#edge-export-contents-unread">contents are never read</a>, <a href="#edge-sandbox-export">the sandbox export lock is copy only</a>, <a href="#edge-clipboard-toasts">clipboard toasts claim success</a>; audit #22, #23, #24.</p>
+</article>
+
+<article class="entry" id="pnl-scale">
+  <h3 id="pnl-scale-h">Scale <span class="loc">L1410–1447 · panel key 'scale' · scaleRows L4103</span></h3>
+  <p>The panel that guards every number in the build. Its caption states the dependency plainly: "Every length and weight depends on the sheet scale. Sheets with an unknown scale are blocked from export." <code class="ref">L1412</code>. Three bands, an eight-row table, and a footer that sets or calibrates the selected sheet.</p>
+  <figure class="shot" id="fig-ws-scale-sb"><img src="assets/case-study/ws-scale.jpg" alt="The Scale panel: three band tiles, a table of Sheet, Scale, Source, Status and Members with S3.11 marked Unknown, and a footer with a scale select, a Known distance field and two buttons" loading="lazy" decoding="async"><figcaption>The seeded set: five calibrated, two inferred, S3.11 unknown. Desktop 1440×900. <code class="ref">L1410–1447</code>, <code class="ref">L2650</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Caption</span><span class="v">One sentence, the dependency and the consequence <code class="ref">L1412</code>.</span></li>
+    <li><span class="k">Bands</span><span class="v"><span class="ui">Calibrated</span>, <span class="ui">Inferred — verify</span>, <span class="ui">Unknown — blocks export</span>, each a count. Read-only: unlike the review queue's bands, these carry no handler <code class="ref">L1413–1417</code>, <code class="ref">L4105</code>.</span></li>
+    <li><span class="k">Table</span><span class="v">Sheet | Scale | Source | Status | Members. Rows are clickable and carry <code>aria-selected</code> <code class="ref">L1418–1433</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">The selected sheet's number and title, two fields, two buttons and a live note <code class="ref">L1434–1445</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Every length depends on scale. Flagged sheets have no scale yet — calibrate from a known dimension." → <a href="LIFT_Manual.html#s5-7">Manual §5.7</a> <code class="ref">L4635</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Table row</td><td>button row</td><td>Sets <code>scaleSheet</code> and <code>activeSheet</code> together, so the drawing follows the row. This is the only sheet-switching control that survives on a phone.</td><td><code>r.click</code></td><td><code class="ref">L1424</code>, <code class="ref">L4103</code></td></tr>
+    <tr><td><span class="ui">Drawing scale</span></td><td>select</td><td>Eleven options: —, 1/16", 3/32", 1/8", 3/16", 1/4", 3/8", 1/2", 1:100, 1:50, NTS. Aria-label "Drawing scale for {sheet}". Choosing — puts the sheet back to unknown; anything else marks it calibrated with the source "set by estimator".</td><td><code>setSheetScale</code></td><td><code class="ref">L1437</code>, <code class="ref">L4108</code>, <code class="ref">L4268</code></td></tr>
+    <tr><td><span class="ui">Known distance (for 2-point check)</span></td><td>text input</td><td>Placeholder <em>e.g. 30'-0" or 9144 mm</em>. Accepts feet-and-inches, a bare number as feet, metres or millimetres.</td><td><code>setCalibDist</code> → <code>calibDist</code></td><td><code class="ref">L1438</code>, <code class="ref">L2808</code></td></tr>
+    <tr><td><span class="ui">Calibrate with 2 points</span> → <span class="ui">Calibrating…</span></td><td>CTA</td><td>Sets <code>calibrating</code>, cancels any add, clears the selection and forces <code>activeSheet</code> to the scale sheet so the user calibrates the sheet they are looking at.</td><td><code>startCalibrate</code>; <code>calibBtn</code></td><td><code class="ref">L1441</code>, <code class="ref">L4269–4270</code></td></tr>
+    <tr><td><span class="ui">Apply to all sheets</span></td><td>button</td><td>Refuses with a red <em>Set a scale first</em> when the selected sheet is unknown. Otherwise copies the scale to every sheet whose number does not start S3.0 — so the two schedule sheets are protected and S3.11 is not.</td><td><code>applyScaleAll</code></td><td><code class="ref">L1442</code>, <code class="ref">L4272</code></td></tr>
+    <tr><td>Note</td><td>live text</td><td>"Enter a known dimension, then click its two ends on the drawing." Once something is typed it becomes "Distance {formatted}" or "Distance not recognised".</td><td><code>calibNote</code></td><td><code class="ref">L1443</code>, <code class="ref">L4271</code></td></tr>
+  </tbody></table></div>
+  <h4>Calibration arithmetic</h4>
+  <p>Two clicks on the drawing. A second click under 1 px from the first is ignored. The known distance is parsed, and <em>an unparseable or blank entry silently defaults to 360 inches — 30'-0"</em> <code class="ref">L2787</code>. The ratio of sheet inches to canvas units is bucketed into one of four scales at 1.6 / 0.8 / 0.4 <code class="ref">L2789–2790</code>, the sheet is written with the source "2-point calibration", and a toast reports "{sheet} calibrated · {scale} · {distance} over {n} px" <code class="ref">L2791–2792</code>. Calibration never recomputes any member's length: it is provenance and a gate, nothing more.</p>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'scale'</code></td><td>Bands read 5 / 2 / 1; the footer shows S3.03 or whatever <code>scaleSheet</code> holds</td><td><code class="ref">L2650</code>, <code class="ref">L4106–4107</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; all eight sheets always have a row</td><td>—</td><td><code class="ref">L4103</code></td></tr>
+    <tr><td>Loading</td><td><code>calibrating</code></td><td>Button reads <span class="ui">Calibrating…</span> and a ribbon takes over the drawing; no spinner and no timer — it waits on two clicks</td><td><code class="ref">L4270</code>, <code class="ref">L1766</code></td></tr>
+    <tr><td>Error</td><td><span class="ui">Apply to all sheets</span> on an unknown sheet</td><td>Red toast <em>Set a scale first</em>, no state change. A malformed known distance produces no error at all — it becomes 30'-0"</td><td><code class="ref">L4272</code>, <code class="ref">L2787</code></td></tr>
+    <tr><td>Disabled</td><td>none — no such state exists in the build; <span class="ui">Apply to all sheets</span> is never dimmed, it refuses after the click</td><td>—</td><td><code class="ref">L1442</code></td></tr>
+    <tr><td>Selected/active</td><td><code>scaleSheet</code> row</td><td><code>aria-selected="true"</code> and a tinted row; the footer, the select and the calibrate target all follow it</td><td><code class="ref">L1424</code>, <code class="ref">L4107</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Reached from the More sheet. Because the sheets strip is gone, this table is the phone's only way to change the drawing's sheet — and it does so as a side effect of picking a scale row</td><td><code class="ref">L4103</code>, <code class="ref">L4344</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail SCALE tile — the one carrying a red dot while any sheet is unknown — the More sheet, the bid-ready chip when scale is the last blocker <code class="ref">L4458</code>, and the <span class="ui">Open Scale</span> action on the blocked export toast <code class="ref">L4407</code>.</li>
+    <li>Exit: ✕ or another module. Calibration survives leaving the panel: the ribbon stays on the drawing and <kbd>Esc</kbd> or <span class="ui">Cancel (Esc)</span> is the way out <code class="ref">L3473</code>.</li>
+  </ul>
+  <figure class="shot" id="fig-toast-scale-block-sb"><img src="assets/case-study/toast-scale-block.jpg" alt="A red toast reading 1 sheet has no scale, calibrate it or export selected pages only, with an amber Open Scale action" loading="lazy" decoding="async"><figcaption>The hard gate, fired by Export BOM with All pages selected. Desktop 1440×900. <code class="ref">L4407</code></figcaption></figure>
+  <h4>On a phone</h4>
+  <p>The table scrolls sideways; the footer's two fields stack. Calibration is reachable but awkward — the button forces <code>activeSheet</code> and starts the ribbon, but the drawing it draws on is hidden until the panel is closed.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-7">Manual §5.7</a>; PRD R12.3, R20B.3; <a href="#d11">D11</a>; <a href="#opt-scale">Scale</a>, <a href="#opt-sheets">Sheets</a>; <a href="#flow-calibrate">Calibrate</a>, <a href="#flow-apply-scale">Apply a scale</a>, <a href="#flow-export-bom">Export BOM</a>, <a href="#flow-bid-ready">Bid-ready</a>; <a href="#edge-calibration-length">the blank distance defaults to 30 ft</a>, <a href="#edge-apply-all-noop">Apply to all skips S3.0x but not S3.11</a>, <a href="#edge-silent-input">silent input rejection</a>.</p>
+</article>
+
+<article class="entry" id="pnl-schedules">
+  <h3 id="pnl-schedules-h">Schedules <span class="loc">L1450–1483 · panel key 'schedules' · schedRows L4122–4135</span></h3>
+  <p>Three schedule tables read from the drawing set, cross-checked against detected members. The caption names the disagreement it exists to surface: "Conflicts mean a plan callout disagrees with the schedule." <code class="ref">L1452</code>. It is the upstream source of the review queue's first and highest-priority group.</p>
+  <figure class="shot" id="fig-ws-schedules-sb"><img src="assets/case-study/ws-schedules.jpg" alt="The Schedules panel: Beam schedule, Column schedule and Brace schedule tabs, a Conflicts only checkbox, a source line reading 9 marks and 2 conflicts, and a table of Mark, Size, Grade, Camber, Studs and Check verdicts" loading="lazy" decoding="async"><figcaption>Beam schedule from S3.03, all rows, two conflicts. Desktop 1440×900. <code class="ref">L1450–1483</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Caption</span><span class="v">Two sentences on what a cross-check is <code class="ref">L1452</code>.</span></li>
+    <li><span class="k">Tabs</span><span class="v">Three <code>role="tab"</code> chips and <span class="ui">Conflicts only</span> pushed right <code class="ref">L1453–1457</code>.</span></li>
+    <li><span class="k">Source line</span><span class="v">"Source <b>{sheet}</b>", "{n} marks", "{n} conflicts" in the bad colour <code class="ref">L1458</code>.</span></li>
+    <li><span class="k">Table</span><span class="v">Columns vary by tab; the last is always <span class="ui">Check</span> <code class="ref">L1459–1476</code>, <code class="ref">L4120</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">Two buttons and a caveat <code class="ref">L1477–1481</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Beam and column schedules read from the drawings; rows that disagree with the plan go to the review queue." → <a href="LIFT_Manual.html#s5-8">Manual §5.8</a> <code class="ref">L4635</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Beam schedule</span></td><td>tab</td><td>Source S3.03, nine marks B1–B9 with size, grade, camber and studs.</td><td><code>schedTab:'beam'</code></td><td><code class="ref">L1454</code>, <code class="ref">L4111–4114</code></td></tr>
+    <tr><td><span class="ui">Column schedule</span></td><td>tab</td><td>Source S3.02, three marks C1–C3; the Studs column becomes Extent and the count column is the detected total.</td><td><code>schedTab:'column'</code></td><td><code class="ref">L4115</code>, <code class="ref">L4120</code></td></tr>
+    <tr><td><span class="ui">Brace schedule</span></td><td>tab</td><td>Source S2.14, two marks BR1–BR2 in A500 Gr. C.</td><td><code>schedTab:'brace'</code></td><td><code class="ref">L4116</code></td></tr>
+    <tr><td><span class="ui">Conflicts only</span></td><td>checkbox</td><td>Filters to rows whose verdict is Conflict, Count differs or Not scheduled — not only true conflicts.</td><td><code>schedConflictsOnly</code></td><td><code class="ref">L1456</code>, <code class="ref">L4132–4135</code></td></tr>
+    <tr><td>Table row</td><td>button row</td><td>Jumps to Quantities on that member type with <code>search</code> set to the size, so the plan callouts behind a verdict are one click away.</td><td><code>r.click</code></td><td><code class="ref">L1465</code>, <code class="ref">L4132</code></td></tr>
+    <tr><td><span class="ui">Apply schedule values</span></td><td>CTA</td><td><span class="status">Inert</span> in effect: it sets the unused <code>schedApplied</code> flag and toasts "Schedule values applied · grade, camber and studs written to {n} members". No member is patched.</td><td><code>applySchedule</code></td><td><code class="ref">L1478</code>, <code class="ref">L4262</code></td></tr>
+    <tr><td><span class="ui">Re-read from sheet</span></td><td>button</td><td><span class="status">Inert</span> Toasts "Re-reading {sheet}…" and does nothing else.</td><td><code>rereadSchedule</code></td><td><code class="ref">L1479</code>, <code class="ref">L4263</code></td></tr>
+    <tr><td>Caveat</td><td>static text</td><td>"Applying writes grade, camber and studs onto matched members. Plan labels are kept where they conflict."</td><td>—</td><td><code class="ref">L1480</code></td></tr>
+  </tbody></table></div>
+  <h4>Verdicts</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Check column, in precedence order <code class="ref">L4127–4131</code></caption><thead><tr><th scope="col">Verdict</th><th scope="col">Condition</th><th scope="col">Note</th></tr></thead><tbody>
+    <tr><td><span class="ui">Not on plans</span></td><td>schedule quantity 0 and detected 0</td><td>"Scheduled but no plan callout found"</td></tr>
+    <tr><td><span class="ui">Not scheduled</span></td><td>schedule quantity 0, detected &gt; 0</td><td>"{n} plan callout(s) with no schedule entry"</td></tr>
+    <tr><td><span class="ui">Conflict</span></td><td>any member revised away from the scheduled size</td><td>"{n} plan callout(s) revised away from schedule size"</td></tr>
+    <tr><td><span class="ui">Count differs</span></td><td>detected ≠ scheduled, both non-zero</td><td>"Schedule {n} · detected {m}"</td></tr>
+    <tr><td><span class="ui">Matches</span></td><td>everything else</td><td>no note</td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'schedules'</code>, beam tab</td><td>Nine rows with mixed verdicts; the source line names S3.03 and the conflict count</td><td><code class="ref">L4111</code>, <code class="ref">L4134</code></td></tr>
+    <tr><td>Empty</td><td><span class="ui">Conflicts only</span> with nothing disagreeing</td><td>"No conflicts in this schedule." centred under the head</td><td><code class="ref">L1475</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build. <span class="ui">Re-read from sheet</span> toasts and returns immediately</td><td>—</td><td><code class="ref">L4263</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. A Conflict is a finding, drawn in the bad colour but carrying its reason as a note</td><td>—</td><td><code class="ref">L4130</code></td></tr>
+    <tr><td>Disabled</td><td>none — both footer buttons stay live, which is exactly why their inertness is invisible</td><td>—</td><td><code class="ref">L1478–1479</code></td></tr>
+    <tr><td>Selected/active</td><td>The active tab</td><td>Accent-soft ground, accent ink, <code>aria-selected</code>. Rows have no persistent selected state — a click navigates away</td><td><code class="ref">L1454</code>, <code class="ref">L4118</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Reached from the More sheet; six columns scroll sideways inside the labelled group</td><td><code class="ref">L1459</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail SCHEDULES tile (inside the Setup group) or the mobile More sheet.</li>
+    <li>Exit: ✕, another module, or a row click — which leaves the panel for Quantities and takes its search term with it.</li>
+  </ul>
+  <h4>On a phone</h4>
+  <p>Unchanged. The row-click route to Quantities works and is the most useful thing in the panel on a small screen, since the footer's two buttons do nothing.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-8">Manual §5.8</a>, <a href="LIFT_Manual.html#s5-2">§5.2</a>; PRD R23A; <a href="#d1">D1</a>; <a href="#pnl-schedules">Schedules</a>, <a href="#opt-search">Search</a>; <a href="#flow-schedules">Cross-check a schedule</a>, <a href="#flow-review-queue">Work the review queue</a>; <a href="#edge-schedule-apply-noop">Apply schedule values patches nothing</a>, <a href="#edge-undeclared-state">undeclared state</a>; Appendix C7 inert controls.</p>
+</article>
+
+<article class="entry" id="pnl-levels">
+  <h3 id="pnl-levels-h">Levels <span class="loc">L1486–1512 · panel key 'levels' · levels L4140–4143</span></h3>
+  <p>Four cards, one per building level, each owning a set of sheets. The caption says what the assignment buys: "Sheets are assigned to building levels so tonnage can be grouped by floor and columns get a level-to-level length. Levels were read from the elevation on S3.02." <code class="ref">L1488</code>. The 3D view's Z positions and column heights come from here.</p>
+  <figure class="shot" id="fig-ws-levels-sb"><img src="assets/case-study/ws-levels.jpg" alt="The Levels panel: Roof, Level 03, Level 02 and Foundation cards each with an editable name, elevation, member count and tons, sheet chips with remove crosses, and Add level and Auto-assign from sheet titles buttons" loading="lazy" decoding="async"><figcaption>The seeded four levels, each with one sheet assigned. Desktop 1440×900. <code class="ref">L2654–2657</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Caption</span><span class="v">Two sentences <code class="ref">L1488</code>.</span></li>
+    <li><span class="k">Cards</span><span class="v">A four-column grid inside each card — name, Elev., members, tons — then a chip row <code class="ref">L1490–1503</code>.</span></li>
+    <li><span class="k">Warning</span><span class="v">"{n} sheets not assigned to a level: {list}" in the warning colour, when any plan sheet is unassigned <code class="ref">L1504</code>, <code class="ref">L4264</code>.</span></li>
+    <li><span class="k">Footer</span><span class="v">Two buttons and the note "Level grouping is available in the BOM and export." <code class="ref">L1506–1510</code>.</span></li>
+    <li><span class="k">Sandbox hint</span><span class="v">"Assign sheets to building levels so tonnage and the 3D view group by floor." → <a href="LIFT_Manual.html#s5-9">Manual §5.9</a> <code class="ref">L4635</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Level name</span></td><td>text input</td><td>Renames in place, no validation, no uniqueness check. A renamed level is no longer matched by <span class="ui">Auto-assign from sheet titles</span>, which keys on the literal names Roof, Level 03, Level 02, Foundation.</td><td><code>l.rename</code></td><td><code class="ref">L1493</code>, <code class="ref">L4143</code>, <code class="ref">L4266</code></td></tr>
+    <tr><td><span class="ui">Elev.</span></td><td>read-only text</td><td>Displayed in mono; there is no control to change it, including on a level the user just added.</td><td><code>l.elev</code></td><td><code class="ref">L1494</code>, <code class="ref">L4140</code></td></tr>
+    <tr><td>Members / tons</td><td>derived</td><td>Live counts over the level's sheets, excluding deducted members. Not narrowed by scope chips or sheet selection.</td><td><code>count</code>, <code>tons</code></td><td><code class="ref">L1495–1496</code>, <code class="ref">L4140</code></td></tr>
+    <tr><td>Sheet chip ×</td><td>button</td><td>Unassigns that sheet; it reappears in the warning line and in the assign select.</td><td><code>sh.remove</code></td><td><code class="ref">L1499</code>, <code class="ref">L4141</code></td></tr>
+    <tr><td><span class="ui">+ assign sheet</span></td><td>select</td><td>Aria-label "Assign a sheet to {level}". Offers only unassigned plan sheets — anything starting S3. is excluded, so schedule and detail sheets can never be levelled.</td><td><code>l.assign</code>; <code>unassignedSheets</code></td><td><code class="ref">L1500</code>, <code class="ref">L4139</code></td></tr>
+    <tr><td><span class="ui">Add level</span></td><td>button</td><td>Unshifts a level named "New level" at +0'-0" with no sheets. Because the elevation is read-only, a new level can never be placed anywhere but zero.</td><td><code>addLevel</code></td><td><code class="ref">L1507</code>, <code class="ref">L4265</code></td></tr>
+    <tr><td><span class="ui">Auto-assign from sheet titles</span></td><td>button</td><td>A hard-coded map — Roof takes S2.04 and S2.14, Level 03 S2.03, Level 02 S2.02, Foundation S2.01 — then toasts "Sheets assigned from title-block level names". It overwrites manual assignments on those four names and leaves any other level untouched.</td><td><code>autoLevels</code></td><td><code class="ref">L1508</code>, <code class="ref">L4266</code></td></tr>
+  </tbody></table></div>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>panel:'levels'</code> with the seed</td><td>Roof +42'-0" S2.04, Level 03 +28'-0" S2.03, Level 02 +14'-0" S2.02, Foundation 0'-0" S2.01; one sheet, S2.14, unassigned</td><td><code class="ref">L2654–2657</code>, <code class="ref">L4139</code></td></tr>
+    <tr><td>Empty</td><td>A level with no sheets — the state <span class="ui">Add level</span> always produces</td><td>Count 0 and 0.0 tons; the chip row holds only the assign select</td><td><code class="ref">L1498–1501</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td><code class="ref">L4140</code></td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build. An empty or duplicate level name is accepted</td><td>—</td><td><code class="ref">L4143</code></td></tr>
+    <tr><td>Disabled</td><td>Elev. is rendered as text, not a disabled input — there is no control to dim</td><td>—</td><td><code class="ref">L1494</code></td></tr>
+    <tr><td>Selected/active</td><td>none — cards cannot be selected, and the 3D view does not highlight the level a selected member belongs to</td><td>—</td><td><code class="ref">L1491</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>Reached from the More sheet; the four-column grid inside each card collapses through <code>lift-cols</code>, and the assign select opens as a bottom sheet</td><td><code class="ref">L1492</code>, <code class="ref">L4720</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: the rail LEVELS tile (inside the Setup group) or the mobile More sheet. Nothing deep-links here — not the 3D view, which depends on it, and not the bid-ready chip.</li>
+    <li>Exit: ✕ or another module. Any change invalidates the 3D shape key, so the model rebuilds the next time 3D is shown <code class="ref">L3091</code>.</li>
+  </ul>
+  <h4>A note on the promise</h4>
+  <p>The footer says "Level grouping is available in the BOM and export." <code class="ref">L1509</code>. The BOM's three grouping options are Shape, Shape + length and Member type <code class="ref">L1394</code> — there is no grouping by level, and no export preset produces one. The levels are real; the grouping the note promises is <span class="status">Not built</span>.</p>
+  <h4>On a phone</h4>
+  <p>The cards stack cleanly and the chips wrap; this is one of the better-behaved panels below 760 px. The unassigned-sheets warning wraps rather than truncating, so the sheet list stays readable.</p>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s5-9">Manual §5.9</a>, <a href="LIFT_Manual.html#s4-5">§4.5</a>; PRD R22.1; <a href="#opt-levels">Levels</a>, <a href="#opt-view">View</a>; <a href="#flow-levels">Assign levels</a>, <a href="#flow-3d">3D</a>; <a href="#edge-level-elevation">elevation is never editable</a>, <a href="#edge-counts-unscoped">unscoped counts</a>.</p>
+</article>
+
+<article class="entry" id="dlg-mobile-sheets">
+  <h3 id="dlg-mobile-sheets-h">Workspace bottom nav and the More sheet <span class="loc">L1892–1909 · mnav L3897 · moreItems L3898</span></h3>
+  <p>Below 760 px the rail's nine modules become four named destinations, a menu trigger, and a bottom sheet. Two separate scripts back it: one turns every <code>&lt;select&gt;</code> in the app into a bottom sheet <code class="ref">L4720–4889</code>, the other gives the app's own menus the modality the design system's Drawer would have supplied <code class="ref">L4890–5011</code>.</p>
+  <figure class="shot" id="fig-phone-ws-more-sb"><img src="assets/case-study/phone-ws-more.png" alt="The More modules bottom sheet on a phone: a grab handle over Connections, Pricing, Export, Scale, Schedules and Levels rows with descriptions, a divider, and Log out" loading="lazy" decoding="async"><figcaption>The More sheet over a dimmed workspace, sitting clear of the bottom nav. Phone 390×844. <code class="ref">L1893–1903</code></figcaption></figure>
+  <h4>Regions</h4>
+  <ul class="controls">
+    <li><span class="k">Bottom nav</span><span class="v"><code>&lt;nav aria-label="Modules"&gt;</code>, five <code>role="tab"</code> items at 52 px minimum with icon, label and an optional badge <code class="ref">L1904–1908</code>.</span></li>
+    <li><span class="k">Scrim</span><span class="v">Full-viewport, <code>rgba(28,36,49,.45)</code>, z 40 <code class="ref">L1894</code>.</span></li>
+    <li><span class="k">More sheet</span><span class="v"><code>role="menu" aria-label="More modules"</code>, anchored at <code>bottom:calc(64px + env(safe-area-inset-bottom))</code> so it clears the nav, with a grab handle <code class="ref">L1895–1896</code>.</span></li>
+    <li><span class="k">Items and log out</span><span class="v">Six module rows with the rail's own tips, a divider, then <span class="ui">Log out</span> <code class="ref">L1897–1901</code>.</span></li>
+  </ul>
+  <h4>Controls</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td><span class="ui">Drawing</span></td><td>nav tab</td><td>Clears the panel, the More sheet and fullscreen — the only way back to the canvas on a phone.</td><td><code>panel:null</code></td><td><code class="ref">L3897</code></td></tr>
+    <tr><td><span class="ui">Quantities</span> · <span class="ui">Review</span> · <span class="ui">BOM</span></td><td>nav tabs</td><td>Open their panels. <span class="ui">Review</span> carries the same <code>reviewCount</code> badge as the rail.</td><td><code>mnav</code></td><td><code class="ref">L1906</code>, <code class="ref">L3895</code></td></tr>
+    <tr><td><span class="ui">More</span></td><td>nav tab</td><td>Opens the sheet. Highlighted while any of its six panels is showing, and — unlike every other item — never inert, because it is a menu trigger rather than a destination (the comment says so).</td><td><code>moreOpen</code></td><td><code class="ref">L3897</code></td></tr>
+    <tr><td><span class="ui">Connections</span> · <span class="ui">Pricing</span> · <span class="ui">Export</span> · <span class="ui">Scale</span> · <span class="ui">Schedules</span> · <span class="ui">Levels</span></td><td>menu items</td><td>Set the panel and close the sheet. Each shows the rail's tip as a second line. Labels are re-cased mechanically from the rail's capitals.</td><td><code>m.click</code></td><td><code class="ref">L1898</code>, <code class="ref">L3898</code></td></tr>
+    <tr><td><span class="ui">Log out</span></td><td>menu item</td><td>The working logout. Returns to sign-in and clears the sandbox, with no confirmation — and, unlike the rail tile, it is wired to <code>logout</code>.</td><td><code>logout</code></td><td><code class="ref">L1901</code></td></tr>
+    <tr><td>Scrim</td><td>click target</td><td>Closes the sheet.</td><td><code>closeMore</code></td><td><code class="ref">L1894</code>, <code class="ref">L4345</code></td></tr>
+    <tr><td>Any <code>&lt;select&gt;</code></td><td>delegated</td><td>Below 760 px a pointer on a select opens a bottom sheet instead of the native dropdown. The select stays in the DOM as the source of truth, so its label, value, options and keyboard behaviour are unchanged.</td><td>mobile option-sheet script</td><td><code class="ref">L4721–4729</code></td></tr>
+  </tbody></table></div>
+  <h4>Dismissal</h4>
+  <p>The More sheet closes on the scrim, on any item, and on <kbd>Esc</kbd> — the second script adds Escape, a focus trap and a real scroll lock to every <code>.lift-menu</code> sheet, because the sheets get their shape from CSS but are only modal if focus stays inside and the page behind cannot move <code class="ref">L4890–4897</code>. That lock freezes the genuine scrollers rather than the body, since the body does not scroll in this app <code class="ref">L4731–4740</code>. Both scripts also close on a resize back above 760 px <code class="ref">L4887</code>, <code class="ref">L5008</code>. This is the one place in the build where a focus trap exists; the workspace's centred dialogs have none.</p>
+  <h4>States</h4>
+  <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><td>Default</td><td><code>mobile</code>, <code>moreOpen:false</code></td><td>Five-item nav; <span class="ui">Drawing</span> active when no panel is open</td><td><code class="ref">L3897</code></td></tr>
+    <tr><td>Empty</td><td>none — no such state exists in the build; both lists are constants</td><td>—</td><td><code class="ref">L3895–3896</code></td></tr>
+    <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
+    <tr><td>Disabled</td><td>The active nav item carries <code>aria-disabled</code> and a default cursor — except <span class="ui">More</span>, which is exempt</td><td>Click returns early</td><td><code class="ref">L1906</code>, <code class="ref">L3897</code></td></tr>
+    <tr><td>Selected/active</td><td>Panel match, or <code>moreOpen</code></td><td>Amber icon and label; a More-sheet row matching the open panel gets <code>aria-selected</code></td><td><code class="ref">L1898</code>, <code class="ref">L3897</code></td></tr>
+    <tr><td>Mobile</td><td>The whole entry is the mobile case — desktop renders none of it</td><td>—</td><td><code class="ref">L1892</code></td></tr>
+  </tbody></table></div>
+  <h4>Entry and exit</h4>
+  <ul>
+    <li>Entry: rendered whenever <code>mobile</code> and the workspace are both true. The tour anchors on <code>data-tour="nav-{key}"</code>, though the tour itself refuses below 760 px <code class="ref">L1906</code>.</li>
+    <li>Exit: the sheet closes as above; the nav does not close — it is the shell.</li>
+  </ul>
+  <h4>See also</h4>
+  <p><a href="LIFT_Manual.html#s4-9">Manual §4.9</a>, <a href="LIFT_Manual.html#s4-1">§4.1</a>; PRD §41; <a href="#d3">D3</a>; <a href="#opt-panel-layout">Panel layout</a>; <a href="#flow-mobile">On a phone</a>, <a href="#flow-log-out">Log out</a>; <a href="#edge-phone-no-sheets">no sheets on a phone</a>, <a href="#edge-no-focus-trap">no focus trap on dialogs</a>, <a href="#edge-rail-logout">the rail's Logout goes home</a>.</p>
+</article>
+
+</section>
