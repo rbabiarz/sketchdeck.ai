@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIFT Service Design</title>
+<meta name="description" content="Customer journey map and service blueprint for SketchDeck.ai LIFT: the estimator's path from bid invitation to award, and the frontstage, backstage and support work that carries it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fbfbf9; --paper-2:#f2f4f6; --ink:#1c2431; --ink-2:#3d4752; --steel:#5c6b7d; --rule:#dfe3e8; --rule-soft:#eceff2;
+  --accent:#1565c0; --accent-soft:#e6f0fb; --accent-ink:#0d47a1;
+  --amber:#f7b21c; --amber-soft:#fff3d6; --amber-ink:#7a5000;
+  --ok:#136e37; --ok-soft:#e8f5e9; --warn:#7a5000; --warn-soft:#fff8e1; --bad:#c62828; --bad-soft:#fdecea;
+  --chrome:#1c2431; --on-chrome:#fff;
+  --font-head:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --measure:68ch;
+  --stage-w:236px; --lane-w:172px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+    --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+    --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+    --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+    --chrome:#11151b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+  --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+  --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+  --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+  --chrome:#11151b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font-body);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,.mono{font-family:var(--font-mono);font-size:.86em}
+
+/* ---------- masthead ---------- */
+.masthead{background:var(--chrome);color:var(--on-chrome);padding-block:40px 36px;padding-inline:24px}
+.masthead-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.brand{font:700 13px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.masthead h1{font:500 clamp(28px,4vw,42px)/1.15 var(--font-head);margin:10px 0 0;text-wrap:balance;max-width:22ch}
+.masthead p{max-width:var(--measure);margin:14px 0 0;opacity:.9;font-size:16px}
+.masthead .meta{font:400 12px/1.7 var(--font-mono);opacity:.8;text-align:right;white-space:nowrap}
+@media (max-width:759.98px){.masthead-in{grid-template-columns:1fr}.masthead .meta{text-align:left;white-space:normal}}
+
+/* ---------- page grid ---------- */
+.page{max-width:1180px;margin:0 auto;padding-block:32px 80px;padding-inline:24px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px}
+@media (max-width:959.98px){.page{grid-template-columns:1fr;gap:24px}}
+.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-family:var(--font-head);font-size:13.5px;padding-right:8px}
+.toc h2{font:700 12px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.toc a{color:var(--ink-2);text-decoration:none;display:flex;gap:8px;line-height:1.35}
+.toc a:hover{color:var(--accent)}
+.toc .num{display:inline-block;width:2.2em;font-family:var(--font-mono);color:var(--steel);font-size:12px;flex-shrink:0}
+@media (max-width:959.98px){.toc{position:static;max-height:none}.toc ol{flex-direction:row;flex-wrap:wrap;gap:6px 14px}}
+main{min-width:0}
+main section{margin-bottom:56px}
+main h2{font:500 27px/1.2 var(--font-head);margin:0 0 6px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance}
+main h2 .num{font:400 12px/1 var(--font-mono);color:var(--steel);display:block;margin-bottom:8px;letter-spacing:.06em}
+main h3{font:500 18px/1.3 var(--font-head);margin:28px 0 8px;text-wrap:balance}
+main p{max-width:var(--measure);margin:0 0 14px}
+main ul,main ol{max-width:var(--measure);padding-left:22px;margin:0 0 14px}
+main li{margin:0 0 6px}
+.lede{font-size:19px;color:var(--ink-2)}
+.eyebrow{font:700 12px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:0 0 8px}
+
+/* ---------- small parts ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px;font:500 11px/1 var(--font-head);letter-spacing:.04em;padding:4px 8px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);white-space:nowrap;vertical-align:middle}
+.chip .k{font-family:var(--font-mono);font-weight:500;color:var(--steel)}
+.chip.ev-p{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.chip.ev-x{border-color:var(--rule);color:var(--ink-2);background:var(--paper-2)}
+.chip.ev-a{border-style:dashed;color:var(--steel)}
+.tag{display:inline-block;font:500 11px/1 var(--font-mono);padding:3px 6px;border-radius:4px;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.tag.f{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+.tag.w{border-color:var(--steel);color:var(--ink-2)}
+.tag.m{border-color:var(--amber);color:var(--amber-ink);background:var(--amber-soft)}
+.tag.o{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.tag.p0{border-color:var(--ink);color:var(--paper);background:var(--ink)}
+.tag.p1{border-color:var(--ink-2);color:var(--ink-2)}
+.tag.p2{border-color:var(--rule);color:var(--steel)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font:400 13px/1.5 var(--font-head);color:var(--ink-2);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- persona strip ---------- */
+.personas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0 0 18px}
+.persona{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;font-family:var(--font-head);font-size:14px;line-height:1.5;background:var(--paper)}
+.persona .who{font-weight:500;font-size:15px;margin:0 0 2px}
+.persona .role{color:var(--steel);font-family:var(--font-mono);font-size:12px;margin:0 0 8px}
+.persona p{margin:0 0 6px;max-width:none;font-family:var(--font-head);font-size:14px}
+.persona .want{color:var(--ink-2)}
+
+/* ---------- the two instruments ---------- */
+.sheet{margin-block:18px 6px}
+.sheet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 10px}
+.sheet-head .title{font:500 15px/1.3 var(--font-head)}
+.sheet-head .tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sheet-head .hint{font:400 12px/1.5 var(--font-mono);color:var(--steel)}
+.hint .h-f{display:none}
+.is-full .hint .h-n{display:none}
+.is-full .hint .h-f{display:inline}
+/* Full-width view. Native fullscreen where the browser allows it, and the same
+   fixed-position layout as a fallback, because an artifact runs sandboxed and
+   the Fullscreen API can be refused there. Both paths wear .is-full. */
+.fsbtn{display:inline-flex;align-items:center;gap:7px;font:500 12px/1 var(--font-head);color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:0 11px;min-height:32px;cursor:pointer}
+.fsbtn:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.fsbtn svg{width:14px;height:14px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fsbtn .i-x,.fsbtn .t-x{display:none}
+.is-full .fsbtn .i-e,.is-full .fsbtn .t-e{display:none}
+.is-full .fsbtn .i-x{display:block}
+.is-full .fsbtn .t-x{display:inline}
+.sheet.is-full{position:fixed;inset:0;z-index:120;margin:0;background:var(--paper);padding:14px 18px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.sheet.is-full .sheet-head{margin:0;flex-shrink:0}
+.sheet.is-full .scroller{flex:1 1 auto;min-height:0;overflow:auto;border-radius:6px}
+.sheet.is-full .map{min-width:0;grid-template-columns:minmax(104px,.85fr) repeat(8,minmax(118px,1fr));font-size:11.5px}
+.sheet.is-full .map > *{padding:7px 9px}
+.sheet.is-full .map .stage .t{font-size:12.5px}
+.sheet.is-full .map .cell.q{font-size:12px}
+.sheet.is-full .map .cell ul{padding-left:14px}
+.sheet.is-full .map .curve svg{width:100%}
+body.fs-lock{overflow:hidden}
+:fullscreen{background:var(--paper)}
+::backdrop{background:var(--paper)}
+.scroller{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.map{display:grid;grid-template-columns:var(--lane-w) repeat(8,var(--stage-w));font-family:var(--font-head);font-size:13px;line-height:1.45;min-width:max-content}
+.map > *{padding:10px 12px;border-bottom:1px solid var(--rule-soft);border-right:1px solid var(--rule-soft);min-width:0}
+.map .lane{position:sticky;left:0;z-index:2;background:var(--paper-2);color:var(--ink-2);font-weight:500;font-size:12px;letter-spacing:.02em;box-shadow:inset -1px 0 0 var(--rule)}
+.map .lane .sub{display:block;font-weight:400;color:var(--steel);font-size:11px;margin-top:2px;letter-spacing:0}
+.map .stage{background:var(--paper-2);border-bottom:1px solid var(--rule)}
+.map .stage .n{font:500 11px/1 var(--font-mono);color:var(--steel);letter-spacing:.06em}
+.map .stage .t{font-weight:500;font-size:14px;margin:4px 0 2px;color:var(--ink)}
+.map .stage .when{font:400 11px/1.4 var(--font-mono);color:var(--steel)}
+.map .corner{position:sticky;left:0;z-index:3;background:var(--paper-2);box-shadow:inset -1px 0 0 var(--rule);border-bottom:1px solid var(--rule)}
+.map .corner .k{font:500 11px/1.3 var(--font-mono);color:var(--steel);letter-spacing:.06em}
+.map .cell{color:var(--ink)}
+.map .cell.q{font-family:var(--font-body);font-style:italic;font-size:14px;color:var(--ink-2)}
+.map .cell ul{margin:0;padding-left:16px;max-width:none}
+.map .cell li{margin:0 0 3px}
+.map .cell .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.map .cell .tags:first-child{margin-top:0}
+.map .line{grid-column:1 / -1;padding:6px 12px;background:var(--paper);border-bottom:1px dashed var(--rule);font:500 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);position:sticky;left:0;z-index:1}
+.map .line.solid{border-bottom-style:solid;border-bottom-color:var(--ink-2)}
+.map .curve{grid-column:2 / -1;padding:6px 0 4px}
+.map .curve svg{display:block;width:calc(8 * var(--stage-w));height:132px}
+.curve .grid{stroke:var(--rule-soft);stroke-width:1}
+.curve .path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.curve .area{fill:var(--accent-soft);opacity:.55}
+.curve .pt{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.curve .pt.mot{stroke:var(--amber);stroke-width:3}
+.curve .lab{font:400 11px/1 var(--font-head);fill:var(--ink-2)}
+.curve .lab.mot{font-weight:500;fill:var(--ink)}
+.curve .score{font:500 10px/1 var(--font-mono);fill:var(--steel)}
+.curve g.point:hover .pt{r:8}
+.curve .axis{font:400 10px/1 var(--font-mono);fill:var(--steel)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-head);font-size:13.5px;line-height:1.45;margin:0 0 10px}
+.tbl th{text-align:left;font:500 11px/1.3 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:bottom}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+.tbl td.id{font-family:var(--font-mono);font-size:12px;white-space:nowrap;color:var(--ink-2)}
+.tbl td.num{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
+.tblwrap{overflow-x:auto;margin:0 0 14px}
+.tbl.metrics td:nth-child(2){min-width:180px}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:landscape;margin:12mm}
+  body{font-size:12px}
+  .masthead{padding-block:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toc{display:none}
+  .page{display:block;padding:0}
+  .scroller{overflow:visible;border:0}
+  .map{min-width:0;grid-template-columns:120px repeat(8,minmax(0,1fr));font-size:9.5px}
+  .map > *{padding:5px 6px}
+  .map .curve svg{width:100%}
+  .sheet{break-before:page}
+  main section{break-inside:auto}
+  .tbl{font-size:10.5px}
+  .fsbtn{display:none}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="brand">LIFT · Structural steel takeoff · Service design</div>
+      <h1>The estimator's journey, and the service that carries it.</h1>
+      <p>A customer journey map and a service blueprint for SketchDeck.ai's LIFT, drawn from the same stages: a bid invitation lands, a drawing set goes in, a number comes out that an estimator can defend, an addendum arrives, the job is won. The map reads the journey from the estimator's side of the screen. The blueprint shows what the product, its agents, the people at SketchDeck and the systems behind them do at each stage to make it work, and where it breaks.</p>
+    </div>
+    <div class="meta">Version 1.0 · 12 September 2026<br>Exploratory package by Robert Babiarz<br>Evidence: public claims, the v2 prototype, stated assumptions</div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1"><span class="num">1</span>Framing</a></li>
+    <li><a href="#s2"><span class="num">2</span>Who is on the journey</a></li>
+    <li><a href="#s3"><span class="num">3</span>Journey map</a></li>
+    <li><a href="#s4"><span class="num">4</span>Service blueprint</a></li>
+    <li><a href="#s5"><span class="num">5</span>Fail points and waits</a></li>
+    <li><a href="#s6"><span class="num">6</span>Opportunities</a></li>
+    <li><a href="#s7"><span class="num">7</span>Measures</a></li>
+    <li><a href="#s8"><span class="num">8</span>Assumptions and research</a></li>
+    <li><a href="#s9"><span class="num">9</span>How to use this</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+<section id="s1">
+  <h2><span class="num">01</span>Framing</h2>
+  <p class="lede">The problem in one sentence: a structural steel estimator has to turn hundreds of drawing pages, and every addendum that follows, into a defensible tonnage and price before a bid deadline, and today the reconciliation work between versions is done by hand.</p>
+  <p>LIFT's promise, in its own words: the AI detects, the estimator confirms, LIFT keeps the record, and revisions do not restart the job. This package treats that promise as a service, not a screen. A service has stages the customer moves through, people and systems behind each stage, moments where trust is won or lost, and places where it fails. Two instruments capture that: the journey map is the experience as the estimator lives it; the blueprint is the same timeline seen from inside the service.</p>
+  <h3>Success looks like</h3>
+  <ul>
+    <li>An estimator reaches a bid-ready takeoff on a first project without a demo, a call or a manual.</li>
+    <li>An addendum that arrives the day before the deadline costs hours, not a restart.</li>
+    <li>Every number in the bid pack can be traced to a sheet, a rule or a person, so a challenge from the GC is a lookup, not an argument.</li>
+    <li>The export lands in the shop's estimating system without hand mapping.</li>
+  </ul>
+  <h3>Scope</h3>
+  <p>One journey, the estimator's, from invitation to award, on a shop of 10 to 100 people that bids from PDF sets. First use and repeat use are shown on the same map; where the first use differs, the cell says so. Two secondary actors appear only as touchpoints: the GC or PM who receives a view-only link, and the shop's admin who owns seats, rates and labor codes.</p>
+  <h3>Non-goals</h3>
+  <ul>
+    <li>Not a roadmap. Opportunities are tiered as design hypotheses, not commitments.</li>
+    <li>Not the GC's journey, the detailer's journey or the shop floor. They appear where they touch the estimator.</li>
+    <li>Not a measurement of real customers. Evidence levels are marked on every claim; the research plan in section 8 is how they get replaced.</li>
+  </ul>
+  <div class="legend" aria-label="Evidence levels">
+    <span><span class="chip ev-p"><span class="k">P</span>Public</span> a claim SketchDeck makes publicly, or the manual states</span>
+    <span><span class="chip ev-x"><span class="k">X</span>Prototype</span> observed in the LIFT v2 prototype</span>
+    <span><span class="chip ev-a"><span class="k">A</span>Assumed</span> a hypothesis to validate in research</span>
+  </div>
+</section>
+
+<section id="s2">
+  <h2><span class="num">02</span>Who is on the journey</h2>
+  <div class="personas">
+    <div class="persona">
+      <p class="who">Robert Bell</p>
+      <p class="role">Estimator · King Steel · Estimator seat</p>
+      <p>Bids twelve jobs a month from PDF sets, eight hours each by hand. Judged on hit rate and on never being wrong about tonnage.</p>
+      <p class="want">Wants: fewer hours per bid, and a number he can defend when the GC pushes back.</p>
+      <p class="want">Fears: a missed member, a scale error, an addendum the night before.</p>
+    </div>
+    <div class="persona">
+      <p class="who">Jay Livesay</p>
+      <p class="role">Admin · owns seats, rates, labor codes</p>
+      <p>Set up the rate library and the framing-code dictionary once. Reads the weekly digest and the accuracy scorecard.</p>
+      <p class="want">Wants: estimators on the same rates and rules, and proof the tool pays for itself.</p>
+      <p class="want">Fears: three estimators, three spreadsheets.</p>
+    </div>
+    <div class="persona">
+      <p class="who">Maya Chen</p>
+      <p class="role">Reviewer · read, comment, export the Delta</p>
+      <p>Checks the change-order pack before it goes out. Never edits a member; leaves reasons.</p>
+      <p class="want">Wants: the before, the after and the weight delta on one page.</p>
+    </div>
+    <div class="persona">
+      <p class="who">The GC's project manager</p>
+      <p class="role">Outside the seat · view-only link, 14 days, access logged</p>
+      <p>Receives the bid and, later, the change-order narrative. Will ask "where did this number come from".</p>
+      <p class="want">Wants: an answer in one click, not a meeting.</p>
+    </div>
+  </div>
+  <p>Names and roles are the prototype's sample data. The seats, the four roles and the view-only link are stated product facts; the wants and fears are the assumptions the research plan tests first.</p>
+</section>
+
+<section id="s3">
+  <h2><span class="num">03</span>Journey map</h2>
+  <p>Eight stages, read left to right. The first two carry a first-time layer, because the trial is designed to be entered without a demo. The feeling line is a hypothesis about where confidence is earned and where it drains; the five ringed points are the moments of truth, where the estimator decides whether to trust the tool with the bid.</p>
+  <div class="legend">
+    <span><span class="tag m">M1</span> moment of truth</span>
+    <span><span class="tag f">F3</span> fail point (section 5)</span>
+    <span><span class="tag w">W2</span> wait (section 5)</span>
+    <span><span class="tag o">O4</span> opportunity (section 6)</span>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head"><div class="title">Journey map · the estimator, invitation to award</div><div class="tools"><div class="hint"><span class="h-n">scrolls sideways · 8 stages × 7 lanes</span><span class="h-f">Esc to exit</span></div><button type="button" class="fsbtn" data-fs aria-pressed="false"><svg class="i-e" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1H1v4M11 1h4v4M15 11v4h-4M1 11v4h4"/></svg><svg class="i-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h4V1M15 5h-4V1M15 11h-4v4M1 11h4v4"/></svg><span class="t-e">Fullscreen</span><span class="t-x">Exit fullscreen</span></button></div></div>
+    <div class="scroller" tabindex="0" role="region" aria-label="Journey map, scrolls sideways">
+    <div class="map">
+      <div class="corner"><span class="k">STAGE</span></div>
+      <div class="stage"><span class="n">S1</span><div class="t">Invitation and drawings</div><div class="when">day 0 · deadline set</div></div>
+      <div class="stage"><span class="n">S2</span><div class="t">Set up and upload</div><div class="when">15 min · then a wait</div></div>
+      <div class="stage"><span class="n">S3</span><div class="t">First look</div><div class="when">30 min · once per set</div></div>
+      <div class="stage"><span class="n">S4</span><div class="t">Confirm the takeoff</div><div class="when">2 to 4 h · was 8 h</div></div>
+      <div class="stage"><span class="n">S5</span><div class="t">Connections and price</div><div class="when">1 h</div></div>
+      <div class="stage"><span class="n">S6</span><div class="t">Export and bid</div><div class="when">20 min · bid day</div></div>
+      <div class="stage"><span class="n">S7</span><div class="t">Addendum</div><div class="when">1 to 2 min per page · often the day before</div></div>
+      <div class="stage"><span class="n">S8</span><div class="t">Award and handoff</div><div class="when">weeks later</div></div>
+
+      <div class="lane">Goal<span class="sub">what the estimator is trying to do</span></div>
+      <div class="cell">Decide whether to bid, and get the full set in one place before the clock starts.</div>
+      <div class="cell">Get the set analysed without babysitting it. First time: see it work on real steel before giving a card.</div>
+      <div class="cell">Trust the first read. Know which sheets the AI is unsure about before spending time on any of them.</div>
+      <div class="cell">Confirm every member the AI flagged, and no more. Leave a trail a reviewer can follow.</div>
+      <div class="cell">Turn members into a package cost with the shop's own rates and labor codes.</div>
+      <div class="cell">Send a bid pack that will survive a challenge, in the format the shop's system wants.</div>
+      <div class="cell">Absorb the change without redoing the confirmed work, and quantify the delta in the GC's language.</div>
+      <div class="cell">Hand a clean list to detailing and the shop; learn what the takeoff got right.</div>
+
+      <div class="lane">Doing<span class="sub">actions and decisions</span></div>
+      <div class="cell"><ul><li>ITB email from the GC; downloads the set from the plan room</li><li>Skims the S-sheets for tonnage and scope</li><li>Marks the bid due date</li></ul></div>
+      <div class="cell"><ul><li>First time: <b>Start free</b>, no card; the sandbox opens a finished takeoff in 60 s</li><li>New project: client, bid due, estimator, units, scope</li><li>Upload PDF, reads the per-sheet pre-flight, ticks <b>Email me when analysis finishes</b></li></ul></div>
+      <div class="cell"><ul><li>Opens Confirm Detection; reads the tonnage strip and confidence tiles</li><li>Sets scale, schedules and levels once per set</li><li>Checks the raster sheets the pre-flight flagged</li></ul></div>
+      <div class="cell"><ul><li>Works the review queue by reason: schedule conflict, low confidence, OCR-derived</li><li>Confirms, rejects or opens each member; reads the evidence card</li><li>Drafts an RFI when plan and schedule disagree</li><li>Accepts or dismisses agent proposals</li></ul></div>
+      <div class="cell"><ul><li>Runs connections with the scope the shop prices: copes, holes, moments, framing codes</li><li>Fills the rate library; clears every <b>No rate</b> line</li><li>Clicks the bid-ready chip to open the first blocker</li></ul></div>
+      <div class="cell"><ul><li>Builds the bid pack: priced BOM, annotated PDF, evidence appendix, scorecard</li><li>Exports in the PowerFab or Excel preset</li><li>Shares a view-only link with the GC's PM</li></ul></div>
+      <div class="cell"><ul><li>Creates a new version; checks the sheet pairing and per-sheet mode</li><li>Aligns the pairs the AI could not</li><li>Reads the delta overlay; overrides a status with a reason</li><li>Sends the change-order report</li></ul></div>
+      <div class="cell"><ul><li>Pushes the erection export and IFC to detailing</li><li>Exports the Buy Clean submittal when the owner asks</li><li>Reads the accuracy scorecard and shop-hours insight</li></ul></div>
+
+      <div class="lane">Touchpoints<span class="sub">where the service is met</span></div>
+      <div class="cell"><div class="tags"><span class="tag">Email</span><span class="tag">Plan room</span><span class="tag">PDF set</span></div>Nothing of LIFT yet. The set arrives as it always has.</div>
+      <div class="cell"><div class="tags"><span class="tag">Sign in</span><span class="tag">Sandbox</span><span class="tag">Getting started</span><span class="tag">Upload dialog</span><span class="tag">Email</span></div>Sandbox banner with three path chips; five-step checklist; pre-flight per sheet; ETA and the "analysis ready" email.</div>
+      <div class="cell"><div class="tags"><span class="tag">Workspace</span><span class="tag">Tonnage strip</span><span class="tag">Setup rail</span><span class="tag">Help drawer</span></div>The 2D drawing with detected members coloured; confidence tiles High / Review / Low; guided tour on first open.</div>
+      <div class="cell"><div class="tags"><span class="tag">Review queue</span><span class="tag">Member card</span><span class="tag">Assistant inbox</span><span class="tag">Support</span></div>Evidence card: read as, schedule, rule, confidence, where. Review Agent proposals in the inbox. "Report a detection problem" sends the sheet to the model team.</div>
+      <div class="cell"><div class="tags"><span class="tag">Connections</span><span class="tag">Pricing</span><span class="tag">Bid-ready chip</span><span class="tag">Org settings</span></div>Rate library by shape family; labor-code dictionary the admin maintains; the chip's hover lists what still blocks a bid.</div>
+      <div class="cell"><div class="tags"><span class="tag">Export</span><span class="tag">Bid pack</span><span class="tag">Share link</span><span class="tag">PowerFab</span></div>Presets: Tekla PowerFab, Excel, Bluebeam PDF, custom mapping. The pack is watermarked DRAFT while the chip is amber.</div>
+      <div class="cell"><div class="tags"><span class="tag">New version</span><span class="tag">Page alignment</span><span class="tag">Delta overlay</span><span class="tag">Reports</span></div>Sheets paired by number and image similarity; per-sheet modes; legend Added / Changed / Deducted; Delta Auditor drafts the narrative.</div>
+      <div class="cell"><div class="tags"><span class="tag">Erection export</span><span class="tag">IFC</span><span class="tag">Carbon</span><span class="tag">Insights</span><span class="tag">Weekly digest</span></div>Line items post to PowerFab as adjustments. Scorecard: recall, precision, correction rate for this project.</div>
+
+      <div class="lane">Thinking<span class="sub">in the estimator's words</span></div>
+      <div class="cell q">"Two hundred pages and they want it Friday. Which sheets actually carry steel?"</div>
+      <div class="cell q">"No card, no demo, fine. But it's a sample set. Let's see what it does with mine." Then: "How long is this going to take?"</div>
+      <div class="cell q">"It saw the beams I saw. It's honest about S3.11 being a bad scan. Where's the scale coming from?"</div>
+      <div class="cell q">"Ten to review, not a thousand. The schedule says W18x46, the plan says W18x35, and it shows me both. That's an RFI, not a guess."</div>
+      <div class="cell q">"Misc metals unpriced, flagged, not zeroed. Good. Why is the chip still amber? Oh, S2.14 has no scale."</div>
+      <div class="cell q">"If the GC asks where 428 tons came from, the appendix answers. Does PowerFab take it clean?"</div>
+      <div class="cell q">"Addendum 2 at 6 pm. Last time this was a restart." Then: "Two added, forty-one changed, one deducted, net plus 2.4 tons. I can send that tonight."</div>
+      <div class="cell q">"We won it. The shop wants pieces and bolts, not members. And the scorecard says 2.3% corrected: I know where to look next time."</div>
+
+      <div class="lane">Feeling<span class="sub">confidence in the number, 1 to 5</span></div>
+      <div class="curve" role="img" aria-label="Feeling line across the eight stages: 2 at invitation, 3 at set-up, 4 at first look, 3 during confirmation, 4 at pricing, 4.5 at export, 2.5 when the addendum lands, 4 at award. Moments of truth at stages 3, 4, 5, 7 and 8.">
+        <svg viewBox="0 0 1888 132" preserveAspectRatio="none" aria-hidden="true">
+          <line class="grid" x1="0" y1="22" x2="1888" y2="22"/><line class="grid" x1="0" y1="62" x2="1888" y2="62"/><line class="grid" x1="0" y1="102" x2="1888" y2="102"/>
+          <text class="axis" x="6" y="19">5</text><text class="axis" x="6" y="59">3</text><text class="axis" x="6" y="99">1</text>
+          <path class="area" d="M118,82 L354,62 L590,42 L826,62 L1062,42 L1298,32 L1534,72 L1770,42 L1770,102 L118,102 Z"/>
+          <path class="path" d="M118,82 L354,62 L590,42 L826,62 L1062,42 L1298,32 L1534,72 L1770,42"/>
+          <g class="point"><circle class="pt" cx="118" cy="82" r="6"><title>S1 · 2 of 5 · wary: another set, another deadline</title></circle><text class="lab" x="118" y="118" text-anchor="middle">wary</text><text class="score" x="118" y="70" text-anchor="middle">2</text></g>
+          <g class="point"><circle class="pt" cx="354" cy="62" r="6"><title>S2 · 3 of 5 · curious, then impatient during processing</title></circle><text class="lab" x="354" y="118" text-anchor="middle">curious, then waiting</text><text class="score" x="354" y="50" text-anchor="middle">3</text></g>
+          <g class="point"><circle class="pt mot" cx="590" cy="42" r="6"><title>S3 · 4 of 5 · M1: it saw what I saw</title></circle><text class="lab mot" x="590" y="118" text-anchor="middle">M1 · it saw what I saw</text><text class="score" x="590" y="30" text-anchor="middle">4</text></g>
+          <g class="point"><circle class="pt mot" cx="826" cy="62" r="6"><title>S4 · 3 of 5 · M2: the grind, with evidence</title></circle><text class="lab mot" x="826" y="118" text-anchor="middle">M2 · the grind, with evidence</text><text class="score" x="826" y="50" text-anchor="middle">3</text></g>
+          <g class="point"><circle class="pt mot" cx="1062" cy="42" r="6"><title>S5 · 4 of 5 · M3: the chip turns green</title></circle><text class="lab mot" x="1062" y="118" text-anchor="middle">M3 · the chip turns green</text><text class="score" x="1062" y="30" text-anchor="middle">4</text></g>
+          <g class="point"><circle class="pt" cx="1298" cy="32" r="6"><title>S6 · 4.5 of 5 · confident: a pack that answers questions</title></circle><text class="lab" x="1298" y="118" text-anchor="middle">confident</text><text class="score" x="1298" y="20" text-anchor="middle">4.5</text></g>
+          <g class="point"><circle class="pt mot" cx="1534" cy="72" r="6"><title>S7 · 2.5 of 5 · M4: dread, then relief when the delta shows</title></circle><text class="lab mot" x="1534" y="118" text-anchor="middle">M4 · dread, then relief</text><text class="score" x="1534" y="60" text-anchor="middle">2.5</text></g>
+          <g class="point"><circle class="pt mot" cx="1770" cy="42" r="6"><title>S8 · 4 of 5 · M5: the export imports clean</title></circle><text class="lab mot" x="1770" y="118" text-anchor="middle">M5 · it imports clean</text><text class="score" x="1770" y="30" text-anchor="middle">4</text></g>
+        </svg>
+      </div>
+
+      <div class="lane">Pain points<span class="sub">where the journey hurts today</span></div>
+      <div class="cell"><ul><li>Sets arrive as scans of mixed quality; nobody knows which sheets will read badly until they are in</li><li>The deadline is fixed before the scope is known</li></ul></div>
+      <div class="cell"><ul><li>Processing is a black box until the email lands <span class="tag w">W1</span></li><li>A rejected input gives no message; "4 m" is taken as 4 ft <span class="tag f">F9</span></li><li>Drag and drop is advertised but not implemented <span class="tag f">F9</span></li></ul></div>
+      <div class="cell"><ul><li>Sub-150 dpi scans read at lower confidence and are outside the benchmark <span class="tag f">F1</span></li><li>A blank calibration silently assumes 30'-0" <span class="tag f">F2</span></li><li>Misc metals, stairs, rails and deck are beta or out of scope <span class="tag f">F4</span></li></ul></div>
+      <div class="cell"><ul><li>Schedule conflicts need a decision the estimator cannot make alone <span class="tag f">F3</span></li><li>One Undo slot; the next toast kills it <span class="tag f">F10</span></li><li>Reviewers can read but cannot take a share of the queue</li></ul></div>
+      <div class="cell"><ul><li>New shape families ship unpriced; the admin has to be around <span class="tag f">F5</span></li><li>The blockers list is a hover, not a place to work</li><li>Guardrail settings are policy, not enforcement</li></ul></div>
+      <div class="cell"><ul><li>Whether the export imports cleanly is only known in PowerFab <span class="tag f">F8</span></li><li>DRAFT watermark can go out under deadline pressure <span class="tag f">F7</span></li></ul></div>
+      <div class="cell"><ul><li>The addendum arrives by email; nothing in LIFT knows until someone uploads it <span class="tag f">F6</span></li><li>Misaligned pairs need manual nudging under the most time pressure of the job</li></ul></div>
+      <div class="cell"><ul><li>The handoff to detailing is a second export in a different shape</li><li>Insights are read after the fact, not carried into the next set</li></ul></div>
+
+      <div class="lane">Opportunities<span class="sub">tiered in section 6</span></div>
+      <div class="cell"><div class="tags"><span class="tag o">O4</span><span class="tag o">O10</span></div>Take the set in from the plan room or inbox, and start the clock with the pre-flight.</div>
+      <div class="cell"><div class="tags"><span class="tag o">O1</span><span class="tag o">O2</span></div>Pre-flight that recommends a rescan; inputs that say no out loud.</div>
+      <div class="cell"><div class="tags"><span class="tag o">O1</span><span class="tag o">O8</span></div>Scope Sweeper on by default for misc; a calibration that never assumes.</div>
+      <div class="cell"><div class="tags"><span class="tag o">O6</span><span class="tag o">O9</span></div>Assign queue groups to a reviewer; approve from a phone.</div>
+      <div class="cell"><div class="tags"><span class="tag o">O3</span><span class="tag o">O7</span></div>Bid-ready as a checklist panel with deep links; rates that carry between projects.</div>
+      <div class="cell"><div class="tags"><span class="tag o">O5</span></div>A dry-run import check before the export leaves LIFT.</div>
+      <div class="cell"><div class="tags"><span class="tag o">O4</span><span class="tag o">O11</span></div>Addendum watch; alignment proposals ranked by confidence.</div>
+      <div class="cell"><div class="tags"><span class="tag o">O12</span><span class="tag o">O13</span></div>One export for detailing; last project's corrections seed the next set's rules.</div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">04</span>Service blueprint</h2>
+  <p>The same eight stages, now from inside the service. Above the line of interaction is what the estimator does. Between the lines of interaction and visibility is everything the estimator can see or talk to: the product, its five agents, and the people at SketchDeck. Below the line of visibility is the work that happens out of sight, and below the line of internal interaction are the systems and policies the whole thing stands on. Fail points and waits are indexed in section 5.</p>
+
+  <div class="sheet">
+    <div class="sheet-head"><div class="title">Service blueprint · LIFT, invitation to award</div><div class="tools"><div class="hint"><span class="h-n">scrolls sideways · 8 stages × 10 lanes · 3 lines</span><span class="h-f">Esc to exit</span></div><button type="button" class="fsbtn" data-fs aria-pressed="false"><svg class="i-e" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1H1v4M11 1h4v4M15 11v4h-4M1 11v4h4"/></svg><svg class="i-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h4V1M15 5h-4V1M15 11h-4v4M1 11h4v4"/></svg><span class="t-e">Fullscreen</span><span class="t-x">Exit fullscreen</span></button></div></div>
+    <div class="scroller" tabindex="0" role="region" aria-label="Service blueprint, scrolls sideways">
+    <div class="map">
+      <div class="corner"><span class="k">STAGE</span></div>
+      <div class="stage"><span class="n">S1</span><div class="t">Invitation and drawings</div><div class="when">outside LIFT</div></div>
+      <div class="stage"><span class="n">S2</span><div class="t">Set up and upload</div><div class="when">first time: trial and sandbox</div></div>
+      <div class="stage"><span class="n">S3</span><div class="t">First look</div><div class="when">detection settles</div></div>
+      <div class="stage"><span class="n">S4</span><div class="t">Confirm the takeoff</div><div class="when">the review queue</div></div>
+      <div class="stage"><span class="n">S5</span><div class="t">Connections and price</div><div class="when">bid-ready gate</div></div>
+      <div class="stage"><span class="n">S6</span><div class="t">Export and bid</div><div class="when">bid pack and share</div></div>
+      <div class="stage"><span class="n">S7</span><div class="t">Addendum</div><div class="when">LIFT-Delta</div></div>
+      <div class="stage"><span class="n">S8</span><div class="t">Award and handoff</div><div class="when">downstream</div></div>
+
+      <div class="lane">Evidence<span class="sub">what the estimator holds or sees</span></div>
+      <div class="cell">ITB email; the PDF set from the plan room; the bid due date.</div>
+      <div class="cell">Sign-in page; sandbox banner with three chips; Getting started checklist; New project dialog; Upload dialog with per-sheet pre-flight and ETA; "analysis ready" email.</div>
+      <div class="cell">Confirm Detection workspace; tonnage strip; confidence tiles; Vector / Raster and dpi badges on the sheet strip; Setup rail: Scale, Schedules, Levels.</div>
+      <div class="cell">Review queue grouped by reason; member card with the Evidence block; RFI draft on the clipboard; Assistant inbox with proposals and "show how it got here".</div>
+      <div class="cell">Connections panel and scope ticks; Rate library; the amber No rate pill; the bid-ready chip and its blocker list.</div>
+      <div class="cell">Bid pack: priced BOM, annotated PDF, evidence appendix, scorecard; export presets; view-only link, 14 days, access logged; DRAFT watermark.</div>
+      <div class="cell">New version dialog with paired sheets and per-sheet modes; Page alignment dialog; delta overlay and legend; tonnage strip with Original, Added, Deducted, Changed, Net; change-order report.</div>
+      <div class="cell">PowerFab line-item adjustments; erection export; IFC; Buy Clean submittal; Insights scorecard; weekly digest.</div>
+
+      <div class="lane">Estimator actions</div>
+      <div class="cell">Downloads the set, skims it, decides to bid.</div>
+      <div class="cell">Starts free; opens the sandbox or a real project; uploads; chooses to be emailed.</div>
+      <div class="cell">Sets scale, schedules, levels; checks the flagged sheets.</div>
+      <div class="cell">Confirms, rejects, opens; drafts RFIs; accepts or dismisses proposals; leaves reasons.</div>
+      <div class="cell">Chooses connection scope; enters rates; clears blockers.</div>
+      <div class="cell">Picks preset and options; exports; shares the link; submits the bid.</div>
+      <div class="cell">Uploads the addendum; picks per-sheet modes; aligns pairs; overrides with reasons; sends the report.</div>
+      <div class="cell">Exports for detailing and erection; exports carbon; reads insights.</div>
+
+      <div class="line solid">Line of interaction</div>
+
+      <div class="lane">Frontstage · people<span class="sub">SketchDeck staff the estimator meets</span></div>
+      <div class="cell">None. Marketing surfaces only: pricing, ROI calculator, accuracy benchmark.</div>
+      <div class="cell">Customer Success offers a 30-minute workflow review on rules and labor codes. Support by email, median reply under two hours.</div>
+      <div class="cell">Support answers "why is this sheet low confidence" with the pre-flight route.</div>
+      <div class="cell">"Report a detection problem" sends the sheet and the corrections to the model team. On Enterprise, LIFT Verified: human QA on the review queue.</div>
+      <div class="cell">Customer Success configures custom automations and the labor-code dictionary.</div>
+      <div class="cell">Support on preset and mapping questions.</div>
+      <div class="cell">Support on pairing and alignment questions under deadline.</div>
+      <div class="cell">Customer Success: renewal, seats, integration configuration.</div>
+
+      <div class="lane">Frontstage · product<span class="sub">screens and flows</span></div>
+      <div class="cell">Public pages: Start free, no card, no demo; three sheets or one project free; pay on first real export.</div>
+      <div class="cell">Sign-up captures shop size and estimating system. Sandbox: a finished takeoff in 60 s. Upload: up to 500 pages, five stages with ETA, pre-flight routes each sheet to Standard, OCR, or OCR low-res.</div>
+      <div class="cell">Members drawn by class; tabs per member type; 2D and 3D; the tonnage strip; hints and a five-stop tour on first open.</div>
+      <div class="cell">Queue order: schedule conflict, low confidence, OCR-derived, review recommended, new in revision. Confirm all and reject all per group. J and K to step. Undo in the toast.</div>
+      <div class="cell">Connections fills holes, copes, framing and hours per piece. Pricing tiles; per-family rates; "flagged, never zeroed". The chip goes green only when the queue is empty, every line is priced and every scale is confirmed.</div>
+      <div class="cell">Export presets: Tekla PowerFab paired delta rows, Excel, Bluebeam PDF, custom mapping, change-order pack, erection export, IFC, STRUMIS native. Share link with expiry.</div>
+      <div class="cell">Pairing by sheet number and image similarity; modes Do nothing, Transfer markups, Reanalyze, AI comparison; alignment by drag, nudge, rotation; delta overlay; Reports tab.</div>
+      <div class="cell">Integrations page; Carbon tab with Buy Clean limits; Insights: accuracy, shop hours, bid-fit; Activity: who did what, when.</div>
+
+      <div class="lane">Frontstage · AI agents<span class="sub">what the estimator can accept or refuse</span></div>
+      <div class="cell">None.</div>
+      <div class="cell">Detection runs after upload. Assistant answers questions and cites the panel and sheet.</div>
+      <div class="cell">Detection by class with a confidence band and score per member. Scope Sweeper, off by default, looks for stairs, rails, embeds and edge angle the takeoff does not cover.</div>
+      <div class="cell">Review Agent works the low-confidence queue and proposes labels from a schedule or a dimension string, in Suggest mode. Cross-check Agent reconciles schedule tables against detected members.</div>
+      <div class="cell">Bid Readiness runs the pre-export checks on Auto, read-only: unconfirmed members, uncalibrated sheets, stale connections, price age.</div>
+      <div class="cell">Bid Readiness marks the pack DRAFT while blockers remain.</div>
+      <div class="cell">AI comparison marks Added, Changed, Deducted. Delta Auditor drafts the change-order narrative with the net tonnage.</div>
+      <div class="cell">Assistant answers "what changed in Rev 3 and what is the net tonnage and cost" over MCP for whoever integrates it.</div>
+
+      <div class="line solid">Line of visibility</div>
+
+      <div class="lane">Backstage · pipeline<span class="sub">work the estimator does not see</span></div>
+      <div class="cell">None.</div>
+      <div class="cell">Account and trial gating; sample project provisioning; upload storage; pre-flight classification of vector versus raster and dpi; queued processing with page counter and ETA.</div>
+      <div class="cell">Member detection per class; scale read from title block or grid dimensions; schedule tables read from S3.02, S3.03, S2.14; confidence scoring; queue grouping by reason.</div>
+      <div class="cell">Proposal generation from schedules and dimension strings; guardrail checks (min confidence, tonnage threshold, never auto-change size, delta status or scale); decision log.</div>
+      <div class="cell">Connections analysis; labor-code mapping from the framing code; pricing engine over the rate library; readiness checks.</div>
+      <div class="cell">Renderers per preset; annotated PDF and evidence appendix generation; link tokens with expiry and access log.</div>
+      <div class="cell">Sheet pairing by number and image similarity; per-sheet reprocessing; diff and status assignment; narrative drafting.</div>
+      <div class="cell">Integration adapters (PowerFab, STRUMIS, SDS2, FabTrol, Bluebeam); carbon factors and Buy Clean limits; scorecard computation from corrections.</div>
+
+      <div class="lane">Backstage · people<span class="sub">SketchDeck staff out of sight</span></div>
+      <div class="cell">Marketing keeps the benchmark honest: 42 sheets, 6 projects, ground truth by two estimators, rerun quarterly.</div>
+      <div class="cell">Support triage; Customer Success onboarding queue.</div>
+      <div class="cell">Model team reads pre-flight distributions to know where scans fail.</div>
+      <div class="cell">Model team receives reported detection problems with corrections. LIFT Verified reviewers on Enterprise queues.</div>
+      <div class="cell">Customer Success maintains rule and dictionary templates per shop.</div>
+      <div class="cell">Integration engineers keep presets matched to partner versions.</div>
+      <div class="cell">Support watches deadline-week load; model team reviews comparison misses.</div>
+      <div class="cell">Customer Success reviews scorecards before renewal conversations.</div>
+
+      <div class="line solid">Line of internal interaction</div>
+
+      <div class="lane">Support processes and systems<span class="sub">policies, data, infrastructure</span></div>
+      <div class="cell">Plans: Shop at $450 per active project a month or $0.90 per ton; Enterprise per seat; reviewer seats at a fraction. Prices are proposed tiers.</div>
+      <div class="cell">Identity and seats: Admin, Estimator, Reviewer, Viewer; SSO on Enterprise. Storage region and retention settings. Drawings encrypted, never used for training without opt-in.</div>
+      <div class="cell">Section standards library: AISC, CISC, EN, BS, AS/NZS; unit systems ft-in-lb and mm-kg. Model versions and the quarterly benchmark.</div>
+      <div class="cell">Autonomy policy per agent (Off, Suggest, Auto) and guardrails; audit trail of every AI decision and edit.</div>
+      <div class="cell">Organization settings: rate library, labor-code dictionary, automation rules.</div>
+      <div class="cell">Export mapping definitions; link access logging; SOC 2 Type I report on request.</div>
+      <div class="cell">Notification service: analysis ready, revision detected, review assigned, export finished, weekly digest.</div>
+      <div class="cell">API keys, webhooks on processing and verification complete, MCP endpoint; telemetry behind Insights.</div>
+
+      <div class="lane">Fail points<span class="sub">section 5</span></div>
+      <div class="cell"><div class="tags"><span class="tag f">F1</span></div></div>
+      <div class="cell"><div class="tags"><span class="tag f">F9</span><span class="tag w">W1</span></div></div>
+      <div class="cell"><div class="tags"><span class="tag f">F1</span><span class="tag f">F2</span><span class="tag f">F4</span></div></div>
+      <div class="cell"><div class="tags"><span class="tag f">F3</span><span class="tag f">F10</span><span class="tag w">W4</span></div></div>
+      <div class="cell"><div class="tags"><span class="tag f">F5</span><span class="tag w">W2</span></div></div>
+      <div class="cell"><div class="tags"><span class="tag f">F7</span><span class="tag f">F8</span></div></div>
+      <div class="cell"><div class="tags"><span class="tag f">F6</span><span class="tag w">W3</span></div></div>
+      <div class="cell"><div class="tags"><span class="tag f">F8</span><span class="tag w">W5</span></div></div>
+
+      <div class="lane">Measures<span class="sub">section 7</span></div>
+      <div class="cell">Sets received per month; share bid.</div>
+      <div class="cell">Trial to first real upload; time to "analysis ready".</div>
+      <div class="cell">Share of sheets routed to OCR low-res; scale set within the session.</div>
+      <div class="cell">Queue clearance time; proposals accepted; RFIs drafted.</div>
+      <div class="cell">Unpriced lines at first chip check; time from amber to green.</div>
+      <div class="cell">Exports per bid; DRAFT exports; link opens by the GC.</div>
+      <div class="cell">Addendum turnaround; pairs aligned by hand; overrides with reasons.</div>
+      <div class="cell">Import success without remapping; correction rate on the scorecard.</div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section id="s5">
+  <h2><span class="num">05</span>Fail points and waits</h2>
+  <p>A fail point is a place where the service can produce a wrong number, a silent one, or a stall that the estimator has to notice. Each carries an evidence level and the opportunity that addresses it. Waits are listed separately because a wait the customer can see and plan around is a feature; one they cannot is a fail point in waiting.</p>
+  <div class="tblwrap">
+  <table class="tbl">
+    <thead><tr><th>ID</th><th>Stage</th><th>What happens</th><th>Why it matters</th><th>Evidence</th><th>Answered by</th></tr></thead>
+    <tbody>
+      <tr><td class="id">F1</td><td>S1, S3</td><td>Scans under 150 dpi read at lower confidence and sit outside the accuracy benchmark. The pre-flight flags them, but only after upload.</td><td>The estimator learns about a bad sheet after committing time, not before requesting a better scan.</td><td><span class="chip ev-p"><span class="k">P</span>Public</span></td><td class="id">O1</td></tr>
+      <tr><td class="id">F2</td><td>S3</td><td>A blank calibration distance is silently taken as 30'-0"; lengths and tonnage follow it.</td><td>A wrong scale is the one error that moves every number on the sheet at once.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td><td class="id">O2</td></tr>
+      <tr><td class="id">F3</td><td>S4</td><td>Plan labels and schedule labels disagree. The queue shows both and offers Keep plan or Use schedule, but the right answer belongs to the engineer.</td><td>The decision leaves the product as an RFI and comes back by email, outside the record.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td><td class="id">O6</td></tr>
+      <tr><td class="id">F4</td><td>S3</td><td>Misc metals, stairs, rails and deck are beta or out of scope; Scope Sweeper is off by default.</td><td>Scope the takeoff does not cover is scope the bid does not price.</td><td><span class="chip ev-p"><span class="k">P</span>Public</span></td><td class="id">O8</td></tr>
+      <tr><td class="id">F5</td><td>S5</td><td>A shape family with no rate ships flagged, not zeroed. Clearing it needs the admin's rate library.</td><td>On bid day the estimator waits on someone else for a number that is not theirs to invent.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td><td class="id">O3, O7</td></tr>
+      <tr><td class="id">F6</td><td>S7</td><td>Addenda arrive by email or plan room notice; LIFT learns of them only when someone uploads.</td><td>The most time-critical event of the job has no trigger inside the service.</td><td><span class="chip ev-a"><span class="k">A</span>Assumed</span></td><td class="id">O4</td></tr>
+      <tr><td class="id">F7</td><td>S6</td><td>The bid pack carries a DRAFT watermark while blockers remain. Under deadline it can still be sent.</td><td>A draft in the GC's hands reads as either sloppy or dishonest.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td><td class="id">O3</td></tr>
+      <tr><td class="id">F8</td><td>S6, S8</td><td>Whether an export imports cleanly is discovered in PowerFab or STRUMIS, after the fact.</td><td>The handoff is the only step where success is judged in someone else's software.</td><td><span class="chip ev-a"><span class="k">A</span>Assumed</span></td><td class="id">O5</td></tr>
+      <tr><td class="id">F9</td><td>S2</td><td>Rejected inputs give no message; "4 m" is accepted as 4 ft. The upload dropzone advertises drag and drop it does not implement.</td><td>Silence is read as acceptance.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td><td class="id">O2</td></tr>
+      <tr><td class="id">F10</td><td>S4</td><td>One Undo slot; the next toast replaces it. The advertised keyboard undo has no handler.</td><td>A bulk confirm followed by any action cannot be taken back.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td><td class="id">O2</td></tr>
+      <tr><td class="id">F11</td><td>S4</td><td>On a phone the checklist, tour and hints are suppressed; a phone user has Help and nothing else.</td><td>A reviewer approving from a site trailer gets the least guidance at the most awkward moment.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td><td class="id">O9</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tblwrap">
+  <table class="tbl">
+    <thead><tr><th>ID</th><th>Stage</th><th>Wait</th><th>Visible to the estimator</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td class="id">W1</td><td>S2</td><td>Upload processing: five stages with a page counter and ETA; optional email on completion.</td><td>Yes. Progress, ETA, and a way to leave.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td></tr>
+      <tr><td class="id">W2</td><td>S5</td><td>Connections analysis over the chosen scope.</td><td>Yes. "Analyzing…" on the button; no ETA.</td><td><span class="chip ev-x"><span class="k">X</span>Prototype</span></td></tr>
+      <tr><td class="id">W3</td><td>S7</td><td>Revision processing at one to two minutes per page.</td><td>Yes. Estimated processing shown before committing.</td><td><span class="chip ev-p"><span class="k">P</span>Public</span></td></tr>
+      <tr><td class="id">W4</td><td>S4</td><td>Support reply, median under two hours.</td><td>Stated in Help; not shown against the bid deadline.</td><td><span class="chip ev-p"><span class="k">P</span>Public</span></td></tr>
+      <tr><td class="id">W5</td><td>S2, S8</td><td>Booking the 30-minute Customer Success workflow review.</td><td>Offered as a link; lead time unknown.</td><td><span class="chip ev-a"><span class="k">A</span>Assumed</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="s6">
+  <h2><span class="num">06</span>Opportunities</h2>
+  <p>Tiered by how directly they protect the number the estimator has to defend. P0 items stop wrong or silent numbers. P1 items remove a person or a wait from the critical path. P2 items extend the service past the bid. Each names the lane it lives in, because a service fix is not always a screen.</p>
+  <div class="tblwrap">
+  <table class="tbl">
+    <thead><tr><th>Tier</th><th>ID</th><th>Opportunity</th><th>Stage</th><th>Lane</th><th>Measure of success</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag p0">P0</span></td><td class="id">O1</td><td>Pre-flight that recommends. When a sheet routes to OCR low-res, say what confidence to expect and ask for a rescan before processing starts, not after.</td><td>S2, S3</td><td>Product, pipeline</td><td>Share of low-res sheets replaced before detection</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td class="id">O2</td><td>Inputs that refuse out loud. Validate units and calibration inline; never assume a distance; give Undo a history and the keyboard shortcut a handler.</td><td>S2, S3, S4</td><td>Product</td><td>Zero silent rejections in the audit; undo used after bulk actions</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td class="id">O3</td><td>Bid-ready as a place, not a hover. A checklist panel that deep-links to each blocker, assigns the unpriced families to the admin, and blocks a DRAFT export behind an explicit "send anyway, marked draft" choice.</td><td>S5, S6</td><td>Product, people</td><td>DRAFT exports per bid; time from amber to green</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td class="id">O4</td><td>Addendum watch. Take sets and addenda in from the plan room or a forwarding address; open a revision draft with the pairing already proposed, and notify before anyone asks.</td><td>S1, S7</td><td>Pipeline, systems</td><td>Hours from addendum issue to delta report</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td class="id">O5</td><td>Dry-run the import. Validate the export against the connected system's mapping before it leaves LIFT, and show the lines that would not land.</td><td>S6, S8</td><td>Pipeline, integrations</td><td>Imports without remapping</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td class="id">O6</td><td>Share the queue. Let a reviewer take a group, and route schedule conflicts to the engineer as an RFI that comes back into the record.</td><td>S4</td><td>Product, people</td><td>Conflicts resolved inside LIFT; queue clearance time</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td class="id">O7</td><td>Rates that travel. Carry the rate library and labor-code dictionary between projects and surface the age of each rate at the chip.</td><td>S5</td><td>Systems</td><td>Unpriced lines at first chip check</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td class="id">O8</td><td>Scope Sweeper on by default in Suggest, with misc metals reported separately and honestly under 90% recall.</td><td>S3</td><td>AI agents</td><td>Scope items found before export</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td class="id">O9</td><td>A phone that can approve. The review queue and the member card as a read-and-approve surface, with the guidance the desktop gets.</td><td>S4</td><td>Product</td><td>Approvals from phones; time to first approval</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td class="id">O10</td><td>A bid calendar. Due dates, addendum deadlines and the weekly digest in one view, so the deadline is a service object, not a sticky note.</td><td>S1</td><td>Product, notifications</td><td>Bids opened before the day of</td></tr>
+      <tr><td><span class="tag p2">P2</span></td><td class="id">O11</td><td>Alignment proposals ranked by confidence, so the estimator nudges only the pairs the model is unsure about.</td><td>S7</td><td>Pipeline</td><td>Pairs aligned by hand per revision</td></tr>
+      <tr><td><span class="tag p2">P2</span></td><td class="id">O12</td><td>One export for detailing: members, pieces, bolts and picks from the same confirmed record.</td><td>S8</td><td>Integrations</td><td>Second exports per award</td></tr>
+      <tr><td><span class="tag p2">P2</span></td><td class="id">O13</td><td>Corrections that teach. Seed the next set's rules and guardrails from this project's scorecard, with the estimator's approval.</td><td>S8, S3</td><td>AI agents, systems</td><td>Correction rate across a shop's projects</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="s7">
+  <h2><span class="num">07</span>Measures</h2>
+  <p>One leading measure per stage, chosen so a change in the service shows up within a bid cycle, and one lagging measure the business already reports. The public benchmark figures are the baseline where one exists.</p>
+  <div class="tblwrap">
+  <table class="tbl metrics">
+    <thead><tr><th>Stage</th><th>Leading measure</th><th>Lagging measure</th><th>Baseline</th></tr></thead>
+    <tbody>
+      <tr><td class="id">S1</td><td>Sets received into LIFT within a day of the ITB</td><td>Bids per estimator per month</td><td class="num">3 to 15 bids per month claimed</td></tr>
+      <tr><td class="id">S2</td><td>Trial to first real upload; time to "analysis ready"</td><td>Trial to paid conversion at first export</td><td class="num">Sandbox in 60 s; 500 pages max</td></tr>
+      <tr><td class="id">S3</td><td>Scale confirmed in the first session; low-res sheets replaced</td><td>Recall and precision on the quarterly benchmark</td><td class="num">97.4% recall · 98.1% precision</td></tr>
+      <tr><td class="id">S4</td><td>Queue clearance time; proposals accepted; RFIs drafted</td><td>Production correction rate</td><td class="num">2.3% over 1.9M members</td></tr>
+      <tr><td class="id">S5</td><td>Unpriced lines at first chip check; amber to green</td><td>Hours per takeoff</td><td class="num">8 h manual; 50 to 95% less claimed</td></tr>
+      <tr><td class="id">S6</td><td>DRAFT exports per bid; GC link opens</td><td>Win rate</td><td class="num">3 to 5% framework figure</td></tr>
+      <tr><td class="id">S7</td><td>Addendum issue to delta report; overrides with reasons</td><td>Revision turnaround</td><td class="num">1 to 2 min per page processing</td></tr>
+      <tr><td class="id">S8</td><td>Imports without remapping</td><td>Renewal and seat expansion</td><td class="num">not public</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="s8">
+  <h2><span class="num">08</span>Assumptions and research</h2>
+  <p>Everything marked Assumed above rests on one of these. The research plan is sized to replace them within a quarter, using people the service already touches.</p>
+  <h3>Load-bearing assumptions</h3>
+  <ol>
+    <li>Estimators receive addenda by email or plan-room notice with no system of record, so the addendum is the least instrumented event in the job. <span class="chip ev-a"><span class="k">A</span>Assumed</span></li>
+    <li>The downstream import is judged in the shop's estimating system, and a failed import is discovered by someone other than the estimator. <span class="chip ev-a"><span class="k">A</span>Assumed</span></li>
+    <li>Confidence in the number, not speed, is what decides whether a shop bids more jobs with the tool. The feeling line assumes this. <span class="chip ev-a"><span class="k">A</span>Assumed</span></li>
+    <li>The admin who owns rates is not always available on bid day, so an unpriced family is a wait, not a task. <span class="chip ev-a"><span class="k">A</span>Assumed</span></li>
+    <li>Reviewers would use a phone to approve if the surface existed. <span class="chip ev-a"><span class="k">A</span>Assumed</span></li>
+  </ol>
+  <h3>Research plan</h3>
+  <ul>
+    <li><b>Six estimator interviews</b>, two per shop size band, walked through their last addendum: how it arrived, what they redid, what they sent the GC. Tests assumptions 1 and 3.</li>
+    <li><b>Three bid-day shadows</b> in shops on the Shop plan, from ITB to submission. Tests assumptions 3 and 4 and times W1, W2 and the amber-to-green gap.</li>
+    <li><b>A two-week addendum diary</b> across five shops: every addendum, its arrival channel, its arrival time relative to the deadline.</li>
+    <li><b>Support ticket read</b> of ninety days, coded to the fail-point IDs, to rank F1 to F11 by frequency rather than by design judgement.</li>
+    <li><b>Import audit</b> with two PowerFab shops and one STRUMIS shop: export, import, count the lines that did not land. Tests assumption 2 and sizes O5.</li>
+    <li><b>Phone approval probe</b>: a read-only prototype of the queue on a phone, given to three reviewers for a week. Tests assumption 5.</li>
+  </ul>
+</section>
+
+<section id="s9">
+  <h2><span class="num">09</span>How to use this</h2>
+  <ul>
+    <li><b>In a planning session</b>, start from section 5. Rank the fail points against the ticket read, then pull the opportunities that answer the top three into the next cycle.</li>
+    <li><b>With Customer Success</b>, read the two people lanes of the blueprint. Every cell there is a promise the company makes with staff time; check each against actual capacity.</li>
+    <li><b>With engineering</b>, the pipeline and systems lanes are the dependency list for any opportunity; O4 and O5 in particular live below the line of visibility.</li>
+    <li><b>Printing</b>: the page is set for landscape. Each instrument starts on its own sheet, and the maps fit the width at a smaller size.</li>
+    <li><b>Provenance</b>: this is an independent product exploration built from public information about LIFT and SketchDeck.ai, and from the LIFT v2 prototype in this repository. It states design hypotheses, not SketchDeck's roadmap. Prices are the proposed tiers shown in the prototype, not published rates.</li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  function setState(sheet, on) {
+    sheet.classList.toggle('is-full', on);
+    var btn = sheet.querySelector('[data-fs]');
+    if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.body.classList.toggle('fs-lock', on);
+    if (on) { var sc = sheet.querySelector('.scroller'); if (sc) { try { sc.focus({ preventScroll: true }); } catch (e) { sc.focus(); } } }
+    else if (btn) btn.focus();
+  }
+  function enter(sheet) {
+    /* The fallback layout goes on first, so a refused request changes nothing. */
+    setState(sheet, true);
+    if (sheet.requestFullscreen) sheet.requestFullscreen().catch(function () {});
+  }
+  function exit(sheet) {
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+    setState(sheet, false);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fs]'), function (btn) {
+    var sheet = btn.closest('.sheet');
+    btn.addEventListener('click', function () {
+      if (sheet.classList.contains('is-full')) exit(sheet); else enter(sheet);
+    });
+  });
+  document.addEventListener('fullscreenchange', function () {
+    if (document.fullscreenElement) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.sheet.is-full'), function (s) { setState(s, false); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || document.fullscreenElement) return;   // the browser owns Esc in native fullscreen
+    var s = document.querySelector('.sheet.is-full');
+    if (s) { e.preventDefault(); setState(s, false); }
+  });
+})();
+</script>
+</body>
+</html>

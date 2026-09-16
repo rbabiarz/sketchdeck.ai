@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Movements Through LIFT</title>
+<meta name="description" content="A plate-by-plate walkthrough of the LIFT application in six phases: onboarding, project setup, drawing navigation, review, correction and delivery.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fbfbf9; --paper-2:#f2f4f6; --ink:#1c2431; --ink-2:#3d4752; --steel:#5c6b7d; --rule:#dfe3e8; --rule-soft:#eceff2;
+  --accent:#1565c0; --accent-soft:#e6f0fb; --accent-ink:#0d47a1;
+  --amber:#f7b21c; --amber-soft:#fff3d6; --amber-ink:#7a5000;
+  --ok:#136e37; --ok-soft:#e8f5e9; --bad:#c62828;
+  --chrome:#1c2431; --on-chrome:#fff;
+  --plate-bg:#e9edf1;
+  --font-head:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --measure:66ch;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+    --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+    --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+    --ok:#6ee7a0; --ok-soft:#0f2f1d; --bad:#ff8a80;
+    --chrome:#11151b;
+    --plate-bg:#0a0e13;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+  --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+  --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+  --ok:#6ee7a0; --ok-soft:#0f2f1d; --bad:#ff8a80;
+  --chrome:#11151b;
+  --plate-bg:#0a0e13;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font-body);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- masthead ---------- */
+.masthead{background:var(--chrome);color:var(--on-chrome);padding-block:40px 34px;padding-inline:24px}
+.masthead-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.brand{font:700 13px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.masthead h1{font:500 clamp(28px,4vw,42px)/1.14 var(--font-head);margin:10px 0 0;text-wrap:balance;max-width:20ch}
+.masthead p{max-width:var(--measure);margin:14px 0 0;opacity:.9;font-size:16px}
+.masthead .meta{font:400 12px/1.7 var(--font-mono);opacity:.8;text-align:right;white-space:nowrap}
+@media (max-width:759.98px){.masthead-in{grid-template-columns:1fr}.masthead .meta{text-align:left;white-space:normal}}
+
+/* ---------- page ---------- */
+.page{max-width:1240px;margin:0 auto;padding-block:30px 80px;padding-inline:24px;display:grid;grid-template-columns:186px minmax(0,1fr);gap:44px}
+@media (max-width:1023.98px){.page{grid-template-columns:1fr;gap:22px}}
+main{min-width:0}
+
+/* ---------- phase rail ---------- */
+.rail{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}
+.rail h2{font:700 11px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:0 0 12px}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:baseline;text-decoration:none;color:var(--ink-2);font:400 14px/1.35 var(--font-head);padding:7px 8px;border-radius:6px}
+.rail a:hover{background:var(--paper-2);color:var(--accent)}
+.rail a[aria-current="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.rail .n{font:500 11px/1.5 var(--font-mono);color:var(--steel)}
+.rail a[aria-current="true"] .n{color:var(--accent-ink)}
+.rail .count{display:block;font:400 11px/1.4 var(--font-mono);color:var(--steel);letter-spacing:.02em}
+@media (max-width:1023.98px){
+  .rail{position:static;max-height:none;border-bottom:1px solid var(--rule);padding-bottom:14px}
+  .rail ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .rail a{padding:6px 10px;border:1px solid var(--rule)}
+  .rail .count{display:none}
+}
+
+/* ---------- intro ---------- */
+.intro{margin:0 0 12px}
+.intro p{max-width:var(--measure);margin:0 0 14px;font-size:21px;line-height:1.5;color:var(--ink-2)}
+.intro .key{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 13px/1.5 var(--font-head);color:var(--ink-2);padding:12px 0 0;border-top:1px solid var(--rule)}
+.intro .key b{font-weight:500;color:var(--ink)}
+
+/* ---------- phase ---------- */
+.phase{margin:52px 0 0;padding-top:20px;border-top:2px solid var(--ink)}
+.phase:first-of-type{margin-top:34px}
+.phase-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:start;margin:0 0 6px}
+.phase-num{font:500 12px/1 var(--font-mono);letter-spacing:.1em;color:var(--steel);display:block;margin:0 0 8px}
+.phase h2{font:500 30px/1.15 var(--font-head);margin:0;text-wrap:balance}
+.phase .where{font:500 11px/1.6 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--rule);border-radius:5px;padding:6px 10px;white-space:nowrap;justify-self:end}
+.phase .say{font-size:21px;line-height:1.5;color:var(--ink);max-width:var(--measure);margin:10px 0 0;text-wrap:pretty}
+@media (max-width:639.98px){.phase-head{grid-template-columns:1fr}.phase .where{justify-self:start}}
+
+/* the division of labour — the product's own thesis, so it gets structure */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:22px 0 26px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.split > div{padding:14px 18px}
+.split > div + div{border-left:1px solid var(--rule)}
+.split h3{font:500 11px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px;color:var(--steel)}
+.split .who{color:var(--accent-ink)}
+.split ul{margin:0;padding-left:17px;font:400 14.5px/1.55 var(--font-head)}
+.split li{margin:0 0 6px}
+.split li:last-child{margin:0}
+.split li b{font-weight:500}
+@media (max-width:639.98px){.split{grid-template-columns:1fr}.split > div + div{border-left:0;border-top:1px solid var(--rule)}}
+
+/* ---------- plates ---------- */
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:759.98px){.plates{grid-template-columns:1fr}}
+.plate{grid-column:span 1;margin:0;display:flex;flex-direction:column;min-width:0}
+.plate.lead{grid-column:1 / -1}
+.plate button{display:block;width:100%;padding:0;border:1px solid var(--rule);border-radius:8px 8px 0 0;background:var(--plate-bg);cursor:zoom-in;overflow:hidden;line-height:0}
+.plate button:hover{border-color:var(--accent)}
+.plate img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top center;background:var(--plate-bg)}
+/* height:auto is load-bearing. The width/height attributes on each <img> are
+   presentational hints; width:100% overrides the width one, but nothing was
+   overriding the height one, so every plate rendered at its literal pixel
+   height and aspect-ratio was ignored (it only sizes a dimension that is
+   auto). The plates were 900px-tall boxes cropped to a third of their width. */
+.plate figcaption{flex:1 1 auto;border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;padding:10px 13px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;background:var(--paper)}
+.plate .pn{font:500 11px/1.5 var(--font-mono);color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.plate .cap{font:400 14px/1.5 var(--font-head);color:var(--ink-2)}
+.plate .cap b{font-weight:500;color:var(--ink)}
+.ui{font:500 12.5px/1.4 var(--font-mono);background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:1px 5px;white-space:nowrap;color:var(--ink)}
+.ui.amber{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-ink)}
+.ui.bad{background:var(--paper-2);border-color:var(--bad);color:var(--bad)}
+
+/* ---------- lightbox ---------- */
+dialog.lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100%;height:100%;overflow:auto}
+dialog.lb::backdrop{background:rgba(12,16,22,.88)}
+.lb-in{min-height:100%;display:flex;flex-direction:column;gap:10px;padding:14px;align-items:center;justify-content:center}
+.lb img{max-width:100%;height:auto;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.5);background:var(--plate-bg)}
+.lb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;color:#e8ecf1;font:400 13px/1.5 var(--font-head);max-width:min(1440px,100%)}
+.lb-bar .pn{font:500 11px/1.5 var(--font-mono);background:rgba(255,255,255,.16);color:#fff;border-radius:4px;padding:2px 6px}
+.lb-bar .x{margin-left:auto;font:500 12px/1 var(--font-head);color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:8px 12px;cursor:pointer}
+.lb-bar .x:hover{background:rgba(255,255,255,.26)}
+
+/* ---------- close ---------- */
+.closing{margin:56px 0 0;padding-top:20px;border-top:2px solid var(--ink)}
+.closing h2{font:500 22px/1.2 var(--font-head);margin:0 0 10px}
+.closing p{max-width:var(--measure);margin:0 0 12px}
+.closing ul{max-width:var(--measure);padding-left:20px;margin:0 0 12px}
+.closing li{margin:0 0 6px}
+
+@media print{
+  @page{margin:14mm}
+  .masthead{padding-block:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rail,dialog.lb{display:none}
+  .page{display:block;padding:0}
+  .plates{grid-template-columns:1fr 1fr;gap:12px}
+  .plate button{cursor:default}
+  .phase{break-before:page}
+  body{font-size:12px}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="brand">LIFT · Structural steel takeoff · Walkthrough</div>
+      <h1>Six movements through the application.</h1>
+      <p>One bid, start to finish, as the screens actually appear: a first sign-in, a drawing set going in, the detection an estimator reads, the ten members out of a hundred and fifteen that need a person, the corrections that follow, and the pack that goes to the general contractor. Thirty plates, captured from the running prototype. Click any plate to see it full size.</p>
+    </div>
+    <div class="meta">Version 1.0 · 13 September 2026<br>30 plates · LIFT v2 prototype<br>Riverside Distribution Center, Rev 03</div>
+  </div>
+</header>
+
+<div class="page">
+
+<nav class="rail" aria-label="Phases">
+  <h2>Phases</h2>
+  <ol>
+    <li><a href="#p1"><span class="n">01</span><span>Onboarding<span class="count">5 plates</span></span></a></li>
+    <li><a href="#p2"><span class="n">02</span><span>Project setup<span class="count">5 plates</span></span></a></li>
+    <li><a href="#p3"><span class="n">03</span><span>Drawing navigation<span class="count">5 plates</span></span></a></li>
+    <li><a href="#p4"><span class="n">04</span><span>Review<span class="count">4 plates</span></span></a></li>
+    <li><a href="#p5"><span class="n">05</span><span>Correction<span class="count">5 plates</span></span></a></li>
+    <li><a href="#p6"><span class="n">06</span><span>Delivery<span class="count">6 plates</span></span></a></li>
+    <li><a href="#close"><span class="n">—</span><span>About these plates</span></a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+<div class="intro">
+  <p>LIFT's thesis is a division of labour: the AI detects, the estimator confirms, and the record keeps both. Every phase below is set out that way, because which side of that line a task falls on is the whole design.</p>
+  <div class="key">
+    <span><b>The set:</b> Riverside Distribution Center, S2 framing, 8 sheets, 1,284 members</span>
+    <span><b>The revision:</b> Rev 03, Addendum 2, against Rev 02</span>
+    <span><b>The estimator:</b> R. Bell, King Steel</span>
+  </div>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<section class="phase" id="p1">
+  <div class="phase-head">
+    <div>
+      <span class="phase-num">PHASE 01</span>
+      <h2>Onboarding</h2>
+    </div>
+    <div class="where">Public pages · Sandbox</div>
+  </div>
+  <p class="say">A new estimator gets to a finished takeoff before being asked for anything. No card, no demo, no call: the sandbox opens a real set that has already been detected, and a five-step checklist says what to try.</p>
+  <div class="split">
+    <div>
+      <h3 class="who">The estimator</h3>
+      <ul>
+        <li>Signs in, or starts free with an email, shop size and the estimating system they already run</li>
+        <li>Follows the tour, or skips it and opens the sample project</li>
+        <li>Decides whether the detection is worth their own drawings</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LIFT</h3>
+      <ul>
+        <li>Opens a <b>finished</b> takeoff in about a minute, not an empty workspace</li>
+        <li>Runs a five-stop tour anchored to the real controls</li>
+        <li>Ticks each checklist step when the panel is actually opened, not when a box is clicked</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plates">
+    <figure class="plate lead">
+      <button type="button" data-lb data-pn="1.1" data-cap="The getting-started checklist, shown once after the first sign-in. Five steps, about ten minutes, all on the sample project.">
+        <img src="assets/case-study/dlg-getting-started-16x10.png" width="1440" height="900" alt="The Getting started modal over the projects home, showing five steps with a progress bar: take the two-minute tour, open the sample takeoff, work the review queue, check pricing and bid-readiness, export a bid pack.">
+      </button>
+      <figcaption><span class="pn">1.1</span><span class="cap">The <b>Getting started</b> checklist, shown once after the first sign-in. Each step deep-links into the app and marks itself when the real panel opens, so the progress bar tracks work rather than clicks. <span class="ui">Don't show this on my next sign-in</span> is the only thing it remembers.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="1.2" data-cap="Sign in. The promise on the door is the product's whole thesis: every member counted, and easy to check.">
+        <img loading="lazy" decoding="async" src="assets/case-study/signin-default-16x10.jpg" width="1440" height="900" alt="The LIFT sign-in page with a password field, a Start free link, and the line: every member counted, and easy to check.">
+      </button>
+      <figcaption><span class="pn">1.2</span><span class="cap">Sign in. The line on the door, <b>every member counted, and easy to check</b>, is the claim the rest of the application has to keep.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="1.3" data-cap="Start free. Three sheets or one project, no card. The form asks shop size and estimating system so the export preset can be right on the first try.">
+        <img loading="lazy" decoding="async" src="assets/case-study/public-signup-16x10.png" width="1440" height="900" alt="The signup page: work email, company, shop size bands, and a list of estimating systems including Tekla PowerFab, STRUMIS, SDS2 and Excel.">
+      </button>
+      <figcaption><span class="pn">1.3</span><span class="cap"><b>Start free</b>: three sheets or one project, no card, payment only at the first real export. The two questions it asks, shop size and estimating system, are the two that decide which export preset should be the default.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="1.4" data-cap="The guided tour, anchored to the live control it is describing. Five stops, Escape or Skip to leave.">
+        <img loading="lazy" decoding="async" src="assets/case-study/sandbox-tour.jpg" width="1440" height="900" alt="The workspace with a coach-mark card pointing at the REVIEW rail item, reading step one of five.">
+      </button>
+      <figcaption><span class="pn">1.4</span><span class="cap">The guided tour rings the live control it is talking about rather than drawing a picture of it. Five stops, <span class="ui">Skip</span> or Escape at any point, and a different script depending on whether the set is a first takeoff or a revision.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="1.5" data-cap="The sandbox banner: a path of three chips, Confirm detection, Run connections, Export, with per-panel hints.">
+        <img loading="lazy" decoding="async" src="assets/case-study/sandbox-banner-hint.jpg" width="1440" height="900" alt="An amber sandbox banner above the workspace with three numbered path chips and a panel hint bubble.">
+      </button>
+      <figcaption><span class="pn">1.5</span><span class="cap">In the sandbox an amber banner carries the whole job as three chips: <span class="ui">Confirm detection</span>, <span class="ui">Run connections</span>, <span class="ui">Export</span>. Panel hints appear the first time each panel is opened, then stop.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="phase" id="p2">
+  <div class="phase-head">
+    <div>
+      <span class="phase-num">PHASE 02</span>
+      <h2>Project setup</h2>
+    </div>
+    <div class="where">HOME · Upload</div>
+  </div>
+  <p class="say">A project is a client, a bid date and a drawing set. The set can run to five hundred pages, so the upload dialog reads every sheet before processing and says, per sheet, how it intends to read it.</p>
+  <div class="split">
+    <div>
+      <h3 class="who">The estimator</h3>
+      <ul>
+        <li>Names the project, sets the client, bid due date, units and scope</li>
+        <li>Drops the PDF set and names the revision: <b>IFC</b>, <b>Addendum 2</b>, <b>ASI-07</b></li>
+        <li>Reads the pre-flight and decides whether a bad scan is worth requesting again</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LIFT</h3>
+      <ul>
+        <li>Classifies each sheet vector or raster, with dpi and markup level</li>
+        <li>Routes each to <b>Standard</b>, <b>OCR</b>, or <b>OCR low-res</b>, and says so before starting</li>
+        <li>Shows five stages with a page counter and an ETA, and emails when it finishes</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plates">
+    <figure class="plate lead">
+      <button type="button" data-lb data-pn="2.1" data-cap="Projects home. Active and complete projects on the left, the selected project's drawings and revisions as cards.">
+        <img loading="lazy" decoding="async" src="assets/case-study/home-drawings-16x10.png" width="1440" height="900" alt="Projects home showing four projects in a left column and the Riverside Distribution Center drawings and revisions tab with Rev 03, Rev 02 and Rev 01 cards.">
+      </button>
+      <figcaption><span class="pn">2.1</span><span class="cap">Projects home. The header carries the numbers an estimator is judged on, <b>428.6 tons · 1,284 members</b>, and a <span class="ui amber">10 to review</span> badge. Each revision is a card that says what changed against the one before: <b>44 changes · +2 −1 ~41</b>.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="2.2" data-cap="New project. Name, summary, client, bid due date, status, estimator, units and scope.">
+        <img loading="lazy" decoding="async" src="assets/case-study/dlg-new-project-empty.png" width="1440" height="900" alt="The New project dialog with fields for project name, summary, client or engineer, bid due date and status.">
+      </button>
+      <figcaption><span class="pn">2.2</span><span class="cap"><b>New project.</b> Leave the summary blank and it is written from the client and the bid date. The status field is what moves a project between the <b>Active</b> and <b>Complete</b> groups on the home list.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="2.3" data-cap="Upload with the per-sheet pre-flight: vector or raster, dpi, markup, and the route each sheet will take.">
+        <img loading="lazy" decoding="async" src="assets/case-study/dlg-upload-picked.png" width="1440" height="900" alt="The upload dialog with a picked PDF, listing each sheet with a vector or raster badge, dpi, and the detection route it will take.">
+      </button>
+      <figcaption><span class="pn">2.3</span><span class="cap">The pre-flight is the honest moment: before anything is processed, each sheet is marked <b>Vector</b> or <b>Raster</b> with its dpi and the route it will take. A 150 dpi scan is flagged here, which is the last cheap moment to ask the engineer for a better one.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="2.4" data-cap="Processing. Five stages with a page counter and an estimate, and an option to be emailed instead of waiting.">
+        <img loading="lazy" decoding="async" src="assets/case-study/home-drawings-processing.png" width="1440" height="900" alt="A drawing card mid-processing showing a progress bar, a page counter and the Analyzing stage.">
+      </button>
+      <figcaption><span class="pn">2.4</span><span class="cap">Processing runs <b>Uploading → Processing → Analyzing → Detecting → Ready</b> with a page counter and an ETA. A wait an estimator can plan around is a feature; the alternative is watching a spinner.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="2.5" data-cap="Ready for review. The toast names the file and offers the takeoff directly.">
+        <img loading="lazy" decoding="async" src="assets/case-study/toast-file-ready.png" width="1440" height="900" alt="A toast at the bottom of the projects home announcing that a file is ready for review.">
+      </button>
+      <figcaption><span class="pn">2.5</span><span class="cap">Done. The card flips to <b>Ready for review</b> and the toast carries the way in, so the finish of the wait is also the start of the work.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="phase" id="p3">
+  <div class="phase-head">
+    <div>
+      <span class="phase-num">PHASE 03</span>
+      <h2>Drawing navigation</h2>
+    </div>
+    <div class="where">Confirm detection</div>
+  </div>
+  <p class="say">The workspace puts the drawing in the middle and the numbers above it. Before any member is confirmed, three things are set once for the whole set: the scale of each sheet, the schedules to read against, and the levels members belong to.</p>
+  <div class="split">
+    <div>
+      <h3 class="who">The estimator</h3>
+      <ul>
+        <li>Reads the tonnage strip, then the sheet strip for what needs attention</li>
+        <li>Sets scale, schedules and levels once per set</li>
+        <li>Pans, zooms, filters by member type, switches 2D to 3D</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LIFT</h3>
+      <ul>
+        <li>Colours members by status and by class, over the original sheet</li>
+        <li>Reads scale from the title block or a grid dimension, and says which</li>
+        <li>Marks the sheets it is least sure about right on the strip</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plates">
+    <figure class="plate lead">
+      <button type="button" data-lb data-pn="3.1" data-cap="The takeoff workspace: rail, tonnage strip, control row, the drawing, and the sheet strip.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-canvas.jpg" width="1440" height="900" alt="The Confirm detection workspace with the module rail on the left, a tonnage strip across the top, the drawing with coloured members in the middle, and the sheets panel on the right.">
+      </button>
+      <figcaption><span class="pn">3.1</span><span class="cap">Everything the estimator needs is one glance apart: <b>Original 42.2 · Added +0.7 · Deducted −0.7 · Changed +1.6 · Net +1.6 tons</b> and the price delta on top, the drawing in the middle, the eight sheets on the right with <b>7 to review</b> against S2.03 and an <span class="ui">OCR</span> flag against the braced-frame sheet.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="3.2" data-cap="The same members in 3D, extruded by the levels elevations.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-canvas-3d.jpg" width="1440" height="900" alt="The workspace in 3D mode showing the detected steel frame extruded by level.">
+      </button>
+      <figcaption><span class="pn">3.2</span><span class="cap"><span class="ui">3D</span> extrudes the same confirmed members using the level elevations. It is a sanity check rather than a model: a beam on the wrong level is obvious here and invisible in plan.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="3.3" data-cap="Scale, per sheet, with its source and whether it is confirmed.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-scale.jpg" width="1440" height="900" alt="The Scale panel listing each sheet with its scale, the source it came from, and a status column.">
+      </button>
+      <figcaption><span class="pn">3.3</span><span class="cap">Scale is the one error that moves every number on a sheet at once, so it gets its own panel: the value, where it came from, and whether a person has confirmed it. An unconfirmed scale later blocks the bid.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="3.4" data-cap="Two-point calibration on the drawing, for a sheet with no usable title block.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-ribbon-calibrate.jpg" width="1440" height="900" alt="The canvas in calibration mode with an instruction bar asking the user to click two points of a known distance.">
+      </button>
+      <figcaption><span class="pn">3.4</span><span class="cap">When the title block cannot be read, calibration falls back to the oldest method there is: click two points a known distance apart on the drawing and type the distance.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="3.5" data-cap="Display options: what is drawn on the sheet and how.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-canvas-display-menu.jpg" width="1440" height="900" alt="The Display dropdown menu open over the drawing with toggles for labels, member colours and the underlay.">
+      </button>
+      <figcaption><span class="pn">3.5</span><span class="cap"><span class="ui">Display</span> controls how much of the AI's opinion is painted over the engineer's drawing: labels, colour by class or by status, and the strength of the original underlay.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="phase" id="p4">
+  <div class="phase-head">
+    <div>
+      <span class="phase-num">PHASE 04</span>
+      <h2>Review</h2>
+    </div>
+    <div class="where">REVIEW · Member card</div>
+  </div>
+  <p class="say">The centre of the product. Of 115 members, 105 are high confidence and 10 need a person, and the queue is grouped by <em>why</em> rather than by sheet, because the reason decides what the estimator has to do about it.</p>
+  <div class="split">
+    <div>
+      <h3 class="who">The estimator</h3>
+      <ul>
+        <li>Works the groups in order, hardest first: schedule conflicts before low confidence</li>
+        <li>Confirms, rejects, or opens a member to see the evidence</li>
+        <li>Drafts an RFI when the plan and the schedule genuinely disagree</li>
+        <li>Accepts or dismisses the Review Agent's proposals</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LIFT</h3>
+      <ul>
+        <li>Says how many need a person, and refuses to hide the rest</li>
+        <li>Names the reason in plain words: <b>two candidate labels within 6 in.</b></li>
+        <li>Shows its working: read as, schedule, rule, confidence, where</li>
+        <li>Proposes a fix but leaves the decision, and logs both</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plates">
+    <figure class="plate lead">
+      <button type="button" data-lb data-pn="4.1" data-cap="The review queue, grouped by reason: schedule conflict, low confidence, OCR-derived, review recommended, new in revision.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-review.jpg" width="1440" height="900" alt="The Review queue panel with three tiles reading 105 high confidence, 7 review recommended, 3 low confidence, and rows grouped into schedule conflict, low confidence, OCR-derived, review recommended and new in revision.">
+      </button>
+      <figcaption><span class="pn">4.1</span><span class="cap">“<b>10 of 115 members need a person. Grouped by why.</b>” Each group states its own reason and carries its own bulk action, and the schedule conflicts get a choice no other group has: <span class="ui">Keep plan labels</span> or <span class="ui">Use schedule labels</span>. Every row shows where it came from, <span class="ui">AI</span>, <span class="ui">OCR</span> or <span class="ui">Schedule</span>.</span></figcaption>
+    </figure>
+    <figure class="plate lead">
+      <button type="button" data-lb data-pn="4.2" data-cap="The member card: properties, an agent suggestion, and the evidence behind the number.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-member-card.jpg" width="1440" height="900" alt="The member card for member 1041 W14x22 showing type, length, unit weight, total, grade, finish, sheet and framing, an agent suggestion to change it to W16x26, and an evidence block with read as, schedule, rule, confidence and where.">
+      </button>
+      <figcaption><span class="pn">4.2</span><span class="cap">The card that has to win the argument. Under the properties, the agent's suggestion with its reasoning and an explicit <span class="ui">ACCEPT</span>; under that, <b>Evidence</b>: read as <span class="ui">W14x22 · vector text</span>, schedule <span class="ui bad">B-14 W18x35 on S3.03 · disagrees</span>, rule <span class="ui">Shape family is W → Grade = A992</span>, confidence <span class="ui amber">Review recommended · 0.83</span>, and where <span class="ui">S2.03 · p.3 · grid D/2</span>. That last line is the answer when the general contractor asks where a number came from.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="4.3" data-cap="The assistant's inbox of proposals, with a trace of how each one was reached.">
+        <img loading="lazy" decoding="async" src="assets/case-study/assistant-proposals-trace.jpg" width="1440" height="900" alt="The Assistant panel showing a list of agent proposals with an expanded trace explaining the steps behind one of them.">
+      </button>
+      <figcaption><span class="pn">4.3</span><span class="cap">Proposals queue in the assistant's inbox rather than arriving as interruptions. <span class="ui">Show how it got here</span> opens the trace, which is the difference between a tool that suggests and a tool that can be audited.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="4.4" data-cap="Quantities: all 115 members as a table, filtered by status and member type.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-quantities.jpg" width="1440" height="900" alt="The Quantities panel showing a table of members with columns for beam number, status, quantity, studs, label and length, and filter chips above it.">
+      </button>
+      <figcaption><span class="pn">4.4</span><span class="cap">The same data as a table, for the estimators who would rather scan rows than sheets. The member number and the checkbox stay frozen while the other twenty-one columns scroll, so a row never loses its identity.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="phase" id="p5">
+  <div class="phase-head">
+    <div>
+      <span class="phase-num">PHASE 05</span>
+      <h2>Correction</h2>
+    </div>
+    <div class="where">QUANTITIES · CONNECT. · Delta</div>
+  </div>
+  <p class="say">Correction runs at three scales: a cell, a member, and a whole revision. The last one is the reason the product exists, because an addendum arriving the day before the bid used to mean starting the takeoff again.</p>
+  <div class="split">
+    <div>
+      <h3 class="who">The estimator</h3>
+      <ul>
+        <li>Edits a value in the table, or changes a status and gives a reason</li>
+        <li>Draws a member the detection missed, two clicks on the drawing</li>
+        <li>Chooses what to do per sheet when a revision lands</li>
+        <li>Nudges the pairs the comparison could not align</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LIFT</h3>
+      <ul>
+        <li>Keeps every edit in the history with who and when</li>
+        <li>Fills copes, holes, moments and framing codes on demand</li>
+        <li>Pairs old and new sheets by number and by image similarity</li>
+        <li>Marks each member <b>Added</b>, <b>Changed</b>, <b>Deducted</b> or <b>Unchanged</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="plates">
+    <figure class="plate lead">
+      <button type="button" data-lb data-pn="5.1" data-cap="Bulk selection in the quantities table, with the actions that apply to a selection.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-quantities-bulk.jpg" width="1440" height="900" alt="The Quantities table with several rows selected by checkbox and a bulk action bar showing the count and available actions.">
+      </button>
+      <figcaption><span class="pn">5.1</span><span class="cap">Cells are editable in place, and a selection turns the footer into an action bar. Bulk work is where a takeoff tool earns its hours back, and also where it can do the most damage, which is why a status change asks for a reason and the history keeps it.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="5.2" data-cap="Adding a member the detection missed: pick the section, click two points.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-ribbon-add.jpg" width="1440" height="900" alt="The canvas in add-member mode with an instruction bar, a section selector, and a preview line being drawn between two points.">
+      </button>
+      <figcaption><span class="pn">5.2</span><span class="cap">Detection misses things. <span class="ui">+ BEAM</span> puts the estimator in the same two-click gesture they would use on paper, with the section chosen up front and the new member snapping to the grid. It enters the record marked as entered by a person.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="5.3" data-cap="Connections: copes, holes, moments and framing codes, over a chosen scope.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-connections.jpg" width="1440" height="900" alt="The Connections panel with scope checkboxes for copes, holes, moments and framing code, a sheet selector, and an analyze button.">
+      </button>
+      <figcaption><span class="pn">5.3</span><span class="cap">Connections fill the columns that turn members into labour: copes, holes, moments, framing codes and hours per piece. <span class="ui">Keep my manual edits</span> is the checkbox that decides whether a re-run respects the corrections already made.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="5.4" data-cap="A new revision: sheets paired automatically, with a mode chosen per pair.">
+        <img loading="lazy" decoding="async" src="assets/case-study/dlg-version.png" width="1440" height="900" alt="The Create a new version dialog showing current and revised sheets paired side by side, each with a mode selector offering do nothing, transfer markups, reanalyze or AI comparison.">
+      </button>
+      <figcaption><span class="pn">5.4</span><span class="cap">Addendum 2 arrives. Sheets pair by number and by image similarity, and each pair gets a decision: <span class="ui">Do nothing</span>, <span class="ui">Transfer markups</span>, <span class="ui">Reanalyze</span> or <span class="ui">AI comparison</span>. Sheets that did not change cost nothing, which is what stops a revision from being a restart.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="5.5" data-cap="Page alignment, for the pair the comparison could not register on its own.">
+        <img loading="lazy" decoding="async" src="assets/case-study/dlg-align.jpg" width="1440" height="900" alt="The Page alignment dialog showing an old and new sheet overlaid, with offset, rotation and zoom controls.">
+      </button>
+      <figcaption><span class="pn">5.5</span><span class="cap">When a reissued sheet is shifted or rotated, the two are overlaid and nudged into register by drag or arrow key. Getting this wrong turns an unchanged frame into a hundred false changes, so it is a manual gate rather than a silent guess.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="phase" id="p6">
+  <div class="phase-head">
+    <div>
+      <span class="phase-num">PHASE 06</span>
+      <h2>Delivery</h2>
+    </div>
+    <div class="where">PRICING · BOM · EXPORT</div>
+  </div>
+  <p class="say">Members become a package cost, the application states plainly whether the takeoff is fit to bid, and the pack that leaves carries its own evidence so the first challenge from the general contractor is a lookup rather than an argument.</p>
+  <div class="split">
+    <div>
+      <h3 class="who">The estimator</h3>
+      <ul>
+        <li>Enters the shop's rates by shape family, labour and coating</li>
+        <li>Clears whatever the bid-ready chip still objects to</li>
+        <li>Picks the preset their estimating system wants</li>
+        <li>Sends a view-only link to the general contractor</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LIFT</h3>
+      <ul>
+        <li>Flags an unpriced family rather than pricing it at zero</li>
+        <li>Turns green only when nothing is unconfirmed, unpriced or uncalibrated</li>
+        <li>Watermarks the pack <b>DRAFT</b> while any blocker remains</li>
+        <li>Builds the evidence appendix and the change-order narrative</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plates">
+    <figure class="plate lead">
+      <button type="button" data-lb data-pn="6.1" data-cap="Export: eight presets, the contents of the pack, and the actions that send it.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-export.jpg" width="1440" height="900" alt="The Export panel listing presets for Tekla PowerFab, Excel, Bluebeam PDF, custom mapping, change-order pack, erection export, IFC model and STRUMIS native, with contents checkboxes and buttons for bid pack, share view-only link and export.">
+      </button>
+      <figcaption><span class="pn">6.1</span><span class="cap">The handoff is the only step judged inside someone else's software, so the presets name it exactly: <b>Tekla PowerFab</b> with paired −1/+1 delta rows, <b>Bluebeam PDF</b> as a marked-up set with member IDs, <b>IFC model</b> on grids and levels for SDS2. Contents are picked sheet by sheet, and <span class="ui">Preview first rows</span> shows what will land before it goes.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="6.2" data-cap="Pricing: material, labour and coating over the shop's own rate library.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-pricing.jpg" width="1440" height="900" alt="The Pricing panel with tiles for material, labour, coating and estimated package cost, and a rate library listing dollars per pound by shape family.">
+      </button>
+      <figcaption><span class="pn">6.2</span><span class="cap">Material, labour, coating, package cost and hours per ton, over rates the shop owns. A shape family with no rate gets an amber <span class="ui amber">No rate</span> pill: <b>flagged, never zeroed</b>. And the panel says what it is not, which is a bid, because there is no margin, freight or contingency in it.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="6.3" data-cap="The bid-ready chip, listing exactly what still blocks the bid.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-bidchip-hover.jpg" width="1440" height="900" alt="The Not bid-ready chip in the control row with a hover panel listing ten to review, four unpriced and a sheet scale unconfirmed.">
+      </button>
+      <figcaption><span class="pn">6.3</span><span class="cap">One chip answers the only question that matters at five o'clock. <span class="ui amber">Not bid-ready</span> lists its objections, <b>10 to review · 4 unpriced · sheet scale unconfirmed</b>, and clicking it opens the first one. Green requires all three to be clear.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="6.4" data-cap="The bill of materials, grouped, with the delta against the previous revision.">
+        <img loading="lazy" decoding="async" src="assets/case-study/ws-bom.jpg" width="1440" height="900" alt="The BOM panel showing grouped members by section with quantity, length, weight and a delta column against the previous revision.">
+      </button>
+      <figcaption><span class="pn">6.4</span><span class="cap">The bill of materials, grouped by section with the change against the previous revision on the same row. <span class="ui">Changes only</span> reduces it to what an addendum actually did.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="6.5" data-cap="The bid pack, marked DRAFT because the takeoff is not yet bid-ready.">
+        <img loading="lazy" decoding="async" src="assets/case-study/toast-bidpack-draft.jpg" width="1440" height="900" alt="A toast reading bid pack draft, listing the priced BOM, annotated PDF, evidence appendix and scorecard.">
+      </button>
+      <figcaption><span class="pn">6.5</span><span class="cap">The pack is a priced BOM, an annotated PDF, an evidence appendix and an accuracy scorecard, plus the delta and summary on a revision. Built while a blocker remains, it is stamped <b>DRAFT</b> and says so, rather than quietly going out looking finished.</span></figcaption>
+    </figure>
+    <figure class="plate">
+      <button type="button" data-lb data-pn="6.6" data-cap="The change-order report: member, status, before, after, weight delta, sheet.">
+        <img loading="lazy" decoding="async" src="assets/case-study/home-reports-preview-16x10.png" width="1440" height="900" alt="The Reports tab showing a change-order report preview with columns for member, status, before, after, weight delta and sheet.">
+      </button>
+      <figcaption><span class="pn">6.6</span><span class="cap">What goes to the general contractor after an addendum: every changed member with its before, its after and its weight delta, in the language a change order is argued in. The Delta Auditor drafts the narrative on top, <b>net +2.4 tons</b>, and a person signs it.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="closing" id="close">
+  <h2>About these plates</h2>
+  <p>All thirty are screenshots of the running LIFT v2 prototype at 1440 by 900, captured from a scripted session against the Riverside Distribution Center sample set. Nothing here is a mockup or a redraw, and no numbers were changed for the page.</p>
+  <ul>
+    <li><b>Plate numbering</b> is phase and position: 4.2 is the second plate of phase four. The captions reference them.</li>
+    <li><b>Control names</b> are set <span class="ui">like this</span> exactly as they appear on screen.</li>
+    <li><b>Two phases share screens.</b> Review and correction both live in the quantities table and the member card, because in this product noticing and fixing are the same gesture.</li>
+    <li><b>Provenance.</b> This is an independent product exploration built on public information about LIFT and SketchDeck.ai. It shows design hypotheses, not SketchDeck's shipped product or roadmap.</li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<dialog class="lb" id="lb" aria-label="Plate, full size">
+  <div class="lb-in">
+    <img id="lb-img" alt="">
+    <div class="lb-bar"><span class="pn" id="lb-pn">—</span><span id="lb-cap"></span><button type="button" class="x" id="lb-x">Close · Esc</button></div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  var lb = document.getElementById('lb'), img = document.getElementById('lb-img'),
+      pn = document.getElementById('lb-pn'), cap = document.getElementById('lb-cap'), last = null;
+  if (!lb || typeof lb.showModal !== 'function') return;   /* no dialog support: plates stay inline */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lb]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var src = btn.querySelector('img');
+      last = btn;
+      img.src = src.getAttribute('src');
+      img.alt = src.getAttribute('alt') || '';
+      pn.textContent = 'Plate ' + btn.dataset.pn;
+      cap.textContent = btn.dataset.cap || '';
+      lb.showModal();
+    });
+  });
+  document.getElementById('lb-x').addEventListener('click', function () { lb.close(); });
+  lb.addEventListener('click', function (e) { if (e.target === lb || e.target.className === 'lb-in') lb.close(); });
+  lb.addEventListener('close', function () { img.removeAttribute('src'); if (last) last.focus(); });
+
+  /* The rail marks the phase you are reading. */
+  var links = {}, obs;
+  Array.prototype.forEach.call(document.querySelectorAll('.rail a'), function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var a = links[en.target.id];
+      if (a) a.setAttribute('aria-current', en.isIntersecting ? 'true' : 'false');
+    });
+  }, { rootMargin: '-10% 0px -70% 0px' });
+  Array.prototype.forEach.call(document.querySelectorAll('.phase, .closing'), function (s) { obs.observe(s); });
+})();
+</script>
+</body>
+</html>

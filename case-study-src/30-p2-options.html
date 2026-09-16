@@ -142,7 +142,7 @@
 <tr><td><code>autonomy</code></td><td>review / crosscheck / delta <code>'suggest'</code>, scope <code>'off'</code>, bid <code>'auto'</code></td><td>Per-agent mode <code class="ref">L4549</code>.</td><td><code class="ref">L2674</code></td></tr>
 <tr><td><code>minConf</code> / <code>maxTons</code> / <code>guardFields</code></td><td>98 / 2 / size, status, scale</td><td>Presented as guardrails; nothing reads them (<a href="#edge-guardrails-unread">edge-guardrails-unread</a>).</td><td><code class="ref">L2675</code></td></tr>
 <tr><td><code>agentRunning</code> / <code>openTrace</code></td><td><code>null</code></td><td>Which agent is running; which proposal's trace is open.</td><td><code class="ref">L2673</code></td></tr>
-<tr><td><code>rules</code></td><td>four rules, three on</td><td>Read by the member card's Rule evidence row <code class="ref">L3824</code> and the account menu's active count <code class="ref">L4302</code>.</td><td><code class="ref">L2682</code></td></tr>
+<tr><td><code>rules</code></td><td>four rules, three on</td><td>Read by the member card's Rule evidence row <code class="ref">L3824</code> and the Rules page caption <code class="ref">L983</code>. It fed the account menu's active count too, until that menu was consolidated to a single Settings link.</td><td><code class="ref">L2682</code></td></tr>
 <tr><td><code>ruleWhen</code> / <code>ruleThen</code></td><td><code>''</code></td><td>The new-rule fields <code class="ref">L4303–4304</code>.</td><td><code class="ref">L2682</code></td></tr>
 <tr><td><code>notify</code></td><td>ready, delta, export on; review, digest off</td><td>Rendered at <code class="ref">L4098</code> and read nowhere else.</td><td><code class="ref">L2636</code></td></tr>
 <tr><td><code>sso</code> / <code>retention</code></td><td><code>false</code> / <code>'24'</code></td><td><code>sso</code> reveals the SAML fields <code class="ref">L1064</code>; <code>retention</code> only feeds its own select.</td><td><code class="ref">L2682</code></td></tr>
@@ -1076,7 +1076,7 @@
   <dl class="kv">
     <dt>Where set</dt><dd>Settings → Rules. Each row has an enable checkbox, <code>aria-label="Enable rule"</code> <code class="ref">L981</code>, and a delete button, <code>aria-label="Delete rule"</code> <code class="ref">L985</code>, handlers at <code class="ref">L4302</code>. A two-field form adds one — "When… e.g. Shape family is W" and "Then… e.g. Grade = A36" <code class="ref">L991</code>, handler <code class="ref">L4304</code>. The page copy states the promise: "Condition → set field. Rules run on every new detection and on re-analysis. No Customer Success ticket needed." <code class="ref">L977</code></dd>
     <dt>Persistence</dt><dd>None.</dd>
-    <dt>Read by</dt><dd>Two places. The member card's Rule evidence row, which finds the first enabled rule matching a W or an HSS label <code class="ref">L3824</code>; and <code>rulesActive</code>, the count shown in the account menu <code class="ref">L4302</code>.</dd>
+    <dt>Read by</dt><dd>Two places. The member card's Rule evidence row, which finds the first enabled rule matching a W or an HSS label <code class="ref">L3824</code>; and <code>rulesActive</code>, the caption on the Rules page itself <code class="ref">L983</code>. It had a third reader — the account menu's "{n} active" meta — until that menu was consolidated to a single Settings link.</dd>
   </dl>
   <h4>What it changes</h4>
   <div class="tablewrap"><table class="tbl-compact"><caption>Rule effects</caption>
@@ -1084,7 +1084,7 @@
     <tbody>
       <tr><td>Member card</td><td>The Rule row names the rule that would have decided the grade — "Shape family is W → Grade = A992". Disabling the rule removes the row.</td><td><code class="ref">L3824</code></td></tr>
       <tr><td>Member card</td><td>The match is by regular expression on the rule's own <em>when</em> text, not by a parsed condition: <code>/is W/</code> for a W label, <code>/HSS/</code> for an HSS one. A rule written any other way never matches.</td><td><code class="ref">L3824</code></td></tr>
-      <tr><td>Account menu</td><td>"{n} rules active".</td><td><code class="ref">L4302</code></td></tr>
+      <tr><td>Rules page</td><td>The caption "{n} active" above the table.</td><td><code class="ref">L983</code></td></tr>
       <tr><td>Quantities</td><td>Nothing. No member's grade is ever written by a rule; the seed already carries A992.</td><td><code class="ref">L3192–3254</code></td></tr>
       <tr><td>Toast</td><td>"Fill in both the condition and the action" in red when either field is empty.</td><td><code class="ref">L4304</code></td></tr>
     </tbody></table></div>

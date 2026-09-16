@@ -48,6 +48,19 @@ function startServer() {
       ok(m.sw <= m.cw, `${width}px: no horizontal scroll (scrollWidth ${m.sw} vs ${m.cw}) ${m.wide.length ? 'wide: ' + m.wide.join(', ') : ''}`);
       ok(m.broken.length === 0, `${width}px: all images load${m.broken.length ? ' (broken: ' + m.broken.slice(0, 3).join(', ') + ')' : ''}`);
       ok(errors.length === 0, `${width}px: no console errors/warnings${errors.length ? ' (' + errors[0].slice(0, 120) + ')' : ''}`);
+      // The contents rail stops being its own scroll container below 980px, so
+      // anything that scrolls it can escape to the document and trap the page.
+      await page.evaluate(() => { window.__sl = []; addEventListener('scroll', () => window.__sl.push(Math.round(scrollY)), { passive: true }); window.scrollTo(0, 0); });
+      for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(45); }
+      await page.waitForTimeout(400);
+      const sc = await page.evaluate(() => {
+        const L = window.__sl; let back = 0;
+        for (let i = 1; i < L.length; i++) if (L[i] < L[i - 1] - 40) back++;
+        return { back, last: L.length ? L[L.length - 1] : 0, want: Math.min(12000, document.documentElement.scrollHeight - innerHeight) };
+      });
+      ok(sc.back === 0, `${width}px: scrolling down never jumps backwards (${sc.back} reversals)`);
+      ok(sc.last > sc.want * 0.8, `${width}px: 12000px of wheel actually travels (reached ${sc.last} of ~${sc.want})`);
+      await page.evaluate(() => window.scrollTo(0, 0));
       if (width === 1440) {
         const h2s = await page.$$eval('main h2[id]', els => els.slice(0, 6).map(e => e.id));
         let spyOk = true;

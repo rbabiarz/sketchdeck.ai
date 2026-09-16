@@ -482,34 +482,27 @@
 
 <article class="entry" id="dlg-account-menu">
   <h3 id="dlg-account-menu-h">Account menu <span class="loc">L558–572 · role="menu"</span></h3>
-  <p>The "RB" avatar in the home header opens a <code>.lift-menu</code> with the user's identity, nine settings routes with live meta, Help and Log out <code class="ref">L559–571</code>. It is the only menu in the app served by the shared <code>.lift-menu</code> script, which gives it <kbd>Esc</kbd> and focus return on every width and a Tab trap on phones <code class="ref">L4890–4988</code>.</p>
-  <figure class="shot" id="fig-home-account-menu-sc"><img src="assets/case-study/home-account-menu.png" alt="Account menu dropped from the RB avatar on the projects home: Robert Bell, Estimator at King Steel Inc., then rows such as Organization King Steel Inc., Team 4 members, Automation rules 3 active, and Log out" loading="lazy" decoding="async"><figcaption>Open on the projects home. Desktop 1440×1400. <code class="ref">L4083–4092</code></figcaption></figure>
+  <p>The "RB" avatar in the home header opens a <code>.lift-menu</code> with the user's identity, a single <span class="ui">Settings</span> link, Plans &amp; pricing, Help and Log out <code class="ref">L566–577</code>. It is the only menu in the app served by the shared <code>.lift-menu</code> script, which gives it <kbd>Esc</kbd> and focus return on every width and a Tab trap on phones <code class="ref">L4890–4988</code>.</p>
+  <figure class="shot" id="fig-home-account-menu-sc"><img src="assets/case-study/home-account-menu.png" alt="Account menu dropped from the RB avatar on the projects home: Robert Bell, Estimator at King Steel Inc., then Settings and Plans and pricing marked Shop plan, Help and shortcuts, and Log out" loading="lazy" decoding="async"><figcaption>Open on the projects home, after the eight duplicated settings routes were folded into one <span class="ui">Settings</span> link. Desktop 1440×1400. <code class="ref">L4113–4121</code></figcaption></figure>
   <h4>Regions</h4>
   <ul class="controls">
     <li><span class="k">Identity</span><span class="v">"RB", "Robert Bell", "Estimator · King Steel Inc." <code class="ref">L563–564</code>.</span></li>
-    <li><span class="k">Routes</span><span class="v">Nine <code>role="menuitem"</code> rows, label left and meta right <code class="ref">L566–568</code>.</span></li>
+    <li><span class="k">Routes</span><span class="v">Two <code>role="menuitem"</code> rows, label left and meta right <code class="ref">L572–574</code>. It listed nine until the eight settings routes were folded into one <span class="ui">Settings</span> link — the Settings screen's own column already carried every page, so the menu was a second navigation for the same place.</span></li>
     <li><span class="k">Separator, Help, Log out</span><span class="v"><code class="ref">L569–571</code>.</span></li>
   </ul>
   <h4>Controls</h4>
   <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
     <tr><td><span class="ui">Account menu</span> (avatar)</td><td>button, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code></td><td>Toggles; also closes any file ⋮ menu.</td><td><code>toggleAccount</code></td><td><code class="ref">L559</code>, <code class="ref">L4274</code></td></tr>
-    <tr><td><span class="ui">Profile &amp; preferences</span></td><td>menuitem</td><td>Settings → Profile.</td><td><code>settingsTab:'profile'</code></td><td><code class="ref">L4083</code></td></tr>
-    <tr><td><span class="ui">Organization</span> · King Steel Inc.</td><td>menuitem</td><td>Settings → Organization.</td><td><code>settingsTab:'org'</code></td><td><code class="ref">L4084</code></td></tr>
-    <tr><td><span class="ui">Team</span> · 4 members</td><td>menuitem</td><td>Settings → Team.</td><td><code>settingsTab:'team'</code></td><td><code class="ref">L4085</code></td></tr>
-    <tr><td><span class="ui">Notifications</span></td><td>menuitem</td><td>Settings → Notifications.</td><td><code>settingsTab:'notify'</code></td><td><code class="ref">L4086</code></td></tr>
-    <tr><td><span class="ui">Integrations</span> · 2 connected</td><td>menuitem</td><td>Settings → Integrations.</td><td><code>settingsTab:'integrations'</code></td><td><code class="ref">L4087</code></td></tr>
-    <tr><td><span class="ui">Automation rules</span> · {n} active</td><td>menuitem</td><td>Settings → Rules; meta counts enabled rules.</td><td><code>rules</code></td><td><code class="ref">L4088</code></td></tr>
-    <tr><td><span class="ui">Agents &amp; autonomy</span> · {n} on</td><td>menuitem</td><td>Settings → Agents; meta counts agents not Off.</td><td><code>autonomyActive</code></td><td><code class="ref">L4089</code>, <code class="ref">L3883</code></td></tr>
-    <tr><td><span class="ui">API &amp; MCP</span></td><td>menuitem</td><td>Settings → API.</td><td><code>settingsTab:'api'</code></td><td><code class="ref">L4090</code></td></tr>
-    <tr><td><span class="ui">Plans &amp; pricing</span> · Shop plan</td><td>menuitem</td><td>Public pricing page.</td><td><code>screen:'pricing'</code></td><td><code class="ref">L4091</code></td></tr>
-    <tr><td><span class="ui">Help &amp; support</span></td><td>inert (toast)</td><td>Closes and toasts <em>Support responds within hours · support@sketchdeck.ai</em>.</td><td>—</td><td><code class="ref">L4092</code></td></tr>
+        <tr><td><span class="ui">Settings</span></td><td>menuitem</td><td>Opens Settings on Profile &amp; preferences, where <span class="ui">Profile &amp; preferences</span> used to land. The other eight pages are one click further, in the Settings column.</td><td><code>screen:'settings'</code>, <code>settingsTab:'profile'</code></td><td><code class="ref">L4118</code></td></tr>
+    <tr><td><span class="ui">Plans &amp; pricing</span> · Shop plan</td><td>menuitem</td><td>Public pricing page. Not a settings page, so it survived the consolidation.</td><td><code>screen:'pricing'</code></td><td><code class="ref">L4119</code></td></tr>
+
     <tr><td><span class="ui">Help &amp; shortcuts</span></td><td>menuitem</td><td>Opens the Help drawer.</td><td><code>openHelp</code></td><td><code class="ref">L570</code>, <code class="ref">L4558</code></td></tr>
     <tr><td><span class="ui">Log out</span></td><td>menuitem</td><td>Sign-in screen, sandbox cleared, panel reset to Quantities. No confirmation; edits persist in state.</td><td><code>logout</code></td><td><code class="ref">L571</code>, <code class="ref">L4275</code></td></tr>
   </tbody></table></div>
   <h4>States</h4>
   <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
     <tr><td>Default</td><td><code>accountOpen:true</code></td><td>Menu rendered under the avatar; the script adopts it, records the focused trigger and nudges the box inside the viewport</td><td><code class="ref">L560</code>, <code class="ref">L4972–4976</code>, <code class="ref">L4962–4969</code></td></tr>
-    <tr><td>Empty</td><td>none — items are constants</td><td>—</td><td><code class="ref">L4083–4092</code></td></tr>
+    <tr><td>Empty</td><td>none — items are constants</td><td>—</td><td><code class="ref">L4118–4119</code></td></tr>
     <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
     <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
     <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>

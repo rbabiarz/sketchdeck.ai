@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2431'/%3E%3Crect x='8' y='9' width='16' height='3' fill='%23f7b21c'/%3E%3Crect x='8' y='15' width='12' height='3' fill='%23fbfbf9'/%3E%3Crect x='8' y='21' width='14' height='3' fill='%23fbfbf9'/%3E%3C/svg%3E">
+<title>LIFT Information Architecture</title>
+<meta name="description" content="Every screen, panel, overlay and navigation edge in the LIFT v2 prototype, as a map.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fbfbf9; --paper-2:#f2f4f6; --ink:#1c2431; --ink-2:#3d4752; --steel:#5c6b7d; --rule:#dfe3e8; --rule-soft:#eceff2;
+  --accent:#1565c0; --accent-soft:#e6f0fb; --accent-ink:#0d47a1;
+  --amber:#f7b21c; --amber-soft:#fff3d6; --amber-ink:#7a5000;
+  --ok:#136e37; --ok-soft:#e8f5e9; --warn:#7a5000; --warn-soft:#fff8e1; --bad:#c62828; --bad-soft:#fdecea;
+  --chrome:#1c2431; --on-chrome:#fff;
+  --font-head:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --measure:68ch;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+    --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+    --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+    --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+    --chrome:#11151b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+  --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+  --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+  --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+  --chrome:#11151b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font-body);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}a:hover{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--paper);color:var(--ink);padding:8px 12px;border:2px solid var(--accent);border-radius:6px;font:500 14px var(--font-head)}
+.skip:focus{left:16px}
+
+/* ---- frame ---- */
+.masthead{background:var(--chrome);color:var(--on-chrome);padding:28px 24px;border-bottom:4px solid var(--amber)}
+.masthead-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:end}
+.brand{font:700 13px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.masthead h1{font:500 clamp(28px,4vw,40px)/1.15 var(--font-head);margin:8px 0 0;text-wrap:balance}
+.masthead p{margin:8px 0 0;max-width:62ch;opacity:.85;font-size:17px}
+.masthead .meta{font:400 12px/1.6 var(--font-mono);opacity:.8;text-align:right;white-space:nowrap}
+.frame{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding:32px 24px 96px}
+@media (max-width:980px){.frame{grid-template-columns:1fr;gap:24px}.masthead-in{grid-template-columns:1fr}.masthead .meta{text-align:left}}
+
+/* ---- contents ---- */
+.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-family:var(--font-head);font-size:13.5px;padding:2px 8px 2px 2px}
+.toc h2{font:700 12px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:block;padding:5px 8px;border-left:2px solid transparent;color:var(--ink-2);text-decoration:none;border-radius:0 4px 4px 0}
+.toc a:hover{background:var(--paper-2);color:var(--ink)}
+.toc a[aria-current="true"]{border-left-color:var(--amber);background:var(--paper-2);color:var(--ink);font-weight:500}
+.toc .num{display:inline-block;width:2em;font-family:var(--font-mono);color:var(--steel);font-size:12px}
+@media (max-width:980px){.toc{position:static;max-height:none;border:1px solid var(--rule);border-radius:8px;padding:14px}}
+
+/* ---- reading column ---- */
+main{min-width:0}
+main > section{margin:0 0 56px;padding-top:8px}
+main > section > :is(p,ul,ol,dl,h2,h3,.lede,.note){max-width:var(--measure)}
+main h2{font:500 30px/1.2 var(--font-head);margin:0 0 6px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance;scroll-margin-top:16px}
+main h2 .num{font:400 .62em/1 var(--font-mono);color:var(--steel);margin-right:.5em;vertical-align:.06em}
+main h3{font:500 23px/1.3 var(--font-head);margin:32px 0 8px;text-wrap:balance;scroll-margin-top:16px}
+main h4,main h3.eyebrow{font:700 12px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:24px 0 10px}
+main p{margin:0 0 14px}
+main ul,main ol{margin:0 0 14px;padding-left:22px}
+main li{margin:0 0 6px}
+.lede{font-size:19px;color:var(--ink-2);line-height:1.5}
+.note{border:1px solid var(--rule);background:var(--paper-2);padding:12px 16px;border-radius:8px;margin:0 0 18px;font-size:17px}
+.note.amber{background:var(--amber-soft)}
+.note b{font-family:var(--font-head);font-weight:500}
+code{font:500 12.5px/1.5 var(--font-mono);overflow-wrap:anywhere}
+.ui{display:inline-block;font:500 12px/1 var(--font-mono);padding:3px 7px;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);color:var(--ink);vertical-align:baseline}
+kbd{font:500 12px/1 var(--font-mono);padding:3px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper-2);color:var(--ink)}
+
+/* ---- tables ---- */
+.tablewrap{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0}
+.tablewrap table{min-width:520px}
+th{text-align:left;font:700 11.5px/1.4 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top;overflow-wrap:break-word}
+td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
+caption{text-align:left;font:500 11.5px/1.6 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);padding:0 0 8px}
+
+/* ---- the map itself ---- */
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree{margin:0 0 22px}
+.tree ul{margin:2px 0 2px 14px;border-left:1px solid var(--rule);padding-left:18px}
+.tree li{position:relative;padding:3px 0}
+.tree ul > li::before{content:"";position:absolute;left:-18px;top:17px;width:13px;height:1px;background:var(--rule)}
+.node{display:inline-flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+  padding:4px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--paper);max-width:100%}
+.node .n{font:500 13.5px/1.45 var(--font-head);color:var(--ink)}
+.node .k{font:400 11.5px/1.45 var(--font-mono);color:var(--steel)}
+.node .t{font:700 9.5px/1 var(--font-head);letter-spacing:.1em;text-transform:uppercase;color:var(--steel);
+  border:1px solid var(--rule);border-radius:4px;padding:3px 5px;align-self:center}
+/* every type is named in words as well as tinted */
+.node[data-t="zone"]{background:var(--chrome);border-color:var(--chrome)}
+.node[data-t="zone"] .n{color:var(--on-chrome);font-size:15px}
+.node[data-t="zone"] .k,.node[data-t="zone"] .t{color:rgba(255,255,255,.72);border-color:rgba(255,255,255,.3)}
+.node[data-t="screen"]{border-color:var(--accent);background:var(--accent-soft)}
+.node[data-t="screen"] .t{color:var(--accent-ink);border-color:var(--accent)}
+.node[data-t="panel"] .t{color:var(--amber-ink);border-color:var(--amber)}
+.node[data-t="overlay"]{border-style:dashed}
+.node[data-t="region"]{background:var(--paper-2)}
+.tree .why{display:block;font:400 13px/1.5 var(--font-body);color:var(--steel);margin:2px 0 0 2px;max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--paper-2);font:400 13.5px/1.5 var(--font-head);color:var(--ink-2)}
+.legend .node{background:var(--paper)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 28px;margin:0 0 18px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:0 0 22px;padding:0}
+.stat div{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--paper-2)}
+.stat b{display:block;font:500 27px/1.1 var(--font-head);color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{display:block;font:400 12.5px/1.4 var(--font-head);color:var(--steel);margin-top:4px}
+.door{font:500 12px/1.6 var(--font-mono);color:var(--steel)}
+.colophon{font:400 12px/1.7 var(--font-mono);color:var(--steel);border-top:1px solid var(--rule);padding-top:16px;max-width:var(--measure)}
+img,svg{max-width:100%;height:auto}
+@media (max-width:600px){.masthead{padding:20px 16px}.frame{padding:24px 16px 64px;gap:16px}.tree ul{margin-left:8px;padding-left:14px}.tree ul > li::before{left:-14px;width:10px}}
+@media print{
+  :root{color-scheme:light}
+  .skip,.toc{display:none}
+  .frame{display:block;padding:0;max-width:none}
+  main h2{break-before:page;border-top:0}
+  main > section:first-of-type h2{break-before:auto}
+  .tree li,.note,.tablewrap,tr,.stat{break-inside:avoid}
+  a{color:inherit}a[href]::after{content:none}
+  body{font-size:11pt;line-height:1.45}
+  @page{margin:16mm 14mm}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to contents</a>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="brand">LIFT · Structural steel takeoff · Information architecture</div>
+      <h1>Everywhere you can be, and every door between.</h1>
+      <p>The structural map of the LIFT v2 prototype: three zones, thirty-two addressable destinations, one overlay layer that floats above all of them, and the cross-links that make a shallow tree feel like a mesh. Read with the <a href="LIFT_Manual.html">field manual</a> for what each thing does and the <a href="LIFT_Case_Study.html">case study</a> for why it is shaped this way.</p>
+    </div>
+    <div class="meta">LIFT v2 prototype · 5,470 lines<br>Mapped 2026-09-13<br>State key shown on each node</div>
+  </div>
+</header>
+
+<div class="frame">
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#shape"><span class="num">1</span>The shape of it</a></li>
+    <li><a href="#zones"><span class="num">2</span>Three zones, four doors</a></li>
+    <li><a href="#public"><span class="num">3</span>Zone 1 · Public</a></li>
+    <li><a href="#project"><span class="num">4</span>Zone 2 · Project</a></li>
+    <li><a href="#work"><span class="num">5</span>Zone 3 · Work</a></li>
+    <li><a href="#overlays"><span class="num">6</span>The overlay layer</a></li>
+    <li><a href="#crosslinks"><span class="num">7</span>Cross-cutting navigation</a></li>
+    <li><a href="#depth"><span class="num">8</span>Depth from sign-in</a></li>
+    <li><a href="#mobile"><span class="num">9</span>The map on a phone</a></li>
+    <li><a href="#findings"><span class="num">10</span>What the map shows</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+<section id="shape">
+  <h2><span class="num">1</span> The shape of it</h2>
+  <p class="lede">One state key decides which of eight screens you are on. Everything else in the application is a child of one of those eight, or an overlay floating above them.</p>
+
+  <div class="stat">
+    <div><b>8</b><span>top-level screens</span></div>
+    <div><b>32</b><span>addressable destinations</span></div>
+    <div><b>20</b><span>overlays</span></div>
+    <div><b>3</b><span>levels at the deepest</span></div>
+  </div>
+
+  <p>The tree is unusually flat for an application this dense. Nothing sits more than three levels below the root, and the workspace, which holds most of the product, is one level wide: nine sibling panels that swap in the same slot. Depth is traded for breadth on purpose, and the cost is paid by the cross-links in section 7.</p>
+
+  <div class="tablewrap"><table>
+    <caption>What is addressable, and by what state</caption>
+    <thead><tr><th scope="col">Level</th><th scope="col">Count</th><th scope="col">State key</th><th scope="col">Members</th></tr></thead>
+    <tbody>
+      <tr><td>Screen</td><td class="m">8</td><td class="m">screen</td><td>login, signup, pricing, roi, benchmark, home, settings, workspace</td></tr>
+      <tr><td>Home tab</td><td class="m">6</td><td class="m">homeTab</td><td>Drawings &amp; revisions, BOM, Carbon, Insights, Reports, Activity</td></tr>
+      <tr><td>Settings page</td><td class="m">9</td><td class="m">settingsTab</td><td>Profile, Organization, Automation rules, Agents, Team, Notifications, Integrations, API &amp; MCP, Security</td></tr>
+      <tr><td>Workspace panel</td><td class="m">9</td><td class="m">panel</td><td>Quantities, Review, Connections, BOM, Pricing, Export, Scale, Schedules, Levels</td></tr>
+      <tr><td>Modal</td><td class="m">4</td><td class="m">modal</td><td>New/Edit project, Upload, New version, Page alignment</td></tr>
+      <tr><td>Drawer, menu, card</td><td class="m">15</td><td>one boolean each</td><td>see section 6</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="legend">
+    <span><span class="node" data-t="zone"><span class="n">Zone</span></span> a region of the product</span>
+    <span><span class="node" data-t="screen"><span class="n">Screen</span></span> a value of <code>screen</code></span>
+    <span><span class="node"><span class="n">Child</span></span> a tab or page inside a screen</span>
+    <span><span class="node" data-t="panel"><span class="n">Panel</span></span> a workspace module</span>
+    <span><span class="node" data-t="region"><span class="n">Region</span></span> always-present furniture</span>
+    <span><span class="node" data-t="overlay"><span class="n">Overlay</span></span> floats above any screen</span>
+  </div>
+</section>
+
+<section id="zones">
+  <h2><span class="num">2</span> Three zones, four doors</h2>
+  <p>The eight screens group into three zones by who you are and what you are doing. The zones matter more than the screens, because the doors between them are the only places the application changes mode.</p>
+
+  <ul class="tree">
+    <li><span class="node" data-t="zone"><span class="t">Zone</span><span class="n">Public</span><span class="k">signed out</span></span>
+      <span class="why">Sell, explain, and let someone try the product without an account. Five screens, no project data except the read-only sandbox.</span></li>
+    <li><span class="node" data-t="zone"><span class="t">Zone</span><span class="n">Project</span><span class="k">signed in, no drawing open</span></span>
+      <span class="why">Choose and administer. Two screens, fifteen children between them. Everything here is about a project as a record, not as a drawing.</span></li>
+    <li><span class="node" data-t="zone"><span class="t">Zone</span><span class="n">Work</span><span class="k">a drawing set is open</span></span>
+      <span class="why">One screen, and the reason the product exists. Nine panels beside a drawing, and the only place a number can be changed.</span></li>
+  </ul>
+
+  <h3>The four doors</h3>
+  <div class="tablewrap"><table>
+    <caption>Every transition between zones</caption>
+    <thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Door</th><th scope="col">Handler</th></tr></thead>
+    <tbody>
+      <tr><td>Public</td><td>Project</td><td>Correct password on <span class="ui">Sign in</span>, or <span class="ui">Create free account</span></td><td class="m">submitLogin · createAccount</td></tr>
+      <tr><td>Public</td><td>Work</td><td><span class="ui">Open the sandbox</span>, which skips the Project zone entirely</td><td class="m">openSandbox</td></tr>
+      <tr><td>Project</td><td>Work</td><td>Open a file card that is not still processing</td><td class="m">openFile</td></tr>
+      <tr><td>Work</td><td>Project</td><td>The rail's <span class="ui">HOME</span> tile, which also closes every panel and overlay</td><td class="m">goHome</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note"><b>The sandbox door is the interesting one.</b> It jumps a visitor straight from the public zone into the work zone, past sign-in and past project selection, landing on a finished takeoff with the Quantities panel open. It is the only edge in the map that skips a zone, and it exists so that evaluating the product costs nothing.</div>
+
+  <p>There is no door from Work back to Public. Leaving the sandbox is the exception: <span class="ui">Exit</span> returns to the signup screen, which is the one path that moves backwards through the zones.</p>
+</section>
+
+<section id="public">
+  <h2><span class="num">3</span> Zone 1 · Public</h2>
+  <p>Five screens sharing one header. The header is the navigation: it is the same on all four marketing screens and carries the links between them, so this zone is a flat ring rather than a tree.</p>
+
+  <ul class="tree">
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">Sign in</span><span class="k">screen: 'login'</span></span>
+      <span class="why">The root. A password field and nothing else; the email field exists in state but is never rendered.</span>
+      <ul>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Brand column</span></span>
+          <span class="why">Product pitch, a "New" feature card, and an expander disclosing that this is an independent exploration.</span></li>
+      </ul></li>
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">Signup &amp; sandbox</span><span class="k">screen: 'signup'</span></span>
+      <span class="why">Two offers side by side: create an account, or open the sandbox. The only screen with two doors out of the zone.</span></li>
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">Pricing</span><span class="k">screen: 'pricing'</span></span>
+      <span class="why">Three tiers and a basis toggle that rewrites the middle tier between per-project and per-ton.</span></li>
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">ROI calculator</span><span class="k">screen: 'roi'</span></span>
+      <span class="why">Six sliders and six derived figures. Self-contained; nothing it computes leaves the screen.</span></li>
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">Accuracy benchmark</span><span class="k">screen: 'benchmark'</span></span>
+      <span class="why">Recall and precision by member class, with the method stated. A trust surface, not a funnel step.</span></li>
+  </ul>
+
+  <p class="door">Header links on every public screen: Pricing · ROI calculator · Accuracy benchmark · Sign in · Start free</p>
+
+  <div class="note">Once you are signed in, this zone is reachable only through the account menu's <span class="ui">Plans &amp; pricing</span>, which lands on Pricing. The ROI calculator and the benchmark have no inbound edge from inside the product at all.</div>
+</section>
+
+<section id="project">
+  <h2><span class="num">4</span> Zone 2 · Project</h2>
+  <p>Two screens, fifteen children. Projects home is where a project is chosen and read; Settings is where the shop is configured. They do not nest: Settings is a sibling screen reached from the account menu, not a tab inside home.</p>
+
+  <h3>Projects home</h3>
+  <ul class="tree">
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">Projects home</span><span class="k">screen: 'home'</span></span>
+      <ul>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Header</span></span>
+          <span class="why">Wordmark, command-palette search, theme, jobs pill, onboarding pill, avatar. Persistent across every tab.</span></li>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Project list</span><span class="k">projectIdx</span></span>
+          <span class="why">Grouped Active and Complete. Choosing a project resets the file, selection and connections state beneath it.</span></li>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Project header</span></span>
+          <span class="why">Name, summary, review badge, and the two actions that open modals: Edit and Upload PDF.</span></li>
+        <li><span class="node"><span class="t">Tab</span><span class="n">Drawings &amp; revisions</span><span class="k">homeTab: 'drawings'</span></span>
+          <span class="why">The default, and the only tab that is a door: a file card opens the work zone.</span></li>
+        <li><span class="node"><span class="t">Tab</span><span class="n">BOM</span><span class="k">homeTab: 'bom'</span></span>
+          <span class="why">Project-level bill of materials with a change column against the previous issue.</span></li>
+        <li><span class="node"><span class="t">Tab</span><span class="n">Carbon</span><span class="k">homeTab: 'carbon'</span></span>
+          <span class="why">Embodied carbon by product category against Buy Clean limits.</span></li>
+        <li><span class="node"><span class="t">Tab</span><span class="n">Insights</span><span class="k">homeTab: 'insights'</span></span>
+          <ul>
+            <li><span class="node"><span class="t">Sub</span><span class="n">Accuracy scorecard</span><span class="k">insightsTab: 'accuracy'</span></span></li>
+            <li><span class="node"><span class="t">Sub</span><span class="n">Shop hours</span><span class="k">insightsTab: 'hours'</span></span></li>
+            <li><span class="node"><span class="t">Sub</span><span class="n">Bid-fit</span><span class="k">insightsTab: 'bidfit'</span></span></li>
+          </ul></li>
+        <li><span class="node"><span class="t">Tab</span><span class="n">Reports</span><span class="k">homeTab: 'reports'</span></span>
+          <span class="why">Four report types, each with Generate and Preview. Preview opens an inline pane, not an overlay.</span>
+          <ul>
+            <li><span class="node"><span class="t">Type</span><span class="n">Revision delta · Tonnage summary · Bill of materials · Review log</span><span class="k">reportPreview</span></span></li>
+          </ul></li>
+        <li><span class="node"><span class="t">Tab</span><span class="n">Activity</span><span class="k">homeTab: 'activity'</span></span>
+          <span class="why">One feed, five filters: All, AI, Estimator edits, Versions &amp; uploads, Exports &amp; reports. Its rows deep-link into the work zone.</span></li>
+      </ul></li>
+  </ul>
+
+  <h3>Settings</h3>
+  <p>Nine pages, one level, no nesting. Every page is reachable from the sidebar, and the sidebar is now the only way in: the account menu used to repeat eight of the nine, which made it a second navigation for the same place, and it now carries a single <span class="ui">Settings</span> link instead.</p>
+  <ul class="tree">
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">Settings</span><span class="k">screen: 'settings'</span></span>
+      <ul>
+        <li><span class="node"><span class="t">Page</span><span class="n">Profile &amp; preferences</span><span class="k">settingsTab: 'profile'</span></span>
+          <span class="why">The only settings page whose control reaches the rest of the app: Default units writes the global units.</span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">Organization</span><span class="k">'org'</span></span>
+          <span class="why">The framing-code to labor-code dictionary that Connections reads.</span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">Automation rules</span><span class="k">'rules'</span></span>
+          <span class="why">When-then rules, read back by the member card's evidence block.</span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">Agents &amp; autonomy</span><span class="k">'agents'</span></span>
+          <span class="why">Per-agent mode, and the guardrails card. The Assistant links here from its Agents tab.</span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">Team &amp; roles</span><span class="k">'team'</span></span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">Notifications</span><span class="k">'notify'</span></span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">Integrations</span><span class="k">'integrations'</span></span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">API &amp; MCP</span><span class="k">'api'</span></span></li>
+        <li><span class="node"><span class="t">Page</span><span class="n">Security</span><span class="k">'security'</span></span></li>
+      </ul></li>
+  </ul>
+</section>
+
+<section id="work">
+  <h2><span class="num">5</span> Zone 3 · Work</h2>
+  <p class="lede">One screen holding most of the product. Its architecture is not a tree but a frame: fixed furniture around two slots, a panel slot and a canvas slot, each of which swaps its contents.</p>
+
+  <ul class="tree">
+    <li><span class="node" data-t="screen"><span class="t">Screen</span><span class="n">Confirm detection</span><span class="k">screen: 'workspace'</span></span>
+      <ul>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Module rail</span><span class="k">panel · railMore</span></span>
+          <span class="why">The primary navigation of the zone. Six daily modules, then a collapsible Setup group of three, then Layout, Theme, Help and Logout.</span></li>
+
+        <li><span class="node" data-t="region"><span class="t">Slot</span><span class="n">Panel slot</span><span class="k">panel · panelDock · panelFullscreen</span></span>
+          <span class="why">Holds exactly one of nine panels, docked beside or beneath the drawing, or filling the window.</span>
+          <ul>
+            <li><span class="node" data-t="panel"><span class="t">Panel</span><span class="n">Quantities</span><span class="k">'quantities'</span></span>
+              <span class="why">The takeoff table. Its own second level: eight member-type tabs, a column chooser and saved views.</span>
+              <ul>
+                <li><span class="node"><span class="t">Tabs</span><span class="n">Beams · Columns · Joists · Bracing · Misc metals · Deck · CFS · Grids</span><span class="k">tab</span></span></li>
+              </ul></li>
+            <li><span class="node" data-t="panel"><span class="t">Panel</span><span class="n">Review queue</span><span class="k">'flags'</span></span>
+              <span class="why">Grouped by reason, not by sheet. The only panel with a badge on its rail tile.</span></li>
+            <li><span class="node" data-t="panel"><span class="t">Panel</span><span class="n">Connections</span><span class="k">'connections'</span></span></li>
+            <li><span class="node" data-t="panel"><span class="t">Panel</span><span class="n">Bill of materials</span><span class="k">'bom'</span></span></li>
+            <li><span class="node" data-t="panel"><span class="t">Panel</span><span class="n">Pricing</span><span class="k">'pricing'</span></span></li>
+            <li><span class="node" data-t="panel"><span class="t">Panel</span><span class="n">Export</span><span class="k">'export'</span></span>
+              <span class="why">The terminal node of the whole map. Every other surface exists to make this one safe to press.</span></li>
+            <li><span class="node" data-t="panel"><span class="t">Setup</span><span class="n">Scale</span><span class="k">'scale'</span></span>
+              <span class="why">Behind the collapsible Setup group, and the only rail tile that can show a red dot.</span></li>
+            <li><span class="node" data-t="panel"><span class="t">Setup</span><span class="n">Schedules</span><span class="k">'schedules'</span></span>
+              <ul><li><span class="node"><span class="t">Sub</span><span class="n">Beam S3.03 · Column S3.02 · Brace S2.14</span><span class="k">schedTab</span></span></li></ul></li>
+            <li><span class="node" data-t="panel"><span class="t">Setup</span><span class="n">Levels</span><span class="k">'levels'</span></span></li>
+          </ul></li>
+
+        <li><span class="node" data-t="region"><span class="t">Slot</span><span class="n">Canvas slot</span><span class="k">view</span></span>
+          <ul>
+            <li><span class="node"><span class="t">View</span><span class="n">The drawing</span><span class="k">view: '2d'</span></span>
+              <span class="why">The sheet with detections over it. Carries three exclusive modes of its own: moving, calibrating, adding.</span></li>
+            <li><span class="node"><span class="t">View</span><span class="n">The model</span><span class="k">view: '3d'</span></span>
+              <span class="why">Members extruded on the Levels elevations. Disables the 2D-only controls rather than hiding them.</span></li>
+          </ul></li>
+
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Canvas control row</span></span>
+          <span class="why">The densest furniture in the product: page scope, alignment, Display menu, underlay, section standard, the bid-ready chip, scope chips, member tabs, tools, zoom, view switch and the delta legend.</span></li>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Tonnage strip</span><span class="k">shown only with a revision</span></span>
+          <span class="why">Original, Added, Deducted, Changed, Net, Price. The number the whole zone is accountable for.</span></li>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Sheet strip</span><span class="k">activeSheet · sheetSel · sheetsOpen</span></span>
+          <span class="why">Eight sheets. Ticking one changes what is in scope; clicking one changes what is drawn. Two different jobs in one control.</span></li>
+        <li><span class="node" data-t="region"><span class="t">Region</span><span class="n">Splitter</span><span class="k">panelPx · panelPy</span></span>
+          <span class="why">Trades width or height between the two slots. Keyboard-operable, and resets to an even split.</span></li>
+        <li><span class="node" data-t="overlay"><span class="t">Overlay</span><span class="n">Member card</span><span class="k">selectedId</span></span>
+          <span class="why">Floats over the canvas, draggable and collapsible. Properties, the agent suggestion, the override reason, the evidence block and the history.</span></li>
+        <li><span class="node" data-t="overlay"><span class="t">Overlay</span><span class="n">Sandbox banner</span><span class="k">sandbox</span></span>
+          <span class="why">Only in the sandbox. A three-chip path that doubles as navigation into three of the panels.</span></li>
+      </ul></li>
+  </ul>
+
+  <div class="note"><b>Nine panels, one slot.</b> There is no way to see two panels at once, and no history between them: leaving Pricing for Scale and coming back returns the panel in the state you left it, but nothing records that you were there. The rail is the only breadcrumb.</div>
+</section>
+
+<section id="overlays">
+  <h2><span class="num">6</span> The overlay layer</h2>
+  <p>Twenty surfaces sit outside the tree. They render after the screen switch, so any of them can appear over any screen, and they are the reason the map is not simply a sitemap.</p>
+
+  <h3 class="eyebrow">Modals · one at a time, on the <code>modal</code> key</h3>
+  <ul class="tree">
+    <li><span class="node" data-t="overlay"><span class="t">Modal</span><span class="n">New project · Edit project</span><span class="k">modal: 'project'</span></span>
+      <span class="why">One dialog, two modes. Can chain straight into Upload when "upload next" is ticked.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Modal</span><span class="n">Upload a PDF · Add a version</span><span class="k">modal: 'upload'</span></span>
+      <span class="why">Two contexts on one dialog. The version context hands off to sheet pairing rather than starting a job.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Modal</span><span class="n">Create a new version</span><span class="k">modal: 'version'</span></span>
+      <span class="why">Eight sheet pairs and a reanalysis mode each. The one screen where a wrong choice destroys work.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Modal</span><span class="n">Page alignment</span><span class="k">modal: 'align'</span></span>
+      <span class="why">Full-viewport, not a card. Gated: every paired sheet must be reviewed before it will submit.</span></li>
+  </ul>
+
+  <h3 class="eyebrow">Drawers and panels · each on its own boolean</h3>
+  <ul class="tree">
+    <li><span class="node" data-t="overlay"><span class="t">Drawer</span><span class="n">Assistant</span><span class="k">copilot</span></span>
+      <span class="why">Right side, 470px, and the shell makes room rather than covering the work. Three tabs: Ask, Proposals, Agents.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Drawer</span><span class="n">Help</span><span class="k">helpOpen</span></span>
+      <span class="why">Left side, clearing the rail. Five tabs: This screen, Manual, Shortcuts, Modules, Support, plus a search that overrides all of them.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Drawer</span><span class="n">Processing jobs</span><span class="k">jobsOpen</span></span>
+      <span class="why">Scans every project, not just the open one.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Palette</span><span class="n">Command palette</span><span class="k">palette</span></span>
+      <span class="why">Four groups. The widest-reaching navigation surface in the product; see section 7.</span></li>
+  </ul>
+
+  <h3 class="eyebrow">Guidance · three layers that deliberately do not collide</h3>
+  <ul class="tree">
+    <li><span class="node" data-t="overlay"><span class="t">Modal</span><span class="n">Getting started checklist</span><span class="k">ob</span></span>
+      <span class="why">Five steps, each a deep link. The only state in the product that survives a reload.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Coach</span><span class="n">Guided tour</span><span class="k">tour</span></span>
+      <span class="why">Scrim, ring and card. Three different five-stop scripts, chosen by whether you are in the sandbox and whether the file has a revision.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Hint</span><span class="n">Panel first-open hints</span><span class="k">hintsSeen</span></span>
+      <span class="why">Sandbox only, once per panel. A tour stop that opens a panel also spends that panel's hint.</span></li>
+  </ul>
+
+  <h3 class="eyebrow">Menus and transient surfaces</h3>
+  <ul class="tree">
+    <li><span class="node" data-t="overlay"><span class="t">Menu</span><span class="n">Account menu</span><span class="k">accountOpen</span></span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Menu</span><span class="n">File actions</span><span class="k">menuFile</span></span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Menu</span><span class="n">Display · Section standard · Columns · 3D download</span><span class="k">dispMenu · stdMenu · colMenu · dlMenu</span></span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Sheet</span><span class="n">More modules · More settings</span><span class="k">moreOpen · setMore</span></span>
+      <span class="why">Phone only. The overflow half of the two bottom navigations.</span></li>
+    <li><span class="node" data-t="overlay"><span class="t">Toast</span><span class="n">Toast</span><span class="k">toast</span></span>
+      <span class="why">One slot, 4.2 seconds. It is also the product's only undo, which makes a transient overlay load-bearing.</span></li>
+  </ul>
+</section>
+
+<section id="crosslinks">
+  <h2><span class="num">7</span> Cross-cutting navigation</h2>
+  <p class="lede">The tree is three levels deep, but almost nothing is three clicks away. Four surfaces cut across the hierarchy, and they are what make the architecture work.</p>
+
+  <div class="tablewrap"><table>
+    <caption>The four surfaces that jump the hierarchy</caption>
+    <thead><tr><th scope="col">Surface</th><th scope="col">Reach</th><th scope="col">Opens from</th><th scope="col">Can land on</th></tr></thead>
+    <tbody>
+      <tr><td><b>Command palette</b><br><kbd>⌘K</kbd></td><td>Widest</td><td>Anywhere, plus focusing the home search</td><td>Seven actions, every project, every sheet, and any member by id or section</td></tr>
+      <tr><td><b>Account menu</b></td><td>Zone 2</td><td>The avatar, on home and settings</td><td>The Settings screen, plus Pricing in the public zone</td></tr>
+      <tr><td><b>Assistant citations</b></td><td>Zone 3 and out</td><td>Any answer in the Ask tab</td><td>A member, a sheet, a panel, the Insights tab, or Settings</td></tr>
+      <tr><td><b>Help search</b><br>"Go there"</td><td>Zone 3</td><td>Any search result in the Help drawer</td><td>The panel or screen the manual section describes</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The deep links that already exist</h3>
+  <p>Beyond those four, the product is threaded with one-off edges that skip levels. They are worth naming because they are invisible in a plain sitemap.</p>
+  <ul>
+    <li>The <b>Activity feed</b> links a row to the Export panel, to a selected member in Quantities, or to Quantities sorted by status.</li>
+    <li>The <b>bid-ready chip</b> opens whichever of Review, Pricing or Scale is blocking, in that priority.</li>
+    <li>A <b>schedule row</b> jumps to Quantities filtered to that section size.</li>
+    <li>A <b>"No rate" chip</b> in Pricing focuses the exact rate input that is missing.</li>
+    <li>An <b>unknown-scale export</b> refuses and offers <span class="ui">Open Scale</span> on the toast.</li>
+    <li>The <b>Getting started checklist</b> deep-links all five of its steps, including into the tour.</li>
+    <li>The <b>sandbox path chips</b> open Quantities, Connections and Export.</li>
+    <li>A <b>panel hint</b> opens the Help drawer at that panel's manual section.</li>
+    <li>The <b>home BOM's</b> Export button jumps into the work zone's Export panel.</li>
+  </ul>
+
+  <div class="note"><b>This is the architecture's real shape.</b> A shallow tree of thirty-two destinations, plus roughly twenty named shortcuts that connect leaves to each other without going back up through a parent. The tree tells you where things live; these edges tell you how the product is actually used.</div>
+</section>
+
+<section id="depth">
+  <h2><span class="num">8</span> Depth from sign-in</h2>
+  <p>Clicks from the sign-in screen to each destination, by the shortest path a first-time user would find, and by the shortest path that exists.</p>
+
+  <div class="tablewrap"><table>
+    <caption>Reaching every part of the product</caption>
+    <thead><tr><th scope="col">Destination</th><th scope="col">Obvious path</th><th scope="col">Shortest</th></tr></thead>
+    <tbody>
+      <tr><td>Projects home</td><td class="m">1</td><td class="m">1</td></tr>
+      <tr><td>Any home tab</td><td class="m">2</td><td class="m">2</td></tr>
+      <tr><td>The takeoff workspace</td><td class="m">2</td><td class="m">2</td></tr>
+      <tr><td>Any of the six daily panels</td><td class="m">3</td><td class="m">2 <span class="door">palette</span></td></tr>
+      <tr><td>Scale, Schedules or Levels</td><td class="m">4 <span class="door">Setup group opens first</span></td><td class="m">3</td></tr>
+      <tr><td>Profile &amp; preferences</td><td class="m">2 <span class="door">avatar, Settings</span></td><td class="m">2</td></tr>
+      <tr><td>The other eight settings pages</td><td class="m">3 <span class="door">avatar, Settings, page</span></td><td class="m">3</td></tr>
+      <tr><td>A specific member</td><td class="m">4</td><td class="m">2 <span class="door">palette, by id</span></td></tr>
+      <tr><td>A specific sheet</td><td class="m">3</td><td class="m">2 <span class="door">palette</span></td></tr>
+      <tr><td>The public pricing page</td><td class="m">3</td><td class="m">2</td></tr>
+      <tr><td>ROI calculator, Accuracy benchmark</td><td colspan="2">Unreachable once signed in</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>Nothing in the product is more than four clicks from sign-in, and the palette brings almost everything to two. Two things cost an extra click by design: the Setup group, which hides Scale — the panel most likely to be blocking an export — and the settings pages beyond Profile, which now go through the Settings screen rather than being listed in the account menu.</p>
+</section>
+
+<section id="mobile">
+  <h2><span class="num">9</span> The map on a phone</h2>
+  <p>Below 760px the architecture is not reflowed, it is rebuilt. Containers change, and several nodes disappear from the map entirely.</p>
+
+  <div class="tablewrap"><table>
+    <caption>What the same information architecture becomes</caption>
+    <thead><tr><th scope="col">Desktop</th><th scope="col">Phone</th></tr></thead>
+    <tbody>
+      <tr><td>Project list, a column</td><td>A select</td></tr>
+      <tr><td>Home tabs, a tab strip</td><td>A bottom navigation of six</td></tr>
+      <tr><td>Settings sidebar of nine</td><td>A bottom navigation of four, plus a More sheet of five</td></tr>
+      <tr><td>Module rail of nine panels</td><td>A bottom navigation of four, plus a More sheet of six</td></tr>
+      <tr><td>Panel beside the drawing</td><td>The panel replaces the drawing entirely</td></tr>
+      <tr><td>Every dropdown</td><td>A bottom sheet</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="eyebrow">Nodes that do not exist on a phone</h3>
+  <ul>
+    <li><b>The sheet strip.</b> Sheet selection, which drives what is in scope for the table, the canvas, the 3D view and the export, is unreachable.</li>
+    <li><b>The splitter and the dock toggle.</b> There is only one slot, so there is nothing to trade.</li>
+    <li><b>The panel header.</b> No fullscreen and no close; the bottom navigation does that job.</li>
+    <li><b>All three guidance layers.</b> No checklist, no tour, no hints.</li>
+  </ul>
+
+  <div class="note amber"><b>The one structural loss.</b> Everything else on this list has a substitute. Sheet selection does not, so a phone user works on whichever sheets were selected on a desktop, with no way to see or change that.</div>
+</section>
+
+<section id="findings">
+  <h2><span class="num">10</span> What the map shows</h2>
+
+  <h3>The architecture is a frame, not a hierarchy</h3>
+  <p>Drawing the tree makes the point clearly: the work zone is one screen with two swappable slots and a ring of permanent furniture. Nine panels are siblings that never nest, so "where am I" is answered by the rail rather than by a path. That is the right shape for a tool where a person moves between modules dozens of times in a session, and it is why there is no breadcrumb anywhere in the product.</p>
+
+  <h3>Three navigations do the same job in three idioms</h3>
+  <p>Home uses a tab strip, Settings uses a sidebar, and the workspace uses an icon rail. All three select one child from a flat set and swap a single region. The idioms differ because the sets differ in size and in how often you switch, which is defensible, but it means a user learns the same concept three times.</p>
+
+  <h3>Two zones are entered from a menu, not a structure</h3>
+  <p>Settings has no home in the tree; it is a sibling screen you reach from the avatar. The public zone, once you are signed in, is reachable only through one account-menu item. Both are reasonable, and both mean the map has nodes with exactly one inbound edge.</p>
+
+  <h3>Three nodes are orphaned once you are inside</h3>
+  <p>The ROI calculator and the accuracy benchmark have no inbound edge from the signed-in product, and the sandbox banner's Export chip cannot ever tick. Nothing is broken by this; it is simply the part of the map with no way back in.</p>
+
+  <h3>The overlay layer carries more than it looks</h3>
+  <p>Twenty surfaces float outside the tree, and two of them are load-bearing: the command palette is the shortest route to most of the product, and the toast is the only undo. Both are transient, and neither appears in a conventional sitemap, which is the strongest argument for mapping the overlay layer separately rather than pretending it is part of the hierarchy.</p>
+
+  <h3>The map has one terminal node</h3>
+  <p>Export. Every other surface in the work zone exists to make pressing it safe, and the bid-ready chip is the architecture admitting it: a single control that reads three unrelated panels and routes you to whichever one is blocking. That chip is the closest thing the product has to a table of contents for its own workflow.</p>
+</section>
+
+<p class="colophon">LIFT information architecture · mapped from <code>LIFT_Sample_v2.dc.html</code> (5,470 lines) on 2026-09-13 · every node verified against the current build, and labelled with the state key that selects it · companions: <a href="LIFT_Manual.html">field manual</a>, <a href="LIFT_Case_Study.html">case study</a>, <a href="LIFT_Walkthrough.html">walkthrough</a>, <a href="LIFT_Service_Design.html">service design</a></p>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var heads=[].slice.call(document.querySelectorAll('main section[id] > h2'));
+  var link=function(h){return document.querySelector('.toc a[href="#'+h.parentNode.id+'"]')};
+  if(!('IntersectionObserver' in window))return;
+  var seen=new Set(),current=null;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});
+    var first=null;for(var i=0;i<heads.length;i++){if(seen.has(heads[i])){first=heads[i];break}}
+    if(!first||first===current)return;current=first;
+    [].forEach.call(document.querySelectorAll('.toc [aria-current]'),function(a){a.removeAttribute('aria-current')});
+    var a=link(first);if(!a)return;a.setAttribute('aria-current','true');
+    /* Keep the rail's own scroll on the active item by moving the rail's
+       scrollTop directly. scrollIntoView would walk up to the nearest scrollable
+       ancestor, and below 980px the rail is static rather than its own scroll
+       container, so that ancestor is the document: the page would be dragged
+       back to the contents every time a section changed. scrollTop is inert
+       when the rail does not scroll, so this is correct at every width. */
+    var nav=document.querySelector('.toc');
+    if(nav&&nav.scrollHeight>nav.clientHeight){
+      var nb=nav.getBoundingClientRect(),ab=a.getBoundingClientRect();
+      if(ab.top<nb.top)nav.scrollTop+=ab.top-nb.top;
+      else if(ab.bottom>nb.bottom)nav.scrollTop+=ab.bottom-nb.bottom;
+    }
+  /* The band has to include the very top of the viewport: following a contents
+     link scrolls that heading to y=0, and a band starting lower down would
+     leave the rail unmarked in exactly the case that matters most. */
+  },{rootMargin:'0px 0px -72% 0px'});
+  heads.forEach(function(h){io.observe(h)});
+})();
+</script>
+</body>
+</html>

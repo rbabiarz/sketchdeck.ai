@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2431'/%3E%3Crect x='6' y='8' width='9' height='6' rx='1' fill='%23f7b21c'/%3E%3Crect x='18' y='8' width='8' height='6' rx='1' fill='%23fbfbf9'/%3E%3Crect x='12' y='19' width='9' height='6' rx='1' fill='%23fbfbf9'/%3E%3C/svg%3E">
+<title>LIFT Navigation Flow</title>
+<meta name="description" content="The LIFT v2 information architecture drawn as a flow: zones, doors, slots, gates and the shortcuts that bypass the tree.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+:root{
+  color-scheme:light;
+  --paper:#fbfbf9; --paper-2:#f2f4f6; --ink:#1c2431; --ink-2:#3d4752; --steel:#5c6b7d; --rule:#dfe3e8; --rule-soft:#eceff2;
+  --accent:#1565c0; --accent-soft:#e6f0fb; --accent-ink:#0d47a1;
+  --amber:#f7b21c; --amber-soft:#fff3d6; --amber-ink:#7a5000;
+  --ok:#136e37; --ok-soft:#e8f5e9; --warn:#7a5000; --warn-soft:#fff8e1; --bad:#c62828; --bad-soft:#fdecea;
+  --chrome:#1c2431; --on-chrome:#fff;
+  --font-head:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --measure:68ch;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+    --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+    --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+    --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+    --chrome:#11151b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+  --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+  --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+  --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+  --chrome:#11151b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font-body);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}a:hover{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--paper);color:var(--ink);padding:8px 12px;border:2px solid var(--accent);border-radius:6px;font:500 14px var(--font-head)}
+.skip:focus{left:16px}
+
+/* ---- frame ---- */
+.masthead{background:var(--chrome);color:var(--on-chrome);padding:28px 24px;border-bottom:4px solid var(--amber)}
+.masthead-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:end}
+.brand{font:700 13px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.masthead h1{font:500 clamp(28px,4vw,40px)/1.15 var(--font-head);margin:8px 0 0;text-wrap:balance}
+.masthead p{margin:8px 0 0;max-width:62ch;opacity:.85;font-size:17px}
+.masthead .meta{font:400 12px/1.6 var(--font-mono);opacity:.8;text-align:right;white-space:nowrap}
+.frame{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding:32px 24px 96px}
+@media (max-width:980px){.frame{grid-template-columns:1fr;gap:24px}.masthead-in{grid-template-columns:1fr}.masthead .meta{text-align:left}}
+
+/* ---- contents ---- */
+.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-family:var(--font-head);font-size:13.5px;padding:2px 8px 2px 2px}
+.toc h2{font:700 12px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:block;padding:5px 8px;border-left:2px solid transparent;color:var(--ink-2);text-decoration:none;border-radius:0 4px 4px 0}
+.toc a:hover{background:var(--paper-2);color:var(--ink)}
+.toc a[aria-current="true"]{border-left-color:var(--amber);background:var(--paper-2);color:var(--ink);font-weight:500}
+.toc .num{display:inline-block;width:2em;font-family:var(--font-mono);color:var(--steel);font-size:12px}
+@media (max-width:980px){.toc{position:static;max-height:none;border:1px solid var(--rule);border-radius:8px;padding:14px}}
+
+/* ---- reading column ---- */
+main{min-width:0}
+main > section{margin:0 0 56px;padding-top:8px}
+main > section > :is(p,ul,ol,dl,h2,h3,.lede,.note){max-width:var(--measure)}
+main h2{font:500 30px/1.2 var(--font-head);margin:0 0 6px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance;scroll-margin-top:16px}
+main h2 .num{font:400 .62em/1 var(--font-mono);color:var(--steel);margin-right:.5em;vertical-align:.06em}
+main h3{font:500 23px/1.3 var(--font-head);margin:32px 0 8px;text-wrap:balance;scroll-margin-top:16px}
+main h4,main h3.eyebrow{font:700 12px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:24px 0 10px}
+main p{margin:0 0 14px}
+main ul,main ol{margin:0 0 14px;padding-left:22px}
+main li{margin:0 0 6px}
+.lede{font-size:19px;color:var(--ink-2);line-height:1.5}
+.note{border:1px solid var(--rule);background:var(--paper-2);padding:12px 16px;border-radius:8px;margin:0 0 18px;font-size:17px}
+.note.amber{background:var(--amber-soft)}
+.note b{font-family:var(--font-head);font-weight:500}
+code{font:500 12.5px/1.5 var(--font-mono);overflow-wrap:anywhere}
+.ui{display:inline-block;font:500 12px/1 var(--font-mono);padding:3px 7px;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);color:var(--ink);vertical-align:baseline}
+kbd{font:500 12px/1 var(--font-mono);padding:3px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper-2);color:var(--ink)}
+
+/* ---- tables ---- */
+.tablewrap{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0}
+.tablewrap table{min-width:520px}
+th{text-align:left;font:700 11.5px/1.4 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top;overflow-wrap:break-word}
+td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
+caption{text-align:left;font:500 11.5px/1.6 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);padding:0 0 8px}
+
+.colophon{font:400 12px/1.7 var(--font-mono);color:var(--steel);border-top:1px solid var(--rule);padding-top:16px;max-width:var(--measure)}
+img,svg{max-width:100%;height:auto}
+@media (max-width:600px){.masthead{padding:20px 16px}.frame{padding:24px 16px 64px;gap:16px}.tree ul{margin-left:8px;padding-left:14px}.tree ul > li::before{left:-14px;width:10px}}
+@media print{
+  :root{color-scheme:light}
+  .skip,.toc{display:none}
+  .frame{display:block;padding:0;max-width:none}
+  main h2{break-before:page;border-top:0}
+  main > section:first-of-type h2{break-before:auto}
+  .tree li,.note,.tablewrap,tr,.stat{break-inside:avoid}
+  a{color:inherit}a[href]::after{content:none}
+  body{font-size:11pt;line-height:1.45}
+  @page{margin:16mm 14mm}
+}
+
+/* ---- diagrams ----
+   Inline SVG only: no libraries, no runtime, no external images. Strokes and
+   arrowheads use currentColor so they follow the page foreground in both
+   themes; amber is reserved for the one mark in each figure that carries the
+   claim, and red for a genuine block. */
+figure{margin:0 0 40px}
+.figwrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--paper);padding:14px}
+.dg{display:block;width:100%;height:auto;color:var(--steel)}
+.dg text{font:500 13px/1 var(--font-head);fill:var(--ink)}
+.dg .sm{font-size:11px;fill:var(--steel);font-weight:400}
+.dg .tiny{font:400 10.5px/1 var(--font-mono);fill:var(--steel)}
+.dg .tiny2{font:400 11.5px/1 var(--font-head);fill:var(--steel)}
+.dg .sm2{font-size:10px;fill:var(--steel)}
+.dg .lbl{font:400 11px/1 var(--font-mono);fill:var(--steel)}
+.dg .zname{font:700 10.5px/1 var(--font-head);letter-spacing:.1em;fill:var(--steel)}
+.dg .slotname{font:700 10.5px/1 var(--font-head);letter-spacing:.1em;fill:var(--steel)}
+.dg .box{fill:var(--paper);stroke:var(--rule);stroke-width:1.5}
+.dg .box-a{fill:var(--accent-soft);stroke:var(--accent)}
+.dg .box-w{fill:var(--amber-soft);stroke:var(--amber)}
+.dg .box-b{fill:var(--bad-soft);stroke:var(--bad)}
+.dg .box-ok{fill:var(--ok-soft);stroke:var(--ok)}
+.dg .zone{fill:var(--paper-2);stroke:var(--rule);stroke-dasharray:5 5}
+.dg .slot{fill:none;stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 5}
+.dg .slot.solid{fill:var(--paper);stroke-dasharray:none}
+.dg .ghost{fill:var(--paper);stroke:var(--rule-soft);stroke-width:1.5}
+.dg .furn{fill:var(--paper);stroke:var(--rule);stroke-width:1.5}
+.dg .tile{fill:var(--paper-2);stroke:var(--rule)}
+.dg .tile.on{fill:var(--amber-soft);stroke:var(--amber)}
+.dg .tile.setup{fill:var(--paper-2);stroke:var(--rule);stroke-dasharray:3 3}
+.dg .st{font-weight:700;letter-spacing:.08em}
+.dg .dia{fill:var(--paper);stroke:var(--steel);stroke-width:1.5}
+.dg .split{stroke:var(--rule);stroke-width:3;stroke-linecap:round}
+.dg .edge{fill:none;stroke:currentColor;stroke-width:1.5}
+.dg .edge.dash{stroke-dasharray:5 4;opacity:.75}
+.dg .edge.key{stroke:var(--amber);stroke-width:2.5;color:var(--amber)}
+.dg .edge.bad{stroke:var(--bad);color:var(--bad)}
+.dg .hop{fill:none;stroke:var(--amber);stroke-width:2;color:var(--amber)}
+.dg .amberfill{fill:var(--amber)}
+.dg .badfill{fill:var(--bad)}
+.dg .key-t{fill:var(--amber-ink);font-weight:500}
+.dg .hopn{fill:var(--amber-soft);stroke:var(--amber);stroke-width:1.5}
+.dg .hopt{font:700 11px/1 var(--font-head);fill:var(--amber-ink)}
+.dg .warn-t{fill:var(--bad)}
+figcaption{font-size:15.5px;color:var(--ink-2);line-height:1.55;padding-top:12px;max-width:74ch}
+figcaption b{font-family:var(--font-head);font-weight:500;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 26px;padding:12px 14px;border:1px solid var(--rule);
+  border-radius:8px;background:var(--paper-2);font:400 13.5px/1.5 var(--font-head);color:var(--ink-2)}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid var(--steel);vertical-align:middle;margin-right:7px}
+.legend i.k{border-top-color:var(--amber);border-top-width:3px}
+.legend i.d{border-top-style:dashed}
+.legend i.b{border-top-color:var(--bad)}
+@media print{figure{break-inside:avoid}.figwrap{border:0;padding:0;overflow:visible}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the diagrams</a>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="brand">LIFT &middot; Structural steel takeoff &middot; Navigation flow</div>
+      <h1>The same architecture, drawn.</h1>
+      <p>Five diagrams of how someone moves through LIFT v2: the three zones and the four doors between them,
+      the one screen that is a frame rather than a hierarchy, the only two gates in the product, the shortcuts
+      that make a shallow tree behave like a mesh, and what the phone layout rebuilds. The
+      <a href="LIFT_IA_Map.html">information architecture map</a> is this structure as a sitemap; this is the graph.</p>
+    </div>
+    <div class="meta">LIFT v2 prototype &middot; 5,470 lines<br>Drawn 2026-09-13<br>5 figures &middot; inline SVG</div>
+  </div>
+</header>
+
+<div class="frame">
+<nav class="toc" aria-label="Figures">
+  <h2>Figures</h2>
+  <ol>
+    <li><a href="#f-zones"><span class="num">1</span>Zones and doors</a></li>
+    <li><a href="#f-frame"><span class="num">2</span>The work frame</a></li>
+    <li><a href="#f-gates"><span class="num">3</span>The two gates</a></li>
+    <li><a href="#f-mesh"><span class="num">4</span>Why the tree lies</a></li>
+    <li><a href="#f-mobile"><span class="num">5</span>The phone rebuild</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+<p class="lede">Every node and every edge below traces to <code>LIFT_Sample_v2.dc.html</code>. Where a diagram
+and the prototype disagree, the prototype is right and this is a bug.</p>
+
+<div class="legend">
+  <span><i></i>a move the reader makes</span>
+  <span><i class="d"></i>one-way &mdash; nothing comes back</span>
+  <span><i class="k"></i>the claim of that figure</span>
+  <span><i class="b"></i>blocked, or dropped entirely</span>
+</div>
+
+<figure id="f-zones">
+<div class="figwrap">
+<svg class="dg" viewBox="0 0 980 740" role="img" aria-label="Three zones. Four doors lead between them, and the sandbox door jumps from the public zone straight into the work zone, skipping the project zone entirely." style="min-width:700px">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker><marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="amberfill"/></marker><marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="badfill"/></marker></defs><rect class="zone" x="40" y="40" width="760" height="170" rx="10"/><text class="zname" x="54" y="60" text-anchor="start">ZONE 1 · PUBLIC — signed out</text><rect class="zone" x="40" y="290" width="760" height="150" rx="10"/><text class="zname" x="54" y="310" text-anchor="start">ZONE 2 · PROJECT — signed in, no drawing open</text><rect class="zone" x="40" y="510" width="760" height="150" rx="10"/><text class="zname" x="54" y="530" text-anchor="start">ZONE 3 · WORK — a drawing set is open</text><rect class="box" x="80" y="100" width="200" height="56" rx="8"/><text text-anchor="middle" x="180.0" y="124">Sign in</text><text class="sm" text-anchor="middle" x="180.0" y="141">screen: &#x27;login&#x27;</text><rect class="box" x="310" y="100" width="200" height="56" rx="8"/><text text-anchor="middle" x="410.0" y="124">Signup &amp; sandbox</text><text class="sm" text-anchor="middle" x="410.0" y="141">screen: &#x27;signup&#x27;</text><rect class="box" x="560" y="100" width="200" height="56" rx="8"/><text text-anchor="middle" x="660.0" y="124">Marketing</text><text class="sm" text-anchor="middle" x="660.0" y="141">pricing · roi · benchmark</text><rect class="box" x="150" y="335" width="200" height="56" rx="8"/><text text-anchor="middle" x="250.0" y="359">Projects home</text><text class="sm" text-anchor="middle" x="250.0" y="376">&#x27;home&#x27; · 6 tabs</text><rect class="box" x="470" y="335" width="200" height="56" rx="8"/><text text-anchor="middle" x="570.0" y="359">Settings</text><text class="sm" text-anchor="middle" x="570.0" y="376">&#x27;settings&#x27; · 9 pages</text><rect class="box" x="390" y="555" width="200" height="56" rx="8"/><text text-anchor="middle" x="490.0" y="579">Confirm detection</text><text class="sm" text-anchor="middle" x="490.0" y="596">&#x27;workspace&#x27; · 9 panels</text><polyline class="edge" points="180,156 180,240 220,240 220,335" marker-end="url(#arrow)"/><text class="lbl" x="190" y="233" text-anchor="start">password</text><polyline class="edge" points="410,156 410,265 280,265 280,335" marker-end="url(#arrow)"/><text class="lbl" x="290" y="258" text-anchor="start">create account</text><polyline class="edge" points="250,391 250,470 490,470 490,555" marker-end="url(#arrow)"/><text class="lbl" x="262" y="463" text-anchor="start">open a file</text><polyline class="edge" points="440,555 440,500 320,500 320,391" marker-end="url(#arrow)"/><text class="lbl" x="330" y="493" text-anchor="start">HOME tile</text><polyline class="edge" points="350,363 470,363" marker-end="url(#arrow)"/><text class="lbl" x="410" y="355" text-anchor="middle">account menu</text><polyline class="edge dash" points="350,400 780,400 780,190 700,190 700,156" marker-end="url(#arrow)"/><text class="lbl" x="600" y="414" text-anchor="start">Plans &amp; pricing</text><polyline class="edge key" points="460,156 460,182 830,182 830,583 590,583" marker-end="url(#arrowA)"/><text class="lbl key-t" x="842" y="300" text-anchor="start">open the</text><text class="lbl key-t" x="842" y="313" text-anchor="start">sandbox —</text><text class="lbl key-t" x="842" y="326" text-anchor="start">skips a zone</text><polyline class="edge dash" points="490,611 490,690 20,690 20,70 410,70 410,100" marker-end="url(#arrow)"/><text class="lbl" x="255" y="683" text-anchor="middle">Exit the sandbox — the one edge that runs backwards</text>
+</svg>
+</div>
+<figcaption>The whole product in one graph. <b>Four doors</b> change zone; the amber one is the only edge that skips a zone, and it exists so that evaluating LIFT costs nothing. Dashed edges are the two one-way links: leaving the sandbox is the only movement backwards, and <span class="ui">Plans &amp; pricing</span> is the only way back to the public zone once you are signed in.</figcaption>
+</figure>
+
+<figure id="f-frame">
+<div class="figwrap">
+<svg class="dg" viewBox="0 0 980 528" role="img" aria-label="The workspace is a frame, not a hierarchy: a rail and fixed furniture around two swappable slots, one holding one of nine sibling panels and the other holding the 2D drawing or the 3D model." style="min-width:760px">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker><marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="amberfill"/></marker><marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="badfill"/></marker></defs><rect class="zone" x="30" y="34" width="920" height="474" rx="10"/><text class="zname" x="44" y="54" text-anchor="start">ONE SCREEN · screen: 'workspace'</text><rect class="slot solid" x="50" y="76" width="120" height="410" rx="8"/><text class="slotname" x="110" y="96" text-anchor="middle">MODULE RAIL</text><rect class="tile on" x="62" y="108" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="124">QUANTITIES</text><rect class="tile" x="62" y="138" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="154">REVIEW</text><rect class="tile" x="62" y="168" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="184">CONNECT.</text><rect class="tile" x="62" y="198" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="214">BOM</text><rect class="tile" x="62" y="228" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="244">PRICING</text><rect class="tile" x="62" y="258" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="274">EXPORT</text><text class="tiny st" text-anchor="middle" x="110" y="304">Setup ▾</text><rect class="tile setup" x="62" y="312" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="328">SCALE</text><rect class="tile setup" x="62" y="342" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="358">SCHEDULES</text><rect class="tile setup" x="62" y="372" width="96" height="24" rx="5"/><text class="tiny" text-anchor="middle" x="110" y="388">LEVELS</text><text class="tiny sm2" text-anchor="middle" x="110" y="428">LAYOUT</text><text class="tiny sm2" text-anchor="middle" x="110" y="446">THEME · HELP</text><rect class="furn" x="196" y="76" width="724" height="30" rx="6"/><text class="tiny2" x="206" y="95" text-anchor="start">CONTROL ROW — pages · alignment · Display · standard · bid-ready chip · scope chips · member tabs · zoom · 2D/3D</text><rect class="ghost" x="223" y="145" width="290" height="286" rx="8"/><rect class="ghost" x="216" y="138" width="290" height="286" rx="8"/><rect class="ghost" x="209" y="131" width="290" height="286" rx="8"/><rect class="slot" x="202" y="124" width="290" height="286" rx="8"/><text class="slotname" x="347" y="148" text-anchor="middle">PANEL SLOT</text><text class="tiny2" x="347" y="166" text-anchor="middle">holds exactly one of nine</text><rect class="box box-a" x="226" y="190" width="242" height="50" rx="8"/><text text-anchor="middle" x="347.0" y="214">Quantities</text><text class="sm" text-anchor="middle" x="347.0" y="231">8 member-type tabs</text><text class="tiny2" x="347" y="268" text-anchor="middle">the other eight are siblings —</text><text class="tiny2" x="347" y="281" text-anchor="middle">they never nest, and nothing</text><text class="tiny2" x="347" y="294" text-anchor="middle">records that you were there</text><text class="tiny" x="347" y="340" text-anchor="middle">panelDock · panelPx · panelFullscreen</text><line class="split" x1="506" y1="124" x2="506" y2="410"/><text class="tiny" x="506" y="420" text-anchor="middle">splitter</text><rect class="slot" x="520" y="124" width="400" height="286" rx="8"/><text class="slotname" x="720" y="148" text-anchor="middle">CANVAS SLOT</text><rect class="box box-a" x="560" y="176" width="150" height="50" rx="8"/><text text-anchor="middle" x="635.0" y="200">2D drawing</text><text class="sm" text-anchor="middle" x="635.0" y="217">moving · adding</text><rect class="box" x="730" y="176" width="150" height="50" rx="8"/><text text-anchor="middle" x="805.0" y="200">3D model</text><text class="sm" text-anchor="middle" x="805.0" y="217">levels extruded</text><text class="tiny" x="720" y="262" text-anchor="middle">view: &#x27;2d&#x27; | &#x27;3d&#x27;</text><rect class="box" x="560" y="290" width="320" height="46" rx="8"/><text text-anchor="middle" x="720.0" y="314">Member card</text><text class="sm" text-anchor="middle" x="720.0" y="331">floats over the canvas · selectedId</text><text class="tiny2" x="720" y="360" text-anchor="middle">TONNAGE STRIP — original · added · deducted · net</text><rect class="furn" x="196" y="428" width="724" height="58" rx="6"/><text class="tiny2" x="206" y="448" text-anchor="start">SHEET STRIP — 8 sheets. Ticking one changes what is in scope; clicking one changes what is drawn.</text><text class="tiny2 warn-t" x="206" y="470" text-anchor="start">Desktop only. This is the one surface with no substitute on a phone.</text>
+</svg>
+</div>
+<figcaption>Why there is no breadcrumb anywhere in LIFT. The work zone is <b>one screen with two slots</b>; the nine panels are siblings that swap in the same place and never nest, so &ldquo;where am I&rdquo; is answered by the rail rather than by a path.</figcaption>
+</figure>
+
+<figure id="f-gates">
+<div class="figwrap">
+<svg class="dg" viewBox="0 0 980 524" role="img" aria-label="Two gates of different strength: an advisory bid-ready chip that never stops you, and one hard block on export that requires both an unknown scale and All pages, with Selected pages as the escape hatch." style="min-width:760px">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker><marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="amberfill"/></marker><marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="badfill"/></marker></defs><rect class="zone" x="24" y="34" width="440" height="470" rx="10"/><text class="zname" x="38" y="54" text-anchor="start">ADVISORY GATE — tells you, never stops you</text><rect class="zone" x="500" y="34" width="456" height="470" rx="10"/><text class="zname" x="514" y="54" text-anchor="start">HARD GATE — the only block in the product</text><rect class="box" x="84" y="74" width="320" height="50" rx="8"/><text text-anchor="middle" x="244.0" y="98">Bid-ready chip</text><text class="sm" text-anchor="middle" x="244.0" y="115">three derived counts, read every render</text><rect class="box" x="104" y="158" width="280" height="50" rx="8"/><text text-anchor="middle" x="244.0" y="182">reviewCount &gt; 0</text><text class="sm" text-anchor="middle" x="244.0" y="199">members still to confirm</text><polyline class="edge" points="244,138 244,158" marker-end="url(#arrow)"/><rect class="box" x="104" y="228" width="280" height="50" rx="8"/><text text-anchor="middle" x="244.0" y="252">unpricedCount &gt; 0</text><text class="sm" text-anchor="middle" x="244.0" y="269">a rate family left blank</text><polyline class="edge" points="244,208 244,228" marker-end="url(#arrow)"/><rect class="box" x="104" y="298" width="280" height="50" rx="8"/><text text-anchor="middle" x="244.0" y="322">scale unknown</text><text class="sm" text-anchor="middle" x="244.0" y="339">any sheet without a scale</text><polyline class="edge" points="244,278 244,298" marker-end="url(#arrow)"/><rect class="box box-w" x="84" y="388" width="320" height="50" rx="8"/><text text-anchor="middle" x="244.0" y="412">Not bid-ready</text><text class="sm" text-anchor="middle" x="244.0" y="429">click routes to the first blocker</text><polyline class="edge" points="244,368 244,388" marker-end="url(#arrow)"/><text class="tiny2" x="244" y="458" text-anchor="middle">Review → Pricing → Scale, in that priority.</text><text class="tiny2" x="244" y="474" text-anchor="middle">Nothing is disabled. The bid pack is never blocked —</text><text class="tiny2" x="244" y="488" text-anchor="middle">it is stamped DRAFT instead.</text><rect class="box" x="568" y="74" width="320" height="44" rx="8"/><text text-anchor="middle" x="728.0" y="101">Press Export BOM</text><polyline class="edge" points="728,118 728,146" marker-end="url(#arrow)"/><polygon class="dia" points="728,148.0 853.0,186 728,224.0 603.0,186"/><text text-anchor="middle" x="728" y="191">any sheet scale unknown?</text><polyline class="edge" points="853,186 900,186 900,330" marker-end="url(#arrow)"/><text class="lbl" x="866" y="178" text-anchor="start">no</text><polyline class="edge" points="728,224 728,258" marker-end="url(#arrow)"/><text class="lbl" x="738" y="246" text-anchor="start">yes</text><polygon class="dia" points="728,260.0 853.0,298 728,336.0 603.0,298"/><text text-anchor="middle" x="728" y="303">scope = All pages?</text><polyline class="edge" points="603,298 586,298 586,330" marker-end="url(#arrow)"/><text class="lbl" x="596" y="290" text-anchor="start">no</text><polyline class="edge" points="728,336 728,386" marker-end="url(#arrow)"/><text class="lbl" x="738" y="372" text-anchor="start">yes</text><rect class="box box-b" x="596" y="386" width="264" height="50" rx="8"/><text text-anchor="middle" x="728.0" y="410">Blocked</text><text class="sm" text-anchor="middle" x="728.0" y="427">red toast + “Open Scale”</text><rect class="box box-ok" x="530" y="330" width="112" height="40" rx="8"/><text text-anchor="middle" x="586.0" y="355">Exports</text><rect class="box box-ok" x="844" y="330" width="112" height="40" rx="8"/><text text-anchor="middle" x="900.0" y="355">Exports</text><text class="tiny2" x="728" y="466" text-anchor="middle">Selected pages is the escape hatch: the block needs an unknown</text><text class="tiny2" x="728" y="480" text-anchor="middle">scale AND All pages, so narrowing the scope always gets you out.</text>
+</svg>
+</div>
+<figcaption>The architecture&rsquo;s only real decision points. The advisory gate composes <b>three unrelated panels</b> into one chip and routes you to whichever is blocking — the closest thing LIFT has to a table of contents for its own workflow. The hard gate needs <b>both</b> conditions, so there is always a way through.</figcaption>
+</figure>
+
+<figure id="f-mesh">
+<div class="figwrap">
+<svg class="dg" viewBox="0 0 980 610" role="img" aria-label="The hierarchy is only three levels deep, but about twenty named shortcuts connect leaves directly to other leaves, bypassing their parents entirely." style="min-width:700px">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker><marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="amberfill"/></marker><marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="badfill"/></marker></defs><rect class="box" x="400" y="40" width="180" height="40" rx="8"/><text text-anchor="middle" x="490.0" y="65">Screen</text><rect class="box" x="88.0" y="150" width="180" height="40" rx="8"/><text text-anchor="middle" x="178.0" y="175">Home</text><polyline class="edge" points="490,80 490,116 178.0,116 178.0,150"/><rect class="box" x="400.0" y="150" width="180" height="40" rx="8"/><text text-anchor="middle" x="490.0" y="175">Settings</text><polyline class="edge" points="490,80 490,116 490.0,116 490.0,150"/><rect class="box" x="712.0" y="150" width="180" height="40" rx="8"/><text text-anchor="middle" x="802.0" y="175">Workspace</text><polyline class="edge" points="490,80 490,116 802.0,116 802.0,150"/><rect class="box" x="30" y="270" width="140" height="40" rx="8"/><text text-anchor="middle" x="100.0" y="295">BOM tab</text><polyline class="edge" points="178.0,190 178.0,232 100.0,232 100.0,270"/><rect class="box" x="186" y="270" width="140" height="40" rx="8"/><text text-anchor="middle" x="256.0" y="295">Activity</text><polyline class="edge" points="178.0,190 178.0,232 256.0,232 256.0,270"/><rect class="box" x="342" y="270" width="140" height="40" rx="8"/><text text-anchor="middle" x="412.0" y="295">Rules</text><polyline class="edge" points="490.0,190 490.0,232 412.0,232 412.0,270"/><rect class="box" x="498" y="270" width="140" height="40" rx="8"/><text text-anchor="middle" x="568.0" y="295">Agents</text><polyline class="edge" points="490.0,190 490.0,232 568.0,232 568.0,270"/><rect class="box" x="654" y="270" width="140" height="40" rx="8"/><text text-anchor="middle" x="724.0" y="295">Quantities</text><polyline class="edge" points="802.0,190 802.0,232 724.0,232 724.0,270"/><rect class="box" x="810" y="270" width="140" height="40" rx="8"/><text text-anchor="middle" x="880.0" y="295">Export</text><polyline class="edge" points="802.0,190 802.0,232 880.0,232 880.0,270"/><path class="hop" d="M256.0,310 Q490.0,380 724.0,310" marker-end="url(#arrowA)"/><circle class="hopn" cx="490.0" cy="345.0" r="10"/><text class="hopt" text-anchor="middle" x="490.0" y="349.0">1</text><path class="hop" d="M100.0,310 Q490.0,440 880.0,310" marker-end="url(#arrowA)"/><circle class="hopn" cx="490.0" cy="375.0" r="10"/><text class="hopt" text-anchor="middle" x="490.0" y="379.0">2</text><path class="hop" d="M412.0,310 Q568.0,500 724.0,310" marker-end="url(#arrowA)"/><circle class="hopn" cx="568.0" cy="405.0" r="10"/><text class="hopt" text-anchor="middle" x="568.0" y="409.0">3</text><path class="hop" d="M568.0,310 Q646.0,560 724.0,310" marker-end="url(#arrowA)"/><circle class="hopn" cx="646.0" cy="435.0" r="10"/><text class="hopt" text-anchor="middle" x="646.0" y="439.0">4</text><circle class="hopn" cx="152" cy="478" r="9"/><text class="hopt" text-anchor="middle" x="152" y="482">1</text><text class="tiny2" x="172" y="483" text-anchor="start">An Activity row locates a member in Quantities</text><circle class="hopn" cx="152" cy="498" r="9"/><text class="hopt" text-anchor="middle" x="152" y="502">2</text><text class="tiny2" x="172" y="503" text-anchor="start">The home BOM tab exports through the Export panel</text><circle class="hopn" cx="152" cy="518" r="9"/><text class="hopt" text-anchor="middle" x="152" y="522">3</text><text class="tiny2" x="172" y="523" text-anchor="start">An automation rule is read back on the member card</text><circle class="hopn" cx="152" cy="538" r="9"/><text class="hopt" text-anchor="middle" x="152" y="542">4</text><text class="tiny2" x="172" y="543" text-anchor="start">An agent proposal patches a member directly</text><text class="tiny2" x="490" y="566" text-anchor="middle">Four of roughly twenty named shortcuts. Each joins a leaf straight to another leaf, without</text><text class="tiny2" x="490" y="579" text-anchor="middle">going back up through a parent — which is why almost nothing is really three clicks away.</text>
+</svg>
+</div>
+<figcaption>The tree tells you where things live; these edges tell you how the product is actually used. A plain sitemap draws only the grey lines, which is why it would misdescribe LIFT — the amber ones are what make a shallow tree behave like a mesh.</figcaption>
+</figure>
+
+<figure id="f-mobile">
+<div class="figwrap">
+<svg class="dg" viewBox="0 0 980 500" role="img" aria-label="Below 760px the information architecture is rebuilt rather than reflowed: containers swap for mobile equivalents, and the sheet strip is dropped with no substitute." style="min-width:700px">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker><marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="amberfill"/></marker><marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="badfill"/></marker></defs><text class="slotname" x="230" y="52" text-anchor="middle">DESKTOP</text><text class="slotname" x="760" y="52" text-anchor="middle">PHONE — below 760px</text><rect class="box" x="40" y="76" width="380" height="40" rx="8"/><text text-anchor="middle" x="230.0" y="101">Project list, a column</text><rect class="box" x="570" y="76" width="380" height="40" rx="8"/><text text-anchor="middle" x="760.0" y="101">A select</text><polyline class="edge" points="420,96 570,96" marker-end="url(#arrow)"/><text class="lbl" x="495" y="90" text-anchor="middle">becomes</text><rect class="box" x="40" y="130" width="380" height="40" rx="8"/><text text-anchor="middle" x="230.0" y="155">Home tabs, a tab strip</text><rect class="box" x="570" y="130" width="380" height="40" rx="8"/><text text-anchor="middle" x="760.0" y="155">A bottom navigation of six</text><polyline class="edge" points="420,150 570,150" marker-end="url(#arrow)"/><rect class="box" x="40" y="184" width="380" height="40" rx="8"/><text text-anchor="middle" x="230.0" y="209">Settings sidebar of nine</text><rect class="box" x="570" y="184" width="380" height="40" rx="8"/><text text-anchor="middle" x="760.0" y="209">Bottom nav of four + a More sheet of five</text><polyline class="edge" points="420,204 570,204" marker-end="url(#arrow)"/><rect class="box" x="40" y="238" width="380" height="40" rx="8"/><text text-anchor="middle" x="230.0" y="263">Module rail of nine panels</text><rect class="box" x="570" y="238" width="380" height="40" rx="8"/><text text-anchor="middle" x="760.0" y="263">Bottom nav of four + a More sheet of six</text><polyline class="edge" points="420,258 570,258" marker-end="url(#arrow)"/><rect class="box" x="40" y="292" width="380" height="40" rx="8"/><text text-anchor="middle" x="230.0" y="317">Panel beside the drawing</text><rect class="box" x="570" y="292" width="380" height="40" rx="8"/><text text-anchor="middle" x="760.0" y="317">The panel replaces the drawing</text><polyline class="edge" points="420,312 570,312" marker-end="url(#arrow)"/><rect class="box" x="40" y="346" width="380" height="40" rx="8"/><text text-anchor="middle" x="230.0" y="371">Every dropdown</text><rect class="box" x="570" y="346" width="380" height="40" rx="8"/><text text-anchor="middle" x="760.0" y="371">A bottom sheet</text><polyline class="edge" points="420,366 570,366" marker-end="url(#arrow)"/><rect class="box" x="40" y="400" width="380" height="40" rx="8"/><text text-anchor="middle" x="230.0" y="425">The sheet strip</text><rect class="box box-b" x="570" y="400" width="380" height="40" rx="8"/><text text-anchor="middle" x="760.0" y="425">nothing — no substitute exists</text><polyline class="edge bad" points="420,420 570,420" marker-end="url(#arrowB)"/><text class="lbl" x="495" y="414" text-anchor="middle">is dropped</text><text class="tiny2" x="495" y="468" text-anchor="middle">Everything on this list has a substitute except the last. Sheet selection drives what is in scope for</text><text class="tiny2" x="495" y="481" text-anchor="middle">the table, the canvas, the 3D view and the export — so a phone user works on whichever sheets were</text><text class="tiny2" x="495" y="494" text-anchor="middle">selected on a desktop, with no way to see or change that.</text>
+</svg>
+</div>
+<figcaption>Six containers swap; one is simply gone. Every other loss on this list has somewhere else to happen, which is what makes the last row the one structural casualty of the phone layout.</figcaption>
+</figure>
+
+<p class="colophon">LIFT navigation flow &middot; geometry generated by <code>build_ia_flowchart.py</code> from the
+verified inventory in <code>LIFT_Sample_v2.dc.html</code> (5,470 lines) &middot; hand-authored inline SVG, no libraries
+and no external images &middot; companions: <a href="LIFT_IA_Map.html">IA map</a>,
+<a href="LIFT_Manual.html">field manual</a>, <a href="LIFT_Case_Study.html">case study</a>,
+<a href="LIFT_Walkthrough.html">walkthrough</a>, <a href="LIFT_Service_Design.html">service design</a></p>
+</main>
+</div>
+
+<script>
+(function(){
+  var figs=[].slice.call(document.querySelectorAll('main figure[id]'));
+  if(!('IntersectionObserver' in window))return;
+  var seen=new Set(),current=null;
+  function pick(){
+    var first=null;
+    var atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
+    if(atEnd){first=figs[figs.length-1];}
+    else{for(var i=0;i<figs.length;i++){if(seen.has(figs[i])){first=figs[i];break}}}
+    if(!first||first===current)return;current=first;
+    [].forEach.call(document.querySelectorAll('.toc [aria-current]'),function(a){a.removeAttribute('aria-current')});
+    var a=document.querySelector('.toc a[href="#'+first.id+'"]');if(!a)return;
+    a.setAttribute('aria-current','true');
+    /* Move the rail's own scrollTop rather than calling scrollIntoView, which
+       walks up to the nearest scrollable ancestor. Below 980px the rail is
+       static rather than its own scroll container, so that ancestor is the
+       document, and the page would be dragged back to the contents on every
+       change. scrollTop is inert when the rail does not scroll. */
+    var nav=document.querySelector('.toc');
+    if(nav&&nav.scrollHeight>nav.clientHeight){
+      var nb=nav.getBoundingClientRect(),ab=a.getBoundingClientRect();
+      if(ab.top<nb.top)nav.scrollTop+=ab.top-nb.top;
+      else if(ab.bottom>nb.bottom)nav.scrollTop+=ab.bottom-nb.bottom;
+    }
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});
+    pick();
+  },{rootMargin:'0px 0px -55% 0px'});
+  figs.forEach(function(f){io.observe(f)});
+  addEventListener('scroll',pick,{passive:true});
+})();
+</script>
+</body>
+</html>

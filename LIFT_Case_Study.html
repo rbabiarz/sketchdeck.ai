@@ -662,7 +662,7 @@ img,svg{max-width:100%;height:auto}
 <tr><td class="m">P2</td><td>Team collaboration, comments, review workflows</td><td>Not observed</td><td><span class="status">Not built</span> — Team page is a static roster <code class="ref">L949</code></td></tr>
 <tr><td class="m">P2</td><td>Notifications (out of session)</td><td>Not observed</td><td><span class="status">Not built</span> — the Notifications page <code class="ref">L968</code> writes a value nothing reads</td></tr>
 <tr><td class="m">P2</td><td>Advanced analytics, enterprise permissions, SSO</td><td>Not observed</td><td><span class="status warn">Partial</span> — Insights shipped <code class="ref">L698</code>; the SSO toggle reveals fields that do nothing <code class="ref">L1056</code>; no permissions</td></tr>
-<tr><td class="m">P2</td><td>Additional integrations (StruMIS, FabTrol)</td><td>Not observed</td><td><span class="status warn">Partial</span> — an Integrations page of toast buttons <code class="ref">L1077</code>; a STRUMIS native preset <code class="ref">L3954</code></td></tr>
+<tr><td class="m">P2</td><td>Additional integrations (StruMIS, FabTrol)</td><td>Not observed</td><td><span class="status warn">Partial</span> — an Integrations page whose Connect, Configure and Edit-mapping buttons open working dialogs, though nothing is posted anywhere <code class="ref">L1077</code>; a STRUMIS native preset <code class="ref">L3954</code></td></tr>
 </tbody></table></div>
 <h3 class="eyebrow">Non-goals, and where the UI honours each</h3>
 <p>PRD §5 lists six things the product should not attempt (PRD L153–160). None is a passive omission in v2; each has a place where the interface actively declines.</p>
@@ -1512,7 +1512,7 @@ img,svg{max-width:100%;height:auto}
 <article class="entry" id="scr-home-header">
   <h3 id="scr-home-header-h">Home header and account menu <span class="loc">L536–576 · inside data-screen-label="Projects home"</span></h3>
   <p>A 56px navy bar carrying one search affordance, three status affordances and the account menu. It is the only place in the build where background work is visible from outside the workspace, which is why the jobs pill lives here rather than on the file card.</p>
-  <figure class="shot" id="fig-home-account-menu-sa"><img width="1440" height="1400" src="assets/case-study/home-account-menu.png" alt="The account menu open under the RB avatar: a header reading Robert Bell, Estimator, King Steel Inc., then ten menu items each with a grey meta value on the right, a divider, Help and shortcuts, and Log out" loading="lazy" decoding="async"><figcaption><span class="fig-no">Fig. 56</span>Account menu open. Each item carries a live meta value — "2 connected", "{n} active", "{n} on". Desktop 1440×1400. <code class="ref">L4082–4093</code></figcaption></figure>
+  <figure class="shot" id="fig-home-account-menu-sa"><img width="1440" height="1400" src="assets/case-study/home-account-menu.png" alt="The account menu open under the RB avatar: a header reading Robert Bell, Estimator, King Steel Inc., then Settings and Plans and pricing with the meta Shop plan, a divider, Help and shortcuts, and Log out" loading="lazy" decoding="async"><figcaption><span class="fig-no">Fig. 56</span>Account menu open. Four rows: one <span class="ui">Settings</span> link standing in for the eight settings routes this menu used to repeat, then Plans &amp; pricing, Help &amp; shortcuts and Log out. Desktop 1440×1400. <code class="ref">L4113–4120</code></figcaption></figure>
   <h4>Regions</h4>
   <ul class="controls">
     <li><span class="k">Left cell</span><span class="v">The LIFT wordmark at 20px <code class="ref">L537</code>.</span></li>
@@ -1529,9 +1529,9 @@ img,svg{max-width:100%;height:auto}
     <tr><td><span class="ui">{n} processing</span></td><td>button, <code>aria-expanded</code></td><td>Only rendered when at least one file anywhere is processing. A spinning ring plus the count; opens the jobs drawer. This is the global job indicator the audit asked for (#6).</td><td><code>toggleJobs</code>; <code>jobsCount</code> from every project's files</td><td><code class="ref">L552–556</code>, <code class="ref">L4213</code></td></tr>
     <tr><td><span class="ui">Getting started</span> <span class="ui">{n} of 5 done</span></td><td>button, title "Show getting started"</td><td>Only when onboarding is on, the card is closed, the five steps are not all done, and the viewport is at least 760 px. Removes the localStorage key and reopens the card.</td><td><code>obReopen</code>; <code>obPill</code>, <code>obCount</code></td><td><code class="ref">L557</code>, <code class="ref">L4653</code>, <code class="ref">L4656</code>, <code class="ref">L4665</code></td></tr>
     <tr><td><span class="ui">Account menu</span> (avatar "RB")</td><td>button, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code></td><td>Toggles the menu and closes any open file menu; stops propagation so the root <code>closeMenus</code> does not immediately undo it.</td><td><code>toggleAccount</code> → <code>accountOpen</code></td><td><code class="ref">L559</code>, <code class="ref">L4274</code></td></tr>
-    <tr><td><span class="ui">Profile &amp; preferences</span> · <span class="ui">Organization</span> (King Steel Inc.) · <span class="ui">Team</span> (4 members) · <span class="ui">Notifications</span> · <span class="ui">Integrations</span> (2 connected) · <span class="ui">Automation rules</span> ({n} active) · <span class="ui">Agents &amp; autonomy</span> ({n} on) · <span class="ui">API &amp; MCP</span></td><td>menu items</td><td>Each sets <code>screen:'settings'</code> with its own <code>settingsTab</code> and closes the menu. The rules and agents metas are computed live from state, so the menu doubles as a status readout.</td><td><code>accountItems[n].click</code></td><td><code class="ref">L566–568</code>, <code class="ref">L4082–4090</code></td></tr>
+    <tr><td><span class="ui">Settings</span></td><td>menu item</td><td>Sets <code>screen:'settings'</code> with <code>settingsTab:'profile'</code> and closes the menu. It replaced eight separate rows — Profile, Organization, Team, Notifications, Integrations, Automation rules, Agents &amp; autonomy and API &amp; MCP — each of which the Settings screen's own column already listed. The live "{n} active" and "{n} on" metas went with them; the Rules page keeps its own count.</td><td><code>accountItems[0].click</code></td><td><code class="ref">L572–574</code>, <code class="ref">L4118</code></td></tr>
     <tr><td><span class="ui">Plans &amp; pricing</span> (Shop plan)</td><td>menu item</td><td>Leaves the application for the public <a href="#scr-pricing">Pricing</a> page. There is no billing page in Settings.</td><td>→ <code>screen:'pricing'</code></td><td><code class="ref">L4091</code></td></tr>
-    <tr><td><span class="ui">Help &amp; support</span></td><td>inert (toast)</td><td>Closes the menu and toasts <em>Support responds within hours · support@sketchdeck.ai</em>.</td><td><code>accountItems[9].click</code></td><td><code class="ref">L4092</code></td></tr>
+    
     <tr><td><span class="ui">Help &amp; shortcuts</span></td><td>menu item</td><td>Opens the help drawer on its This screen tab.</td><td><code>openHelp</code></td><td><code class="ref">L570</code></td></tr>
     <tr><td><span class="ui">Log out</span></td><td>menu item</td><td>Back to Sign in, sandbox cleared, panel reset to Quantities. No confirmation, and edits stay in memory.</td><td><code>logout</code></td><td><code class="ref">L571</code>, <code class="ref">L4275</code></td></tr>
   </tbody></table></div>
@@ -3694,34 +3694,27 @@ img,svg{max-width:100%;height:auto}
 
 <article class="entry" id="dlg-account-menu">
   <h3 id="dlg-account-menu-h">Account menu <span class="loc">L558–572 · role="menu"</span></h3>
-  <p>The "RB" avatar in the home header opens a <code>.lift-menu</code> with the user's identity, nine settings routes with live meta, Help and Log out <code class="ref">L559–571</code>. It is the only menu in the app served by the shared <code>.lift-menu</code> script, which gives it <kbd>Esc</kbd> and focus return on every width and a Tab trap on phones <code class="ref">L4890–4988</code>.</p>
-  <figure class="shot" id="fig-home-account-menu-sc"><img width="1440" height="1400" src="assets/case-study/home-account-menu.png" alt="Account menu dropped from the RB avatar on the projects home: Robert Bell, Estimator at King Steel Inc., then rows such as Organization King Steel Inc., Team 4 members, Automation rules 3 active, and Log out" loading="lazy" decoding="async"><figcaption><span class="fig-no">Fig. 127</span>Open on the projects home. Desktop 1440×1400. <code class="ref">L4083–4092</code></figcaption></figure>
+  <p>The "RB" avatar in the home header opens a <code>.lift-menu</code> with the user's identity, a single <span class="ui">Settings</span> link, Plans &amp; pricing, Help and Log out <code class="ref">L566–577</code>. It is the only menu in the app served by the shared <code>.lift-menu</code> script, which gives it <kbd>Esc</kbd> and focus return on every width and a Tab trap on phones <code class="ref">L4890–4988</code>.</p>
+  <figure class="shot" id="fig-home-account-menu-sc"><img width="1440" height="1400" src="assets/case-study/home-account-menu.png" alt="Account menu dropped from the RB avatar on the projects home: Robert Bell, Estimator at King Steel Inc., then Settings and Plans and pricing marked Shop plan, Help and shortcuts, and Log out" loading="lazy" decoding="async"><figcaption><span class="fig-no">Fig. 127</span>Open on the projects home, after the eight duplicated settings routes were folded into one <span class="ui">Settings</span> link. Desktop 1440×1400. <code class="ref">L4113–4121</code></figcaption></figure>
   <h4>Regions</h4>
   <ul class="controls">
     <li><span class="k">Identity</span><span class="v">"RB", "Robert Bell", "Estimator · King Steel Inc." <code class="ref">L563–564</code>.</span></li>
-    <li><span class="k">Routes</span><span class="v">Nine <code>role="menuitem"</code> rows, label left and meta right <code class="ref">L566–568</code>.</span></li>
+    <li><span class="k">Routes</span><span class="v">Two <code>role="menuitem"</code> rows, label left and meta right <code class="ref">L572–574</code>. It listed nine until the eight settings routes were folded into one <span class="ui">Settings</span> link — the Settings screen's own column already carried every page, so the menu was a second navigation for the same place.</span></li>
     <li><span class="k">Separator, Help, Log out</span><span class="v"><code class="ref">L569–571</code>.</span></li>
   </ul>
   <h4>Controls</h4>
   <div class="tablewrap"><table class="tbl-compact"><caption>Controls</caption><thead><tr><th scope="col">Control (exact label)</th><th scope="col">Kind</th><th scope="col">What it does</th><th scope="col">State / handler</th><th scope="col">Line</th></tr></thead><tbody>
     <tr><td><span class="ui">Account menu</span> (avatar)</td><td>button, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code></td><td>Toggles; also closes any file ⋮ menu.</td><td><code>toggleAccount</code></td><td><code class="ref">L559</code>, <code class="ref">L4274</code></td></tr>
-    <tr><td><span class="ui">Profile &amp; preferences</span></td><td>menuitem</td><td>Settings → Profile.</td><td><code>settingsTab:'profile'</code></td><td><code class="ref">L4083</code></td></tr>
-    <tr><td><span class="ui">Organization</span> · King Steel Inc.</td><td>menuitem</td><td>Settings → Organization.</td><td><code>settingsTab:'org'</code></td><td><code class="ref">L4084</code></td></tr>
-    <tr><td><span class="ui">Team</span> · 4 members</td><td>menuitem</td><td>Settings → Team.</td><td><code>settingsTab:'team'</code></td><td><code class="ref">L4085</code></td></tr>
-    <tr><td><span class="ui">Notifications</span></td><td>menuitem</td><td>Settings → Notifications.</td><td><code>settingsTab:'notify'</code></td><td><code class="ref">L4086</code></td></tr>
-    <tr><td><span class="ui">Integrations</span> · 2 connected</td><td>menuitem</td><td>Settings → Integrations.</td><td><code>settingsTab:'integrations'</code></td><td><code class="ref">L4087</code></td></tr>
-    <tr><td><span class="ui">Automation rules</span> · {n} active</td><td>menuitem</td><td>Settings → Rules; meta counts enabled rules.</td><td><code>rules</code></td><td><code class="ref">L4088</code></td></tr>
-    <tr><td><span class="ui">Agents &amp; autonomy</span> · {n} on</td><td>menuitem</td><td>Settings → Agents; meta counts agents not Off.</td><td><code>autonomyActive</code></td><td><code class="ref">L4089</code>, <code class="ref">L3883</code></td></tr>
-    <tr><td><span class="ui">API &amp; MCP</span></td><td>menuitem</td><td>Settings → API.</td><td><code>settingsTab:'api'</code></td><td><code class="ref">L4090</code></td></tr>
-    <tr><td><span class="ui">Plans &amp; pricing</span> · Shop plan</td><td>menuitem</td><td>Public pricing page.</td><td><code>screen:'pricing'</code></td><td><code class="ref">L4091</code></td></tr>
-    <tr><td><span class="ui">Help &amp; support</span></td><td>inert (toast)</td><td>Closes and toasts <em>Support responds within hours · support@sketchdeck.ai</em>.</td><td>—</td><td><code class="ref">L4092</code></td></tr>
+        <tr><td><span class="ui">Settings</span></td><td>menuitem</td><td>Opens Settings on Profile &amp; preferences, where <span class="ui">Profile &amp; preferences</span> used to land. The other eight pages are one click further, in the Settings column.</td><td><code>screen:'settings'</code>, <code>settingsTab:'profile'</code></td><td><code class="ref">L4118</code></td></tr>
+    <tr><td><span class="ui">Plans &amp; pricing</span> · Shop plan</td><td>menuitem</td><td>Public pricing page. Not a settings page, so it survived the consolidation.</td><td><code>screen:'pricing'</code></td><td><code class="ref">L4119</code></td></tr>
+
     <tr><td><span class="ui">Help &amp; shortcuts</span></td><td>menuitem</td><td>Opens the Help drawer.</td><td><code>openHelp</code></td><td><code class="ref">L570</code>, <code class="ref">L4558</code></td></tr>
     <tr><td><span class="ui">Log out</span></td><td>menuitem</td><td>Sign-in screen, sandbox cleared, panel reset to Quantities. No confirmation; edits persist in state.</td><td><code>logout</code></td><td><code class="ref">L571</code>, <code class="ref">L4275</code></td></tr>
   </tbody></table></div>
   <h4>States</h4>
   <div class="tablewrap"><table class="tbl-compact"><caption>States</caption><thead><tr><th scope="col">State</th><th scope="col">Trigger</th><th scope="col">What changes</th><th scope="col">Line</th></tr></thead><tbody>
     <tr><td>Default</td><td><code>accountOpen:true</code></td><td>Menu rendered under the avatar; the script adopts it, records the focused trigger and nudges the box inside the viewport</td><td><code class="ref">L560</code>, <code class="ref">L4972–4976</code>, <code class="ref">L4962–4969</code></td></tr>
-    <tr><td>Empty</td><td>none — items are constants</td><td>—</td><td><code class="ref">L4083–4092</code></td></tr>
+    <tr><td>Empty</td><td>none — items are constants</td><td>—</td><td><code class="ref">L4118–4119</code></td></tr>
     <tr><td>Loading</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
     <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
     <tr><td>Disabled</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
@@ -3934,7 +3927,7 @@ img,svg{max-width:100%;height:auto}
 <tr><td><code>autonomy</code></td><td>review / crosscheck / delta <code>'suggest'</code>, scope <code>'off'</code>, bid <code>'auto'</code></td><td>Per-agent mode <code class="ref">L4549</code>.</td><td><code class="ref">L2674</code></td></tr>
 <tr><td><code>minConf</code> / <code>maxTons</code> / <code>guardFields</code></td><td>98 / 2 / size, status, scale</td><td>Presented as guardrails; nothing reads them (<a href="#edge-guardrails-unread">edge-guardrails-unread</a>).</td><td><code class="ref">L2675</code></td></tr>
 <tr><td><code>agentRunning</code> / <code>openTrace</code></td><td><code>null</code></td><td>Which agent is running; which proposal's trace is open.</td><td><code class="ref">L2673</code></td></tr>
-<tr><td><code>rules</code></td><td>four rules, three on</td><td>Read by the member card's Rule evidence row <code class="ref">L3824</code> and the account menu's active count <code class="ref">L4302</code>.</td><td><code class="ref">L2682</code></td></tr>
+<tr><td><code>rules</code></td><td>four rules, three on</td><td>Read by the member card's Rule evidence row <code class="ref">L3824</code> and the Rules page caption <code class="ref">L983</code>. It fed the account menu's active count too, until that menu was consolidated to a single Settings link.</td><td><code class="ref">L2682</code></td></tr>
 <tr><td><code>ruleWhen</code> / <code>ruleThen</code></td><td><code>''</code></td><td>The new-rule fields <code class="ref">L4303–4304</code>.</td><td><code class="ref">L2682</code></td></tr>
 <tr><td><code>notify</code></td><td>ready, delta, export on; review, digest off</td><td>Rendered at <code class="ref">L4098</code> and read nowhere else.</td><td><code class="ref">L2636</code></td></tr>
 <tr><td><code>sso</code> / <code>retention</code></td><td><code>false</code> / <code>'24'</code></td><td><code>sso</code> reveals the SAML fields <code class="ref">L1064</code>; <code>retention</code> only feeds its own select.</td><td><code class="ref">L2682</code></td></tr>
@@ -4868,7 +4861,7 @@ img,svg{max-width:100%;height:auto}
   <dl class="kv">
     <dt>Where set</dt><dd>Settings → Rules. Each row has an enable checkbox, <code>aria-label="Enable rule"</code> <code class="ref">L981</code>, and a delete button, <code>aria-label="Delete rule"</code> <code class="ref">L985</code>, handlers at <code class="ref">L4302</code>. A two-field form adds one — "When… e.g. Shape family is W" and "Then… e.g. Grade = A36" <code class="ref">L991</code>, handler <code class="ref">L4304</code>. The page copy states the promise: "Condition → set field. Rules run on every new detection and on re-analysis. No Customer Success ticket needed." <code class="ref">L977</code></dd>
     <dt>Persistence</dt><dd>None.</dd>
-    <dt>Read by</dt><dd>Two places. The member card's Rule evidence row, which finds the first enabled rule matching a W or an HSS label <code class="ref">L3824</code>; and <code>rulesActive</code>, the count shown in the account menu <code class="ref">L4302</code>.</dd>
+    <dt>Read by</dt><dd>Two places. The member card's Rule evidence row, which finds the first enabled rule matching a W or an HSS label <code class="ref">L3824</code>; and <code>rulesActive</code>, the caption on the Rules page itself <code class="ref">L983</code>. It had a third reader — the account menu's "{n} active" meta — until that menu was consolidated to a single Settings link.</dd>
   </dl>
   <h4>What it changes</h4>
   <div class="tablewrap"><table class="tbl-compact"><caption>Rule effects</caption>
@@ -4876,7 +4869,7 @@ img,svg{max-width:100%;height:auto}
     <tbody>
       <tr><td>Member card</td><td>The Rule row names the rule that would have decided the grade — "Shape family is W → Grade = A992". Disabling the rule removes the row.</td><td><code class="ref">L3824</code></td></tr>
       <tr><td>Member card</td><td>The match is by regular expression on the rule's own <em>when</em> text, not by a parsed condition: <code>/is W/</code> for a W label, <code>/HSS/</code> for an HSS one. A rule written any other way never matches.</td><td><code class="ref">L3824</code></td></tr>
-      <tr><td>Account menu</td><td>"{n} rules active".</td><td><code class="ref">L4302</code></td></tr>
+      <tr><td>Rules page</td><td>The caption "{n} active" above the table.</td><td><code class="ref">L983</code></td></tr>
       <tr><td>Quantities</td><td>Nothing. No member's grade is ever written by a rule; the seed already carries A992.</td><td><code class="ref">L3192–3254</code></td></tr>
       <tr><td>Toast</td><td>"Fill in both the condition and the action" in red when either field is empty.</td><td><code class="ref">L4304</code></td></tr>
     </tbody></table></div>
@@ -6390,7 +6383,7 @@ img,svg{max-width:100%;height:auto}
     <li>Derived each render <code class="ref">L4448–4457</code>: <code>bidReady</code> is true when all three counts are clear. Label “Bid-ready” with the Verified icon on the ok palette, else “Not bid-ready” with the Rule icon on the warn palette <code class="ref">L4452</code>, <code class="ref">L4454–4457</code>.</li>
     <li>Tooltip <code class="ref">L4453</code>: ready reads “Review queue clear, every line priced, scale confirmed on every sheet”; blocked reads “Blocked by: {n} to review · {n} unpriced · sheet scale unconfirmed - click to open the first”, listing only the blockers present. The <code>title</code> and the <code>aria-label</code> (“{label} - {tip}”) carry it <code class="ref">L1643</code>.</li>
     <li>A parallel <code>bidBlockers</code> list <code class="ref">L4449–4450</code> uses the counted form “{n} sheet scale unconfirmed” and feeds the assistant's bid reply and the help context.</li>
-    <li>Click → <code>panel</code> becomes <code>'flags'</code> if anything is to review, else <code>'pricing'</code> if anything is unpriced, else <code>'scale'</code> <code class="ref">L4458</code>. The order is fixed; clicking when ready opens Scale.</li>
+    <li>Click → <code>panel</code> becomes <code>'flags'</code> if anything is to review, else <code>'pricing'</code> if anything is unpriced, else <code>'scale'</code> <code class="ref">L4458</code>. The order is fixed; clicking when ready opens Scale. The route-feedback layer treats the chip like a rail tile: it polls until the docked panel actually changes, then greys out that panel and nothing else, so the drawing, the tonnage strip and the sheet strip beside it stay live <code class="ref">L5411</code>. Clicking the chip when the blocking panel is already open changes no panel, and so shows no placeholder at all.</li>
     <li>Clearing a blocker — confirming the queue (<a href="#flow-review-queue">Review queue</a>), entering the missing rate (<a href="#flow-pricing">Pricing</a>), calibrating S3.11 (<a href="#flow-calibrate">Calibrate</a>) — flips the chip on the next render; nothing needs saving.</li>
   </ol>
   <h4>Branches</h4>
@@ -6758,11 +6751,11 @@ img,svg{max-width:100%;height:auto}
     <tbody>
       <tr><td>Profile &amp; preferences <code class="ref">L919–929</code></td><td><span class="ui">Default units</span> → <code>units</code> at once, everywhere <code class="ref">L926</code>, <code class="ref">L4310</code></td><td>Full name, Email uncontrolled <code class="ref">L923–924</code>; Role read-only <code class="ref">L925</code>; <span class="ui">Change password</span> inert <code class="ref">L928</code></td><td>toast</td></tr>
       <tr><td>Organization <code class="ref">L932–946</code></td><td>none</td><td>Labor-code inputs and Defaults uncontrolled <code class="ref">L938</code>, <code class="ref">L942–943</code>; the dictionary Connections uses is a constant <code class="ref">L3962</code></td><td>toast</td></tr>
-      <tr><td>Automation rules <code class="ref">L976–1002</code></td><td>Enable, Delete <code class="ref">L980</code>, <code class="ref">L985</code>, <code class="ref">L4302</code>; Add with validation <code class="ref">L992</code>, <code class="ref">L4304</code>; four templates <code class="ref">L997</code>, <code class="ref">L4305</code>. Rules are read by the member card's Rule evidence, the account menu count <code class="ref">L4088</code> and the caption “{n} active” <code class="ref">L977</code></td><td>“Share 'Org' rules…” static</td><td>—</td></tr>
+      <tr><td>Automation rules <code class="ref">L976–1002</code></td><td>Enable, Delete <code class="ref">L980</code>, <code class="ref">L985</code>, <code class="ref">L4302</code>; Add with validation <code class="ref">L992</code>, <code class="ref">L4304</code>; four templates <code class="ref">L997</code>, <code class="ref">L4305</code>. Rules are read by the member card's Rule evidence and the caption “{n} active” <code class="ref">L983</code> — the account menu's count went when that menu was consolidated to a single Settings link</td><td>“Share 'Org' rules…” static</td><td>—</td></tr>
       <tr><td>Agents &amp; autonomy <code class="ref">L1004–1034</code></td><td>Off / Suggest / Auto radios → <code>autonomy</code> <code class="ref">L1012–1016</code>, <code class="ref">L4552</code> (read by Run guards and mode chips)</td><td>Guardrail sliders and “Never auto-change” boxes stored, never enforced <code class="ref">L1021–1025</code>, <code class="ref">L4553–4554</code>; <span class="ui">Download log</span> inert <code class="ref">L1031</code></td><td>—</td></tr>
       <tr><td>Team &amp; roles <code class="ref">L956–966</code></td><td><span class="ui">Invite</span> → toast <code class="ref">L956</code>, <code class="ref">L4310</code></td><td>Role selects uncontrolled <code class="ref">L961</code></td><td>—</td></tr>
       <tr><td>Notifications <code class="ref">L968–973</code></td><td>Toggles write <code>notify</code> <code class="ref">L4098</code></td><td>nothing reads <code>notify</code> back</td><td>—</td></tr>
-      <tr><td>Integrations</td><td>Every button toasts “{name} · {action}” <code class="ref">L4099</code></td><td>no state</td><td>—</td></tr>
+      <tr><td>Integrations</td><td><span class="ui">Connect</span> runs a three-step wizard that validates the server and key, <span class="ui">Configure</span> edits what is sent and can disconnect behind a confirm, <span class="ui">Edit mapping</span> edits the nine spreadsheet columns <code class="ref">L4126–4145</code></td><td><code>intgConn</code> and <code>intgMap</code> hold the result; no request is ever made</td><td>toast, with Undo on connect and disconnect</td></tr>
       <tr><td>API &amp; MCP <code class="ref">L1038–1049</code></td><td><span class="ui">Reveal</span> toggles the masked key <code class="ref">L1041</code>, <code class="ref">L4307</code></td><td>The label stays “Reveal”; Copy and New key toast only; webhooks static <code class="ref">L4308</code></td><td>—</td></tr>
       <tr><td>Security <code class="ref">L1053–1074</code></td><td>SSO toggle reveals the SAML fields <code class="ref">L1063–1070</code>, <code class="ref">L4306</code>; Data retention → <code>retention</code> <code class="ref">L1072</code></td><td>IdP URL, domain, “Require SSO for all members (disables password login)” uncontrolled <code class="ref">L1066–1069</code>; <span class="ui">Download audit log</span> inert <code class="ref">L1073</code>; nothing reads <code>retention</code></td><td>toast</td></tr>
     </tbody></table></div>
@@ -7578,79 +7571,81 @@ img,svg{max-width:100%;height:auto}
 
 <!-- gen:toasts -->
 <div class="tablewrap"><table class="tbl-compact"><caption>Every toast in the prototype, in source order; {braces} mark values filled in at run time</caption><thead><tr><th scope="col">Line</th><th scope="col">Copy</th><th scope="col">Tone</th><th scope="col">Action</th></tr></thead><tbody>
-<tr><td class="m">L2732</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2742</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2792</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2806</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3122</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3143</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
-<tr><td class="m">L3148</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3164</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3171</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3469</td><td>J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3493</td><td>${f.name} is ready</td><td class="m">success</td><td>Open</td></tr>
-<tr><td class="m">L3538</td><td>Logged in</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3583</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
-<tr><td class="m">L3626</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3638</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3647</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3756</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
-<tr><td class="m">L3869</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3875</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3876</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3923</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3936</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3937</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3940</td><td>RFI drafted and copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3966</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
-<tr><td class="m">L4013</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4032</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4079</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4092</td><td>Support responds within hours · support@sketchdeck.ai</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4099</td><td>{name} · {action.toLowerCase()}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4165</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4168</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4226</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4229</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4253</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
-<tr><td class="m">L4262</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4263</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4266</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4272</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4272</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4284</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4285</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4290</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4290</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4296</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4298</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4299</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4300</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4304</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4304</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4305</td><td>Template added</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4307</td><td>API key copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4307</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4310</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4310</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4314</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4401</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4407</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
-<tr><td class="m">L4407</td><td>BOM exported (${presetDefs.find(p =&gt; p[0] === s.preset)[1]})</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4408</td><td>PDF exported</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4461</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, evidence appendix, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
-<tr><td class="m">L4466</td><td>View-only link copied · expires in 14 days · access is logged</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4474</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4506</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4506</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4516</td><td>Alignment saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4549</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
-<tr><td class="m">L4549</td><td>{name} finished · {(k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;)} waiting on you</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4557</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4629</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4629</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4629</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4640</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2849</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2859</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2909</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2923</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3263</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L3284</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
+<tr><td class="m">L3289</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L3305</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3312</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L3611</td><td>J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3635</td><td>${f.name} is ready</td><td class="m">success</td><td>Open</td></tr>
+<tr><td class="m">L3680</td><td>Logged in</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3725</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
+<tr><td class="m">L3768</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3780</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3789</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3821</td><td>{name} connected · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L3843</td><td>Mapping saved · {n} of 9 columns · &quot;{this.state.intgPreset}&quot;</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3850</td><td>{name} updated · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3861</td><td>{name} disconnected · nothing will post until you reconnect</td><td class="m">error</td><td>Undo</td></tr>
+<tr><td class="m">L3969</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L4082</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4088</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4089</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4136</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4149</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4150</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4153</td><td>RFI drafted and copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4179</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
+<tr><td class="m">L4226</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4245</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4292</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4392</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4395</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4453</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4456</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4480</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
+<tr><td class="m">L4489</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4490</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4493</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4499</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4499</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4511</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4512</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4517</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4517</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4523</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4525</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4526</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4527</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4531</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4531</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4532</td><td>Template added</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4534</td><td>API key copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4534</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4537</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4537</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4541</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4628</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4634</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
+<tr><td class="m">L4634</td><td>BOM exported (${presetDefs.find(p =&gt; p[0] === s.preset)[1]})</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4635</td><td>PDF exported</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4688</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, evidence appendix, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
+<tr><td class="m">L4693</td><td>View-only link copied · expires in 14 days · access is logged</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4701</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4792</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4792</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4802</td><td>Alignment saved</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4835</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
+<tr><td class="m">L4835</td><td>{name} finished · {(k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;)} waiting on you</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4843</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4915</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4915</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4915</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4926</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
 </tbody></table></div>
 <!-- /gen:toasts -->
 
@@ -8160,7 +8155,7 @@ img,svg{max-width:100%;height:auto}
 <tr><td>P2</td><td>Team collaboration, comments, review workflows</td><td>Not observed</td><td><span class="status">Not built</span></td><td>A seeded roster of four with seat descriptions; no presence, no assignment, no comments, and the role selects are inert <code class="ref">L959</code>. One estimator per project is a load-bearing assumption of the whole build (<a href="#p1-users">1.3</a>).</td></tr>
 <tr><td>P2</td><td>Notifications (out of session)</td><td>Not observed</td><td><span class="status">Not built</span></td><td>Five settings rows advertising an email channel, written and never sent from <code class="ref">L4098</code>. <a href="#p3-3">3.3</a></td></tr>
 <tr><td>P2</td><td>Advanced analytics, enterprise permissions, SSO</td><td>Not observed</td><td><span class="status warn">Partial</span></td><td>Analytics arrived as the Insights tab — accuracy scorecard against a 70 % calibration target, shop hours, bid fit <code class="ref">L4185–4198</code> — measuring the shop rather than the product. The SSO toggle is live <code class="ref">L1063</code> and every field under it is inert; permissions are described in copy and enforced nowhere.</td></tr>
-<tr><td>P2</td><td>Additional integrations (StruMIS, FabTrol)</td><td>Not observed</td><td><span class="status warn">Partial</span></td><td>An Integrations page of cards and an API page with a key, webhooks and a Reveal button; every action is a toast.</td></tr>
+<tr><td>P2</td><td>Additional integrations (StruMIS, FabTrol)</td><td>Not observed</td><td><span class="status warn">Partial</span></td><td>An Integrations page whose three actions — Connect, Configure and Edit mapping — are working dialogs with validation, a busy state and an undoable result, and an API page with a key, webhooks and a Reveal button whose actions are still toasts.</td></tr>
 </tbody></table></div>
 <p>Of the four rows v1.1 marked "Not observed" at P0 and P1, three are the recommended next three and all three are present; the fourth, audit history, is half-present. Three rows moved the other way: spreadsheet export, PDF export and delta export were Shipped in v1.1's as-built and are Partial here, because this is a prototype and the file is a toast. That is the difference between the two documents in one line — v1.1 describes a product that produced files and lacked a review queue; v2 describes an interface that has the review queue and produces no files. Neither is the whole thing, and <a href="#p3-6">3.6</a> is the reason the second one has no specification of its own to be measured against.</p>
 </section>
@@ -8229,7 +8224,7 @@ img,svg{max-width:100%;height:auto}
 <li><a href="#fig-home-drawings-sa">Fig. 53Default: project 0, Drawings &amp; revisions tab. Desktop 1440×1400. L534–895</a></li>
 <li><a href="#fig-dlg-getting-started-sa">Fig. 54The shell immediately after sign-in: the checklist opens over it. Desktop 1440×1400. L3537, L4653</a></li>
 <li><a href="#fig-phone-home-sa">Fig. 55Below 760 px: list → select, tabs → bottom nav. Phone 390×844. L599–610, L887–893</a></li>
-<li><a href="#fig-home-account-menu-sa">Fig. 56Account menu open. Each item carries a live meta value — &quot;2 connected&quot;, &quot;{n} active&quot;, &quot;{n} on&quot;. Desktop 1440×1400. L4082–4093</a></li>
+<li><a href="#fig-home-account-menu-sa">Fig. 56Account menu open. Four rows: one Settings link standing in for the eight settings routes this menu used to repeat, then Plans &amp; pricing, Help &amp; shortcuts and Log out. Desktop 1440×1400. L4113–4120</a></li>
 <li><a href="#fig-home-file-menu-sa">Fig. 57File ⋮ menu. Rename and Delete carry no handler. Desktop 1440×1400. L872–879</a></li>
 <li><a href="#fig-home-drawings-processing-sa">Fig. 58Processing: stage, &quot;{done} / {pages} pages&quot;, bar, five stage segments, &quot;{eta} remaining · you&#x27;ll be notified&quot;. Desktop 1440×1400. L841–849</a></li>
 <li><a href="#fig-home-bom-sa">Fig. 59Default: grouped by Shape, changes-only off, Δ column live because the file carries a delta. Desktop 1440×1400. L3998–4002</a></li>
@@ -8300,7 +8295,7 @@ img,svg{max-width:100%;height:auto}
 <li><a href="#fig-help-manual-sc">Fig. 124Manual reading view. Desktop 1440×900. L2573–2585</a></li>
 <li><a href="#fig-help-shortcuts-sc">Fig. 125Shortcuts: eighteen listed, eight not built. Desktop 1440×900. L4624–4628</a></li>
 <li><a href="#fig-help-support-sc">Fig. 126Support and the build string. Desktop 1440×900. L4630, L4708</a></li>
-<li><a href="#fig-home-account-menu-sc">Fig. 127Open on the projects home. Desktop 1440×1400. L4083–4092</a></li>
+<li><a href="#fig-home-account-menu-sc">Fig. 127Open on the projects home, after the eight duplicated settings routes were folded into one Settings link. Desktop 1440×1400. L4113–4121</a></li>
 <li><a href="#fig-ws-canvas-display-menu-op">Fig. 128The Display menu with the delta file open, so all four items are present. Desktop 1440×900. L1607–1620</a></li>
 <li><a href="#fig-ws-canvas-3d-op">Fig. 1293D view, All levels on, so sheet selection is bypassed. Desktop 1440×900. L3046, L4239</a></li>
 <li><a href="#fig-ws-dock-bottom-op">Fig. 130Bottom dock after pressing Layout; both splitter sizes were cleared by the switch. Desktop 1440×900. L4388, L4391</a></li>
@@ -8402,7 +8397,7 @@ img,svg{max-width:100%;height:auto}
 <li><span class="k"><a href="LIFT_Manual.html#s3-3">3.3 Create a new version (LIFT-Delta)</a></span><span class="v">Where revisions are handled. Upload the revised sheets and LIFT pairs each one with the sheet it replaces.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3-4">3.4 Page alignment</a></span><span class="v">When two revisions of a sheet were plotted with a slightly different origin, the overlay will not line up. This full-screen dialog fixes that.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3-5">3.5 Command palette ⌘K</a></span><span class="v">Press ⌘K (or focus the header search). Type to filter. Results are actions or places:</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s3-6">3.6 Account menu &amp; Help</a></span><span class="v">Your name and role with links to Profile, Organization, Team, Notifications, Integrations, Automation rules and Help, and the Help drawer of short answers.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s3-6">3.6 Account menu &amp; Help</a></span><span class="v">Your name and role, one link to Settings, and the Help drawer of short answers.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4">The takeoff workspace</a></span><span class="v">Open a drawing set and you are in Confirm Detection: a rail of modules down the left, the drawing (or 3D model) in the middle, and whichever panel you opened beside or beneath it.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-1">4.1 The rail</a></span><span class="v">The dark column on the left. Icons light amber when their panel is open; a badge shows a count.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-2">4.2 Canvas control row</a></span><span class="v">One wrapping row above the drawing. Its contents change with the view: what applies to 2D shows in 2D, what applies to 3D shows in 3D.</span></li>
@@ -8552,8 +8547,17 @@ img,svg{max-width:100%;height:auto}
     [].forEach.call(document.querySelectorAll('.toc .is-open'),function(li){li.classList.remove('is-open')});
     var a=link(first);if(!a)return;a.setAttribute('aria-current','true');
     var top=a.closest('.toc > ol > li');if(top)top.classList.add('is-open');
-    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    a.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+    /* Move the rail's own scrollTop rather than calling scrollIntoView, which
+       walks up to the nearest scrollable ancestor. Below 980px the rail is
+       static rather than its own scroll container, so that ancestor is the
+       document, and the page would be dragged back to the contents on every
+       section change. scrollTop is inert when the rail does not scroll. */
+    var nav=document.querySelector('.toc');
+    if(nav&&nav.scrollHeight>nav.clientHeight){
+      var nb=nav.getBoundingClientRect(),ab=a.getBoundingClientRect();
+      if(ab.top<nb.top)nav.scrollTop+=ab.top-nb.top;
+      else if(ab.bottom>nb.bottom)nav.scrollTop+=ab.bottom-nb.bottom;
+    }
   },{rootMargin:'-8% 0px -78% 0px'});
   heads.forEach(function(h){io.observe(h)});
 })();

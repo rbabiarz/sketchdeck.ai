@@ -18,8 +18,17 @@
     [].forEach.call(document.querySelectorAll('.toc .is-open'),function(li){li.classList.remove('is-open')});
     var a=link(first);if(!a)return;a.setAttribute('aria-current','true');
     var top=a.closest('.toc > ol > li');if(top)top.classList.add('is-open');
-    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    a.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+    /* Move the rail's own scrollTop rather than calling scrollIntoView, which
+       walks up to the nearest scrollable ancestor. Below 980px the rail is
+       static rather than its own scroll container, so that ancestor is the
+       document, and the page would be dragged back to the contents on every
+       section change. scrollTop is inert when the rail does not scroll. */
+    var nav=document.querySelector('.toc');
+    if(nav&&nav.scrollHeight>nav.clientHeight){
+      var nb=nav.getBoundingClientRect(),ab=a.getBoundingClientRect();
+      if(ab.top<nb.top)nav.scrollTop+=ab.top-nb.top;
+      else if(ab.bottom>nb.bottom)nav.scrollTop+=ab.bottom-nb.bottom;
+    }
   },{rootMargin:'-8% 0px -78% 0px'});
   heads.forEach(function(h){io.observe(h)});
 })();
