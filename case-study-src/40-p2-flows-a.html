@@ -144,7 +144,7 @@
 </dl>
 <h4>Path</h4>
 <ol>
-<li>Desktop row → <code>select</code> writes <code>projectIdx: i</code>, <code>menuFile: -1</code>, <code>fileIdx: 0</code>, <code>selectedId: null</code>, <code>reportPreview: null</code>, <code>connDone: false</code>, <code>checked: {}</code> (<code class="ref">L3668</code>). The list is sorted Active before Complete (<code>groupOf</code>, <code class="ref">L3666</code>) and filtered by <code>homeSearch</code>; the selected row takes an amber left border.</li>
+<li>Desktop row → <code>select</code> writes <code>projectIdx: i</code>, <code>menuFile: -1</code>, <code>fileIdx: 0</code>, <code>selectedId: null</code>, <code>reportPreview: null</code>, <code>connDone: false</code>, <code>checked: {}</code> (<code class="ref">L3668</code>). The column shows one status tab at a time, Active or Complete (<code>groupOf</code>, <code class="ref">L3666</code>), filtered by <code>homeSearch</code>; the selected row takes an amber left border.</li>
 <li>Phone select → <code>setProjectSel</code> writes only <code>projectIdx</code>, <code>fileIdx: 0</code>, <code>menuFile: -1</code> (<code class="ref">L4357</code>). Selection, report preview, connections result and bulk checks are <em>not</em> cleared on this path.</li>
 <li>Palette → <code>goHome({ projectIdx: i, fileIdx: 0 })</code> (<code class="ref">L4157</code>), which also clears <code>selectedId</code>, closes every drawer and nulls <code>panel</code> (<code class="ref">L3545–3550</code>).</li>
 <li>Render: <code>allMembers()</code> returns <code>s.members</code> for project 0 and <code>membersByProject[idx]</code> otherwise (Appendix B1); Maccabee (index 3) has no files, so the Drawings tab shows the "Set up this takeoff" checklist (<code class="ref">L4165</code>).</li>

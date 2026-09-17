@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2431'/%3E%3Crect x='7' y='13' width='11' height='7' rx='1' fill='%23f7b21c'/%3E%3Crect x='20' y='9' width='6' height='15' rx='1' fill='%23fbfbf9'/%3E%3C/svg%3E">
+<title>LIFT in Ten</title>
+<meta name="description" content="A ten-slide case study of the LIFT structural-steel takeoff prototype: large screenshots, short bold claims.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0f15; font-family: 'Roboto', sans-serif; overflow: hidden; }
+.slide { position: fixed; inset: 0 0 56px 0; display: none; align-items: center; justify-content: center; }
+.slide.on { display: flex; }
+.board { width: 1440px; height: 810px; flex-shrink: 0; transform-origin: center center;
+  box-shadow: 0 24px 80px rgba(0,0,0,.5); border-radius: 2px; overflow: hidden; }
+/* deck chrome */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 20px; font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: .12em; color: #8a97a5; background: #0b0f15; }
+.bar .grp { display: flex; align-items: center; gap: 8px; }
+.bar button { min-width: 44px; height: 40px; border: 1px solid #26303b; border-radius: 8px; background: #131a23;
+  color: #c9d1db; font: inherit; cursor: pointer; }
+.bar button:hover { background: #1a2330; }
+.bar button:focus-visible { outline: 2px solid #f7b21c; outline-offset: 2px; }
+.bar button[disabled] { opacity: .35; cursor: default; }
+.dots { display: flex; gap: 7px; }
+.dots span { width: 8px; height: 8px; border-radius: 50%; background: #26303b; }
+.dots span.on { background: #f7b21c; }
+.hint { color: #5c6b7d; }
+@media (max-width: 700px) { .hint { display: none; } }
+@media print {
+  body { overflow: visible; background: #ffffff; }
+  .bar { display: none; }
+  .slide { display: block; position: static; page-break-after: always; }
+  .board { transform: none !important; box-shadow: none; border-radius: 0; }
+  @page { size: 1440px 810px; margin: 0; }
+}
+</style>
+</head>
+<body>
+<section class="slide" id="s1" aria-label="Slide 1 of 10: Cover">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #1c2431; color: #ffffff; padding: 80px 88px 56px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #9aa7b5;">PRODUCT DESIGN · CASE STUDY</div></div>
+  <div style="margin-top: 118px; display: flex; flex-direction: column;">
+    <div style="font-size: 208px; font-weight: 700; line-height: 0.92; letter-spacing: -6px;">LIFT</div>
+    <div style="margin-top: 34px; width: 148px; height: 10px; background: #f7b21c;"></div>
+    <div style="margin-top: 32px; max-width: 780px; font-family: 'Source Serif 4', serif; font-size: 27px; line-height: 1.45; color: #c9d1db;">Structural steel takeoff. Every member counted, and easy to check.</div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #9aa7b5;"><div>ROBERT BABIARZ · 2026</div><div>01 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s2" aria-label="Slide 2 of 10: The job">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #1c2431; padding: 80px 88px 56px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #9aa7b5;">THE JOB</div></div>
+  <div style="margin-top: 30px; max-width: 840px; font-family: 'Source Serif 4', serif; font-size: 25px; line-height: 1.5; color: #c9d1db;">One sample set: the Riverside Distribution Center. An estimator has to stand behind every line of it before a bid goes out.</div>
+  <div style="margin-top: 92px; display: flex; gap: 96px;">
+    <div style="display: flex; flex-direction: column;">
+      <div style="width: 44px; height: 6px; background: #f7b21c; margin-bottom: 22px;"></div>
+      <div style="font-size: 128px; font-weight: 700; line-height: 1; letter-spacing: -4px; color: #ffffff;">8</div>
+      <div style="margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.14em; color: #9aa7b5;">SHEETS IN THE FRAMING SET</div>
+    </div><div style="display: flex; flex-direction: column;">
+      <div style="width: 44px; height: 6px; background: #f7b21c; margin-bottom: 22px;"></div>
+      <div style="font-size: 128px; font-weight: 700; line-height: 1; letter-spacing: -4px; color: #ffffff;">1,284</div>
+      <div style="margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.14em; color: #9aa7b5;">MEMBERS DETECTED ON THEM</div>
+    </div><div style="display: flex; flex-direction: column;">
+      <div style="width: 44px; height: 6px; background: #f7b21c; margin-bottom: 22px;"></div>
+      <div style="font-size: 128px; font-weight: 700; line-height: 1; letter-spacing: -4px; color: #ffffff;">428.6</div>
+      <div style="margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.14em; color: #9aa7b5;">TONS OF STRUCTURAL STEEL</div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #9aa7b5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>02 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s3" aria-label="Slide 3 of 10: The workspace">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #fbfbf9; color: #1c2431; padding: 60px 72px 48px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #5c6b7d;">THE WORKSPACE</div></div>
+  <h1 style="margin: 14px 0 0; font-size: 54px; font-weight: 700; line-height: 1.06; letter-spacing: -1px;">One screen does the work.</h1>
+  <div style="margin-top: 30px; flex-grow: 1; min-height: 0; display: flex; gap: 46px; align-items: stretch;">
+    <div style="height: 100%; aspect-ratio: 1440 / 900; flex-shrink: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 18px 44px rgba(28, 36, 49, 0.10);">
+      <img src="assets/case-study/ws-quantities.jpg" alt="The LIFT workspace: the quantities table docked beside the framing plan, with the module rail on the left and the sheet strip on the right" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 6px;">
+      <div style="font-family: 'Source Serif 4', serif; font-size: 19px; line-height: 1.55; color: #3d4752;">Nine panels swap beside the drawing, and the rail is the whole map. There is no breadcrumb anywhere in the product because nothing ever nests.</div>
+      <div style="border-top: 1px solid #dfe3e8; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">quantities · review · connections · bom · pricing · export</div>
+      </div><div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">scale, schedules and levels sit behind Setup</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8a97a5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>03 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s4" aria-label="Slide 4 of 10: Review queue">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #fbfbf9; color: #1c2431; padding: 60px 72px 48px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #5c6b7d;">REVIEW QUEUE</div></div>
+  <h1 style="margin: 14px 0 0; font-size: 54px; font-weight: 700; line-height: 1.06; letter-spacing: -1px;">Honest about the last 5%.</h1>
+  <div style="margin-top: 30px; flex-grow: 1; min-height: 0; display: flex; gap: 46px; align-items: stretch;">
+    <div style="height: 100%; aspect-ratio: 1440 / 900; flex-shrink: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 18px 44px rgba(28, 36, 49, 0.10);">
+      <img src="assets/case-study/ws-review.jpg" alt="The review queue panel with members grouped by reason: schedule conflicts, low confidence, OCR-derived" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 6px;">
+      <div style="font-family: 'Source Serif 4', serif; font-size: 19px; line-height: 1.55; color: #3d4752;">What the AI is not sure of queues up grouped by why, and each reason carries its own fix. Schedule conflicts come first because they change the plan, not just the label.</div>
+      <div style="border-top: 1px solid #dfe3e8; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">confirm, reject or fix, one keystroke each</div>
+      </div><div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">every decision lands in the member history</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8a97a5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>04 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s5" aria-label="Slide 5 of 10: Evidence">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #fbfbf9; color: #1c2431; padding: 60px 72px 48px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #5c6b7d;">MEMBER CARD</div></div>
+  <h1 style="margin: 14px 0 0; font-size: 54px; font-weight: 700; line-height: 1.06; letter-spacing: -1px;">Every number shows its work.</h1>
+  <div style="margin-top: 30px; flex-grow: 1; min-height: 0; display: flex; gap: 46px; align-items: stretch;">
+    <div style="height: 100%; aspect-ratio: 1440 / 900; flex-shrink: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 18px 44px rgba(28, 36, 49, 0.10);">
+      <img src="assets/case-study/ws-member-card.jpg" alt="A member card floating over the drawing, showing properties, an evidence block with a drawing crop, and history" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 6px;">
+      <div style="font-family: 'Source Serif 4', serif; font-size: 19px; line-height: 1.55; color: #3d4752;">Read as, schedule row, matching rule, confidence, and where it sits on the sheet. Change a status and the reason is logged next to it.</div>
+      <div style="border-top: 1px solid #dfe3e8; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">provenance chips: AI · OCR · Schedule · User</div>
+      </div><div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">a crop of the drawing backs each claim</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8a97a5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>05 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s6" aria-label="Slide 6 of 10: LIFT-Delta">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #fbfbf9; color: #1c2431; padding: 60px 72px 48px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #5c6b7d;">LIFT-DELTA</div></div>
+  <h1 style="margin: 14px 0 0; font-size: 54px; font-weight: 700; line-height: 1.06; letter-spacing: -1px;">A revision is a diff, not a do-over.</h1>
+  <div style="margin-top: 30px; flex-grow: 1; min-height: 0; display: flex; gap: 46px; align-items: stretch;">
+    <div style="height: 100%; aspect-ratio: 1440 / 900; flex-shrink: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 18px 44px rgba(28, 36, 49, 0.10);">
+      <img src="assets/case-study/ws-canvas.jpg" alt="The framing plan with the delta overlay on: green added members, orange changed, red dashed deducted, and the tonnage strip above" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 6px;">
+      <div style="font-family: 'Source Serif 4', serif; font-size: 19px; line-height: 1.55; color: #3d4752;">Added, changed and deducted members draw in their own colors on the sheet, and the tonnage strip carries the running total. The takeoff never restarts.</div>
+      <div style="border-top: 1px solid #dfe3e8; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">net +1.6 tons, traced member by member</div>
+      </div><div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">exports post paired −1 / +1 rows, not a re-import</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8a97a5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>06 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s7" aria-label="Slide 7 of 10: Pricing">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #fbfbf9; color: #1c2431; padding: 60px 72px 48px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #5c6b7d;">PRICING</div></div>
+  <h1 style="margin: 14px 0 0; font-size: 54px; font-weight: 700; line-height: 1.06; letter-spacing: -1px;">Blank means unpriced. Never zero.</h1>
+  <div style="margin-top: 30px; flex-grow: 1; min-height: 0; display: flex; gap: 46px; align-items: stretch;">
+    <div style="height: 100%; aspect-ratio: 1440 / 900; flex-shrink: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 18px 44px rgba(28, 36, 49, 0.10);">
+      <img src="assets/case-study/ws-pricing.jpg" alt="The pricing panel: rate library with one family left blank and flagged, tiles for material, labor and package cost" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 6px;">
+      <div style="font-family: 'Source Serif 4', serif; font-size: 19px; line-height: 1.55; color: #3d4752;">A missing rate flags its lines and holds back bid-ready. It never hides inside a total, and the package tile says what it is not.</div>
+      <div style="border-top: 1px solid #dfe3e8; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">"not a bid · no margin, freight or contingency"</div>
+      </div><div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">the No rate chip opens the exact empty field</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8a97a5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>07 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s8" aria-label="Slide 8 of 10: Bid-ready">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #fbfbf9; color: #1c2431; padding: 60px 72px 48px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #5c6b7d;">BID-READY</div></div>
+  <h1 style="margin: 14px 0 0; font-size: 54px; font-weight: 700; line-height: 1.06; letter-spacing: -1px;">It names what is in the way.</h1>
+  <div style="margin-top: 30px; flex-grow: 1; min-height: 0; display: flex; gap: 46px; align-items: stretch;">
+    <div style="height: 100%; aspect-ratio: 1440 / 900; flex-shrink: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 18px 44px rgba(28, 36, 49, 0.10);">
+      <img src="assets/case-study/ws-bidchip-hover.jpg" alt="The Not bid-ready chip in the control row with its tooltip listing blockers: members to review, unpriced lines, unconfirmed scale" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 6px;">
+      <div style="font-family: 'Source Serif 4', serif; font-size: 19px; line-height: 1.55; color: #3d4752;">Review, pricing, scale. The chip lists its live blockers and a click opens the first one. Only an unknown sheet scale ever hard-blocks an export.</div>
+      <div style="border-top: 1px solid #dfe3e8; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">advisory by default · one hard gate</div>
+      </div><div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">the bid pack is never blocked, it is stamped DRAFT</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8a97a5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>08 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s9" aria-label="Slide 9 of 10: Sandbox">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #fbfbf9; color: #1c2431; padding: 60px 72px 48px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #5c6b7d;">SANDBOX</div></div>
+  <h1 style="margin: 14px 0 0; font-size: 54px; font-weight: 700; line-height: 1.06; letter-spacing: -1px;">Trying it costs nothing.</h1>
+  <div style="margin-top: 30px; flex-grow: 1; min-height: 0; display: flex; gap: 46px; align-items: stretch;">
+    <div style="height: 100%; aspect-ratio: 1440 / 900; flex-shrink: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 18px 44px rgba(28, 36, 49, 0.10);">
+      <img src="assets/case-study/sandbox-tour.jpg" alt="The workspace in sandbox mode with the guided tour card pointing at the review rail item" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 6px;">
+      <div style="font-family: 'Source Serif 4', serif; font-size: 19px; line-height: 1.55; color: #3d4752;">A finished takeoff opens without an account, and a five-stop tour walks the path: confirm, connect, export. Nothing to upload, nothing saved.</div>
+      <div style="border-top: 1px solid #dfe3e8; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">skips sign-up and lands in the work</div>
+      </div><div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 10px; height: 10px; background: #f7b21c; margin-top: 5px; flex-shrink: 0;"></div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #5c6b7d;">panel hints spend themselves after one look</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #8a97a5;"><div>LIFT · STRUCTURAL STEEL TAKEOFF</div><div>09 / 10</div></div>
+</div></div>
+</section>
+<section class="slide" id="s10" aria-label="Slide 10 of 10: Close">
+<div class="board"><div style="width: 1440px; height: 810px; box-sizing: border-box; background: #1c2431; color: #ffffff; padding: 80px 88px 56px; display: flex; flex-direction: column;">
+  <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 20px; height: 5px; background: #f7b21c;"></div><div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; color: #9aa7b5;">WHAT IT ADDS UP TO</div></div>
+  <div style="margin-top: 128px;">
+    <div style="font-size: 92px; font-weight: 700; line-height: 1.02; letter-spacing: -2.5px;">Built to be checked.</div>
+    <div style="margin-top: 30px; max-width: 860px; font-family: 'Source Serif 4', serif; font-size: 24px; line-height: 1.5; color: #c9d1db;">Detection is the easy part. The design work is making the result checkable.</div>
+    <div style="margin-top: 56px; font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.1em; color: #9aa7b5;">8 SCREENS &middot; 9 PANELS &middot; 20 OVERLAYS &middot; 5,470 LINES OF PROTOTYPE</div>
+  </div>
+  <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #9aa7b5;"><div>A PRODUCT DESIGN EXPLORATION · ROBERT BABIARZ</div><div>10 / 10</div></div>
+</div></div>
+</section>
+<nav class="bar" aria-label="Slides">
+  <div class="grp"><span>LIFT · CASE STUDY DECK</span><span class="hint">&larr; &rarr; TO MOVE · P TO PRINT / PDF</span></div>
+  <div class="grp">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <span id="count" aria-live="polite">01 / 10</span>
+    <button id="prev" aria-label="Previous slide">&larr;</button>
+    <button id="next" aria-label="Next slide">&rarr;</button>
+  </div>
+</nav>
+<script>
+(function () {
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var dots = document.getElementById('dots'), count = document.getElementById('count');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  slides.forEach(function () { dots.appendChild(document.createElement('span')); });
+  var ds = [].slice.call(dots.children);
+  var cur = Math.min(slides.length - 1, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+  function fit() {
+    var w = innerWidth - 48, h = innerHeight - 56 - 32;
+    var s = Math.min(w / 1440, h / 810, 1.25);
+    slides.forEach(function (sl) { sl.querySelector('.board').style.transform = 'scale(' + s + ')'; });
+  }
+  function show(i) {
+    cur = Math.min(slides.length - 1, Math.max(0, i));
+    slides.forEach(function (sl, j) { sl.classList.toggle('on', j === cur); });
+    ds.forEach(function (d, j) { d.classList.toggle('on', j === cur); });
+    count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + slides.length;
+    prev.disabled = cur === 0; next.disabled = cur === slides.length - 1;
+    if (('#' + (cur + 1)) !== location.hash) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  prev.addEventListener('click', function () { show(cur - 1); });
+  next.addEventListener('click', function () { show(cur + 1); });
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') { show(0); } else if (e.key === 'End') { show(slides.length - 1); }
+    else if (e.key === 'p' || e.key === 'P') { window.print(); }
+  });
+  addEventListener('hashchange', function () {
+    var n = parseInt(location.hash.slice(1), 10); if (n) show(n - 1);
+  });
+  addEventListener('resize', fit);
+  fit(); show(cur);
+})();
+</script>
+</body>
+</html>

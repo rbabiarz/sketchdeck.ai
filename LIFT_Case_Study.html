@@ -1474,7 +1474,7 @@ img,svg{max-width:100%;height:auto}
   <h4>Regions</h4>
   <ul class="controls">
     <li><span class="k">Header</span><span class="v">Sticky, <code>calc(56px + env(safe-area-inset-top))</code>, a three-column grid so the search pill is optically centred regardless of what is in the right cluster <code class="ref">L536</code>. Detailed in <a href="#scr-home-header">2.2 Home header</a>.</span></li>
-    <li><span class="k">Project list</span><span class="v">280px, desktop only, grouped Active / Complete <code class="ref">L580–595</code>. On a phone it becomes a 44px select <code class="ref">L599–610</code>. Detailed in <a href="#scr-home-list">2.2 Project list</a>.</span></li>
+    <li><span class="k">Project list</span><span class="v">280px, desktop only, with <span class="ui">Active</span> and <span class="ui">Complete</span> tabs above the rows <code class="ref">L591–596</code>. On a phone it becomes a 44px select <code class="ref">L599–610</code>. Detailed in <a href="#scr-home-list">2.2 Project list</a>.</span></li>
     <li><span class="k">Project header</span><span class="v">24px name; a meta line built as "{desc} · {tons} tons · {members} members · {estimator}"; an amber "{n} to review" badge when anything is below high confidence; then <span class="ui">Edit</span> and <span class="ui">Upload PDF</span> <code class="ref">L611–620</code>.</span></li>
     <li><span class="k">Tab strip</span><span class="v"><code>role="tablist"</code> with <code>aria-label="Project sections"</code>: Drawings &amp; revisions · BOM · Carbon · Insights · Reports · Activity <code class="ref">L622–628</code>, <code class="ref">L3990</code>.</span></li>
     <li><span class="k">Content pane</span><span class="v">One <code>sc-if</code> per tab <code class="ref">L631–884</code>. Five of the six carry their own <code>data-screen-label</code>; Drawings does not, so a switch into Drawings is detected by the tab signature alone <code class="ref">L5020–5027</code>.</span></li>
@@ -1558,12 +1558,13 @@ img,svg{max-width:100%;height:auto}
 
 <article class="entry" id="scr-home-list">
   <h3 id="scr-home-list-h">Project list <span class="loc">L579–610 · desktop column and phone select</span></h3>
-  <p>A 280px column of four seeded projects, grouped into Active and Complete by a single predicate. It is the only navigation between projects, and the responsive rule replaces it wholesale rather than collapsing it.</p>
+  <p>A 280px column of four seeded projects behind two tabs, Active and Complete, split by a single predicate. It is the only navigation between projects, and the responsive rule replaces it wholesale rather than collapsing it.</p>
   <p>The desktop column is visible in the <a href="#scr-home">shell figure</a>; the phone select is visible in the phone figure beside it.</p>
   <h4>Regions</h4>
   <ul class="controls">
     <li><span class="k">Caption row</span><span class="v">"Projects" and <span class="ui">Add project</span> <code class="ref">L581–584</code>.</span></li>
-    <li><span class="k">Group heading</span><span class="v">An uppercase 11px "Active" or "Complete" emitted before the first row of each group; a project is Complete when its state matches <code>/Exported|Complete|Archived/</code> <code class="ref">L586</code>, <code class="ref">L3666</code>.</span></li>
+    <li><span class="k">Status tabs</span><span class="v">A two-up <code>role="tablist"</code> carrying <span class="ui">Active</span> and <span class="ui">Complete</span> with a live count each; one group shows at a time. A project is Complete when its state matches <code>/Exported|Complete|Archived/</code> <code class="ref">L591–596</code>, <code class="ref">L3666</code>. The counts follow the search, so a hit in the other tab is still visible as a number. The strip is <code>data-no-nav</code>: switching tabs filters the column and never shows a loader.</span></li>
+    <li><span class="k">Empty state</span><span class="v">Per tab, and it says which tab it means: "No complete project matches “{query}”.", else "Nothing active. Add a project to start a takeoff." or "No completed projects yet."</span></li>
     <li><span class="k">Rows</span><span class="v">Name, meta, and state, each truncated with an ellipsis and given a <code>title</code> so the full string is still available <code class="ref">L587–593</code>.</span></li>
     <li><span class="k">Phone header</span><span class="v">"Projects", a 44px-tall wrapper around the 36px <span class="ui">Add project</span> button, and a labelled select <code class="ref">L600–608</code>.</span></li>
   </ul>
@@ -1582,7 +1583,7 @@ img,svg{max-width:100%;height:auto}
     <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
     <tr><td>Disabled</td><td>none — every row is selectable, including the empty Draft project</td><td>—</td><td><code class="ref">L587</code></td></tr>
     <tr><td>Selected/active</td><td><code>projectIdx</code></td><td>Row background <code>var(--surface-2)</code>. A <code>border</code> value of amber is computed for the selected row but the row's style never consumes it, so the marker is background alone — the one place on this screen where state leans on tone rather than on a second cue. <span class="status warn">Partial</span></td><td><code class="ref">L3668</code>, <code class="ref">L587</code></td></tr>
-    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The whole column is removed and the select takes its place; group headings are lost, and the state moves into each option's label after a middot. Tapping the select opens the phone bottom sheet built at <code class="ref">L4720–4889</code>, with a real scroll lock</td><td><code class="ref">L579</code>, <code class="ref">L599–609</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The whole column is removed and the select takes its place; the status tabs are lost, and the state moves into each option's label after a middot. Tapping the select opens the phone bottom sheet built at <code class="ref">L4720–4889</code>, with a real scroll lock</td><td><code class="ref">L579</code>, <code class="ref">L599–609</code></td></tr>
   </tbody></table></div>
   <h4>Entry and exit</h4>
   <ul>
@@ -1590,7 +1591,7 @@ img,svg{max-width:100%;height:auto}
     <li>Exit: a row or option sets <code>projectIdx</code> and the content pane re-renders in place; <span class="ui">Add project</span> opens <a href="#dlg-project">New project</a>, which on success appends the project, switches to it and adopts its units globally.</li>
   </ul>
   <h4>On a phone</h4>
-  <p>The select is the entire navigation, which means the Active/Complete grouping — the audit's finding #4 and the one thing that tells a returning estimator where to look — exists only on desktop. Each option compensates by appending the state to the name, so "Tacoma Learning Center · Exported" still reads as finished work.</p>
+  <p>The select is the entire navigation, which means the Active and Complete split, the audit's finding #4 and the one thing that tells a returning estimator where to look, exists only on desktop. Each option compensates by appending the state to the name, so "Tacoma Learning Center · Exported" still reads as finished work.</p>
   <h4>See also</h4>
   <p><a href="LIFT_Manual.html#s2-2">Manual §2.2</a>; PRD §9.2, §10, R10.2; <a href="#dlg-project">New project</a>; <a href="#flow-select-project">Select a project</a>, <a href="#flow-project-form">Project form</a>; <a href="#edge-stale-meta">stale project meta</a>; audit #4.</p>
 </article>
@@ -5509,7 +5510,7 @@ img,svg{max-width:100%;height:auto}
 </dl>
 <h4>Path</h4>
 <ol>
-<li>Desktop row → <code>select</code> writes <code>projectIdx: i</code>, <code>menuFile: -1</code>, <code>fileIdx: 0</code>, <code>selectedId: null</code>, <code>reportPreview: null</code>, <code>connDone: false</code>, <code>checked: {}</code> (<code class="ref">L3668</code>). The list is sorted Active before Complete (<code>groupOf</code>, <code class="ref">L3666</code>) and filtered by <code>homeSearch</code>; the selected row takes an amber left border.</li>
+<li>Desktop row → <code>select</code> writes <code>projectIdx: i</code>, <code>menuFile: -1</code>, <code>fileIdx: 0</code>, <code>selectedId: null</code>, <code>reportPreview: null</code>, <code>connDone: false</code>, <code>checked: {}</code> (<code class="ref">L3668</code>). The column shows one status tab at a time, Active or Complete (<code>groupOf</code>, <code class="ref">L3666</code>), filtered by <code>homeSearch</code>; the selected row takes an amber left border.</li>
 <li>Phone select → <code>setProjectSel</code> writes only <code>projectIdx</code>, <code>fileIdx: 0</code>, <code>menuFile: -1</code> (<code class="ref">L4357</code>). Selection, report preview, connections result and bulk checks are <em>not</em> cleared on this path.</li>
 <li>Palette → <code>goHome({ projectIdx: i, fileIdx: 0 })</code> (<code class="ref">L4157</code>), which also clears <code>selectedId</code>, closes every drawer and nulls <code>panel</code> (<code class="ref">L3545–3550</code>).</li>
 <li>Render: <code>allMembers()</code> returns <code>s.members</code> for project 0 and <code>membersByProject[idx]</code> otherwise (Appendix B1); Maccabee (index 3) has no files, so the Drawings tab shows the "Set up this takeoff" checklist (<code class="ref">L4165</code>).</li>
@@ -7571,81 +7572,81 @@ img,svg{max-width:100%;height:auto}
 
 <!-- gen:toasts -->
 <div class="tablewrap"><table class="tbl-compact"><caption>Every toast in the prototype, in source order; {braces} mark values filled in at run time</caption><thead><tr><th scope="col">Line</th><th scope="col">Copy</th><th scope="col">Tone</th><th scope="col">Action</th></tr></thead><tbody>
-<tr><td class="m">L2849</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2859</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2909</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2923</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3263</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3284</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
-<tr><td class="m">L3289</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3305</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3312</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3611</td><td>J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3635</td><td>${f.name} is ready</td><td class="m">success</td><td>Open</td></tr>
-<tr><td class="m">L3680</td><td>Logged in</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3725</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
-<tr><td class="m">L3768</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3780</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3789</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3821</td><td>{name} connected · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3843</td><td>Mapping saved · {n} of 9 columns · &quot;{this.state.intgPreset}&quot;</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3850</td><td>{name} updated · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3861</td><td>{name} disconnected · nothing will post until you reconnect</td><td class="m">error</td><td>Undo</td></tr>
-<tr><td class="m">L3969</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
-<tr><td class="m">L4082</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4088</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4089</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4136</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4149</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4150</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4153</td><td>RFI drafted and copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4179</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
-<tr><td class="m">L4226</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4245</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4292</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4392</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4395</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4453</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4456</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4480</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
-<tr><td class="m">L4489</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4490</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4493</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4499</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4499</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4511</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4512</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4517</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4517</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4523</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4525</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4526</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4527</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4531</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4531</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4532</td><td>Template added</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4534</td><td>API key copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4534</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4537</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4537</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4541</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4628</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4634</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
-<tr><td class="m">L4634</td><td>BOM exported (${presetDefs.find(p =&gt; p[0] === s.preset)[1]})</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4635</td><td>PDF exported</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4688</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, evidence appendix, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
-<tr><td class="m">L4693</td><td>View-only link copied · expires in 14 days · access is logged</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4701</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4792</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4792</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4802</td><td>Alignment saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4835</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
-<tr><td class="m">L4835</td><td>{name} finished · {(k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;)} waiting on you</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4843</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4915</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4915</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4915</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4926</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2856</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2866</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2916</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2930</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3270</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L3291</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
+<tr><td class="m">L3296</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L3312</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3319</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L3618</td><td>J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3642</td><td>${f.name} is ready</td><td class="m">success</td><td>Open</td></tr>
+<tr><td class="m">L3687</td><td>Logged in</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3732</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
+<tr><td class="m">L3775</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3787</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3796</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3828</td><td>{name} connected · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L3850</td><td>Mapping saved · {n} of 9 columns · &quot;{this.state.intgPreset}&quot;</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3857</td><td>{name} updated · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3868</td><td>{name} disconnected · nothing will post until you reconnect</td><td class="m">error</td><td>Undo</td></tr>
+<tr><td class="m">L3999</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L4112</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4118</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4119</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4166</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4179</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4180</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4183</td><td>RFI drafted and copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4209</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
+<tr><td class="m">L4256</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4275</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4322</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4422</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4425</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4483</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4486</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4510</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
+<tr><td class="m">L4519</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4520</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4523</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4529</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4529</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4541</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4542</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4547</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4547</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4553</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4555</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4556</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4557</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4561</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4561</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4562</td><td>Template added</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4564</td><td>API key copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4564</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4567</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4567</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4571</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4658</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4664</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
+<tr><td class="m">L4664</td><td>BOM exported (${presetDefs.find(p =&gt; p[0] === s.preset)[1]})</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4665</td><td>PDF exported</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4718</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, evidence appendix, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
+<tr><td class="m">L4723</td><td>View-only link copied · expires in 14 days · access is logged</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4731</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4823</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4823</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4833</td><td>Alignment saved</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4866</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
+<tr><td class="m">L4866</td><td>{name} finished · {(k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;)} waiting on you</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4874</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4946</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4946</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4946</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4957</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
 </tbody></table></div>
 <!-- /gen:toasts -->
 
@@ -8088,7 +8089,7 @@ img,svg{max-width:100%;height:auto}
 <tr><td>1</td><td>Search filters the project list; no way to jump to a sheet or member</td><td><span class="sev" data-sev="M">M</span></td><td><span class="status ok">Shipped</span></td><td>Command palette <code class="ref">L2343–2352</code>, <kbd>⌘K</kbd> <code class="ref">L3438</code>, four groups <code class="ref">L4145</code>. No arrow navigation; <kbd>Enter</kbd> runs the first item.</td></tr>
 <tr><td>2</td><td>A project with no drawings shows one grey line</td><td><span class="sev" data-sev="M">M</span></td><td><span class="status ok">Shipped</span></td><td>Getting-started checklist <code class="ref">L2144–2170</code>, <code>obStart</code> <code class="ref">L3557–3560</code>, and an empty-project checklist on the Drawings tab. <a href="#d12">D12</a></td></tr>
 <tr><td>3</td><td>File cards mix version, state and delta counts in small grey text</td><td><span class="sev" data-sev="M">M</span></td><td><span class="status ok">Shipped</span></td><td>One headline per card, "{n} changes · +a −d ~c" <code class="ref">L3674</code>, rendered at <code class="ref">L869</code> with the rest demoted.</td></tr>
-<tr><td>4</td><td>Project rail has no visual grouping</td><td><span class="sev" data-sev="L">L</span></td><td><span class="status ok">Shipped</span></td><td><code>groupOf</code> Active / Complete <code class="ref">L3666</code>, sorted <code class="ref">L3668</code>. Archived is recognised and unreachable (<a href="#p3-3">3.3</a>).</td></tr>
+<tr><td>4</td><td>Project rail has no visual grouping</td><td><span class="sev" data-sev="L">L</span></td><td><span class="status ok">Shipped</span></td><td><code>groupOf</code> Active / Complete <code class="ref">L3666</code>, now surfaced as two tabs with live counts rather than inline headings. Archived is recognised and unreachable (<a href="#p3-3">3.3</a>).</td></tr>
 <tr><td>5</td><td>No drag-and-drop onto the Drawings tab</td><td><span class="sev" data-sev="L">L</span></td><td><span class="status">Not built</span></td><td>The dropzone is a click target <code class="ref">L2205</code>; no drop, dragenter or dragover handler exists in the file. <a href="#edge-drag-drop">edge</a></td></tr>
 <tr><td>6</td><td>Progress lives only on the card</td><td><span class="sev" data-sev="H">H</span></td><td><span class="status ok">Shipped</span></td><td>Jobs pill in both headers <code class="ref">L553</code>, <code class="ref">L1629</code>; drawer with stage and ETA <code class="ref">L2365–2378</code>; completion toast with <span class="ui">Open</span>. The browser notification the audit also asked for is not built; <span class="ui">Notify me…</span> is inert. <a href="#dlg-jobs">Jobs</a></td></tr>
 <tr><td>7</td><td>ETA is a point estimate with no confidence</td><td><span class="sev" data-sev="M">M</span></td><td><span class="status ok">Shipped</span></td><td>Range, <code>left + '–' + round(left × 1.4) + ' min'</code> <code class="ref">L3676</code>, with the stage name as the card headline <code class="ref">L848</code>.</td></tr>
@@ -8387,7 +8388,7 @@ img,svg{max-width:100%;height:auto}
 <li><span class="k"><a href="LIFT_Manual.html#s1-3">1.3 Pricing, ROI calculator, Accuracy benchmark</a></span><span class="v">The public pages that explain what LIFT costs, what it saves your team, and how accurate detection is, with the method attached.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2">Projects home</a></span><span class="v">Where every job lives. A list of projects on the left, the selected project&#x27;s drawings, BOM, carbon, insights, reports and activity on the right.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2-1">2.1 Header</a></span><span class="v">The navy bar at the top. It never changes theme.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s2-2">2.2 Projects list</a></span><span class="v">The left column of Projects home: every project in Active and Complete groups, with Add project at the top.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s2-2">2.2 Projects list</a></span><span class="v">The left column of Projects home: two tabs, Active and Complete, with Add project at the top.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2-3">2.3 Project header</a></span><span class="v">The selected project&#x27;s name, summary line, review badge and actions, above its tabs.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2-4">2.4 Drawings &amp; revisions</a></span><span class="v">The default tab. One card per drawing set or revision.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2-5">2.5 BOM · Carbon · Insights · Reports · Activity</a></span><span class="v">The project-level tabs beside Drawings: the bill of materials, embodied carbon, accuracy insights, generated reports and the activity log.</span></li>

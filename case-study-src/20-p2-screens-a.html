@@ -332,7 +332,7 @@
   <h4>Regions</h4>
   <ul class="controls">
     <li><span class="k">Header</span><span class="v">Sticky, <code>calc(56px + env(safe-area-inset-top))</code>, a three-column grid so the search pill is optically centred regardless of what is in the right cluster <code class="ref">L536</code>. Detailed in <a href="#scr-home-header">2.2 Home header</a>.</span></li>
-    <li><span class="k">Project list</span><span class="v">280px, desktop only, grouped Active / Complete <code class="ref">L580–595</code>. On a phone it becomes a 44px select <code class="ref">L599–610</code>. Detailed in <a href="#scr-home-list">2.2 Project list</a>.</span></li>
+    <li><span class="k">Project list</span><span class="v">280px, desktop only, with <span class="ui">Active</span> and <span class="ui">Complete</span> tabs above the rows <code class="ref">L591–596</code>. On a phone it becomes a 44px select <code class="ref">L599–610</code>. Detailed in <a href="#scr-home-list">2.2 Project list</a>.</span></li>
     <li><span class="k">Project header</span><span class="v">24px name; a meta line built as "{desc} · {tons} tons · {members} members · {estimator}"; an amber "{n} to review" badge when anything is below high confidence; then <span class="ui">Edit</span> and <span class="ui">Upload PDF</span> <code class="ref">L611–620</code>.</span></li>
     <li><span class="k">Tab strip</span><span class="v"><code>role="tablist"</code> with <code>aria-label="Project sections"</code>: Drawings &amp; revisions · BOM · Carbon · Insights · Reports · Activity <code class="ref">L622–628</code>, <code class="ref">L3990</code>.</span></li>
     <li><span class="k">Content pane</span><span class="v">One <code>sc-if</code> per tab <code class="ref">L631–884</code>. Five of the six carry their own <code>data-screen-label</code>; Drawings does not, so a switch into Drawings is detected by the tab signature alone <code class="ref">L5020–5027</code>.</span></li>
@@ -416,12 +416,13 @@
 
 <article class="entry" id="scr-home-list">
   <h3 id="scr-home-list-h">Project list <span class="loc">L579–610 · desktop column and phone select</span></h3>
-  <p>A 280px column of four seeded projects, grouped into Active and Complete by a single predicate. It is the only navigation between projects, and the responsive rule replaces it wholesale rather than collapsing it.</p>
+  <p>A 280px column of four seeded projects behind two tabs, Active and Complete, split by a single predicate. It is the only navigation between projects, and the responsive rule replaces it wholesale rather than collapsing it.</p>
   <p>The desktop column is visible in the <a href="#scr-home">shell figure</a>; the phone select is visible in the phone figure beside it.</p>
   <h4>Regions</h4>
   <ul class="controls">
     <li><span class="k">Caption row</span><span class="v">"Projects" and <span class="ui">Add project</span> <code class="ref">L581–584</code>.</span></li>
-    <li><span class="k">Group heading</span><span class="v">An uppercase 11px "Active" or "Complete" emitted before the first row of each group; a project is Complete when its state matches <code>/Exported|Complete|Archived/</code> <code class="ref">L586</code>, <code class="ref">L3666</code>.</span></li>
+    <li><span class="k">Status tabs</span><span class="v">A two-up <code>role="tablist"</code> carrying <span class="ui">Active</span> and <span class="ui">Complete</span> with a live count each; one group shows at a time. A project is Complete when its state matches <code>/Exported|Complete|Archived/</code> <code class="ref">L591–596</code>, <code class="ref">L3666</code>. The counts follow the search, so a hit in the other tab is still visible as a number. The strip is <code>data-no-nav</code>: switching tabs filters the column and never shows a loader.</span></li>
+    <li><span class="k">Empty state</span><span class="v">Per tab, and it says which tab it means: "No complete project matches “{query}”.", else "Nothing active. Add a project to start a takeoff." or "No completed projects yet."</span></li>
     <li><span class="k">Rows</span><span class="v">Name, meta, and state, each truncated with an ellipsis and given a <code>title</code> so the full string is still available <code class="ref">L587–593</code>.</span></li>
     <li><span class="k">Phone header</span><span class="v">"Projects", a 44px-tall wrapper around the 36px <span class="ui">Add project</span> button, and a labelled select <code class="ref">L600–608</code>.</span></li>
   </ul>
@@ -440,7 +441,7 @@
     <tr><td>Error</td><td>none — no such state exists in the build</td><td>—</td><td>—</td></tr>
     <tr><td>Disabled</td><td>none — every row is selectable, including the empty Draft project</td><td>—</td><td><code class="ref">L587</code></td></tr>
     <tr><td>Selected/active</td><td><code>projectIdx</code></td><td>Row background <code>var(--surface-2)</code>. A <code>border</code> value of amber is computed for the selected row but the row's style never consumes it, so the marker is background alone — the one place on this screen where state leans on tone rather than on a second cue. <span class="status warn">Partial</span></td><td><code class="ref">L3668</code>, <code class="ref">L587</code></td></tr>
-    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The whole column is removed and the select takes its place; group headings are lost, and the state moves into each option's label after a middot. Tapping the select opens the phone bottom sheet built at <code class="ref">L4720–4889</code>, with a real scroll lock</td><td><code class="ref">L579</code>, <code class="ref">L599–609</code></td></tr>
+    <tr><td>Mobile</td><td><code>winW &lt; 760</code></td><td>The whole column is removed and the select takes its place; the status tabs are lost, and the state moves into each option's label after a middot. Tapping the select opens the phone bottom sheet built at <code class="ref">L4720–4889</code>, with a real scroll lock</td><td><code class="ref">L579</code>, <code class="ref">L599–609</code></td></tr>
   </tbody></table></div>
   <h4>Entry and exit</h4>
   <ul>
@@ -448,7 +449,7 @@
     <li>Exit: a row or option sets <code>projectIdx</code> and the content pane re-renders in place; <span class="ui">Add project</span> opens <a href="#dlg-project">New project</a>, which on success appends the project, switches to it and adopts its units globally.</li>
   </ul>
   <h4>On a phone</h4>
-  <p>The select is the entire navigation, which means the Active/Complete grouping — the audit's finding #4 and the one thing that tells a returning estimator where to look — exists only on desktop. Each option compensates by appending the state to the name, so "Tacoma Learning Center · Exported" still reads as finished work.</p>
+  <p>The select is the entire navigation, which means the Active and Complete split, the audit's finding #4 and the one thing that tells a returning estimator where to look, exists only on desktop. Each option compensates by appending the state to the name, so "Tacoma Learning Center · Exported" still reads as finished work.</p>
   <h4>See also</h4>
   <p><a href="LIFT_Manual.html#s2-2">Manual §2.2</a>; PRD §9.2, §10, R10.2; <a href="#dlg-project">New project</a>; <a href="#flow-select-project">Select a project</a>, <a href="#flow-project-form">Project form</a>; <a href="#edge-stale-meta">stale project meta</a>; audit #4.</p>
 </article>
