@@ -318,9 +318,7 @@
       .lift-bar>.lift-trigger,.lift-bar>.lift-search{
         min-height:44px!important;box-sizing:border-box!important;
         display:inline-flex!important;align-items:center!important}
-      /* Scope chips are toggles, not toolbar children, so the .lift-bar lift
-         does not reach them; give them the same 44px on a phone. */
-      [role="group"][aria-label="Scope"]>[role="button"],.lift-bidchip{min-height:44px!important;padding-left:14px!important;padding-right:14px!important}
+      .lift-bidchip{min-height:44px!important;padding-left:14px!important;padding-right:14px!important}
       /* Getting out has to be at least as easy to hit as getting in. The
          assistant, help and member-card closes were 30, 36 and 16px - the last
          of those under the 24px floor, on the control that dismisses a card
@@ -1126,7 +1124,7 @@
     <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
     <div class="lift-header" style="height:calc(56px + env(safe-area-inset-top));background:var(--chrome);display:flex;align-items:center;padding:env(safe-area-inset-top) 8px 0 4px;gap:4px;color:var(--on-chrome);flex-shrink:0;position:sticky;top:0;z-index:20">
       <div onClick="{{ goHome }}" role="button" tabIndex="0" aria-label="Back to projects" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="ArrowBackStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></div>
-      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ project.name }}</div><div style="font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fileName }} · {{ versionLabel }}</div></div>
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Confirm detection</div><div style="font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ project.name }} · {{ fileName }} · {{ versionLabel }}</div></div>
       <div onClick="{{ openCopilot }}" role="button" tabIndex="0" aria-label="Assistant" aria-disabled="{{ copilotDisabled }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:{{ copilotDisabled ? 'default' : 'pointer' }};color:{{ railAiFg }};position:relative" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="AutoAwesomeStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import><sc-if value="{{ pendingCount }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#f7b21c;color:var(--text-1);font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ pendingCount }}</div></sc-if></div>
       <div onClick="{{ toggleTheme }}" role="button" tabIndex="0" title="{{ themeTip }}" aria-label="{{ themeTip }}" aria-pressed="{{ themeDark }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ themeIcon }}" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></div>
       <div onClick="{{ openHelp }}" role="button" tabIndex="0" aria-label="Help" aria-disabled="{{ helpDisabled }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:{{ helpDisabled ? 'default' : 'pointer' }};color:var(--on-chrome)" style-hover="background:rgba(255,255,255,.1)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="HelpOutlineStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></div>
@@ -1596,10 +1594,24 @@
             <div onClick="{{ exitSandbox }}" role="button" tabIndex="0" style="cursor:pointer"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="Exit" size="sm" variant="text" color="primary" hint-size="auto,32px"></x-import></div>
           </div>
         </sc-if>
-        <div style="display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:12px 20px;flex-wrap:wrap">
-          <div style="min-width:0;flex:0 1 auto">
-            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)"><span onClick="{{ goHome }}" style="cursor:pointer;color:var(--accent)">{{ project.name }}</span><span>›</span><span>{{ fileName }}</span><span>·</span><span>{{ versionLabel }}</span></div>
-            <div style="font-size:20px;font-weight:500;line-height:1.2;margin-top:2px">Confirm detection</div>
+        <div style="display:flex;flex-direction:column;gap:12px;padding:12px 20px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-width:0">
+            <div style="min-width:0;flex:1 1 auto">
+              <div style="font-size:20px;font-weight:500;line-height:1.2">Confirm detection</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--text-2);min-width:0;margin-top:2px"><span onClick="{{ goHome }}" style="cursor:pointer;color:var(--accent)">{{ project.name }}</span><span>›</span><span>{{ fileName }}</span><span>·</span><span>{{ versionLabel }}</span></div>
+            </div>
+            <div style="position:relative;flex-shrink:0">
+              <div class="lift-trigger" onClick="{{ toggleStdMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ stdMenu }}" aria-label="Section standard, currently {{ stdName }} {{ stdUnits }}" title="Section standard · {{ stdName }} {{ stdUnits }} · labels are shown as the nearest equivalent section; weights stay from the source set" style="display:flex;align-items:center;gap:2px;height:32px;box-sizing:border-box;padding:0 6px 0 4px;border-radius:8px;border:1px solid var(--line);background:{{ stdBg }};color:var(--text-1);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="PublicStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import><span aria-hidden="true" style="display:flex;align-items:center;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="KeyboardArrowDownStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></span></div>
+              <sc-if value="{{ stdMenu }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ closeStdMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
+                <div class="lift-menu" role="menu" aria-label="Section standard" style="position:absolute;right:0;left:auto;top:36px;z-index:30;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
+                  <div style="padding:6px 8px 8px;font-size:11px;color:var(--text-2);line-height:1.4">Detected from the title block and labels. Change it to read the set in another standard - labels become the nearest equivalent section; weights stay from the source.</div>
+                  <sc-for list="{{ stdOptions }}" as="o" hint-placeholder-count="5">
+                    <div onClick="{{ o.click }}" role="menuitemradio" aria-checked="{{ o.on }}" tabIndex="0" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;cursor:pointer;background:{{ o.bg }}" style-hover="background:var(--surface-2)"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">{{ o.name }} <span style="font-weight:400;color:var(--text-2);font-family:var(--font-mono);font-size:11px">{{ o.units }}</span></div><div style="font-size:11px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ o.sample }}</div></div></div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
           </div>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
             <div data-tour="tonnage" style="display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;flex:1 1 100%;min-width:0;overflow:hidden">
@@ -1608,7 +1620,7 @@
               </sc-for>
             </div>
           </sc-if>
-          <div style="flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:14px;min-width:0">
+          <div style="flex:0 0 auto;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:14px;min-width:0">
             <div style="display:flex;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px;font-weight:500;flex-shrink:0">
             <div onClick="{{ setScopeSel }}" role="button" tabIndex="0" aria-pressed="{{ scopeIsSel }}" style="display:flex;align-items:center;padding:0 14px;cursor:pointer;white-space:nowrap;background:{{ scopeSelBg }};color:{{ scopeSelFg }}">Selected pages · {{ selCount }}</div>
             <div onClick="{{ setScopeAll }}" role="button" tabIndex="0" aria-pressed="{{ scopeIsAll }}" style="display:flex;align-items:center;padding:0 14px;cursor:pointer;white-space:nowrap;background:{{ scopeAllBg }};color:{{ scopeAllFg }}">All pages · 8</div>
@@ -1640,24 +1652,17 @@
             <div onClick="{{ toggleOverlay }}" role="button" tabIndex="0" aria-pressed="{{ overlayOn }}" title="Toggle drawing underlay" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid {{ ovBorder }};background:{{ ovBg }};color:{{ ovFg }};cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="CompareStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import>Overlay</div>
           </sc-if>
           <sc-if value="{{ jobsCount }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleJobs }}" role="button" tabIndex="0" style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:16px;border:1px solid var(--line);cursor:pointer;font-size:12px;flex-shrink:0;white-space:nowrap"><span style="width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:lift-spin 1s linear infinite"></span>{{ jobsCount }} processing</div></sc-if>
-          <!-- Standard chip (R11.4) and scope chips (R13.4) lead the canvas controls. -->
+          <div onClick="{{ openBlocker }}" class="lift-bidchip" role="button" tabIndex="0" title="{{ bidReadyTip }}" aria-label="{{ bidReadyLabel }} - {{ bidReadyTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:8px;border:1px solid {{ bidReadyBorder }};background:{{ bidReadyBg }};color:{{ bidReadyFg }};cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ bidReadyIcon }}" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import>{{ bidReadyLabel }}</div>
           <div style="position:relative;flex-shrink:0">
-            <div class="lift-trigger" onClick="{{ toggleStdMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ stdMenu }}" title="Section standard · labels are shown as the nearest equivalent section; weights stay from the source set" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text-1);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="PublicStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import>{{ stdName }}<span style="font-size:11px;color:var(--text-2);font-family:var(--font-mono)">{{ stdUnits }}</span><span aria-hidden="true" style="display:flex;align-items:center;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="KeyboardArrowDownStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></span></div>
-            <sc-if value="{{ stdMenu }}" hint-placeholder-val="{{ false }}">
-              <div onClick="{{ closeStdMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
-              <div class="lift-menu" role="menu" aria-label="Section standard" style="position:absolute;left:0;top:36px;z-index:30;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
-                <div style="padding:6px 8px 8px;font-size:11px;color:var(--text-2);line-height:1.4">Detected from the title block and labels. Change it to read the set in another standard - labels become the nearest equivalent section; weights stay from the source.</div>
-                <sc-for list="{{ stdOptions }}" as="o" hint-placeholder-count="5">
-                  <div onClick="{{ o.click }}" role="menuitemradio" aria-checked="{{ o.on }}" tabIndex="0" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;cursor:pointer;background:{{ o.bg }}" style-hover="background:var(--surface-2)"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">{{ o.name }} <span style="font-weight:400;color:var(--text-2);font-family:var(--font-mono);font-size:11px">{{ o.units }}</span></div><div style="font-size:11px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ o.sample }}</div></div></div>
+            <div class="lift-trigger" onClick="{{ toggleScopeMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ scopeMenu }}" aria-label="Scope, {{ scopeCount }} members" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ scopeBg }};color:var(--text-1);cursor:pointer;font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)">Scope<span style="font-size:11px;color:var(--text-2);font-family:var(--font-mono)">{{ scopeCount }}</span><span aria-hidden="true" style="display:flex;align-items:center;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="KeyboardArrowDownStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></span></div>
+            <sc-if value="{{ scopeMenu }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ closeScopeMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
+              <div class="lift-menu" role="menu" aria-label="Scope" style="position:absolute;left:0;top:36px;z-index:30;width:220px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
+                <sc-for list="{{ scopeOptions }}" as="o" hint-placeholder-count="4">
+                  <label title="{{ o.tip }}" style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:13px;cursor:pointer" style-hover="background:var(--surface-2)"><input type="checkbox" checked="{{ o.on }}" onChange="{{ o.toggle }}"><span style="flex:1">{{ o.label }}</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">{{ o.count }}</span></label>
                 </sc-for>
               </div>
             </sc-if>
-          </div>
-          <div onClick="{{ openBlocker }}" class="lift-bidchip" role="button" tabIndex="0" title="{{ bidReadyTip }}" aria-label="{{ bidReadyLabel }} - {{ bidReadyTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:8px;border:1px solid {{ bidReadyBorder }};background:{{ bidReadyBg }};color:{{ bidReadyFg }};cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;flex-shrink:0"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="{{ bidReadyIcon }}" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import>{{ bidReadyLabel }}</div>
-          <div role="group" aria-label="Scope" style="display:flex;gap:6px;flex-shrink:0">
-            <sc-for list="{{ scopeChipList }}" as="c" hint-placeholder-count="4">
-              <div onClick="{{ c.click }}" role="button" tabIndex="0" aria-pressed="{{ c.on }}" title="{{ c.tip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 10px;border-radius:16px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap">{{ c.label }}<span style="font-family:var(--font-mono);font-size:11px;opacity:.75">{{ c.count }}</span></div>
-            </sc-for>
           </div>
           <!-- The canvas controls share the alignment row and wrap with it. -->
           <sc-if value="{{ tabsNarrow }}" hint-placeholder-val="{{ false }}">
@@ -1690,18 +1695,6 @@
             <div onClick="{{ set3d }}" role="tab" aria-selected="{{ is3d }}" tabIndex="0" title="Extrudes detected members using the Levels elevations" style="display:flex;align-items:center;padding:0 12px;cursor:pointer;background:{{ v3dBg }};color:{{ v3dFg }};border-left:1px solid var(--line-soft)">3D</div>
           </div>
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
-            <div style="position:relative;flex-shrink:0">
-              <div class="lift-trigger" onClick="{{ toggleDlMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dlMenu }}" aria-disabled="{{ dlOff }}" title="{{ dlTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:{{ dlBg }};color:var(--text-1);cursor:{{ dlCursor }};opacity:{{ dlOp }};font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FileDownloadStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import>Download<span aria-hidden="true" style="display:flex;align-items:center;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="KeyboardArrowDownStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></span></div>
-              <sc-if value="{{ dlMenu }}" hint-placeholder-val="{{ false }}">
-                <div onClick="{{ closeDlMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
-                <div class="lift-menu" data-no-nav="true" role="menu" aria-label="Download model" style="position:absolute;left:0;top:36px;z-index:30;width:180px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
-                  <div onClick="{{ exportObj }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">OBJ + MTL</div>
-                  <div onClick="{{ exportGlb }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">GLB</div>
-                </div>
-              </sc-if>
-            </div>
-          </sc-if>
-          <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <label style="display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0"><input type="checkbox" checked="{{ show3dAll }}" onChange="{{ toggle3dAll }}">All levels</label>
           </sc-if>
           <sc-if value="{{ hasDelta }}" hint-placeholder-val="{{ true }}">
@@ -1719,6 +1712,17 @@
           <sc-if value="{{ is3d }}" hint-placeholder-val="{{ false }}">
             <div style="position:absolute;inset:0">
               <three-d-stage ref="{{ stageRef }}" name="lift-takeoff" background="{{ inkSheet }}" hide-note="true" hide-toolbar="true"></three-d-stage>
+              <!-- Export sits in the corner of the view it exports. -->
+              <div style="position:absolute;top:12px;right:12px;z-index:5;box-shadow:0 2px 10px rgba(28,36,49,.16);border-radius:8px">
+              <div class="lift-trigger" onClick="{{ toggleDlMenu }}" role="button" tabIndex="0" aria-haspopup="menu" aria-expanded="{{ dlMenu }}" aria-label="{{ dlTip }}" aria-disabled="{{ dlOff }}" title="{{ dlTip }}" style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:{{ dlBg }};color:var(--text-1);cursor:{{ dlCursor }};opacity:{{ dlOp }};font-size:13px;white-space:nowrap" style-hover="background:var(--surface-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="FileDownloadStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import><span aria-hidden="true" style="display:flex;align-items:center;color:var(--text-2)"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Icon" name="KeyboardArrowDownStyleOutlined" size="24" style="fill:currentColor" hint-size="24px,24px"></x-import></span></div>
+              <sc-if value="{{ dlMenu }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ closeDlMenu }}" class="lift-menu-scrim" style="position:fixed;inset:0;z-index:29"></div>
+                <div class="lift-menu" data-no-nav="true" role="menu" aria-label="Download model" style="position:absolute;right:0;top:36px;z-index:30;width:180px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column">
+                  <div onClick="{{ exportObj }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">OBJ + MTL</div>
+                  <div onClick="{{ exportGlb }}" role="menuitem" tabIndex="0" style="padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">GLB</div>
+                </div>
+              </sc-if>
+              </div>
             </div>
           </sc-if>
           <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
@@ -2794,7 +2798,7 @@ class Component extends DCLogic {
       tourSeen: false, hintsSeen: {},
       cardMin: false,
       palette: false, paletteQ: '', jobsOpen: false, helpOpen: false, helpTab: 'this', helpQ: '', helpSec: null, hiddenCols: {},
-      copilot: false, copilotLoading: false, copilotQ: '', copilotTab: 'ask', sheetsOpen: true, dispMenu: false, dlMenu: false, winW: typeof window !== 'undefined' ? window.innerWidth : 1440, openTrace: null, agentRunning: null,
+      copilot: false, copilotLoading: false, copilotQ: '', copilotTab: 'ask', sheetsOpen: true, dispMenu: false, scopeMenu: false, dlMenu: false, winW: typeof window !== 'undefined' ? window.innerWidth : 1440, openTrace: null, agentRunning: null,
       autonomy: { review: 'suggest', crosscheck: 'suggest', delta: 'suggest', scope: 'off', bid: 'auto' },
       minConf: 98, maxTons: 2, guardFields: { size: true, status: true, scale: true },
       decided: {},
@@ -3695,7 +3699,7 @@ class Component extends DCLogic {
     clearTimeout(this._copilotLoadT);
     this.setState({ screen: 'home', menuFile: -1, accountOpen: false,
       panel: null, panelFullscreen: false, moreOpen: false, selectedId: null, tour: null,
-      copilot: false, copilotLoading: false, helpOpen: false, jobsOpen: false, dispMenu: false, dlMenu: false,
+      copilot: false, copilotLoading: false, helpOpen: false, jobsOpen: false, dispMenu: false, scopeMenu: false, dlMenu: false,
       ...(extra || {}) });
   }
   /* First sign-in guidance. Two patterns that co-occur in the reference set
@@ -4724,21 +4728,30 @@ class Component extends DCLogic {
       /* Standard chip + scope chips (R11.4, R12.3, R13.4) */
       stdName: (this.stdDefs().find(d => d[0] === s.standard) || this.stdDefs()[0])[1],
       stdUnits: (this.stdDefs().find(d => d[0] === s.standard) || this.stdDefs()[0])[2],
-      stdMenu: s.stdMenu, toggleStdMenu: () => this.setState({ stdMenu: !s.stdMenu }), closeStdMenu: () => this.setState({ stdMenu: false }),
+      stdMenu: s.stdMenu, stdBg: s.stdMenu ? 'var(--surface-2)' : 'var(--surface)',
+      toggleStdMenu: () => this.setState({ stdMenu: !s.stdMenu }), closeStdMenu: () => this.setState({ stdMenu: false }),
       stdOptions: this.stdDefs().map(([k, name, units, sample]) => ({ name, units, sample, on: s.standard === k,
         bg: s.standard === k ? 'var(--surface-2)' : 'transparent',
         click: () => { this.setState({ standard: k, units: k === 'aisc' ? 'ft' : 'mm', stdMenu: false });
                        this.toast('Labels shown in ' + name + ' · weights from the source set', '#9aefbc'); } })),
-      scopeChipList: [['structural', 'Structural', 'Beams, columns, joists, bracing, grids'], ['misc', 'Misc', 'Stairs, rails, ladders, lintels, plates'], ['deck', 'Deck', 'Roof and floor deck'], ['cfs', 'CFS', 'Cold-formed / light-gauge (SSMA)']].map(([k, label, tip]) => {
+      scopeMenu: s.scopeMenu, scopeBg: s.scopeMenu ? 'var(--surface-2)' : 'var(--surface)',
+      toggleScopeMenu: () => this.setState({ scopeMenu: !s.scopeMenu }), closeScopeMenu: () => this.setState({ scopeMenu: false }),
+      scopeOptions: [['structural', 'Structural', 'Beams, columns, joists, bracing, grids'], ['misc', 'Misc', 'Stairs, rails, ladders, lintels, plates'], ['deck', 'Deck', 'Roof and floor deck'], ['cfs', 'CFS', 'Cold-formed / light-gauge (SSMA)']].map(([k, label, tip]) => {
         const on = s.scopeChips[k] !== false;
         const n = k === 'structural' ? this.allMembers().filter(m => (chipOf[m.type] || 'structural') === 'structural').length : this.allMembers().filter(m => chipOf[m.type] === k).length;
-        return { label, tip, on, count: n, bg: on ? 'var(--accent-soft)' : 'var(--surface)', fg: on ? 'var(--accent-ink)' : 'var(--text-2)', border: on ? 'var(--accent-line)' : 'var(--line)',
-          click: () => this.setState(st => { const next = { ...st.scopeChips, [k]: !on };
-            /* if the active tab just left scope, move to the first tab still in it */
+        return { label, tip, on, count: n,
+          toggle: () => this.setState(st => {
+            if (on && Object.values(st.scopeChips).filter(v => v !== false).length <= 1) return {};
+            const next = { ...st.scopeChips, [k]: !on };
             const tabChip = chipOf[st.tab] || 'structural';
             const first = (tabDefs.find(([t]) => next[chipOf[t]] !== false) || ['beam'])[0];
-            return { scopeChips: next, tab: next[tabChip] === false ? first : st.tab }; }) };
+            return { scopeChips: next, tab: next[tabChip] === false ? first : st.tab };
+          }) };
       }),
+      scopeCount: [['structural', 'Structural'], ['misc', 'Misc'], ['deck', 'Deck'], ['cfs', 'CFS']].reduce((sum, [k]) => {
+        if (s.scopeChips[k] === false) return sum;
+        return sum + (k === 'structural' ? this.allMembers().filter(m => (chipOf[m.type] || 'structural') === 'structural').length : this.allMembers().filter(m => chipOf[m.type] === k).length);
+      }, 0),
       dispCount: [s.view === '2d' && s.labels, hasDelta && s.changesOnlyCanvas, hasDelta && s.overlay, s.memberColors].filter(Boolean).length,
       toggleUnits: () => this.setState({ units: s.units === 'ft' ? 'mm' : 'ft' }), ftColor: s.units === 'ft' ? 'var(--text-1)' : 'var(--text-2)', mmColor: s.units === 'mm' ? 'var(--text-1)' : 'var(--text-2)', unitTrack: 'var(--accent)', unitKnob: s.units === 'ft' ? '2px' : '22px',
       inkSheet: INK.sheet, inkGrid: INK.grid, inkGridInk: INK.gridInk,
