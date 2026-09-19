@@ -164,11 +164,11 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   await p.locator(COL).first().click({force:true}); await p.waitForTimeout(500);
   const menu=await p.evaluate(()=>{const m=document.querySelector('[role="menu"]'); if(!m)return null; const r=m.getBoundingClientRect();
     return {boxes:m.querySelectorAll('input[type="checkbox"]').length, onScreen:r.left>=0&&r.right<=innerWidth&&r.top>=0}});
-  ok(menu&&menu.boxes===21&&menu.onScreen,`the menu still opens on screen with all 21 toggles (${menu&&menu.boxes})`);
+  ok(menu&&menu.boxes===22&&menu.onScreen,`the menu still opens on screen with all 22 toggles (${menu&&menu.boxes})`);
   await p.locator('[role="menu"] label').filter({hasText:'Camber'}).locator('input').first().click({force:true}); await p.waitForTimeout(300);
   await p.locator('[role="menu"] [role="button"]').filter({hasText:/^Done$/}).first().click({force:true}); await p.waitForTimeout(600);
   const badge=await p.evaluate(([COL])=>{const e=document.querySelector(COL); return e?e.textContent.replace(/\s+/g,'').trim():null},[COL]);
-  ok(badge==='20/21',`the count appears only once something is hidden ("${badge}")`);
+  ok(badge==='21/22',`the count appears only once something is hidden ("${badge}")`);
 
   // ---- Overlay lives in Display now, as Drawing underlay
   await p.locator('[role="button"][aria-label^="Columns"]').first().click({force:true}); await p.waitForTimeout(300);
@@ -226,7 +226,7 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   const vAfter=await p.evaluate(([V])=>({aria:document.querySelector(V).getAttribute('aria-label'), menu:!!document.querySelector('[role="menu"][aria-label="Saved view"]'),
     cols:(document.querySelector('[role="button"][aria-label^="Columns"]')||{}).textContent}),[V]);
   ok(vAfter.aria==='Saved view, currently Estimator'&&!vAfter.menu,'picking Estimator updates the label and closes the menu');
-  ok(/17\/21/.test(vAfter.cols||''),`and the Columns count shows what that view hid ("${(vAfter.cols||'').trim()}")`);
+  ok(/18\/22/.test(vAfter.cols||''),`and the Columns count shows what that view hid ("${(vAfter.cols||'').trim()}")`);
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,2).join(' | '):''));
   await b.close(); srv.kill();
   console.log(fails.length?'\nFAILED '+fails.length:'\nall green'); process.exit(fails.length?1:0);

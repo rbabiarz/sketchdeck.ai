@@ -98,6 +98,7 @@ node check_prototype_ghost.js    # filters reach the drawing; excluded members g
 node check_prototype_header.js   # the workspace bar and its one type control: landing, narrowing, ghosting, chip guard
 node check_prototype_canvas.js   # section-standard and 3D download icon buttons: placement, menus, both widths
 node check_prototype_smoke.js    # settings sidebar, loading scope, control-row spacing, breadcrumb, bid-ready chip
+node check_prototype_tags.js     # tags on members, search and filter by tag, the tag library, and the attribution on every edit
 node check_case_study.js         # no horizontal scroll at 400px, console clean, scrolling never jumps backwards
 ```
 

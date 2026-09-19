@@ -264,7 +264,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <li><span class="k">Insights · Shop hours (BETA)</span><span class="v">Predicted shop hours per ton and project total, with the drivers from this set's connection mix and your shop profile.</span></li>
     <li><span class="k">Insights · Bid-fit</span><span class="v">A go / no-go score from pre-flight, shop capacity and win history.</span></li>
     <li><span class="k">Reports</span><span class="v">Generated documents for the project. A change-order report lists Member, Status, Before, After, Weight Δ and Sheet. <b>Generate</b> and <b>Download report</b> per row.</span></li>
-    <li><span class="k">Activity</span><span class="v">The audit trail: who did what, when: uploads, analyses, edits, exports.</span></li>
+    <li><span class="k">Activity</span><span class="v">The audit trail: who did what, when: uploads, analyses, edits, exports. Every change you make to a member lands here as you make it, newest first, with your name, the time, and the member it touched; <span class="ui">Locate</span> opens that member. Changing a value in the table, overriding a status, tagging, bulk actions and anything an agent applies are all recorded the same way, so a number can always be traced back to whoever last touched it.</span></li>
   </ul>
 </section>
 
@@ -309,6 +309,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <h3 id="s3-4">3.4 Page alignment</h3>
   <p>When two revisions of a sheet were plotted with a slightly different origin, the overlay will not line up. This full-screen dialog fixes that.</p>
   <ul class="controls">
+    <li><span class="k">Original · Revision · Overlay · Side by side</span><span class="v">Four ways to look at the same pair. <b>Original</b> and <b>Revision</b> show one sheet alone. <b>Overlay</b> stacks them, which is how you tell whether they are in register. <b>Side by side</b> puts them in two panes, original left in red and revision right in green, which is how you see what actually changed. The two panes share one view and one zoom, and the revision keeps its offset, so a nudge still reads against a fixed original. Drag the right-hand pane to align from this view without switching back.</span></li>
     <li><span class="k">Drag the revised sheet</span><span class="v">Or nudge with the arrow keys. Offsets show as X / Y values.</span></li>
     <li><span class="k">Rotation · Zoom</span><span class="v">Small rotation for a skewed scan; zoom to check a corner.</span></li>
     <li><span class="k">Reset · Apply</span><span class="v">Reset returns to the auto-alignment. Apply saves the offset for this sheet pair.</span></li>
@@ -419,6 +420,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <p>A draggable card that opens on selection. Its header is the member number, its label, and its status or confidence.</p>
   <ul class="controls">
     <li><span class="k">Properties</span><span class="v">Type · Length · Unit weight · Total · Grade · Finish · Sheet · Framing · Holes / Copes.</span></li>
+    <li><span class="k">Tags</span><span class="v">Your own words on the member, beside what the AI read: <b>RFI sent</b>, <b>Hold</b>, <b>Long lead</b>, <b>Owner supplied</b>, <b>Field verify</b>, or anything you add. <span class="ui">+ Tag</span> opens the library and ticks what applies; the <span class="ui">×</span> on a chip takes one off. A tag is a coloured dot and a word, so it still reads in greyscale and to a screen reader. Tagging is an edit like any other: it is written into this member's history and into the project activity with your name on it. The library itself is managed in Settings &rsaquo; Tags (<a href="#s6">§6</a>).</span></li>
     <li><span class="k">Evidence</span><span class="v">A crop of the drawing around the member, then: <b>Read as</b> (the label and how it was read: vector text, OCR at the sheet's dpi, from schedule, entered by user); <b>Schedule</b> (the row it matched, or the conflict); <b>Rule</b> (the automation rule that set its grade); <b>Confidence</b> (band and score); <b>Where</b> (sheet · page · grid).</span></li>
     <li><span class="k">Suggestion</span><span class="v">When the assistant thinks the size is wrong, a blue card offers the fix with <b>Accept</b> and <b>Dismiss</b>.</span></li>
     <li><span class="k">Why did you change the status?</span><span class="v">An optional reason box after an override; it goes into the history.</span></li>
@@ -582,6 +584,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <li><span class="k">Profile &amp; preferences</span><span class="v">Full name, email, role, default units.</span></li>
     <li><span class="k">Organization</span><span class="v">The <b>Framing code → labor code dictionary</b> (code, description, labor code); defaults for grade and connections scope; seats (<b>Estimator seat</b>: full takeoff, edits, exports · 2 of 3 used; <b>Reviewer seat</b>: change-order pack export, activity, no canvas edits).</span></li>
     <li><span class="k">Automation rules</span><span class="v"><b>When → Then</b> rules that run on every detection: <em>Shape family is W → Grade = A992</em>; <em>Framing code is WW and Moments &gt; 0 → Labor code = LC-210 · 3.4 h/pc</em>. Toggle, edit, add from the template library, and share <b>Org</b> rules with every estimator.</span></li>
+    <li><span class="k">Tags</span><span class="v">The tag library: the colour, the name, and how many members carry each one. Rename a tag here and it is renamed on every member holding it, because members store the tag, not the word. Deleting one takes it off every member that carried it and writes that to the project activity, so the removal is on the record rather than silent. New tags are added at the bottom of the list.</span></li>
     <li><span class="k">Agents &amp; autonomy</span><span class="v">Per agent, how far it may act alone. <b>Guardrails on auto-apply</b>: minimum confidence an agent may act on alone; stop and ask if a run would move tonnage by more than a threshold; never auto-change, whatever the confidence. <b>Agent activity</b> logs what they did.</span></li>
     <li><span class="k">Team &amp; roles</span><span class="v"><b>Admin · Estimator · Reviewer · Viewer</b>, and who holds which.</span></li>
     <li><span class="k">Notifications</span><span class="v">Analysis ready · Revision detected · Review assigned · Export finished · Weekly digest.</span></li>
