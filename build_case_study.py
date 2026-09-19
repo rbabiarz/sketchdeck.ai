@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'case-study-src')
 OUT = os.path.join(ROOT, 'LIFT_Case_Study.html')
 SHOTS = os.path.join(ROOT, 'assets', 'case-study')
-PROTO = os.path.join(ROOT, 'LIFT_Sample_v3.dc.html')
+PROTO = os.path.join(ROOT, 'LIFT_Sample_v4.dc.html')
 MANUAL = os.path.join(ROOT, 'LIFT_Manual.html')
 PROTO_LINES = sum(1 for _ in open(PROTO, encoding='utf-8'))
 

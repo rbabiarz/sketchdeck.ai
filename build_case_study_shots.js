@@ -4,7 +4,7 @@
    node build_case_study_shots.js [--only <regex>] [--list] [--port 8811] [--base <url>] [--headed] [--report]
 
    Serves this folder over HTTP (the prototype cannot run from file://), drives
-   LIFT_Sample_v3.dc.html headlessly, and writes assets/case-study/<file> plus
+   LIFT_Sample_v4.dc.html headlessly, and writes assets/case-study/<file> plus
    assets/case-study/manifest.json. Every shot overwrites its file, so the run
    is idempotent. --only filters sessions by name. Each session is a linear
    script from a fresh page; a session that throws is retried once from scratch
@@ -32,7 +32,7 @@ const { spawn } = require('child_process');
 
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'assets', 'case-study');
-const PAGE = 'LIFT_Sample_v3.dc.html';
+const PAGE = 'LIFT_Sample_v4.dc.html';
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const flag = k => args.includes(k);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Tags and attribution in LIFT_Sample_v3.dc.html.
+/* Tags and attribution in LIFT_Sample_v4.dc.html.
 
    node check_prototype_tags.js [--headed] [--port 8813]
 
@@ -26,7 +26,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const PORT = +opt('--port', 8813);
 const BASE = `http://127.0.0.1:${PORT}`;
-const PAGE = `${BASE}/LIFT_Sample_v3.dc.html`;
+const PAGE = `${BASE}/LIFT_Sample_v4.dc.html`;
 
 function loadPlaywright() {
   const tries = [process.env.PLAYWRIGHT_CORE, 'playwright-core',

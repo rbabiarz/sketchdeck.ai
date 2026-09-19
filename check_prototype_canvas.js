@@ -13,7 +13,7 @@ const box=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return
   const p=await (await b.newContext({viewport:{width:W,height:900},deviceScaleFactor:2})).newPage();
   const errs=[]; p.on('pageerror',e=>{if(!KNOWN.test(e.message))errs.push(e.message)});
   p.on('console',m=>{if(m.type()==='error'&&!KNOWN.test(m.text()))errs.push(m.text())});
-  await p.goto(`http://127.0.0.1:${PORT}/LIFT_Sample_v3.dc.html`,{waitUntil:'domcontentloaded'});
+  await p.goto(`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`,{waitUntil:'domcontentloaded'});
   await p.locator('[data-screen-label="Sign in"]').first().waitFor({state:'visible',timeout:20000});
   await p.locator('input[type="password"]').first().fill('sampledeck');
   await p.getByRole('button',{name:/log in/i}).first().click();
