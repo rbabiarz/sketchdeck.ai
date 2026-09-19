@@ -363,7 +363,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <p>Two rows share the job of saying what you are looking at. The <b>workspace bar</b> runs from the rail to the right edge, above the panel, the drawing and the sheet strip alike, and holds everything that narrows or restyles the view - so the table and the drawing can never disagree about it. The <b>canvas control row</b> sits above the drawing and holds what only the drawing needs.</p>
   <h4>Workspace bar</h4>
   <ul class="controls">
-    <li><span class="k">🔍 Label, member no, sheet</span><span class="v">Search. Matches the label, the member number or the sheet.</span></li>
+    <li><span class="k">🔍 Label, member no, sheet ×</span><span class="v">Search. Matches the label, the member number or the sheet. The × on the right appears once there is something to clear; it empties the field and puts the cursor back in it.</span></li>
     <li><span class="k">All types · 106 ▾</span><span class="v"><b>Member type.</b> One control for the table and the drawing. <b>All types</b> shows every class in one table; pick <b>Beams</b>, <b>Columns</b>, <b>Joists</b>, <b>Bracing</b>, <b>Misc metals</b>, <b>Deck</b> or <b>Cold-formed</b> and the table narrows to it while the drawing and the model ghost the rest (<a href="#s4-4">§4.4</a>). Counts are members in scope. A class whose scope chip is off is not offered, and turning a chip off while filtered into it resets this to All types. The add button follows it: <span class="ui">+ BEAM</span>, <span class="ui">+ COLUMN</span>. This replaced the member-type tab strip and the table's own All-types select, which did the same thing twice.</span></li>
     <li><span class="k">View: Default ▾</span><span class="v">Saved column sets for the table: Default, Estimator, Connections, Change order, Custom, and <b>Save current as view…</b></span></li>
     <li><span class="k">☐ Needs review</span><span class="v">Only members below high confidence.</span></li>
@@ -462,7 +462,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <h4>Toolbar</h4>
   <ul class="controls">
     <li><span class="k">All 110 · Added 2 · Changed 4 · Deducted 1 · Unchanged 103</span><span class="v">Filter by revision status. Counts are live.</span></li>
-    <li><span class="k">Columns 21/21 ▾</span><span class="v">Which columns are shown, out of how many. Tick, then <b>Done</b>.</span></li>
+    <li><span class="k">Columns 21/21 ▾</span><span class="v">In the panel’s title row, beside the expand and close icons. Which columns are shown, out of how many. Tick, then <b>Done</b>.</span></li>
   </ul>
   <p class="note">Search, member type, saved view and Needs review moved up into the workspace bar (<a href="#s4-2">§4.2</a>), where they also drive the drawing and the model: matching members stay solid, the rest are ghosted (<a href="#s4-4">§4.4</a>). The table hides its non-matching rows outright, because a row is something you act on; the drawing keeps them because a drawing is something you read.</p>
   <h4>Columns</h4>

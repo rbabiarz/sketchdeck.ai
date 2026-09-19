@@ -100,6 +100,24 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   ok(s4.type==='all',`a chip going off resets a type filter that pointed into it (now "${s4.type}")`);
   ok(s4.opts&&!s4.opts.some(o=>/Misc/.test(o)),'and Misc leaves the type options');
   ok(s4.rows===102,`table back to everything in scope without misc (${s4.rows})`);
+
+  // ---- the clear button: absent until there is something to clear
+  await p.selectOption('select[aria-label="Member type"]','all'); await p.waitForTimeout(600);
+  const X='[role="button"][aria-label="Clear search"]', IN='input[aria-label="Search members"]';
+  ok(await p.locator(X).count()===0,'no clear button while the search is empty');
+  await p.locator(IN).first().fill('W18x35'); await p.waitForTimeout(800);
+  const x1=await p.evaluate(([X])=>{const e=document.querySelector(X); if(!e)return null; const r=e.getBoundingClientRect();
+    const f=document.querySelector('input[aria-label="Search members"]').closest('.lift-search').getBoundingClientRect();
+    return {w:r.width,h:r.height,rightInset:Math.round(f.right-r.right),insideField:r.left>f.left&&r.right<=f.right+1}},[X]);
+  console.log('    clear button:',JSON.stringify(x1));
+  ok(x1&&x1.insideField&&x1.rightInset<14,`it appears inside the field, on the right (${x1&&x1.rightInset}px from the edge)`);
+  ok((await st()).rows===6,'the search is in effect before clearing (6 rows)');
+  await p.locator(X).first().click(); await p.waitForTimeout(800);
+  const after=await p.evaluate(([X,IN])=>({x:!!document.querySelector(X), value:document.querySelector(IN).value, focused:document.activeElement===document.querySelector(IN)}),[X,IN]);
+  ok(after.value==='','clearing empties the field');
+  ok(!after.x,'and the clear button goes away');
+  ok(after.focused,'and focus is back in the field for the next search');
+  ok((await st()).rows===102,`the table is back to everything in scope (${(await st()).rows})`);
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,2).join(' | '):''));
   await b.close(); srv.kill();
   console.log(fails.length?'\nFAILED '+fails.length:'\nall green'); process.exit(fails.length?1:0);
