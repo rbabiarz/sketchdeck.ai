@@ -1746,8 +1746,8 @@
             </g>
             <g stroke-linecap="square">
               <sc-for list="{{ canvasMembers }}" as="m" hint-placeholder-count="20">
-                <g onClick="{{ m.select }}" role="button" tabIndex="0" style="cursor:pointer">
-                  <line x1="{{ m.x1 }}" y1="{{ m.y1 }}" x2="{{ m.x2 }}" y2="{{ m.y2 }}" stroke="transparent" stroke-width="14"></line>
+                <g onClick="{{ m.select }}" role="{{ m.aRole }}" tabIndex="{{ m.aTab }}" pointer-events="{{ m.pe }}" style="cursor:pointer">
+                  <line x1="{{ m.x1 }}" y1="{{ m.y1 }}" x2="{{ m.x2 }}" y2="{{ m.y2 }}" stroke="transparent" stroke-width="{{ m.hit }}"></line>
                   <line x1="{{ m.x1 }}" y1="{{ m.y1 }}" x2="{{ m.x2 }}" y2="{{ m.y2 }}" stroke="{{ m.stroke }}" stroke-width="{{ m.sw }}" stroke-dasharray="{{ m.dash }}" opacity="{{ m.op }}"></line>
                   <sc-if value="{{ m.showLabel }}" hint-placeholder-val="{{ true }}">
                     <rect x="{{ m.lx }}" y="{{ m.ly }}" width="{{ m.lw }}" height="14" rx="2" fill="{{ m.lbg }}" opacity=".95"></rect>
@@ -1771,7 +1771,7 @@
                 <circle cx="{{ addPreview.x1 }}" cy="{{ addPreview.y1 }}" r="5" fill="#1976d2"></circle>
               </sc-if>
               <sc-for list="{{ canvasCols }}" as="c" hint-placeholder-count="20">
-                <rect onClick="{{ c.select }}" onMouseDown="{{ c.down }}" role="button" tabIndex="0" x="{{ c.x }}" y="{{ c.y }}" width="12" height="12" fill="{{ c.fill }}" stroke="{{ c.stroke }}" stroke-width="{{ c.sw }}" style="cursor:pointer"></rect>
+                <rect onClick="{{ c.select }}" onMouseDown="{{ c.down }}" role="{{ c.aRole }}" tabIndex="{{ c.aTab }}" pointer-events="{{ c.pe }}" x="{{ c.x }}" y="{{ c.y }}" width="12" height="12" fill="{{ c.fill }}" stroke="{{ c.stroke }}" stroke-width="{{ c.sw }}" opacity="{{ c.op }}" style="cursor:pointer"></rect>
               </sc-for>
             </g>
           </svg>
@@ -1866,6 +1866,9 @@
           <div style="position:absolute;left:14px;right:14px;bottom:{{ bandBottom }};z-index:6;display:flex;align-items:center;gap:10px;pointer-events:none">
             <div style="flex:1 1 0;min-width:0"></div>
             <div style="flex:0 1 auto;min-width:0;font-size:11px;color:var(--sheet-chip-ink);background:var(--sheet-chip);padding:4px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sheetTitle }} · scale {{ scaleNote }}</div>
+          <sc-if value="{{ filterOn }}" hint-placeholder-val="{{ false }}">
+              <div style="flex:0 0 auto;font-size:11px;color:var(--sheet-chip-ink);background:var(--sheet-chip);padding:4px 8px;border-radius:4px;white-space:nowrap">{{ filterChip }}</div>
+          </sc-if>
           <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
               <div onClick="{{ addMember }}" role="button" tabIndex="0" title="Add a member by clicking two points" class="lift-cta" style="cursor:pointer;flex-shrink:0;pointer-events:auto"><x-import component-from-global-scope="MUIKitV9DS_f62e60.Button" label="{{ addLabel }}" size="md" variant="contained" color="primary" hint-size="auto,36px"></x-import></div>
           </sc-if>
@@ -3157,7 +3160,7 @@ class Component extends DCLogic {
     if (prev.panel && prev.panel !== this.state.panel && this.state.sandbox && !this.state.hintsSeen[prev.panel]) this.setState(st => ({ hintsSeen: { ...st.hintsSeen, [prev.panel]: true } }));
     if (this._thread && this.state.copilot) { const n = this.state.thread.length + (this.state.copilotThinking ? 0.5 : 0); if (n !== this._threadN) { this._threadN = n; this._thread.scrollTop = this._thread.scrollHeight; } }
     if (this.state.view === '3d') {
-      const key = JSON.stringify([this.state.selectedId, this.state.overlay, this.state.show3dAll, this.state.scope, this.state.sheetSel, this.state.levels, this.allMembers().length, this.state.projectIdx, this.state.fileIdx]);
+      const key = JSON.stringify([this.state.selectedId, this.state.overlay, this.state.show3dAll, this.state.scope, this.state.sheetSel, this.state.levels, this.allMembers().length, this.state.projectIdx, this.state.fileIdx, this.state.scopeChips, this.state.typeFilter, this.state.statusFilter, this.state.reviewOnly, this.state.search]);
       if (key !== this._3dKey || prev.view !== '3d') { this._3dKey = key; this.build3d(); }
     }
     if (this._svg && !this._svg._liftWheel) {
@@ -3191,6 +3194,22 @@ class Component extends DCLogic {
     if (found) return parse(found.elev);
     return sheet === 'S3.02' || sheet === 'S3.01' ? 0 : 168;
   }
+  /* The Quantities filter controls as one predicate. The table, the drawing and
+     the 3D model all read it, so a filter means the same thing in every view
+     rather than three different things. Member-type tabs are deliberately NOT in
+     here: each view decides for itself which types it draws. */
+  passesFilters(m) {
+    const s = this.state;
+    const chipOf = { beam: 'structural', column: 'structural', joist: 'structural', brace: 'structural', grid: 'structural', misc: 'misc', deck: 'deck', cfs: 'cfs' };
+    if (s.scopeChips[chipOf[m.type] || 'structural'] === false) return false;
+    if (m.rejected) return false;
+    if (s.typeFilter !== 'all' && m.type !== s.typeFilter) return false;
+    if (s.statusFilter !== 'all' && m.status !== s.statusFilter) return false;
+    if (s.reviewOnly && m.conf === 'high') return false;
+    if (s.search && !(m.label + ' ' + m.id + ' ' + m.sheet).toLowerCase().includes(s.search.toLowerCase())) return false;
+    return true;
+  }
+
   build3d() {
     const stage = this._stage; if (!stage) return;
     stage.ready.then(({ THREE }) => {
@@ -3203,6 +3222,12 @@ class Component extends DCLogic {
       const col = hex => new THREE.Color(hex);
       const mats = {}; const mat = (name, hex) => mats[name] || (mats[name] = Object.assign(new THREE.MeshStandardMaterial({ color: col(hex), roughness: .6, metalness: .25 }), { name }));
       const K = this.ink();
+      /* One material for every ghost, so the massing costs a single draw state
+         no matter how much is filtered out. A solid transparent box rather than
+         a wireframe: box wireframes show their triangle diagonals, which reads
+         as detail the model does not have. depthWrite off so ghosts behind
+         ghosts still accumulate into a readable shape. */
+      const ghostMat = Object.assign(new THREE.MeshStandardMaterial({ color: col(K.ghost), roughness: .95, metalness: 0, transparent: true, opacity: .12, depthWrite: false }), { name: 'ghost' });
       const colorFor = m => s.selectedId === m.id ? ['selected', '#f7b21c'] : s.memberColors ? ['c' + String(m.color || '').replace('#', ''), m.color || K.beam] : hasDelta && s.overlay ? ({ added: ['added' + K.added, K.added], changed: ['changed' + K.changed, K.changed], deducted: ['deducted' + K.deducted, K.deducted], same: ['unchanged' + K.same, K.same] })[m.status] : ({ beam: ['beam' + K.beam, K.beam], joist: ['joist' + K.joist, K.joist], brace: ['brace' + K.brace, K.brace], column: ['column' + K.column, K.column], misc: ['misc' + K.misc, K.misc], deck: ['deck' + K.deck, K.deck] })[m.type] || ['other' + K.same, K.same];
       const depthIn = label => { const d = String(label).match(/^W(\d+)|^(\d+)K|HSS(\d+)/); return d ? (+(d[1] || d[2] || d[3]) || 12) : 12; };
       const levelsSorted = [...new Set(this.state.levels.map(l => this.levelElev(l.sheets[0] || '')))].sort((a, b) => a - b);
@@ -3210,7 +3235,10 @@ class Component extends DCLogic {
       const toM = v => v * inToM; const X = px => toM((px - 500) * pxToIn), Z = py => toM((py - 350) * pxToIn);
       members.forEach(m => {
         if (m.status === 'deducted' && !(hasDelta && s.overlay)) return;
-        const [mname, hex] = colorFor(m); const material = mat(mname, hex); if (m.status === 'deducted') { material.transparent = true; material.opacity = .35; }
+        const ghost = m.id !== s.selectedId && !this.passesFilters(m);
+        let material;
+        if (ghost) material = ghostMat;
+        else { const [mname, hex] = colorFor(m); material = mat(mname, hex); if (m.status === 'deducted') { material.transparent = true; material.opacity = .35; } }
         const z0 = this.levelElev(m.sheet); const d = toM(depthIn(m.label)), w = Math.max(d * .5, toM(6));
         let mesh;
         if (m.type === 'column') {
@@ -3223,7 +3251,7 @@ class Component extends DCLogic {
           mesh.rotation.y = -Math.atan2(dz, dx);
           if (m.type === 'brace') mesh.rotation.z = Math.atan2(toM(168), len);
         }
-        mesh.name = m.type + '_' + m.id; mesh.userData.id = m.id; group.add(mesh);
+        mesh.name = m.type + '_' + m.id; mesh.userData.id = m.id; if (ghost) { mesh.userData.ghost = true; mesh.renderOrder = -1; } group.add(mesh);
       });
       levelsSorted.forEach(z => { if (z <= 0) return; const slab = new THREE.Mesh(new THREE.BoxGeometry(toM(920 * pxToIn), toM(1), toM(620 * pxToIn)), Object.assign(new THREE.MeshStandardMaterial({ color: col('#e3e8ee'), transparent: true, opacity: .18, roughness: 1 }), { name: 'level' })); slab.position.set(0, toM(z) + toM(1), 0); slab.name = 'level_' + z; slab.userData.static = true; group.add(slab); });
       /* Cage the selection so it reads at any orbit. depthTest off keeps it
@@ -3257,7 +3285,7 @@ class Component extends DCLogic {
           const st = this._stage; if (!st || !st._camera || !this._group) return;
           const r = st._renderer.domElement.getBoundingClientRect(); const v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
           const rc = new THREE.Raycaster(); rc.setFromCamera(v, st._camera);
-          const hit = rc.intersectObjects(this._group.children.filter(c => !c.userData.static), false)[0];
+          const hit = rc.intersectObjects(this._group.children.filter(c => !c.userData.static && !c.userData.ghost), false)[0];
           if (hit) { const m = this.allMembers().find(x => x.id === hit.object.userData.id); this.setState({ selectedId: hit.object.userData.id, tab: m && m.type === 'brace' ? 'beam' : (m ? m.type : this.state.tab) }); }
           else if (this.state.selectedId != null) this.setState({ selectedId: null });
         };
@@ -3416,13 +3444,13 @@ class Component extends DCLogic {
       sheet: '#12171e', grid: '#2b3440', gridInk: 'rgba(255,255,255,.45)',
       beam: '#8c9eff', joist: '#4db6ac', brace: '#ce93d8', column: '#cfd8e3',
       misc: '#bcaaa4', deck: '#ffb74d', cfs: '#4dd0e1',
-      added: '#6ee7a0', changed: '#ffc65c', deducted: '#ff8a80', same: '#9fa8da',
+      added: '#6ee7a0', changed: '#ffc65c', deducted: '#ff8a80', same: '#9fa8da', ghost: 'rgba(255,255,255,.62)', ghostPaper: '#0d1117',
       labelBg: 'rgba(18,23,30,.92)', labelInk: 'rgba(255,255,255,.86)'
     } : {
       sheet: '#f7f8fa', grid: '#c9d1db', gridInk: '#8a97a6',
       beam: '#3f51b5', joist: '#00897b', brace: '#6a1b9a', column: '#1c2431',
       misc: '#8d6e63', deck: '#ef6c00', cfs: '#0097a7',
-      added: '#136e37', changed: '#ef8f00', deducted: '#c62828', same: '#5c6bc0',
+      added: '#136e37', changed: '#ef8f00', deducted: '#c62828', same: '#5c6bc0', ghost: '#8a97a6', ghostPaper: '#8a97a6',
       labelBg: '#fff', labelInk: '#3d4752'
     };
   }
@@ -3936,10 +3964,12 @@ class Component extends DCLogic {
     const chipOf = { beam: 'structural', column: 'structural', joist: 'structural', brace: 'structural', grid: 'structural', misc: 'misc', deck: 'deck', cfs: 'cfs' };
     const inChip = m => s.scopeChips[chipOf[m.type] || 'structural'] !== false;
     const inScope = m => (s.scope === 'all' || !!s.sheetSel[m.sheet]) && inChip(m);
-    let rows = members.filter(inScope).filter(m => !m.rejected).filter(m => (s.typeFilter === 'all' ? m.type === typeOfTab[s.tab] || s.tab === 'grid' : m.type === s.typeFilter))
-      .filter(m => s.statusFilter === 'all' || m.status === s.statusFilter)
-      .filter(m => !s.reviewOnly || m.conf !== 'high')
-      .filter(m => !s.search || (m.label + ' ' + m.id + ' ' + m.sheet).toLowerCase().includes(s.search.toLowerCase()));
+    const typePicked = s.typeFilter !== 'all';
+    const filterOn = typePicked || s.statusFilter !== 'all' || s.reviewOnly || !!s.search;
+    const scopeTotal = members.filter(inScope).filter(m => !m.rejected).length;
+    const filterShown = members.filter(inScope).filter(m => this.passesFilters(m)).length;
+    let rows = members.filter(inScope).filter(m => this.passesFilters(m))
+      .filter(m => typePicked || m.type === typeOfTab[s.tab] || s.tab === 'grid');
     const stOrder = { deducted: 0, changed: 1, added: 2, same: 3 };
     const confOrder = { low: 0, review: 1, high: 2 };
     const keyFn = { id: m => m.id, status: m => stOrder[m.status], label: m => m.label, len: m => m.lenIn, wt: m => m.wtft, total: m => this.total(m), holes: m => +m.holes || 0, copes: m => +m.copes || 0, framing: m => m.framing, conf: m => confOrder[m.conf], sheet: m => m.sheet }[s.sortKey];
@@ -4034,17 +4064,25 @@ class Component extends DCLogic {
     const INK = this.ink();
     const typeColor = { beam: INK.beam, joist: INK.joist, brace: INK.brace, column: INK.column, misc: INK.misc, deck: INK.deck, cfs: INK.cfs };
     const showTypes = s.tab === 'grid' ? [] : s.tab === 'beam' ? ['beam', 'brace', 'misc', 'deck'] : [s.tab];
+    /* A filtered-out member is ghosted, not removed: a thin neutral line at low
+       opacity, no label, not clickable. Removing it makes a filtered sheet look
+       like a failed detection - the estimator cannot tell "6 beams on this
+       level" from "6 found and the rest missed". The ghost keeps the structure
+       legible while the filter still says which members are being worked on.
+       The selected member is never ghosted; its card is open on screen. */
     const canvasMembers = members.filter(inScope).filter(m => m.type !== 'column' && (showTypes.includes(m.type) || s.tab === 'grid') && !(hasDelta && s.changesOnlyCanvas && m.status === 'same')).map(m => {
       const sel = s.selectedId === m.id;
+      const ghost = !sel && !this.passesFilters(m);
       let stroke = typeColor[m.type], dash = m.type === 'brace' ? '8 4' : 'none', op = s.tab === 'grid' ? .25 : 1;
       if (s.memberColors) stroke = m.color || typeColor[m.type];
       if (hasDelta && s.overlay) stroke = { added: INK.added, changed: INK.changed, deducted: INK.deducted, same: INK.same }[m.status];
       if (m.status === 'deducted' && hasDelta && s.overlay) dash = '4 4';
       if (sel) stroke = '#f7b21c';
+      if (ghost) { stroke = s.underlay ? INK.ghostPaper : INK.ghost; dash = 'none'; op = .3; }
       const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2, lw = this.dispLabel(m.label).length * 5.4 + 8, vert = m.x1 === m.x2;
-      return { ...m, label: this.dispLabel(m.label), stroke, sw: sel ? 5 : m.type === 'column' ? 2 : 3, dash, op, showLabel: s.labels && (m.type !== 'brace' || true) && s.tab !== 'grid', lx: vert ? cx + 5 : cx - lw / 2, ly: vert ? cy - 7 : cy - 18, lw, ltx: vert ? cx + 5 + lw / 2 : cx, lty: vert ? cy + 3 : cy - 8, lbg: sel ? '#f7b21c' : INK.labelBg, lfg: sel ? '#1c2431' : INK.labelInk, select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } };
+      return { ...m, label: this.dispLabel(m.label), stroke, sw: ghost ? 1.5 : sel ? 5 : m.type === 'column' ? 2 : 3, dash, op, pe: ghost ? 'none' : 'auto', aRole: ghost ? 'presentation' : 'button', aTab: ghost ? -1 : 0, hit: ghost ? 0 : 14, showLabel: !ghost && s.labels && (m.type !== 'brace' || true) && s.tab !== 'grid', lx: vert ? cx + 5 : cx - lw / 2, ly: vert ? cy - 7 : cy - 18, lw, ltx: vert ? cx + 5 + lw / 2 : cx, lty: vert ? cy + 3 : cy - 8, lbg: sel ? '#f7b21c' : INK.labelBg, lfg: sel ? '#1c2431' : INK.labelInk, select: e => { if (ghost || s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } };
     });
-    const canvasCols = members.filter(inScope).filter(m => m.type === 'column').map(m => { const sel = s.selectedId === m.id; const on = s.tab === 'column'; return { x: m.x1 - 6, y: m.y1 - 6, down: e => { if (s.moving && sel) this.moveDown(e, 'body'); }, fill: sel ? '#f7b21c' : s.memberColors ? (m.color || '#fff') : on ? '#1c2431' : '#fff', stroke: on ? '#1c2431' : '#8a97a6', sw: on ? 1.5 : 1, select: e => { if (s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } }; });
+    const canvasCols = members.filter(inScope).filter(m => m.type === 'column').map(m => { const sel = s.selectedId === m.id; const on = s.tab === 'column'; const ghost = !sel && !this.passesFilters(m); return { x: m.x1 - 6, y: m.y1 - 6, down: e => { if (s.moving && sel) this.moveDown(e, 'body'); }, fill: ghost ? 'none' : sel ? '#f7b21c' : s.memberColors ? (m.color || '#fff') : on ? '#1c2431' : '#fff', stroke: ghost ? (s.underlay ? INK.ghostPaper : INK.ghost) : on ? '#1c2431' : '#8a97a6', sw: ghost ? 1 : on ? 1.5 : 1, op: ghost ? .35 : 1, pe: ghost ? 'none' : 'auto', aRole: ghost ? 'presentation' : 'button', aTab: ghost ? -1 : 0, select: e => { if (ghost || s.adding || s.calibrating || s.tool === 'pan') return; e.stopPropagation(); this.setState({ selectedId: m.id }); } }; });
     const vbW = 1000 / s.zoom, vbH = 700 / s.zoom, vbX = (1000 - vbW) / 2 - s.panX, vbY = (700 - vbH) / 2 - s.panY;
 
     const selM = members.find(m => m.id === s.selectedId);
@@ -4575,7 +4613,7 @@ class Component extends DCLogic {
       bomVersions, bomVersion: bomVersions.some(v => v.value === s.bomVersion) ? s.bomVersion : bomVersions[0].value, setBomVersion: e => this.setState({ bomVersion: e.target.value }), bomChangesOnly: s.bomChangesOnly, toggleBomChanges: () => this.setState({ bomChangesOnly: !s.bomChangesOnly }), bomEmpty: bomRowsHome.length === 0,
       openExportFromHome: () => this.setState({ screen: 'workspace', fileIdx: 0, panel: 'export' }),
       reportTypes, reportPreview, reportRows, reportHistory, closeReport: () => this.setState({ reportPreview: null }), downloadReport: () => this.toast((rp ? rp[1] : 'Report') + ' downloaded as PDF', '#9aefbc'),
-      activityFilters, activity, activityCount: activity.length, isWorkspace: s.screen === 'workspace', stop, toolIsPan: s.tool === 'pan', toolIsSel: s.tool === 'select', unitsIsMm: s.units === 'mm', canvasAria: `Framing plan ${s.activeSheet}: ${canvasMembers.length} detected members`,
+      activityFilters, activity, activityCount: activity.length, isWorkspace: s.screen === 'workspace', stop, toolIsPan: s.tool === 'pan', toolIsSel: s.tool === 'select', unitsIsMm: s.units === 'mm', canvasAria: filterOn ? `Framing plan ${s.activeSheet}: ${filterShown} of ${scopeTotal} members match the filter, the rest are drawn as ghosts for context` : `Framing plan ${s.activeSheet}: ${canvasMembers.length} detected members`,
       homeSearch: s.homeSearch, setHomeSearch: e => this.setState({ homeSearch: e.target.value }),
       projects, project, files,
       openUpload: () => this.setState({ modal: 'upload', uploadCtx: 'new', picked: false }),
@@ -4768,6 +4806,7 @@ class Component extends DCLogic {
       sheets,
       // modals
       projTabs, projEmpty, projEmptyMsg,
+      filterOn, filterChip: filterShown + ' of ' + scopeTotal + ' match · the rest are ghosted',
       mUpload: s.modal === 'upload', mVersion: s.modal === 'version', mAlign: s.modal === 'align', closeModal: () => this.setState({ modal: null }),
       // ---- integrations dialog
       mIntg: s.modal === 'intg',
