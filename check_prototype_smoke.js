@@ -51,10 +51,14 @@ const KNOWN=/\{\{ |Expected (number|length)/;
   if(await t.count()){const s=t.getByRole('button',{name:/^skip$/i});if(await s.count())await s.first().click({force:true})}
   await p.waitForTimeout(1200);
   const row=await p.evaluate(()=>{
-    const all=[...document.querySelectorAll('div')].filter(e=>/Selected pages/.test(e.textContent||''));
-    let r=null; for(const e of all){const cs=getComputedStyle(e); if(cs.flexWrap==='wrap'&&e.children.length>5){r=e;break;}}
-    if(!r) return null;
-    const tops=[...new Set([...r.children].map(k=>Math.round(k.getBoundingClientRect().top)))].sort((a,b)=>a-b);
+    // The control row is the wrapping row that holds the 2D/3D switch. Finding
+    // it by counting children broke the moment a control left the row.
+    const sw=document.querySelector('[role="tablist"][aria-label="View"]');
+    const r=sw&&sw.parentElement; if(!r||getComputedStyle(r).flexWrap!=='wrap') return null;
+    // Only in-flow controls of control height take part: an absolutely placed
+    // child or the 20px legend would fake a negative gap.
+    const kids=[...r.children].filter(k=>{const cs=getComputedStyle(k); return cs.position!=='absolute'&&k.getBoundingClientRect().height>=24});
+    const tops=[...new Set(kids.map(k=>Math.round(k.getBoundingClientRect().top)))].sort((a,b)=>a-b);
     const gaps=[]; for(let i=1;i<tops.length;i++) gaps.push(tops[i]-tops[i-1]-32);
     return {gaps, alignContent:getComputedStyle(r).alignContent};});
   ok(row&&row.gaps.every(g=>g<=16),`control rows use the declared 14px gap: ${JSON.stringify(row&&row.gaps)}`);
