@@ -8,9 +8,14 @@ Takes precedence over the workspace `CLAUDE.md` for anything in this directory.
 script at it, do not `chmod` it back to writable to "just fix one thing", and
 do not let a patch script fall back to it when v3 is missing.
 
-It is `chmod 444` on disk. If a write fails with permission denied on that file,
-that is the guard working — you are editing the wrong file. Edit
-`LIFT_Sample_v3.dc.html` instead.
+It is `chmod 444` on disk, and `hooks/pre-commit` refuses any commit that
+touches it (or v1). If a write fails with permission denied, or a commit is
+refused naming the file, that is the guard working — you are editing the wrong
+file. Edit `LIFT_Sample_v3.dc.html` instead. Never `--no-verify` past the hook
+to change a frozen file; never `chmod` one back to writable.
+
+If `git config --get core.hooksPath` is empty, run `git config core.hooksPath hooks`
+before your first commit — a fresh clone does not carry it.
 
 Why it is frozen rather than merely deprecated: every document here cites it by
 line number. `LIFT_Case_Study.html` carries thousands of `L####` references,
@@ -26,7 +31,7 @@ second concurrent agent session — so a written convention alone was not enough
 |---|---|
 | `LIFT_Sample_v3.dc.html` | The working prototype. All changes go here. |
 | `LIFT_Sample_v2.dc.html` | Frozen, read-only, cited by every doc. |
-| `LIFT_Sample.dc.html` | v1, PRD v1.1 as-built. Also do not edit — it carries another session's in-progress work. |
+| `LIFT_Sample.dc.html` | v1, PRD v1.1 as-built. Frozen, read-only, hook-guarded. |
 
 `index.html`, `build_help_index.py`, `build_case_study.py`,
 `build_case_study_shots.js` and `build_walkthrough_shots.js` all target v3.
