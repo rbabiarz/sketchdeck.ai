@@ -64,10 +64,17 @@ only showed up in a screenshot. `playwright-core` lives in the npx cache
 (`$PLAYWRIGHT_CORE`, then `~/.npm/_npx/*/node_modules/playwright-core`).
 
 ```sh
+node check_prototype_ghost.js         # 24 checks: filters, ghosting, inertness, dark and narrow
+node check_prototype_canvas.js        # 30 checks: icon buttons, menus, 3D download placement
+node check_prototype_smoke.js         # 11 checks: settings, control row, breadcrumb, bid chip
+node check_case_study.js              # no horizontal scroll at 400px, console clean
 python3 build_help_index.py --check   # in-app help index still matches the manual
 python3 build_case_study.py --check   # anchors, images, alt text, line references
-node check_case_study.js              # no horizontal scroll at 400px, console clean
 ```
+
+Run the three prototype checkers before committing a prototype change. They
+target v3. If you add a behaviour, add the assertion that would have caught its
+absence — and check the screenshot, not just the assertion.
 
 ## Documents to keep in sync
 

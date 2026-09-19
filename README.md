@@ -78,6 +78,23 @@ Served by GitHub Pages from the default branch root.
 - `uploads/` (PRD and opportunity brief) is git-ignored as internal source
   material. Remove that line from `.gitignore` to publish it.
 
+## Checks
+
+Headless regression tests. They drive a real browser, because several defects
+here were invisible to assertions and only showed up in a screenshot. Each
+serves the repo on its own port, so they can run in any order.
+
+```sh
+node check_prototype_ghost.js    # filters reach the drawing; excluded members ghost, stay inert, stay counted-out
+node check_prototype_canvas.js   # section-standard and 3D download icon buttons: placement, menus, both widths
+node check_prototype_smoke.js    # settings sidebar, loading scope, control-row spacing, breadcrumb, bid-ready chip
+node check_case_study.js         # no horizontal scroll at 400px, console clean, scrolling never jumps backwards
+```
+
+They need `playwright-core` with Chromium (looked up via `$PLAYWRIGHT_CORE`,
+then the npx cache) and network access for the 3D view's three.js. All three
+prototype checkers target `LIFT_Sample_v3.dc.html`.
+
 ## Regenerating the case study
 
 ```sh
