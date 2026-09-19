@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2431'/%3E%3Crect x='8' y='9' width='16' height='3' fill='%23f7b21c'/%3E%3Crect x='8' y='15' width='12' height='3' fill='%23fbfbf9'/%3E%3Crect x='8' y='21' width='14' height='3' fill='%23fbfbf9'/%3E%3C/svg%3E">
 <title>LIFT Field Manual</title>
-<meta name="description" content="Every screen, panel, control and term in the LIFT v2 takeoff prototype, explained for estimators.">
+<meta name="description" content="Every screen, panel, control and term in the LIFT v3 takeoff prototype, explained for estimators.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -132,7 +132,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
       <h1>Every screen, panel, control and term in LIFT, explained.</h1>
       <p>Written for the estimator sitting down with LIFT for the first time. Read section 0 and 4 first; use the rest as a reference. Control names are set in <span class="ui">this style</span> exactly as they appear on screen.</p>
     </div>
-    <div class="meta">LIFT v2 prototype · PRD v1.2<br>Manual rev. 2026-09-07<br>Sample set: Riverside Distribution Center</div>
+    <div class="meta">LIFT v3 prototype · PRD v1.2<br>Manual rev. 2026-09-19<br>Sample set: Riverside Distribution Center</div>
   </div>
 </header>
 
@@ -172,7 +172,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <li><b>The AI is honest about the 1–5 % it is unsure of.</b> Those members go to a <b>Review queue</b>, grouped by <em>why</em>. You confirm, reject or fix them, one reason at a time. See <a href="#s5-2">§5.2</a>.</li>
     <li><b>Revisions do not restart the job.</b> When Addendum 2 lands, LIFT pairs the new sheets with the old, keeps your edits, and shows only what was <b>Added</b>, <b>Changed</b> or <b>Deducted</b>, with the tonnage and price difference. See <a href="#s3-3">§3.3</a>.</li>
   </ul>
-  <div class="note"><b>About this manual.</b> It describes the LIFT v2 prototype exactly as built, including the sample project (Riverside Distribution Center, an S2 framing set at Rev 03). Where a control is a design hypothesis rather than a shipped feature of SketchDeck's product, it is still described as it behaves here.</div>
+  <div class="note"><b>About this manual.</b> It describes the LIFT v3 prototype exactly as built, including the sample project (Riverside Distribution Center, an S2 framing set at Rev 03). Where a control is a design hypothesis rather than a shipped feature of SketchDeck's product, it is still described as it behaves here.</div>
 </section>
 
 <!-- ============================================================ 1 -->
@@ -334,11 +334,11 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <h2><span class="num">SECTION 4</span>The takeoff workspace</h2>
   <p class="lede">Open a drawing set and you are in <b>Confirm Detection</b>: a rail of modules down the left, the drawing (or 3D model) in the middle, and whichever panel you opened beside or beneath it.</p>
   <div class="figure"><b>┌ rail ┐ ┌──────── control row ────────────────────────────────┐</b>
-│ HOME │ │ Selected pages·4  All pages·8  Page alignment  Display  │
-│ ASST │ │ Overlay  AISC ft·lb  Not bid-ready  Structural Misc… │
+│ HOME │ │ Selected pages·4  All pages·8  Page alignment       │
+│ ASST │ │ AISC ft·lb  Not bid-ready  Structural Misc…          │
 │ QTY  │ ├──── sheet strip ── S2.02 S2.03 S2.04 S3.02 … ──────┤
-│ REV  │ │                                                     │
-│ CONN │ │              drawing / 3D model                     │  panel
+│ REV  │ │ ◈3                                                  │
+│ CONN │ │   ↑ Display     drawing / 3D model                  │  panel
 │ BOM  │ │                                                     │
 │ PRIC │ │  Original  Added  Deducted  Changed  Net  Price      │
 │ EXP  │ └─────────────────────────────────────────────────────┘</div>
@@ -362,19 +362,22 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <h3 id="s4-2">4.2 Workspace bar and canvas control row</h3>
   <p>Two rows share the job of saying what you are looking at. The <b>workspace bar</b> runs from the rail to the right edge, above the panel, the drawing and the sheet strip alike, and holds everything that narrows or restyles the view - so the table and the drawing can never disagree about it. The <b>canvas control row</b> sits above the drawing and holds what only the drawing needs.</p>
   <h4>Workspace bar</h4>
+  <p>Three groups, read left to right, with a hairline between each. <b>Narrow</b>: search, then scope, type and needs-review - coarse to fine - which decide <em>which</em> members you see. <b>Present</b>: saved view and section standard, which decide <em>how</em> the same members are shown. <b>Act</b>: page alignment, on its own at the far right - the one control that opens a dialog rather than changing the view.</p>
   <ul class="controls">
     <li><span class="k">🔍 Label, member no, sheet ×</span><span class="v">Search. Matches the label, the member number or the sheet. The × on the right appears once there is something to clear; it empties the field and puts the cursor back in it.</span></li>
-    <li><span class="k">All types · 106 ▾</span><span class="v"><b>Member type.</b> One control for the table and the drawing. <b>All types</b> shows every class in one table; pick <b>Beams</b>, <b>Columns</b>, <b>Joists</b>, <b>Bracing</b>, <b>Misc metals</b>, <b>Deck</b> or <b>Cold-formed</b> and the table narrows to it while the drawing and the model ghost the rest (<a href="#s4-4">§4.4</a>). Counts are members in scope. A class whose scope chip is off is not offered, and turning a chip off while filtered into it resets this to All types. The add button follows it: <span class="ui">+ BEAM</span>, <span class="ui">+ COLUMN</span>. This replaced the member-type tab strip and the table's own All-types select, which did the same thing twice.</span></li>
-    <li><span class="k">🔖 ▾</span><span class="v"><b>Saved view.</b> An icon button; hovering names the current one. A menu of column sets for the table - Default, Estimator, Connections, Change order, Custom - and <b>Save current as view…</b></span></li>
-    <li><span class="k">☐ Needs review</span><span class="v">Only members below high confidence.</span></li>
     <li><span class="k">Scope · 110 ▾</span><span class="v"><b>Scope.</b> A menu of four chips. Turn a class of members on or off everywhere at once: tabs, table, BOM, counts. A beams-only shop turns Misc, Deck and CFS off and stops counting them. On the drawing and in the model they stay visible as ghosts (<a href="#s4-4">§4.4</a>), so the structure still reads. CFS (cold-formed) is off by default.</span></li>
+    <li><span class="k">All types · 106 ▾</span><span class="v"><b>Member type.</b> One control for the table and the drawing. A menu, not a list of words: every option carries the glyph its members draw as on a framing plan, so the menu reads the way the drawing does. A beam is a single line, a column the square of its cross-section at a grid intersection, joists parallel lines at close centres, bracing a diagonal between two connections, deck a repeating rib, and <b>CFS</b> studs at regular centres. Misc metals has no one geometry, being stairs, rails and embeds, so it takes the shop-work glyph. <b>All types</b> shows every class in one table; pick <b>Beams</b>, <b>Columns</b>, <b>Joists</b>, <b>Bracing</b>, <b>Misc metals</b>, <b>Deck</b> or <b>CFS</b> and the table narrows to it while the drawing and the model ghost the rest (<a href="#s4-4">§4.4</a>). The trigger shows the current type, its icon and its count. Counts are members in scope. A class whose scope chip is off is not offered, and turning a chip off while filtered into it resets this to All types. The add button follows it: <span class="ui">+ BEAM</span>, <span class="ui">+ COLUMN</span>. This replaced the member-type tab strip and the table's own All-types select, which did the same thing twice.</span></li>
+    <li><span class="k">☐ Needs review</span><span class="v">Only members below high confidence.</span></li>
+    <li><span class="k">│</span><span class="v">Hairline. Narrow ends, Present begins.</span></li>
+    <li><span class="k">🔖 ▾</span><span class="v"><b>Saved view.</b> An icon button; hovering names the current one. A menu of column sets for the table - Default, Estimator, Connections, Change order, Custom - and <b>Save current as view…</b></span></li>
     <li><span class="k">🌐 ▾</span><span class="v"><b>Section standard.</b> The globe. Detected from the title block and labels. Pick <b>CISC</b>, <b>EN</b>, <b>BS</b> or <b>AS/NZS</b> to read the whole set in that standard. Every label becomes the nearest equivalent section and the units follow (W18x35 → W460x52 → IPE 450 → 457x152x52 UB → 410UB53.7). Weights stay from the source, so tonnage never moves with a label. In any standard but AISC the Label cell is read-only.</span></li>
+    <li><span class="k">│</span><span class="v">Hairline. Present ends, Act begins.</span></li>
     <li><span class="k">Page alignment</span><span class="v">Opens the alignment dialog (<a href="#s3-4">§3.4</a>). Only with a revision.</span></li>
   </ul>
   <h4>Canvas control row · always</h4>
   <ul class="controls">
     <li><span class="k">Selected pages · 4 / All pages · 8</span><span class="v"><b>Scope.</b> Whether the table, BOM and model include only the sheets ticked in the sheet strip, or every sheet in the set.</span></li>
-    <li><span class="k">Display · 3 ▾</span><span class="v">A menu of overlays: <b>Drawing underlay</b> (2D only - the original drawing under the detections at half opacity, so you can see what the AI was looking at), <b>Member labels</b> (2D only), <b>Changes only</b>, <b>Delta overlay</b>, <b>Member colours</b> (colour the drawing by the Color column), and the <b>Units</b> switch ft/in ↔ mm. The number is how many are on.</span></li>
+    <li><span class="k">◈ 3 ▾ <i>(on the drawing, top left)</i></span><span class="v"><b>Display.</b> Not in this row: it sits in the top-left corner of the drawing itself, opposite the 3D download, because what it changes is the drawing. The layer-stack icon is the one every drawing tool uses for this, and the number beside it is how many layers are on. A menu of overlays: <b>Drawing underlay</b> (2D only - the original drawing under the detections at half opacity, so you can see what the AI was looking at), <b>Member labels</b> (2D only), <b>Changes only</b>, <b>Delta overlay</b>, <b>Member colours</b> (colour the drawing by the Color column), and the <b>Units</b> switch ft/in ↔ mm. It rides in both 2D and 3D; the options that apply to only one are disabled in the menu rather than hidden, so the list never changes shape under you.</span></li>
     <li><span class="k">Not bid-ready / Bid-ready</span><span class="v"><b>Bid-ready chip.</b> Green when the review queue is empty, every line is priced and every sheet's scale is confirmed. Otherwise amber, and hovering lists the blockers (<em>10 to review · 4 unpriced · sheet scale unconfirmed</em>). Click it to open the first one.</span></li>
     <li><span class="k">2D · 3D</span><span class="v">Switch between the sheet and the extruded model.</span></li>
     <li><span class="k">Added Changed Deducted Unchanged</span><span class="v">The delta legend. Dimmed until <b>Delta overlay</b> is on.</span></li>

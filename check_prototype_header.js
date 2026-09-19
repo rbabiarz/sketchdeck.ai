@@ -71,10 +71,21 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   await p.setViewportSize({width:1600,height:1000}); await p.waitForTimeout(900);
 
   // ---- semantics of the one type control
-  const st=()=>p.evaluate(()=>{const sel=document.querySelector('select[aria-label="Member type"]');
+  const TRIG='[role="button"][aria-label="Member type"]', MENU='[role="menu"][aria-label="Member type options"]';
+  const openType=async()=>{await p.locator(TRIG).first().click({force:true}); await p.waitForTimeout(350);};
+  const shutType=async()=>{await p.locator(TRIG).first().click({force:true}); await p.waitForTimeout(300);};
+  const readOpts=async()=>{await openType();
+    const o=await p.evaluate(([M])=>[...document.querySelectorAll(M+' [role="menuitemradio"]')].map(e=>({
+      label:e.textContent.trim().replace(/\s*\d+$/,'').trim(), count:(e.textContent.trim().match(/(\d+)$/)||[])[1],
+      icons:e.querySelectorAll('svg').length, on:e.getAttribute('aria-checked')})),[MENU]);
+    await shutType(); return o;};
+  const pickType=async(label)=>{await openType();
+    await p.locator(MENU+' [role="menuitemradio"]').filter({hasText:label}).first().click({force:true}); await p.waitForTimeout(900);};
+  const st=()=>p.evaluate(()=>{const trig=document.querySelector('[role="button"][aria-label="Member type"]');
     const svg=document.querySelector('svg[role="img"]');
     const chip=[...document.querySelectorAll('div')].find(x=>/^\d+ of \d+ match/.test((x.textContent||'').trim()));
-    return {type:sel&&sel.value, opts:sel?[...sel.options].map(o=>o.text):null, rows:document.querySelectorAll('[data-mid]').length,
+    return {type:trig&&trig.getAttribute('data-type'), trigIcons:trig?trig.querySelectorAll('svg').length:0,
+      trigText:trig?trig.textContent.trim():null, rows:document.querySelectorAll('[data-mid]').length,
       live:svg?svg.querySelectorAll('g[role="button"]').length:null, ghost:svg?svg.querySelectorAll('g[role="presentation"]').length:null,
       chip:chip?chip.textContent.trim():null, bar:!!document.querySelector('[role="toolbar"][aria-label="Filters and view"]'),
       tabs:document.querySelectorAll('[role="tablist"][aria-label="Member type"]').length}});
@@ -82,27 +93,45 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   ok(s1.bar,'the workspace bar exists');
   ok(s1.tabs===0,'the member-type tab strip is gone');
   ok(s1.type==='all'&&s1.rows===106,`landing is All types and the table shows everything (${s1.rows} rows)`);
-  ok(s1.opts&&/^All types · \d+$/.test(s1.opts[0])&&s1.opts.some(o=>/^Beams · \d+$/.test(o)),`type options carry counts: ${s1.opts&&s1.opts.slice(0,3).join(' | ')}`);
-  ok(s1.opts&&!s1.opts.some(o=>/Grids|Cold-formed|CFS/.test(o)),`no Grids option, and CFS hidden while its chip is off: ${s1.opts&&s1.opts.join(', ')}`);
-  await p.selectOption('select[aria-label="Member type"]','beam'); await p.waitForTimeout(900);
+  ok(await p.locator('select[aria-label="Member type"]').count()===0,'the type control is no longer a bare select');
+  ok(s1.trigIcons>=2&&/All types/.test(s1.trigText||''),`the trigger shows the current type with its icon: "${s1.trigText}" (${s1.trigIcons} glyphs)`);
+  const o1=await readOpts(); console.log('    options:',JSON.stringify(o1));
+  ok(o1.length>=6&&o1[0].label==='All types'&&o1.some(o=>o.label==='Beams'),`the menu lists the types: ${o1.map(o=>o.label).join(', ')}`);
+  ok(o1.every(o=>o.count!==undefined),`every option still carries its count: ${o1.map(o=>o.label+' '+o.count).slice(0,3).join(' | ')}`);
+  ok(o1.every(o=>o.icons>=1),`every option has an icon (${o1.filter(o=>o.icons>=1).length}/${o1.length})`);
+  ok(new Set(o1.map(o=>o.icons)).size>=1&&o1.length===new Set(o1.map(o=>o.label)).size,'no duplicate options');
+  ok(o1.filter(o=>o.on==='true').length===1&&o1.find(o=>o.on==='true').label==='All types','exactly one option is checked, and it is the current one');
+  ok(!o1.some(o=>/Grids|Cold-formed|CFS/.test(o.label)),`no Grids option, and CFS hidden while its chip is off: ${o1.map(o=>o.label).join(', ')}`);
+  await pickType('Beams');
   const s2=await st(); console.log('    beams:',JSON.stringify(s2));
   ok(s2.rows===65,`Beams narrows the table to the 65 beams (${s2.rows})`);
   ok(s2.ghost>0&&s2.live<s1.live,`and ghosts the other types on the drawing (${s2.live} live, ${s2.ghost} ghost)`);
   ok(/^65 of 106 match/.test(s2.chip||''),`the band says so: "${s2.chip}"`);
   ok((await p.evaluate(()=>[...document.querySelectorAll('[role="button"]')].some(e=>/^\+ BEAM$/.test(e.textContent.trim())))),'the add button follows the type (+ BEAM)');
-  await p.selectOption('select[aria-label="Member type"]','misc'); await p.waitForTimeout(900);
+  ok((await st()).trigIcons>=2,'the trigger icon follows the chosen type');
+  await pickType('Misc metals');
   const s3=await st(); ok(s3.rows===4,`Misc metals -> 4 rows (${s3.rows})`);
   // turn the Misc scope chip off while filtered into it
   await p.locator('[aria-label^="Scope,"]').first().click({force:true}); await p.waitForTimeout(500);
   await p.locator('[role="menu"][aria-label="Scope"] label').filter({hasText:'Misc'}).locator('input').first().click({force:true}); await p.waitForTimeout(900);
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
-  const s4=await st(); console.log('    misc chip off:',JSON.stringify({type:s4.type,rows:s4.rows,opts:s4.opts}));
+  const s4=await st(); const o4=await readOpts(); console.log('    misc chip off:',JSON.stringify({type:s4.type,rows:s4.rows,opts:o4.map(o=>o.label)}));
   ok(s4.type==='all',`a chip going off resets a type filter that pointed into it (now "${s4.type}")`);
-  ok(s4.opts&&!s4.opts.some(o=>/Misc/.test(o)),'and Misc leaves the type options');
+  ok(!o4.some(o=>/Misc/.test(o.label)),'and Misc leaves the type options');
   ok(s4.rows===102,`table back to everything in scope without misc (${s4.rows})`);
 
+  // ---- an acronym stays an acronym in the menu (self-contained: CFS on, read, off)
+  const cfsChip=async()=>{await p.locator('[aria-label^="Scope,"]').first().click({force:true}); await p.waitForTimeout(500);
+    await p.locator('[role="menu"][aria-label="Scope"] label').filter({hasText:'CFS'}).locator('input').first().click({force:true}); await p.waitForTimeout(900);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);};
+  await cfsChip();
+  const o5=await readOpts();
+  ok(o5.some(o=>o.label==='CFS'),`cold-formed steel reads as CFS, not title-cased: ${o5.map(o=>o.label).join(', ')}`);
+  ok(o5.length===new Set(o5.map(o=>o.label)).size,'still no duplicate options with CFS showing');
+  await cfsChip();
+
   // ---- the clear button: absent until there is something to clear
-  await p.selectOption('select[aria-label="Member type"]','all'); await p.waitForTimeout(600);
+  await pickType('All types');
   const X='[role="button"][aria-label="Clear search"]', IN='input[aria-label="Search members"]';
   ok(await p.locator(X).count()===0,'no clear button while the search is empty');
   await p.locator(IN).first().fill('W18x35'); await p.waitForTimeout(800);
@@ -146,8 +175,23 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   await p.locator('[role="menu"] label').filter({hasText:'Camber'}).locator('input').first().click({force:true}); await p.waitForTimeout(200);
   await p.locator('[role="menu"] [role="button"]').filter({hasText:/^Done$/}).first().click({force:true}); await p.waitForTimeout(400);
   ok(await p.locator('[role="toolbar"][aria-label="Filters and view"] [title="Toggle drawing underlay"]').count()===0,'no Overlay button left in the bar');
-  await p.locator('[role="button"]').filter({hasText:/^Display/}).first().click({force:true}); await p.waitForTimeout(500);
-  const disp=await p.evaluate(()=>{const m=document.querySelector('[role="menu"]'); if(!m)return null;
+
+  // ---- Display is an icon in the corner of the canvas, not a word in the bar
+  const D='[role="button"][aria-label^="Display \u00b7"]';
+  ok(await p.locator('[role="toolbar"][aria-label="Filters and view"]').locator(D).count()===0,'Display has left the workspace bar');
+  const dloc=await p.evaluate(([D])=>{const t=document.querySelector(D); if(!t)return null;
+    const cv=[...document.querySelectorAll('div')].find(d=>d.querySelector('svg[role="img"]')&&getComputedStyle(d).position==='relative'&&getComputedStyle(d).overflow==='hidden');
+    const r=t.getBoundingClientRect(), c=cv?cv.getBoundingClientRect():null;
+    return {text:t.textContent.replace(/\d+/g,'').trim(), aria:t.getAttribute('aria-label'), svgs:t.querySelectorAll('svg').length,
+      paths:t.querySelector('svg')?t.querySelector('svg').querySelectorAll('path,rect,circle,polyline,line').length:0,
+      inCanvas:!!(c&&r.top>=c.top-1&&r.left>=c.left-1&&r.bottom<=c.bottom+1), dx:c?Math.round(r.left-c.left):null, dy:c?Math.round(r.top-c.top):null}},[D]);
+  console.log('    display trigger:',JSON.stringify(dloc));
+  ok(dloc&&dloc.text==='','Display is icon-only, no text label');
+  ok(dloc&&dloc.svgs===2&&dloc.paths>0,`icon + chevron, and the layers glyph actually rendered (${dloc&&dloc.svgs} glyphs, ${dloc&&dloc.paths} paths)`);
+  ok(dloc&&/^Display \u00b7 \d+ drawing layer/.test(dloc.aria||''),`the words moved into the label: "${dloc&&dloc.aria}"`);
+  ok(dloc&&dloc.inCanvas&&dloc.dx<=16&&dloc.dy<=16,`it sits in the canvas top-left corner (${dloc&&dloc.dx}px, ${dloc&&dloc.dy}px in)`);
+  await p.locator(D).first().click({force:true}); await p.waitForTimeout(500);
+  const disp=await p.evaluate(()=>{const m=document.querySelector('[role="menu"][aria-label="Display"]'); if(!m)return null;
     const labels=[...m.querySelectorAll('label')].map(l=>({t:l.textContent.trim(),on:l.querySelector('input').checked}));
     return {first:labels[0], all:labels.map(l=>l.t)}});
   console.log('    display menu:',JSON.stringify(disp));
@@ -158,6 +202,10 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   ok(img0>0&&img1===0,`unticking it removes the drawing under the detections (${img0} -> ${img1})`);
   await p.locator('[role="menu"] label').filter({hasText:'Drawing underlay'}).locator('input').first().click({force:true}); await p.waitForTimeout(400);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  // it changes both views, so it rides in both
+  await p.locator('[role="tablist"][aria-label="View"] [role="tab"]').filter({hasText:/^3D$/}).first().click({force:true}); await p.waitForTimeout(1500);
+  ok(await p.locator(D).count()===1,'Display is there in 3D too');
+  await p.locator('[role="tablist"][aria-label="View"] [role="tab"]').filter({hasText:/^2D$/}).first().click({force:true}); await p.waitForTimeout(1000);
 
   // ---- View is an icon menu
   const V='[role="button"][aria-label^="Saved view, currently"]';
