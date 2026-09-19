@@ -2,7 +2,7 @@
 """Build the in-app help index from LIFT_Manual.html.
 
 Reads the field manual and writes the <script id="lift-help-index"> line in
-LIFT_Sample_v2.dc.html. Run it whenever the manual changes:
+LIFT_Sample_v3.dc.html. Run it whenever the manual changes:
 
     python3 build_help_index.py            # rewrite the index in the app
     python3 build_help_index.py --check    # diff against the index in the app
@@ -14,7 +14,7 @@ the manual pages themselves so the drawer can read them without leaving the app.
 import html as H, json, re, sys
 
 MANUAL = 'LIFT_Manual.html'
-APP = 'LIFT_Sample_v2.dc.html'
+APP = 'LIFT_Sample_v3.dc.html'
 
 # Words people use for a panel that its title does not contain. Single words;
 # the search stems them the same way it stems the query.

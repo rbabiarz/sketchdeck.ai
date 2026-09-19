@@ -6,8 +6,9 @@ Interactive design prototype for **LIFT** — SketchDeck.ai's structural steel t
 
 | Path | What it is |
 |---|---|
-| `index.html` | Redirect to the current prototype (site entry point) — loads `LIFT_Sample_v2.dc.html` |
-| `LIFT_Sample_v2.dc.html` | **Current** prototype (PRD v1.2) — everything in v1 plus section standards (AISC / CISC / EN / BS / AS-NZS), scope chips and cold-formed class, review queue by reason with evidence cards and a contradiction finder, pricing engine, bid-ready status and bid pack |
+| `index.html` | Redirect to the current prototype (site entry point) — loads `LIFT_Sample_v3.dc.html` |
+| `LIFT_Sample_v3.dc.html` | **Current** prototype — the working file. Forked from v2 at `33bfcea`, byte-identical at the fork. All new work goes here |
+| `LIFT_Sample_v2.dc.html` | **Frozen — do not edit.** (PRD v1.2) — everything in v1 plus section standards (AISC / CISC / EN / BS / AS-NZS), scope chips and cold-formed class, review queue by reason with evidence cards and a contradiction finder, pricing engine, bid-ready status and bid pack. Read-only on disk (`chmod 444`); see **Versions** below |
 | `LIFT_Sample.dc.html` | Previous prototype (PRD v1.1 as-built) — kept as the reference for the observed UI |
 | `LIFT_Manual.html` | Field manual for v2: every screen, panel, control, keyboard shortcut and industry term, with a glossary |
 | `LIFT_Case_Study.html` | Case study of v2: Part 1 the decisions and their rejected alternatives, Part 2 a reference of every screen, option, flow and edge case, Part 3 what the audit found; ~80 screenshots in `assets/case-study/`; the contents rail carries a full-text search (`/` to focus) |
@@ -26,6 +27,28 @@ Interactive design prototype for **LIFT** — SketchDeck.ai's structural steel t
 | `build_walkthrough_shots.js` | Re-captures the five walkthrough plates that only existed as tall 1440×1400 full-page shots, at a true 1440×900 so the 16:10 plate grid crops nothing. Writes `*-16x10.*` beside the originals, which the case study still uses at their natural ratio |
 | `build_ia_flowchart.py` | Computes the flowchart geometry and assembles `LIFT_IA_Flowchart.html` (run `python3 build_ia_flowchart.py`) |
 | `build_case_study_shots.js`, `build_case_study.py`, `check_case_study.js` | Capture the case study's screenshots, assemble the page, and verify it (see below) |
+
+## Versions
+
+`LIFT_Sample_v2.dc.html` is **frozen**. Do not edit it, and do not point a build
+script at it. It is the artifact every document in this repo cites by line
+number — the manual, the case study, the IA map and the flowchart were all
+written against it — so freezing it is what keeps those references verifiable
+rather than slowly rotting.
+
+It is `chmod 444` on disk. Git does not track that bit, so a fresh clone comes
+back writable; re-run `chmod 444 LIFT_Sample_v2.dc.html` after cloning if you
+want the guard. The bit is there because a build script and a second agent
+session have each overwritten this file before — a convention alone did not
+stop either.
+
+`LIFT_Sample_v3.dc.html` is the working file. It began as a byte-for-byte copy
+of v2 and is what `index.html` serves, what `build_help_index.py` writes into,
+and what the capture scripts drive. To change the prototype, change v3.
+
+One deliberate exception: `build_ia_flowchart.py` still names v2 in its
+provenance lines, because that is what the existing flowchart was traced from.
+A frozen v2 makes that citation permanently true.
 
 ## Running locally
 
