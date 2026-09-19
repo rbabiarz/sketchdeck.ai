@@ -65,6 +65,7 @@ only showed up in a screenshot. `playwright-core` lives in the npx cache
 
 ```sh
 node check_prototype_ghost.js         # 24 checks: filters, ghosting, inertness, dark and narrow
+node check_prototype_header.js        # 14 checks: the workspace bar and the one type control
 node check_prototype_canvas.js        # 30 checks: icon buttons, menus, 3D download placement
 node check_prototype_smoke.js         # 11 checks: settings, control row, breadcrumb, bid chip
 node check_case_study.js              # no horizontal scroll at 400px, console clean
@@ -72,7 +73,7 @@ python3 build_help_index.py --check   # in-app help index still matches the manu
 python3 build_case_study.py --check   # anchors, images, alt text, line references
 ```
 
-Run the three prototype checkers before committing a prototype change. They
+Run the four prototype checkers before committing a prototype change. They
 target v3. If you add a behaviour, add the assertion that would have caught its
 absence — and check the screenshot, not just the assertion.
 

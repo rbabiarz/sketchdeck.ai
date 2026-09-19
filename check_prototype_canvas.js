@@ -39,7 +39,7 @@ const box=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return
   ok(std&&std.w<=70,`icon-button width ${std&&std.w}px`);
   const title=await p.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(x=>x.children.length===0&&x.textContent.trim()==='Confirm detection');
     const r=e.getBoundingClientRect(); return {cy:Math.round(r.top+r.height/2)}});
-  ok(std&&Math.abs(std.cy-title.cy)<26,`standard sits on the Confirm detection line (${std&&std.cy} vs ${title.cy})`);
+  ok(std&&std.cy<title.cy-20,`standard sits in the workspace bar, above the title (${std&&std.cy} above ${title.cy})`);
   // the menu still opens with its options
   await p.locator(STD).first().click({force:true}); await p.waitForTimeout(500);
   const menu=await p.evaluate(()=>{const m=document.querySelector('[aria-label="Section standard"][role="menu"]');
