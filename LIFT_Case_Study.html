@@ -878,7 +878,7 @@ img,svg{max-width:100%;height:auto}
 <dt>Evidence</dt>
 <dd>PRD §5 L162–164; README (v2 scope chips + CFS); Manual <a href="LIFT_Manual.html#s4-2">§4.2</a>; build <code class="ref">L1630</code>, <code class="ref">L1644–1646</code>, <code class="ref">L2640</code>, <code class="ref">L3685–3690</code>, <code class="ref">L3905</code>, <code class="ref">L4475–4483</code>.</dd>
 <dt>Visible consequence</dt>
-<dd>Switch <span class="ui">Misc</span> off and the MISC METALS tab disappears with its rows. Where it stops: the comment at <code class="ref">L3685–3686</code> claims "tabs, canvas, quantities, BOM and 3D all read through inScope". Tabs (<code class="ref">L3905</code>), canvas (<code class="ref">L3788</code>) and the table (<code class="ref">L3690</code>) do. 3D does not — <code class="ref">L3046</code> filters by sheet only. The tonnage strip does not — <code class="ref">L3733–3737</code> sums over the unscoped <code>members</code> list (<code class="ref">L3684</code>) — and the BOM (<code>live</code>, <code class="ref">L3946</code>), Pricing (<code>pLive</code>, <code class="ref">L3750</code>) and the <span class="ui">REVIEW</span> badge (<code class="ref">L3885</code>) use the same list. So the table loses its misc rows while the strip above it keeps their weight (<a href="#edge-scope-chips-gap">edge-scope-chips-gap</a>; <span class="sev" data-sev="H">H</span>, B7 #11 — <span class="sev" data-sev="H">H</span> because the strip disagrees with the table beneath it). Design intent outran code: the comment describes the design, and five surfaces never received it.</dd>
+<dd>Switch <span class="ui">Misc</span> off and the MISC METALS tab disappears with its rows. Where it stops: the comment at <code class="ref">L3685–3686</code> claims "tabs, canvas, quantities, BOM and 3D all read through inScope". Tabs (<code class="ref">L3905</code>), canvas (<code class="ref">L3788</code>) and the table (<code class="ref">L3690</code>) do. 3D does now, by ghosting rather than dropping — it reads the same <code>passesFilters</code> predicate as the table and the drawing. The tonnage strip does not — <code class="ref">L3733–3737</code> sums over the unscoped <code>members</code> list (<code class="ref">L3684</code>) — and the BOM (<code>live</code>, <code class="ref">L3946</code>), Pricing (<code>pLive</code>, <code class="ref">L3750</code>) and the <span class="ui">REVIEW</span> badge (<code class="ref">L3885</code>) use the same list. So the table loses its misc rows while the strip above it keeps their weight (<a href="#edge-scope-chips-gap">edge-scope-chips-gap</a>; <span class="sev" data-sev="H">H</span>, B7 #11 — <span class="sev" data-sev="H">H</span> because the strip disagrees with the table beneath it). Design intent outran code: the comment describes the design, and five surfaces never received it. The drawing and the model have since been brought onto the shared predicate, but they express exclusion as a ghost — a thin unlabelled line, a faint transparent solid — rather than an absence, because a drawing missing its members reads as a failed detection. The surfaces that carry a number are unchanged, so the defect below still stands.</dd>
 </dl>
 <figure class="shot" id="fig-ws-canvas-chips-da"><img width="1440" height="900" src="assets/case-study/ws-canvas.jpg" alt="Control row above the framing plan with the four scope chips Structural, Misc, Deck and CFS carrying counts, CFS unpressed, and the member-type tabs beside them; the tonnage strip sits above" loading="lazy" decoding="async"><figcaption><span class="fig-no">Fig. 22</span>Scope chips in the control row with CFS off by default; the tonnage strip above is not filtered by them. Desktop 1440×900. <code class="ref">L4475–4483</code></figcaption></figure>
 </article>
@@ -2374,7 +2374,7 @@ img,svg{max-width:100%;height:auto}
     <tr><td><span class="ui">{stdName}</span> {units}</td><td>menu trigger</td><td>Title: "Section standard · labels are shown as the nearest equivalent section; weights stay from the source set".</td><td><code>toggleStdMenu</code>; <code>stdName</code>, <code>stdUnits</code></td><td><code class="ref">L1632</code>, <code class="ref">L4468–4470</code></td></tr>
     <tr><td>— five standard rows</td><td><code>menuitemradio</code></td><td>Sets <code>standard</code>, <em>forces</em> <code>units</code> — ft for AISC, mm otherwise — and toasts <em>Labels shown in {name} · weights from the source set</em>.</td><td><code>o.click</code></td><td><code class="ref">L1638</code>, <code class="ref">L4471–4474</code></td></tr>
     <tr><td><span class="ui">Bid-ready</span> / <span class="ui">Not bid-ready</span></td><td>chip button</td><td>Queue empty, nothing unpriced, no unknown scale. Click opens the first blocker.</td><td><code>bidReady</code>; <code>openBlocker</code></td><td><code class="ref">L1643</code>, <code class="ref">L4451</code>, <code class="ref">L4458</code></td></tr>
-    <tr><td><span class="ui">Structural</span> {n} · <span class="ui">Misc</span> {n} · <span class="ui">Deck</span> {n} · <span class="ui">CFS</span> {n}</td><td><code>aria-pressed</code> pills</td><td>Filter the table, canvas and tabs. Counts come from <code>allMembers()</code> and ignore sheet selection.</td><td><code>scopeChips</code></td><td><code class="ref">L1646</code>, <code class="ref">L4475–4483</code></td></tr>
+    <tr><td><span class="ui">Structural</span> {n} · <span class="ui">Misc</span> {n} · <span class="ui">Deck</span> {n} · <span class="ui">CFS</span> {n}</td><td><code>aria-pressed</code> pills</td><td>Filter the table and the tabs. On the 2D drawing and in the 3D model the excluded members are ghosted rather than dropped, so the structure stays readable. Counts come from <code>allMembers()</code> and ignore sheet selection.</td><td><code>scopeChips</code></td><td><code class="ref">L1646</code>, <code class="ref">L4475–4483</code></td></tr>
     <tr><td><span class="ui">BEAMS</span> … <span class="ui">GRIDS</span></td><td>tablist or select</td><td>Eight tabs with counts; picking one resets <code>typeFilter</code>. A chip turned off removes its tabs and moves the active one.</td><td><code>tabs</code>, <code>setTabSel</code></td><td><code class="ref">L1651</code>, <code class="ref">L1658</code>, <code class="ref">L3905</code></td></tr>
     <tr><td><span class="ui">Pan (H) — drag to move the drawing</span></td><td>tool</td><td>Drag-pan; blocks selection while active.</td><td><code>setToolPan</code> → <code>tool:'pan'</code></td><td><code class="ref">L1665</code>, <code class="ref">L4411</code></td></tr>
     <tr><td><span class="ui">Select (V)</span></td><td>tool</td><td>Default. Forced back on by Add and Move.</td><td><code>setToolSel</code></td><td><code class="ref">L1666</code>, <code class="ref">L4491</code></td></tr>
@@ -5727,7 +5727,7 @@ img,svg{max-width:100%;height:auto}
 <li><strong>Tab.</strong> Click BEAMS … GRIDS → <code>tab: k, typeFilter: 'all'</code> (<code class="ref">L3905</code>). Tabs render only for chips that are on, with a count of in-scope members of that type; GRIDS is hard-coded 11. Below 620 px of canvas the tablist becomes a select (<code>canvasNarrow</code>, <code class="ref">L4526</code>).</li>
 <li><strong>Table.</strong> <code>rows</code> = members → <code>inScope</code> → <code>!rejected</code> → type by tab (or <code>typeFilter</code>) → status chip → <code>reviewOnly</code> → search (<code class="ref">L3690–3693</code>).</li>
 <li><strong>Canvas.</strong> The beam tab draws beam, brace, misc and deck; other tabs draw their own type; grid draws none at full weight (<code class="ref">L3787</code>). Columns are drawn separately and inked solid only on the column tab (<code class="ref">L3798</code>). <code>changesOnlyCanvas</code> hides <code>status === 'same'</code> (<code class="ref">L3788</code>).</li>
-<li><strong>Scope chip.</strong> Structural / Misc / Deck / CFS map through <code>chipOf</code> (<code class="ref">L3687</code>); <code>inChip</code> reads <code>scopeChips[k] !== false</code> (<code class="ref">L3688</code>). Turning a chip off removes its tabs; if the active tab just left scope, <code>tab</code> moves to the first tab still in it (<code class="ref">L4480–4483</code>). Chip counts use <code>allMembers()</code>, so they ignore sheet selection (<code class="ref">L4477</code>).</li>
+<li><strong>Scope chip.</strong> Structural / Misc / Deck / CFS map through <code>chipOf</code> (<code class="ref">L3687</code>); <code>inChip</code> reads <code>scopeChips[k] !== false</code> (<code class="ref">L3688</code>). Turning a chip off removes its tabs and its rows, and ghosts its members on the drawing and in the model through <code>passesFilters</code>; if the active tab just left scope, <code>tab</code> moves to the first tab still in it (<code class="ref">L4480–4483</code>). Chip counts use <code>allMembers()</code>, so they ignore sheet selection (<code class="ref">L4477</code>).</li>
 <li><strong>Sheet.</strong> The include checkbox toggles <code>sheetSel[no]</code> with <code>stopPropagation</code>; the row itself only sets <code>activeSheet</code> (<code class="ref">L3839</code>). <code>inScope</code> is <code>(scope === 'all' || sheetSel[m.sheet]) &amp;&amp; inChip(m)</code> (<code class="ref">L3689</code>), so the drawing you are looking at and the rows you are counting can differ.</li>
 </ol>
 <h4>Branches</h4>
@@ -5743,7 +5743,7 @@ img,svg{max-width:100%;height:auto}
 <li>None. Chip tooltips: "Beams, columns, joists, bracing, grids" · "Stairs, rails, ladders, lintels, plates" · "Roof and floor deck" · "Cold-formed / light-gauge (SSMA)" (<code class="ref">L4475</code>).</li>
 </ul>
 <h4>Failure and recovery</h4>
-<p>Three filters compose without a legend, and only two of them reach every surface. Tabs and sheets gate the table and the 2D canvas; chips gate those plus the tab strip; the review count on the rail (<code class="ref">L3885</code>), tonnage, BOM and Pricing read <code>members</code> unfiltered. The visible consequence is a REVIEW badge that does not fall when you scope down. Nothing here is destructive, so recovery is always one click, but the estimator has to know which of the three controls is hiding a member.</p>
+<p>Three filters compose without a legend, and they still do not reach the same surfaces. Tabs and sheets gate the table and the 2D canvas; chips gate those plus the tab strip; the review count on the rail (<code class="ref">L3885</code>), tonnage, BOM and Pricing read <code>members</code> unfiltered. The visible consequence is a REVIEW badge that does not fall when you scope down. Nothing here is destructive, so recovery is always one click. What did change is that the canvas no longer stays silent about it: the drawing and the model ghost what a filter excludes instead of dropping it, and the band beneath the drawing names the count, so the estimator can see that <em>something</em> is filtered without having to work out which of the three controls did it.</p>
 <figure class="shot" id="fig-ws-quantities-fa"><img width="1440" height="900" src="assets/case-study/ws-quantities.jpg" alt="Workspace with the Quantities table beside the framing plan; the control row shows Selected pages · 4, the Display, Overlay and standard chips, the four scope chips with counts, and the member-type tabs with BEAMS active" loading="lazy" decoding="async"><figcaption><span class="fig-no">Fig. 146</span>Beam tab, four sheets selected, all four scope filters visible in one row. Desktop 1440×900. <code class="ref">L3687–3693</code>, <code class="ref">L3904–3905</code></figcaption></figure>
 </article>
 
@@ -7108,7 +7108,7 @@ img,svg{max-width:100%;height:auto}
 <article class="entry entry-edge" id="edge-scope-chips-gap">
 <h4><span class="sev" data-sev="H">H</span> Scope chips filter the table and the drawing and nothing that carries a number</h4>
 <dl class="kv">
-<dt>Reproduce</dt><dd>1. In the workspace turn off <span class="ui">Misc</span>, <span class="ui">Deck</span> and <span class="ui">CFS</span>. 2. The table and the 2D drawing drop those members and their tabs disappear. 3. Open BOM, Pricing, Carbon, the tonnage strip, the Review queue or the 3D view: every one still counts the excluded members.</dd>
+<dt>Reproduce</dt><dd>1. In the workspace turn off <span class="ui">Misc</span>, <span class="ui">Deck</span> and <span class="ui">CFS</span>. 2. The table drops those members and their tabs disappear; the 2D drawing and the 3D model ghost them rather than dropping them. 3. Open BOM, Pricing, Carbon, the tonnage strip, the Review queue or the 3D view: every one still counts the excluded members.</dd>
 <dt>Cause</dt><dd><code>inScope</code> combines sheet selection with <code>inChip</code> and reaches only the table rows and the tab counts (<code class="ref">L3689–3690</code>, <code class="ref">L3905</code>). Tonnage (<code class="ref">L3733–3737</code>), BOM (<code class="ref">L3946</code>), Pricing (<code class="ref">L3750</code>), <code>reviewCount</code> (<code class="ref">L3885</code>) and the queue (<code class="ref">L3920</code>) read the unfiltered <code>members</code> (<code class="ref">L3684</code>); the 3D build uses sheet selection alone (<code class="ref">L3046</code>).</dd>
 <dt>Severity</dt><dd>H — a chip that reads like a scope switch changes the list the estimator checks but not the total they quote.</dd>
 <dt>Reference</dt><dd>Appendix B7 #11, B4; PRD R13.3/R13.4; <a href="#opt-scope-chips">Scope chips</a>.</dd>
@@ -7572,81 +7572,81 @@ img,svg{max-width:100%;height:auto}
 
 <!-- gen:toasts -->
 <div class="tablewrap"><table class="tbl-compact"><caption>Every toast in the prototype, in source order; {braces} mark values filled in at run time</caption><thead><tr><th scope="col">Line</th><th scope="col">Copy</th><th scope="col">Tone</th><th scope="col">Action</th></tr></thead><tbody>
-<tr><td class="m">L2856</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2866</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2916</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2930</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3270</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3291</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
-<tr><td class="m">L3296</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3312</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3319</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3618</td><td>J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3642</td><td>${f.name} is ready</td><td class="m">success</td><td>Open</td></tr>
-<tr><td class="m">L3687</td><td>Logged in</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3732</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
-<tr><td class="m">L3775</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3787</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3796</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3828</td><td>{name} connected · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3850</td><td>Mapping saved · {n} of 9 columns · &quot;{this.state.intgPreset}&quot;</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3857</td><td>{name} updated · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3868</td><td>{name} disconnected · nothing will post until you reconnect</td><td class="m">error</td><td>Undo</td></tr>
-<tr><td class="m">L3999</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
-<tr><td class="m">L4112</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4118</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4119</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4166</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4179</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4180</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4183</td><td>RFI drafted and copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4209</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
-<tr><td class="m">L4256</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4275</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4322</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4422</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4425</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4483</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4486</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4510</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
-<tr><td class="m">L4519</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4520</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4523</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4529</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4529</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4541</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4542</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4547</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4547</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4553</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4555</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4556</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4557</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4561</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4561</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4562</td><td>Template added</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4564</td><td>API key copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4564</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4567</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4567</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4571</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4658</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4664</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
-<tr><td class="m">L4664</td><td>BOM exported (${presetDefs.find(p =&gt; p[0] === s.preset)[1]})</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4665</td><td>PDF exported</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4718</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, evidence appendix, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
-<tr><td class="m">L4723</td><td>View-only link copied · expires in 14 days · access is logged</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4731</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4823</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4823</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4833</td><td>Alignment saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4866</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
-<tr><td class="m">L4866</td><td>{name} finished · {(k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;)} waiting on you</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4874</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4946</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4946</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4946</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4957</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2865</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2875</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2925</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L2939</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3304</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L3325</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
+<tr><td class="m">L3330</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L3346</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3353</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L3652</td><td>J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3676</td><td>${f.name} is ready</td><td class="m">success</td><td>Open</td></tr>
+<tr><td class="m">L3721</td><td>Logged in</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3766</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
+<tr><td class="m">L3809</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3821</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3830</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3862</td><td>{name} connected · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L3884</td><td>Mapping saved · {n} of 9 columns · &quot;{this.state.intgPreset}&quot;</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3891</td><td>{name} updated · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L3902</td><td>{name} disconnected · nothing will post until you reconnect</td><td class="m">error</td><td>Undo</td></tr>
+<tr><td class="m">L4035</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L4156</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4162</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4163</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4210</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L4223</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4224</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4227</td><td>RFI drafted and copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4253</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
+<tr><td class="m">L4300</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4319</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4366</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4466</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4469</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4527</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4530</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4554</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
+<tr><td class="m">L4563</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4564</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4567</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4573</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4573</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4585</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4586</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4591</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4591</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4597</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4599</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4600</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4601</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4605</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L4605</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4606</td><td>Template added</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4608</td><td>API key copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4608</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4611</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4611</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4615</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4702</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4708</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
+<tr><td class="m">L4708</td><td>BOM exported (${presetDefs.find(p =&gt; p[0] === s.preset)[1]})</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4709</td><td>PDF exported</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4762</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, evidence appendix, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
+<tr><td class="m">L4767</td><td>View-only link copied · expires in 14 days · access is logged</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4776</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4877</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4877</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4887</td><td>Alignment saved</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4920</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
+<tr><td class="m">L4920</td><td>{name} finished · {(k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;)} waiting on you</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4928</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5000</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5000</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5000</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5011</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
 </tbody></table></div>
 <!-- /gen:toasts -->
 
@@ -8404,7 +8404,7 @@ img,svg{max-width:100%;height:auto}
 <li><span class="k"><a href="LIFT_Manual.html#s4-2">4.2 Canvas control row</a></span><span class="v">One wrapping row above the drawing. Its contents change with the view: what applies to 2D shows in 2D, what applies to 3D shows in 3D.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-3">4.3 Sheet strip</a></span><span class="v">The row of sheet thumbnails beside the drawing. Ticked sheets are the Selected pages scope; the outlined one is on the canvas.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-4">4.4 The drawing (2D)</a></span><span class="v">The sheet with every detected member drawn over it: grid lines, members coloured by class, label boxes and the selection handles.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s4-5">4.5 The model (3D)</a></span><span class="v">Members are extruded using the elevations set in Levels. Columns rise between levels; beams and joists sit at their level. Colours follow the drawing, including the delta overlay. Clicking a member selects it and frames it, just as in 2D.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s4-5">4.5 The model (3D)</a></span><span class="v">Members are extruded using the elevations set in Levels. Columns rise between levels; beams and joists sit at their level. Colours follow the drawing, including the delta overlay. Filtered-out members are ghosted here too, as a faint transparent solid, so the whole frame still reads while the matches stay solid. Clicking a member selects it and frames it, just as in 2D; a ghost cannot be clicked.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-6">4.6 Member card &amp; evidence</a></span><span class="v">A draggable card that opens on selection. Its header is the member number, its label, and its status or confidence.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-7">4.7 Tonnage strip</a></span><span class="v">Six tiles across the top of the drawing when the set has a revision:</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-8">4.8 Panels, splitter, layout</a></span><span class="v">How a panel sits beside or beneath the drawing, the splitter that trades room between them, and Fullscreen for when a panel needs the whole window.</span></li>
@@ -8477,6 +8477,7 @@ img,svg{max-width:100%;height:auto}
     <dt>Framing code</dt><dd>A short code for how a beam connects at each end: BB (beam to beam), WW (wide-flange to wide-flange), BW, mapped to a labor code and hours per piece in the Organization dictionary.</dd>
 
     <p class="alpha">G</p>
+    <dt>Ghosted member</dt><dd>A member a filter excludes, still drawn on the sheet as a thin pale line and in the model as a faint transparent solid, without a label and not clickable. It keeps the structure readable so a filtered view is not mistaken for a failed detection. Ghosts are never counted in tonnage, BOM or pricing.</dd>
     <dt>Grid</dt><dd>The lettered and numbered lines a structural plan is laid out on. LIFT names locations by grid (D/2) in evidence and RFIs.</dd>
     <dt>GWP · CO₂e</dt><dd>Global warming potential, in tonnes of CO₂ equivalent. A1–A3 covers raw material through the factory gate.</dd>
 

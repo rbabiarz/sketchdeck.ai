@@ -368,7 +368,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <li><span class="k">Display · 2 ▾</span><span class="v">A menu of overlays: <b>Member labels</b> (2D only), <b>Changes only</b>, <b>Delta overlay</b>, <b>Member colours</b> (colour the drawing by the Color column), and the <b>Units</b> switch ft/in ↔ mm. The number is how many are on.</span></li>
     <li><span class="k">AISC · ft · lb ▾</span><span class="v"><b>Section standard chip.</b> Detected from the title block and labels. Pick <b>CISC</b>, <b>EN</b>, <b>BS</b> or <b>AS/NZS</b> to read the whole set in that standard. Every label becomes the nearest equivalent section and the units follow (W18x35 → W460x52 → IPE 450 → 457x152x52 UB → 410UB53.7). Weights stay from the source, so tonnage never moves with a label. In any standard but AISC the Label cell is read-only.</span></li>
     <li><span class="k">Not bid-ready / Bid-ready</span><span class="v"><b>Bid-ready chip.</b> Green when the review queue is empty, every line is priced and every sheet's scale is confirmed. Otherwise amber, and hovering lists the blockers (<em>10 to review · 4 unpriced · sheet scale unconfirmed</em>). Click it to open the first one.</span></li>
-    <li><span class="k">Structural · 103  Misc · 4  Deck · 3  CFS · 5</span><span class="v"><b>Scope chips.</b> Turn a class of members on or off everywhere at once: tabs, drawing, table, BOM, 3D. A beams-only shop turns Misc, Deck and CFS off and never sees them. CFS (cold-formed) is off by default.</span></li>
+    <li><span class="k">Structural · 103  Misc · 4  Deck · 3  CFS · 5</span><span class="v"><b>Scope chips.</b> Turn a class of members on or off everywhere at once: tabs, table, BOM, counts. A beams-only shop turns Misc, Deck and CFS off and stops counting them. On the drawing and in the model they stay visible as ghosts (<a href="#s4-4">§4.4</a>), so the structure still reads. CFS (cold-formed) is off by default.</span></li>
     <li><span class="k">2D · 3D</span><span class="v">Switch between the sheet and the extruded model.</span></li>
     <li><span class="k">Added Changed Deducted Unchanged</span><span class="v">The delta legend. Dimmed until <b>Delta overlay</b> is on.</span></li>
   </ul>
@@ -398,13 +398,14 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
   <ul class="controls">
     <li><span class="k">Grid lines · A–F, 1–5</span><span class="v">Column lines lettered, row lines numbered, in circles at the edges, as on the sheet.</span></li>
     <li><span class="k">Members</span><span class="v">Each is a line coloured by class (see <a href="#s8">§8</a>): beams blue, joists teal, bracing purple and dashed, columns as dark squares, misc metals brown, deck orange, cold-formed cyan. Label boxes sit beside them when <b>Member labels</b> is on.</span></li>
+    <li><span class="k">Ghosted members</span><span class="v">Anything a filter excludes - a scope chip, a type, a status, <b>Needs review</b>, a search - stays on the sheet as a <b>thin pale line with no label</b>, and cannot be clicked or tabbed to. Removing it outright would make a filtered sheet look like a failed detection: you could not tell "six beams on this level" from "six found and the rest missed". The band bottom right says how many matched: <span class="ui">6 of 106 match · the rest are ghosted</span>. A selected member is never ghosted.</span></li>
     <li><span class="k">Selection</span><span class="v">Click a member (or a table row): it turns amber, an amber corner bracket frames it, a dashed box marks the <b>text region its label was read from</b>, the member card opens, and the table scrolls to it.</span></li>
     <li><span class="k">+ BEAM</span><span class="v">Bottom right. <b>Add a member by clicking two points.</b> A section picker appears; <kbd>Esc</kbd> cancels. The label changes with the active tab (+ COLUMN, + JOIST…).</span></li>
     <li><span class="k">Move · Delete</span><span class="v">On the member card. Move shows drag handles at both ends and one on the body. Delete asks for an optional reason and records it.</span></li>
   </ul>
 
   <h3 id="s4-5">4.5 The model (3D)</h3>
-  <p>Members are extruded using the elevations set in <b>Levels</b>. Columns rise between levels; beams and joists sit at their level. Colours follow the drawing, including the delta overlay. Clicking a member selects it and frames it, just as in 2D.</p>
+  <p>Members are extruded using the elevations set in <b>Levels</b>. Columns rise between levels; beams and joists sit at their level. Colours follow the drawing, including the delta overlay. Filtered-out members are ghosted here too, as a faint transparent solid, so the whole frame still reads while the matches stay solid. Clicking a member selects it and frames it, just as in 2D; a ghost cannot be clicked.</p>
 
   <h3 id="s4-6">4.6 Member card &amp; evidence</h3>
   <p>A draggable card that opens on selection. Its header is the member number, its label, and its status or confidence.</p>
@@ -464,6 +465,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <li><span class="k">All 110 · Added 2 · Changed 4 · Deducted 1 · Unchanged 103</span><span class="v">Filter by revision status. Counts are live.</span></li>
     <li><span class="k">☐ Needs review</span><span class="v">Only members below high confidence.</span></li>
   </ul>
+  <p class="note">Every filter in these two rows also drives the drawing and the model: matching members stay solid, the rest are ghosted (<a href="#s4-4">§4.4</a>). The table hides its non-matching rows outright, because a row is something you act on; the drawing keeps them because a drawing is something you read.</p>
   <h4>Columns</h4>
   <div class="tablewrap"><table>
     <tr><th>Column</th><th>What it holds</th></tr>
@@ -621,6 +623,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <li><span class="k"><span class="swatch" style="background:#8d6e63"></span>Misc metals</span><span class="v">Brown. Stairs, rails, ladders, plates.</span></li>
     <li><span class="k"><span class="swatch" style="background:#ef6c00"></span>Deck</span><span class="v">Orange.</span></li>
     <li><span class="k"><span class="swatch" style="background:#0097a7"></span>Cold-formed</span><span class="v">Cyan.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#8a97a6"></span>Ghosted</span><span class="v">Grey, thin, unlabelled, not clickable. A member a filter excludes. Drawn so the structure reads; never counted in tonnage, BOM or pricing. On a dark sheet the ghost is white instead, so it stays readable against the paper it sits on.</span></li>
     <li><span class="k"><span class="swatch" style="background:#f7b21c"></span>Selected</span><span class="v">Amber, with a corner bracket. Also the rail's active colour and the sandbox banner.</span></li>
   </ul>
   <h4>Revision status</h4>
@@ -687,6 +690,7 @@ td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
     <dt>Framing code</dt><dd>A short code for how a beam connects at each end: BB (beam to beam), WW (wide-flange to wide-flange), BW, mapped to a labor code and hours per piece in the Organization dictionary.</dd>
 
     <p class="alpha">G</p>
+    <dt>Ghosted member</dt><dd>A member a filter excludes, still drawn on the sheet as a thin pale line and in the model as a faint transparent solid, without a label and not clickable. It keeps the structure readable so a filtered view is not mistaken for a failed detection. Ghosts are never counted in tonnage, BOM or pricing.</dd>
     <dt>Grid</dt><dd>The lettered and numbered lines a structural plan is laid out on. LIFT names locations by grid (D/2) in evidence and RFIs.</dd>
     <dt>GWP · CO₂e</dt><dd>Global warming potential, in tonnes of CO₂ equivalent. A1–A3 covers raw material through the factory gate.</dd>
 

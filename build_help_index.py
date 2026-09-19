@@ -106,7 +106,7 @@ def main():
                 o, n = old['pages'].get(pid, {}), idx['pages'][pid]
                 print('page differs:', pid, {k: (str(o.get(k))[:80], str(n.get(k))[:80]) for k in set(o) | set(n) if o.get(k) != n.get(k)})
         strip = lambda it: {k: v for k, v in it.items() if k not in ('a',)}
-        oi = [dict(it, d=it['d'] if it['k'] != 'section' else '') for it in old['items']]
+        oi = [dict(strip(it), d=it['d'] if it['k'] != 'section' else '') for it in old['items']]
         ni = [dict(strip(it), d=it['d'] if it['k'] != 'section' else '') for it in idx['items']]
         print('items (ignoring section definitions and aliases):', 'identical' if oi == ni else 'DIFFERS')
         if oi != ni:
