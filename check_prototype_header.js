@@ -118,6 +118,67 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   ok(!after.x,'and the clear button goes away');
   ok(after.focused,'and focus is back in the field for the next search');
   ok((await st()).rows===102,`the table is back to everything in scope (${(await st()).rows})`);
+
+  // ---- the Columns picker: an icon button in the panel title row
+  const COL='[role="button"][aria-label^="Columns"]';
+  const col=await p.evaluate(([COL])=>{const e=document.querySelector(COL); if(!e)return null;
+    const row=e.parentElement; const title=[...row.parentElement.children].find(c=>/^Quantities$/.test((c.textContent||'').trim()));
+    const svg=e.querySelector('svg'); const path=svg&&svg.querySelector('path');
+    return {text:e.textContent.replace(/\s+/g,'').trim(), aria:e.getAttribute('aria-label'), icon:!!(path&&(path.getAttribute('d')||'').length>10),
+      svgs:e.querySelectorAll('svg').length, inTitleRow:!!title&&Math.abs(e.getBoundingClientRect().top-title.getBoundingClientRect().top)<24, w:e.getBoundingClientRect().width}},[COL]);
+  console.log('    columns:',JSON.stringify(col));
+  ok(col&&col.text==='','Columns is icon-only, no text label');
+  ok(col&&col.icon,'the columns icon actually rendered (an svg path, not an empty slot)');
+  ok(col&&col.svgs===2,`icon + chevron (${col&&col.svgs} glyphs)`);
+  ok(col&&/^Columns — \d+ of \d+ shown$/.test(col.aria||''),`the words moved into the label: "${col&&col.aria}"`);
+  ok(col&&col.inTitleRow,'it sits on the Quantities title row');
+  await p.locator(COL).first().click({force:true}); await p.waitForTimeout(500);
+  const menu=await p.evaluate(()=>{const m=document.querySelector('[role="menu"]'); if(!m)return null; const r=m.getBoundingClientRect();
+    return {boxes:m.querySelectorAll('input[type="checkbox"]').length, onScreen:r.left>=0&&r.right<=innerWidth&&r.top>=0}});
+  ok(menu&&menu.boxes===21&&menu.onScreen,`the menu still opens on screen with all 21 toggles (${menu&&menu.boxes})`);
+  await p.locator('[role="menu"] label').filter({hasText:'Camber'}).locator('input').first().click({force:true}); await p.waitForTimeout(300);
+  await p.locator('[role="menu"] [role="button"]').filter({hasText:/^Done$/}).first().click({force:true}); await p.waitForTimeout(600);
+  const badge=await p.evaluate(([COL])=>{const e=document.querySelector(COL); return e?e.textContent.replace(/\s+/g,'').trim():null},[COL]);
+  ok(badge==='20/21',`the count appears only once something is hidden ("${badge}")`);
+
+  // ---- Overlay lives in Display now, as Drawing underlay
+  await p.locator('[role="button"][aria-label^="Columns"]').first().click({force:true}); await p.waitForTimeout(300);
+  await p.locator('[role="menu"] label').filter({hasText:'Camber'}).locator('input').first().click({force:true}); await p.waitForTimeout(200);
+  await p.locator('[role="menu"] [role="button"]').filter({hasText:/^Done$/}).first().click({force:true}); await p.waitForTimeout(400);
+  ok(await p.locator('[role="toolbar"][aria-label="Filters and view"] [title="Toggle drawing underlay"]').count()===0,'no Overlay button left in the bar');
+  await p.locator('[role="button"]').filter({hasText:/^Display/}).first().click({force:true}); await p.waitForTimeout(500);
+  const disp=await p.evaluate(()=>{const m=document.querySelector('[role="menu"]'); if(!m)return null;
+    const labels=[...m.querySelectorAll('label')].map(l=>({t:l.textContent.trim(),on:l.querySelector('input').checked}));
+    return {first:labels[0], all:labels.map(l=>l.t)}});
+  console.log('    display menu:',JSON.stringify(disp));
+  ok(disp&&disp.first&&disp.first.t==='Drawing underlay'&&disp.first.on,'Display opens with Drawing underlay first, and on');
+  const img0=await p.locator('svg[role="img"] image').count();
+  await p.locator('[role="menu"] label').filter({hasText:'Drawing underlay'}).locator('input').first().click({force:true}); await p.waitForTimeout(600);
+  const img1=await p.locator('svg[role="img"] image').count();
+  ok(img0>0&&img1===0,`unticking it removes the drawing under the detections (${img0} -> ${img1})`);
+  await p.locator('[role="menu"] label').filter({hasText:'Drawing underlay'}).locator('input').first().click({force:true}); await p.waitForTimeout(400);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+
+  // ---- View is an icon menu
+  const V='[role="button"][aria-label^="Saved view, currently"]';
+  const v=await p.evaluate(([V])=>{const e=document.querySelector(V); if(!e)return null; const path=e.querySelector('svg path');
+    return {text:e.textContent.replace(/\s+/g,''), aria:e.getAttribute('aria-label'), icon:!!(path&&(path.getAttribute('d')||'').length>10), svgs:e.querySelectorAll('svg').length}},[V]);
+  console.log('    view:',JSON.stringify(v));
+  ok(v&&v.text===''&&v.icon&&v.svgs===2,'View is icon + chevron with a rendered glyph');
+  ok(v&&/^Saved view, currently (Default|Custom)$/.test(v.aria||''),`its label names the current view: "${v&&v.aria}"`);
+  ok(await p.locator('select[aria-label="Saved view"]').count()===0,'the old select is gone');
+  await p.locator(V).first().click({force:true}); await p.waitForTimeout(400);
+  await p.locator('[role="menuitemradio"]').filter({hasText:/^Default$/}).first().click({force:true}); await p.waitForTimeout(500);
+  ok((await p.evaluate(([V])=>document.querySelector(V).getAttribute('aria-label'),[V]))==='Saved view, currently Default','picking Default puts it back');
+  await p.locator(V).first().click({force:true}); await p.waitForTimeout(500);
+  const vm=await p.evaluate(()=>{const m=document.querySelector('[role="menu"][aria-label="Saved view"]'); if(!m)return null;
+    return {radios:m.querySelectorAll('[role="menuitemradio"]').length, items:m.querySelectorAll('[role="menuitem"]').length, checked:[...m.querySelectorAll('[role="menuitemradio"][aria-checked="true"]')].map(e=>e.textContent.trim())}});
+  ok(vm&&vm.radios===5&&vm.items===1&&vm.checked.join()==='Default',`the menu offers 5 views + save, Default checked (${vm&&vm.radios}/${vm&&vm.items}/${vm&&vm.checked})`);
+  await p.locator('[role="menuitemradio"]').filter({hasText:/^Estimator$/}).first().click({force:true}); await p.waitForTimeout(600);
+  const vAfter=await p.evaluate(([V])=>({aria:document.querySelector(V).getAttribute('aria-label'), menu:!!document.querySelector('[role="menu"][aria-label="Saved view"]'),
+    cols:(document.querySelector('[role="button"][aria-label^="Columns"]')||{}).textContent}),[V]);
+  ok(vAfter.aria==='Saved view, currently Estimator'&&!vAfter.menu,'picking Estimator updates the label and closes the menu');
+  ok(/17\/21/.test(vAfter.cols||''),`and the Columns count shows what that view hid ("${(vAfter.cols||'').trim()}")`);
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,2).join(' | '):''));
   await b.close(); srv.kill();
   console.log(fails.length?'\nFAILED '+fails.length:'\nall green'); process.exit(fails.length?1:0);
