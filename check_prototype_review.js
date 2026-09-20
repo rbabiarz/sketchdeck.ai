@@ -138,7 +138,8 @@ const PAGE=`${BASE}/LIFT_Sample_v4.dc.html`;
   ok(await p.locator('text=/Y confirm/').first().isVisible().catch(()=>false), '? lists the review keys');
 
   // ---- clear the queue → scorecard
-  for(let i=0;i<8;i++){ const btn=p.locator('[data-tour="review-bar"]').first().locator('xpath=following-sibling::div[1]').getByRole('button',{name:/^(Confirm all|Keep plan labels|Accept all as read|Not members)$/}); if(!(await btn.count())) break; await btn.first().click({force:true}); await p.waitForTimeout(500); }
+  // The reason taxonomy is sixteen groups (P31.1), so the sweep runs long enough to clear them all.
+  for(let i=0;i<24;i++){ const btn=p.locator('[data-tour="review-bar"]').first().locator('xpath=following-sibling::div[1]').getByRole('button',{name:/^(Confirm all|Keep plan labels|Accept all as read|Not members)$/}); if(!(await btn.count())) break; await btn.first().click({force:true}); await p.waitForTimeout(500); }
   const score=p.locator('[data-screen-label="Review scorecard"]');
   ok(await score.count()===1, 'an empty queue shows the scorecard');
   const tiles=await score.evaluate(el=>[...el.querySelectorAll('div')].filter(d=>d.children.length===2&&/^\d+$/.test(d.children[0].textContent.trim())).length);

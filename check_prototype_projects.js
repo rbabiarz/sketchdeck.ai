@@ -222,6 +222,7 @@ let errs=[];
   ok(sw<=400, `My Work has no sideways scroll at 400px (${sw})`);
   ok(await p.locator('[aria-label="Project sections"]').count()===0, 'the project section bar stays off My Work on a phone');
   await p.setViewportSize({width:1440,height:950}); await p.waitForTimeout(300);
+  await p.locator('[data-work-panel="due"]').first().waitFor({state:'attached',timeout:15000});   // the desktop layout re-renders after the viewport change
   const bgLight=await p.locator('[data-work-panel="due"]').first().evaluate(el=>getComputedStyle(el).backgroundColor);
   await p.locator('[data-screen-label="Projects home"] .lift-header [role="button"][aria-pressed]').first().click({force:true}); await p.waitForTimeout(400);
   const bgDark=await p.locator('[data-work-panel="due"]').first().evaluate(el=>getComputedStyle(el).backgroundColor);
