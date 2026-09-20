@@ -633,7 +633,11 @@
         getReact().Fragment,
         { key },
         list.map((item, i) => {
-          const sub = { ...vals, [asName]: item, $index: i };
+          // The item scope chains to the parent scope rather than copying it:
+          // the parent holds every binding of the page (thousands), and this
+          // ran once per list item on every render. Lookups resolve through
+          // the prototype; nothing enumerates a scope.
+          const sub = Object.create(vals); sub[asName] = item; sub.$index = i;
           return h(
             getReact().Fragment,
             { key: i },

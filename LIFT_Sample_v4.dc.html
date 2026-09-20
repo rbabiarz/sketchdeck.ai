@@ -51,6 +51,7 @@
     select{
       font-family:inherit;box-sizing:border-box;min-height:24px;
       -webkit-appearance:none;appearance:none;
+      padding-left:10px;   /* the text never touches the border; a select's own inline padding still wins */
       padding-right:36px!important;
       background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23454f5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")!important;
       background-repeat:no-repeat!important;
@@ -217,6 +218,7 @@
          styles set font-size and background shorthand. */
       select{
         min-height:44px;font-size:16px!important;
+        padding-left:12px;
         padding-right:40px!important;
         background-position:right 16px center!important;
         background-size:24px 24px!important;
@@ -564,7 +566,7 @@
     .lift-chip .btn{min-height:26px;min-width:34px;padding:0 8px;border-radius:4px;border:1px solid transparent;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;color:var(--text-1);box-sizing:border-box;white-space:nowrap}
     .lift-chip .btn.acc{background:var(--text-1);color:var(--surface)}
     .lift-chip .btn.rej{border-color:var(--line);background:var(--surface)}
-    .lift-chip .btn.why{color:var(--accent-ink);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;padding-inline:4px}
+    .lift-chip .btn.why{color:var(--accent-ink);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;padding-inline:8px}
     .lift-chip kbd{font-family:var(--font-mono);font-size:9.5px;font-weight:500;line-height:1;padding:2px 4px;border:1px solid currentColor;border-radius:3px;opacity:.55;background:transparent;color:inherit}
     .lift-chip.conf{border-color:var(--warn-line);background:var(--warn-bg)}
     .lift-chip.done{background:var(--surface);border-color:var(--line);color:var(--text-2)}
@@ -2332,7 +2334,7 @@
                   <sc-if value="{{ canResolve }}" hint-placeholder-val="{{ true }}">
                   <div onClick="{{ r.bulkConfirm }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--ok-line);color:var(--ok-fg);cursor:pointer;white-space:nowrap" style-hover="background:var(--ok-bg)">{{ r.bulkConfirmLabel }}</div>
                   <div onClick="{{ r.bulkReject }}" role="button" tabIndex="0" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);color:var(--text-2);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-2)">{{ r.bulkRejectLabel }}</div>
-                  <select value="" onChange="{{ r.assignGroupTo }}" onClick="{{ stop }}" aria-label="Assign every {{ r.reasonHead }} item" data-group-assign style="height:26px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-1);font-size:12px;padding:0 6px"><option value="">Assign group…</option><sc-for list="{{ r.people }}" as="u" hint-placeholder-count="6"><option value="{{ u.name }}">{{ u.name }}</option></sc-for><option value="__none">Unassign</option></select>
+                  <select value="" onChange="{{ r.assignGroupTo }}" onClick="{{ stop }}" aria-label="Assign every {{ r.reasonHead }} item" data-group-assign style="height:26px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-1);font-size:12px;padding:0 8px"><option value="">Assign group…</option><sc-for list="{{ r.people }}" as="u" hint-placeholder-count="6"><option value="{{ u.name }}">{{ u.name }}</option></sc-for><option value="__none">Unassign</option></select>
                   </sc-if>
                 </div>
               </sc-if>
@@ -2341,7 +2343,7 @@
                   <div style="font-weight:500;font-size:13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">{{ r.label }} <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);font-weight:400">#{{ r.id }}</span><span style="font-size:11px;color:var(--text-2);font-weight:400">{{ r.sheet }} · grid {{ r.grid }}</span><span class="lift-band" style="color:{{ r.band.fg }}" title="{{ r.band.word }}"><span class="g" aria-hidden="true">{{ r.band.g }}</span>{{ r.pct }}</span><sc-if value="{{ r.assignee }}" hint-placeholder-val="{{ false }}"><span class="lift-prov">→ {{ r.assignee }}</span></sc-if></div>
                   <div style="font-size:12px;color:var(--text-2)">{{ r.detail }}<sc-if value="{{ r.isConflict }}" hint-placeholder-val="{{ false }}"> · <span onClick="{{ r.rfi }}" role="button" tabIndex="0" style="color:var(--accent);cursor:pointer;text-decoration:underline">Draft RFI</span></sc-if> · <span onClick="{{ r.why }}" role="button" tabIndex="0" aria-label="Why is {{ r.label }} #{{ r.id }} flagged" style="color:var(--accent-ink);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px">Why?</span></div>
                   <!-- Workflow (P32): the item's state and how long it has been there, who holds it, and the discussion behind it. -->
-                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--text-2)"><span data-item-state>{{ r.stateText }}</span><sc-if value="{{ r.since }}" hint-placeholder-val="{{ false }}"><span>· {{ r.since }}</span></sc-if><select value="{{ r.assigneeVal }}" onChange="{{ r.assignTo }}" onClick="{{ stop }}" aria-label="Assign {{ r.label }}" data-item-assign style="height:22px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-1);font-size:11.5px;padding:0 4px"><option value="">Unassigned</option><sc-for list="{{ r.people }}" as="u" hint-placeholder-count="6"><option value="{{ u.name }}">{{ u.name }}</option></sc-for></select><sc-if value="{{ r.notesN }}" hint-placeholder-val="{{ false }}"><span data-item-notes>· {{ r.notesN }} in discussion</span></sc-if><sc-if value="{{ r.watching }}" hint-placeholder-val="{{ false }}"><span>· watching</span></sc-if></div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--text-2)"><span data-item-state>{{ r.stateText }}</span><sc-if value="{{ r.since }}" hint-placeholder-val="{{ false }}"><span>· {{ r.since }}</span></sc-if><select value="{{ r.assigneeVal }}" onChange="{{ r.assignTo }}" onClick="{{ stop }}" aria-label="Assign {{ r.label }}" data-item-assign style="height:22px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-1);font-size:11.5px;padding:0 8px"><option value="">Unassigned</option><sc-for list="{{ r.people }}" as="u" hint-placeholder-count="6"><option value="{{ u.name }}">{{ u.name }}</option></sc-for></select><sc-if value="{{ r.notesN }}" hint-placeholder-val="{{ false }}"><span data-item-notes>· {{ r.notesN }} in discussion</span></sc-if><sc-if value="{{ r.watching }}" hint-placeholder-val="{{ false }}"><span>· watching</span></sc-if></div>
                   <sc-if value="{{ r.action }}" hint-placeholder-val="{{ false }}"><div><span onClick="{{ r.action.run }}" role="button" tabIndex="0" data-review-action style="display:inline-block;font-size:12px;padding:3px 10px;border:1px solid var(--accent-line);border-radius:999px;color:var(--accent-ink);cursor:pointer">{{ r.action.label }}</span></div></sc-if>
                   <sc-if value="{{ r.chip }}" hint-placeholder-val="{{ false }}">
                     <sc-if value="{{ r.chip.isEdit }}" hint-placeholder-val="{{ false }}">
@@ -4934,7 +4936,7 @@ class Component extends DCLogic {
      here: each view decides for itself which types it draws. */
   passesFilters(m) {
     const s = this.state;
-    const chipOf = { beam: 'structural', column: 'structural', joist: 'structural', brace: 'structural', grid: 'structural', misc: 'misc', deck: 'deck', cfs: 'cfs' };
+    const chipOf = this.chipTypeMap();
     if (s.scopeChips[chipOf[m.type] || 'structural'] === false) return false;
     if (m.rejected) return false;
     if (s.revSel) { if (m.status === 'same') return false; if (this.pivotKey(m, s.revSel[0]) !== s.revSel[1]) return false; }
@@ -5097,7 +5099,7 @@ class Component extends DCLogic {
   markOf(m) { const L = { beam: 'B', column: 'C', joist: 'J', brace: 'X', misc: 'M', deck: 'D', cfs: 'S', grid: 'G' }[m.type] || 'M'; return L + '-' + (m.id % 1000); }
   /* ---- P64.3: detach a panel to a second window; selection stays in sync both ways. */
   detachPanel(kind) {
-    const s = this.state; const esc = t => String(t == null ? '' : t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const s = this.state; const esc = t => this.escHtml(t);
     const list = this.allMembers().filter(m => !m.rejected && this.passesFilters(m) && (kind !== 'flags' || (m.conf !== 'high' && !s.snoozed[m.id])));
     const rows = list.map(m => '<tr data-id="' + m.id + '"' + (m.id === s.selectedId ? ' class="on"' : '') + '><td class="mono">' + m.id + '</td><td class="mono">' + esc(this.markOf(m)) + '</td><td>' + esc(this.dispLabel(m.label)) + '</td><td>' + esc(m.sheet) + '</td><td class="mono">' + esc(this.fmtLen(m.lenIn)) + '</td><td>' + esc(this.bandOf(m.conf).g + ' ' + this.bandPct(m)) + '</td></tr>').join('');
     const title = kind === 'flags' ? 'Review queue' : 'Quantities';
@@ -5207,7 +5209,7 @@ class Component extends DCLogic {
     ];
   }
   printShortcuts() {
-    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const esc = t => this.escHtml(t);
     const body = this.shortcutGroups().map(g => '<h2>' + esc(g.group) + '</h2><table>' + g.items.map(([w, k]) => '<tr><td>' + esc(w) + '</td><td><kbd>' + esc(k) + '</kbd></td></tr>').join('') + '</table>').join('');
     const html = '<!doctype html><title>LIFT shortcut map</title><style>body{font:13px/1.5 -apple-system,Roboto,Arial,sans-serif;margin:32px;color:#111}h1{font-size:20px;margin:0 0 4px}p{color:#555;margin:0 0 18px}h2{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#555;margin:18px 0 4px}table{border-collapse:collapse;width:100%;max-width:520px}td{padding:5px 0;border-bottom:1px solid #e6e6e6}td:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace}kbd{border:1px solid #bbb;border-radius:4px;padding:1px 6px;font:11.5px ui-monospace,Menlo,monospace}@media print{body{margin:12mm}}</style><h1>LIFT · keyboard shortcuts</h1><p>Every action in the table, the queue and the workspace has a key. Printed from Help › Shortcuts.</p>' + body;
     const w = window.open('', '_blank', 'width=720,height=900');
@@ -5504,7 +5506,7 @@ class Component extends DCLogic {
     const s = this.state, title = { quantities: 'Quantities', flags: 'Review queue', delta: 'Revision', sheet: 'Sheet', refs: 'References', markups: 'Markups', rfi: 'RFIs', connections: 'Connections', bom: 'Bill of materials', pricing: 'Pricing', export: 'Export', scale: 'Scale', schedules: 'Schedules', levels: 'Levels' }[s.panel] || 'Panel';
     const w = window.open('', 'lift-' + s.panel, 'width=980,height=760,menubar=no,toolbar=no');
     if (!w) { this.toast('Pop-up blocked — allow pop-ups for LIFT to open panels in a new window', '#ff8a80'); return; }
-    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const esc = t => this.escHtml(t);
     const members = this.allMembers();
     const rows = members.filter(m => s.panel !== 'flags' || m.conf !== 'high').map(m => `<tr><td>${m.id}</td><td>${esc(this.stLabel(m.status))}</td><td>${esc(m.type)}</td><td>${esc(m.label)}</td><td class="r">${esc(this.fmtLen(m.lenIn))}</td><td class="r">${esc(this.fmtWtFt(m.wtft))}</td><td class="r">${esc(this.fmtWt(this.total(m)))}</td><td>${esc(m.holes)}</td><td>${esc(m.copes)}</td><td>${esc(m.framing)}</td><td>${esc(m.conf)}</td><td>${esc(m.sheet)}</td></tr>`).join('');
     w.document.write(`<!doctype html><html><head><title>LIFT v4 · ${esc(title)}</title><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@400;500&display=swap"><style>:root{--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -5593,7 +5595,7 @@ class Component extends DCLogic {
     this.toast('Bid pack regenerated · exports are current again', '#9aefbc');
   }
   seedMembers() {
-    const gx = [100, 260, 420, 580, 740, 900], gy = [100, 235, 370, 505, 640];
+    const { gx, gy } = this.gridAxes();
     const beams = ['W18x35', 'W16x40', 'W21x44', 'W24x55', 'W18x35', 'W21x93', 'W14x22', 'W16x26', 'W27x84', 'W21x44'];
     const wt = { 'W18x35': 35, 'W16x40': 40, 'W21x44': 44, 'W24x55': 55, 'W21x93': 93, 'W14x22': 22, 'W16x26': 26, 'W27x84': 84, 'W24x68': 68, 'W18x46': 46, 'W16x31': 31, 'HSS6x6x3/8': 27.4, 'HSS8x8x3/8': 37.6, 'W12x26': 26, 'W14x43': 43, 'W12x53': 53, '16K4': 7, '18K5': 7.7, '20K6': 8.6 };
     const out = []; let id = 1001; let k = 0;
@@ -5749,7 +5751,7 @@ class Component extends DCLogic {
   }
   /* Nearest grid intersection, for evidence and RFIs: columns A-F, rows 1-5. */
   gridRef(m) {
-    const gx = [100, 260, 420, 580, 740, 900], gy = [100, 235, 370, 505, 640];
+    const { gx, gy } = this.gridAxes();
     const cx = (m.x1 + m.x2) / 2, cy = (m.y1 + m.y2) / 2;
     const ci = gx.reduce((b, v, i) => Math.abs(v - cx) < Math.abs(gx[b] - cx) ? i : b, 0);
     const ri = gy.reduce((b, v, i) => Math.abs(v - cy) < Math.abs(gy[b] - cy) ? i : b, 0);
@@ -6472,7 +6474,7 @@ class Component extends DCLogic {
     const g = this.state.goto; if (!g) return; const t = (g.text || '').trim().toUpperCase();
     if (g.mode === 'grid') { const m = t.match(/^([A-E])\s*-?\s*([1-6])$/) || t.match(/^([1-6])\s*-?\s*([A-E])$/); if (!m) { this.toast('Type a grid like C4', '#f7b21c'); return; }
       const letter = /[A-E]/.test(m[1]) ? m[1] : m[2], num = /[1-6]/.test(m[1]) ? +m[1] : +m[2];
-      const gx = [100, 260, 420, 580, 740, 900], gy = [100, 235, 370, 505, 640]; const cx = gx[num - 1], cy = gy['ABCDE'.indexOf(letter)];
+      const { gx, gy } = this.gridAxes(); const cx = gx[num - 1], cy = gy['ABCDE'.indexOf(letter)];
       this.setState({ goto: null, view: '2d' }); this.glideTo(2, 500 - cx, 350 - cy); this.toast('Grid ' + letter + num, '#9aefbc'); return; }
     const all = this.sheetsFor(this.state.projectIdx).filter(x => x.current); const hit = all.find(x => x.no.toUpperCase() === t) || all.find(x => x.no.toUpperCase().startsWith(t)) || all.find(x => (x.title || '').toUpperCase().includes(t));
     if (!hit) { this.toast('No sheet matches ' + t, '#f7b21c'); return; }
@@ -6531,6 +6533,15 @@ class Component extends DCLogic {
   }
   clock() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   /* A patch read back in the estimator's words, not the field names. */
+  /* Date text is asked for per row per render; the locale call is the slow part. */
+  niceDate(iso) {
+    const c = this._niceDate || (this._niceDate = {});
+    return c[iso] || (c[iso] = new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  }
+  escHtml(t) { return String(t == null ? '' : t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+  chipTypeMap() { return { beam: 'structural', column: 'structural', joist: 'structural', brace: 'structural', grid: 'structural', misc: 'misc', deck: 'deck', cfs: 'cfs' }; }
+  /* The plan grid every sheet is drawn on: six lines across, five down. */
+  gridAxes() { return { gx: [100, 260, 420, 580, 740, 900], gy: [100, 235, 370, 505, 640] }; }
   describeEdit(m, patch) {
     const FIELD = { label: 'section', lenIn: 'length', wtft: 'unit weight', grade: 'grade', finish: 'finish', camber: 'camber',
       color: 'colour', holes: 'holes', copes: 'copes', framing: 'framing', mhrs: 'hours per piece', studs: 'studs',
@@ -6611,7 +6622,7 @@ class Component extends DCLogic {
         e.preventDefault();
         if (this.state.copilot) { clearTimeout(this._copilotLoadT); this.setState({ copilot: false, copilotLoading: false }); return; }
         clearTimeout(this._copilotLoadT);
-        const pending = this._pendingCount || 0;
+        const pending = this.proposalModel().seed.length;
         this.setState({ copilot: true, copilotTab: pending ? 'inbox' : 'ask', helpOpen: false, jobsOpen: false, accountOpen: false, copilotLoading: true });
         this._copilotLoadT = setTimeout(() => this.setState({ copilotLoading: false }), 480);
         return;
@@ -7021,7 +7032,7 @@ class Component extends DCLogic {
     const members = s.projectIdx === 0 ? s.members : (s.membersByProject[s.projectIdx] || []);
     /* Scope chips (R13.4): a beams-only shop hides misc, deck and CFS everywhere
        at once - tabs, canvas, quantities, BOM and 3D all read through inScope. */
-    const chipOf = { beam: 'structural', column: 'structural', joist: 'structural', brace: 'structural', grid: 'structural', misc: 'misc', deck: 'deck', cfs: 'cfs' };
+    const chipOf = this.chipTypeMap();
     const inChip = m => s.scopeChips[chipOf[m.type] || 'structural'] !== false;
     const inScope = m => (s.scope === 'all' || !!s.sheetSel[m.sheet]) && inChip(m);
     const typePicked = s.typeFilter !== 'all';
@@ -7139,7 +7150,7 @@ class Component extends DCLogic {
     const tonnageScope = (s.scope === 'all' ? 'All pages · 8' : 'Selected pages · ' + Object.values(s.sheetSel).filter(Boolean).length) + ' · ' + Object.keys(chipNames).filter(k => s.scopeChips[k]).map(k => chipNames[k]).join(', ');
 
     // ---- canvas
-    const gxs = [100, 260, 420, 580, 740, 900], gys = [100, 235, 370, 505, 640];
+    const { gx: gxs, gy: gys } = this.gridAxes();
     const gridX = gxs.map((x, i) => ({ x, n: i + 1 })), gridY = gys.map((y, i) => ({ y, ty: y + 4, n: 'ABCDE'[i] }));
     const INK = this.ink();
     const typeColor = { beam: INK.beam, joist: INK.joist, brace: INK.brace, column: INK.column, misc: INK.misc, deck: INK.deck, cfs: INK.cfs };
@@ -7219,21 +7230,8 @@ class Component extends DCLogic {
     ];
     const agentMode = { off: ['Off', 'Never runs', 'var(--text-muted)'], suggest: ['Suggest', 'Proposes, waits for you', 'var(--accent-ink)'], auto: ['Auto', 'Applies inside your guardrails', 'var(--ok-fg)'] };
     const lastRun = { review: 'Ran 11:04 · 3 proposals', crosscheck: 'Ran 10:58 · 2 disagreements', delta: 'Ran on Rev 03 · narrative ready', scope: 'Never run', bid: 'Ran 11:12 · 2 blockers' };
-    const lowConf = members.filter(m => m.conf !== 'high' && !m.overridden && !m.unreadable);   // an unidentified member is for a person (§37)
-    const propSeed = [
-      { id: 'r1', agent: 'review', memberId: (lowConf[0] || {}).id, from: (lowConf[0] || {}).label, to: 'W16x26', why: 'Schedule S-2 row 14 gives W16x26 for this grid line, and the dimension string matches within 1 in.', conf: 99, sheet: (lowConf[0] || {}).sheet, tons: '+0.02 t' },
-      { id: 'r2', agent: 'review', memberId: (lowConf[1] || {}).id, from: (lowConf[1] || {}).label, to: 'W18x35', why: 'Callout is legible at 400% on the raster sheet; two neighbouring bays carry the same size.', conf: 97, sheet: (lowConf[1] || {}).sheet, tons: '+0.05 t' },
-      { id: 'r3', agent: 'review', memberId: (lowConf[2] || {}).id, from: (lowConf[2] || {}).label, to: 'W14x22', why: 'Matches the typical bay detail on S2.01; no schedule row contradicts it.', conf: 96, sheet: (lowConf[2] || {}).sheet, tons: '−0.01 t' },
-      { id: 'c1', agent: 'crosscheck', memberId: (members[6] || {}).id, from: (members[6] || {}).label, to: 'W21x44', why: 'Column schedule says W21x44 for this mark; the drawing plan callout says W18x35. Schedule usually governs on this set.', conf: 88, sheet: (members[6] || {}).sheet, tons: '+0.14 t' },
-      { id: 'c2', agent: 'crosscheck', memberId: (members[9] || {}).id, from: (members[9] || {}).label, to: 'Confirm on sheet', why: 'No schedule row found for this mark. Nothing to reconcile against — a person should look.', conf: 62, sheet: (members[9] || {}).sheet, tons: '—' },
-    ].filter(p => p.memberId != null && !s.decided[p.id]);
+    const { lowConf, seed: propSeed, guardReason } = this.proposalModel();
     const groupMeta = { review: ['Review Agent', 'SmartToyStyleOutlined', ['Read 8 sheets and the beam and column schedules', 'Isolated ' + lowConf.length + ' members below the high-confidence band', 'Matched each against schedule rows, dimension strings and neighbouring bays', 'Held back anything a schedule contradicts — those went to Cross-check']], crosscheck: ['Cross-check Agent', 'FactCheckStyleOutlined', ['Parsed 2 schedule tables into 46 rows', 'Joined rows to detected members by mark', 'Flagged 2 where plan and schedule disagree, or no row exists', 'Applied your rule: schedule governs on this set']] };
-    /* The guardrails are read here, not only displayed. A proposal an agent in
-       auto mode may apply on its own must clear the confidence floor, the
-       stop-and-ask tonnage, and the never-auto-change fields; anything else is
-       held for a person, and the row says why. */
-    const guardReason = p => { const t = Math.abs(parseFloat(p.tons) || 0);
-      return p.conf < s.minConf ? 'below ' + s.minConf + '% · needs a person' : t > s.maxTons ? 'would move ' + p.tons + ' · above your ' + s.maxTons + ' t stop-and-ask' : (s.guardFields.size && /^W|^HSS|^\d+K/.test(p.to) && p.to !== p.from) ? 'member size is never auto-changed' : null; };
     const proposalGroups = ['review', 'crosscheck'].map(key => {
       const items = propSeed.filter(p => p.agent === key);
       if (!items.length) return null;
@@ -7255,8 +7253,6 @@ class Component extends DCLogic {
       };
     }).filter(Boolean);
     const pendingCount = propSeed.length;
-    this._pendingCount = pendingCount;   // the ⌘J path reads it; the rail closes over it
-    this._propSeed = propSeed; this._guardReason = guardReason;
     const pendingTonsNum = propSeed.reduce((a, p) => a + (parseFloat(p.tons) || 0), 0);
     const autonomyActive = Object.values(s.autonomy).filter(v => v !== 'off').length;
     const cardSuggestSrc = selM && selM.conf !== 'high' && !selM.overridden && !s.decided['card' + selM.id] ? { to: selM.type === 'column' ? 'W14x43' : 'W16x26', why: 'Closest schedule row for this mark, and the neighbouring bay carries the same size.' } : null;
@@ -8049,9 +8045,9 @@ class Component extends DCLogic {
     /* ---- Projects table, lifecycle and My Work (PRD P13, P14, P19). ---- */
     const T0 = this.today(), DAY = 864e5, LIFE = this.lifecycle();
     const dl = iso => { if (!iso) return { n: null, text: 'No date', fg: 'var(--text-2)', over: false, soon: false };
-      const d = new Date(iso + 'T12:00:00'); const n = Math.round((d - T0) / DAY); const nice = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const d = new Date(iso + 'T12:00:00'); const n = Math.round((d - T0) / DAY); const nice = this.niceDate(iso);
       return n < 0 ? { n, text: 'Overdue ' + (-n) + 'd · ' + nice, fg: 'var(--bad-fg)', over: true, soon: false } : n === 0 ? { n, text: 'Due today', fg: 'var(--bad-fg)', over: true, soon: true } : n <= 7 ? { n, text: 'T-' + n + ' · ' + nice, fg: n <= 2 ? 'var(--bad-fg)' : 'var(--warn-fg)', over: false, soon: true } : { n, text: nice, fg: 'var(--text-1)', over: false, soon: false }; };
-    const fmtD = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
+    const fmtD = iso => iso ? this.niceDate(iso) : '—';
     const lifeMeta = { 'Lead': ['○', 'var(--text-2)'], 'Bid preparation': ['◔', 'var(--text-2)'], 'Estimating': ['◑', 'var(--accent-ink)'], 'Internal review': ['◕', 'var(--warn-fg)'], 'Submitted': ['●', 'var(--accent-ink)'], 'Won': ['✓', 'var(--ok-fg)'], 'Lost': ['✕', 'var(--bad-fg)'], 'No-bid': ['—', 'var(--text-2)'], 'Awarded': ['✓', 'var(--ok-fg)'], 'Post-award': ['✓', 'var(--ok-fg)'], 'Complete': ['●', 'var(--ok-fg)'], 'Archived': ['▣', 'var(--text-muted)'] };
     const meN = (s.me || {}).name || 'R. Bell';
     const liveHealth = health.filter(h => h.g === '●').length, liveConf = members.length ? Math.round(100 * members.filter(m => m.conf === 'high').length / members.length) : 0;
@@ -9108,10 +9104,30 @@ class Component extends DCLogic {
       toast: s.toast,
     };
   }
+  /* The agents' proposals and the guardrail each one must clear, in one place
+     for the inbox, the rail badge, ⌘J and an auto run. Seeded on the members
+     the AI is least sure of; an unidentified member is for a person (PRD §37).
+     An agent in auto mode may apply on its own only what clears the confidence
+     floor, the stop-and-ask tonnage and the never-auto-change fields; the rest
+     is held, and the row says why. */
+  proposalModel() {
+    const s = this.state, members = this.allMembers();
+    const lowConf = members.filter(m => m.conf !== 'high' && !m.overridden && !m.unreadable);
+    const seed = [
+      { id: 'r1', agent: 'review', memberId: (lowConf[0] || {}).id, from: (lowConf[0] || {}).label, to: 'W16x26', why: 'Schedule S-2 row 14 gives W16x26 for this grid line, and the dimension string matches within 1 in.', conf: 99, sheet: (lowConf[0] || {}).sheet, tons: '+0.02 t' },
+      { id: 'r2', agent: 'review', memberId: (lowConf[1] || {}).id, from: (lowConf[1] || {}).label, to: 'W18x35', why: 'Callout is legible at 400% on the raster sheet; two neighbouring bays carry the same size.', conf: 97, sheet: (lowConf[1] || {}).sheet, tons: '+0.05 t' },
+      { id: 'r3', agent: 'review', memberId: (lowConf[2] || {}).id, from: (lowConf[2] || {}).label, to: 'W14x22', why: 'Matches the typical bay detail on S2.01; no schedule row contradicts it.', conf: 96, sheet: (lowConf[2] || {}).sheet, tons: '−0.01 t' },
+      { id: 'c1', agent: 'crosscheck', memberId: (members[6] || {}).id, from: (members[6] || {}).label, to: 'W21x44', why: 'Column schedule says W21x44 for this mark; the drawing plan callout says W18x35. Schedule usually governs on this set.', conf: 88, sheet: (members[6] || {}).sheet, tons: '+0.14 t' },
+      { id: 'c2', agent: 'crosscheck', memberId: (members[9] || {}).id, from: (members[9] || {}).label, to: 'Confirm on sheet', why: 'No schedule row found for this mark. Nothing to reconcile against — a person should look.', conf: 62, sheet: (members[9] || {}).sheet, tons: '—' },
+    ].filter(p => p.memberId != null && !s.decided[p.id]);
+    const guardReason = p => { const t = Math.abs(parseFloat(p.tons) || 0);
+      return p.conf < s.minConf ? 'below ' + s.minConf + '% · needs a person' : t > s.maxTons ? 'would move ' + p.tons + ' · above your ' + s.maxTons + ' t stop-and-ask' : (s.guardFields.size && /^W|^HSS|^\d+K/.test(p.to) && p.to !== p.from) ? 'member size is never auto-changed' : null; };
+    return { lowConf, seed, guardReason };
+  }
   /* An agent in auto mode applies what clears every guardrail and holds the
      rest; both counts go to the toast, the activity and the Settings card. */
   autoApply(k, name) {
-    const seed = (this._propSeed || []).filter(p => p.agent === k), why = this._guardReason || (() => null);
+    const { seed: all, guardReason: why } = this.proposalModel(); const seed = all.filter(p => p.agent === k);
     let applied = 0, held = 0; const decided = {};
     seed.forEach(p => { if (why(p)) { held++; return; }
       if (/^W|^HSS|^\d+K/.test(p.to)) this.agentPatch([p.memberId], { label: p.to, conf: 'high' }, 'Agent (auto): ' + p.from + ' → ' + p.to + ' · ' + p.conf + '% · within guardrails');

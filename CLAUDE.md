@@ -103,6 +103,22 @@ cost real time here:
 - **An empty list renders its `hint-placeholder-count` rows.** Wrap a
   `<sc-for>` that can be empty in an `<sc-if>` on the count, and give the
   empty state its own line.
+- **`support.js` chains loop scopes instead of copying them.** The runtime's
+  `sc-for` used to spread the whole bindings object for every list item on
+  every render; with ~4,900 bindings and ~350 loops that was five of every
+  ten seconds and made a row select take 1.2 s. It now does
+  `Object.create(vals)`. Nothing enumerates a scope, so lookups are unchanged.
+  If the runtime is ever re-vendored, carry that one line over and re-time a
+  row select (it should be under 200 ms).
+- **Selects take their padding from the one global `select{}` rule.** 102 of
+  the 104 selects carry no class and set no padding inline, so a padding
+  change belongs there, not in the template. A select that does set its own
+  padding inline keeps it.
+- **Small helpers live on the class, not in every method that needs them:**
+  `escHtml`, `chipTypeMap`, `gridAxes`, `niceDate` (memoised date text) and
+  `proposalModel` (the agents' proposals and the guardrail each must clear,
+  for the inbox, the rail badge, ⌘J and an auto run). Do not redefine them
+  locally.
 - Login password is `sampledeck`.
 
 ## Verifying a change
