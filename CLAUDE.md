@@ -33,16 +33,17 @@ enough.
 
 | File | Status |
 |---|---|
-| `LIFT_Sample_v4.dc.html` | The working prototype. All changes go here. |
-| `LIFT_Sample_v3.dc.html` | Frozen, read-only. The as-shipped state at `9cd1a9e`. |
+| `LIFT_Sample_v4.dc.html` | The working prototype. All changes go here. Not yet public: `index.html` lands on v3 and nothing served links to v4 until it is revealed. |
+| `LIFT_Sample_v3.dc.html` | Frozen, read-only. The as-shipped state at `9cd1a9e`, and what GitHub Pages lands on. `LIFT_Manual_v3.html` is its manual, frozen with it. |
 | `LIFT_Sample_v2.dc.html` | Frozen, read-only, cited by the case study and diagrams. |
 | `LIFT_Sample.dc.html` | v1, PRD v1.1 as-built. Frozen, read-only, hook-guarded. |
 
-`index.html`, `build_help_index.py`, `build_case_study.py`,
+`build_help_index.py`, `build_case_study.py`,
 `build_case_study_shots.js`, `build_walkthrough_shots.js` and all twenty
 `check_prototype_*.js` checkers target v4. `build_ia_flowchart.py`
 deliberately still names v2 in its provenance lines, because that is the file
-its diagrams were traced from.
+its diagrams were traced from. `index.html` redirects to v3 on purpose: v4 is
+not revealed yet. When it is, point the redirect and the manual link at v4.
 
 v4 began as a byte-for-byte copy of v3 at md5 `06ec9b8f9ad0…`; the only
 difference at the fork was the two `LIFT v3` → `LIFT v4` version strings and

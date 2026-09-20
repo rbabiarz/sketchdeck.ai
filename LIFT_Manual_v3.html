@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2431'/%3E%3Crect x='8' y='9' width='16' height='3' fill='%23f7b21c'/%3E%3Crect x='8' y='15' width='12' height='3' fill='%23fbfbf9'/%3E%3Crect x='8' y='21' width='14' height='3' fill='%23fbfbf9'/%3E%3C/svg%3E">
+<title>LIFT Field Manual</title>
+<meta name="description" content="Every screen, panel, control and term in the LIFT v3 takeoff prototype, explained for estimators.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fbfbf9; --paper-2:#f2f4f6; --ink:#1c2431; --ink-2:#3d4752; --steel:#5c6b7d; --rule:#dfe3e8; --rule-soft:#eceff2;
+  --accent:#1565c0; --accent-soft:#e6f0fb; --accent-ink:#0d47a1;
+  --amber:#f7b21c; --amber-soft:#fff3d6; --amber-ink:#7a5000;
+  --ok:#136e37; --ok-soft:#e8f5e9; --warn:#7a5000; --warn-soft:#fff8e1; --bad:#c62828; --bad-soft:#fdecea;
+  --chrome:#1c2431; --on-chrome:#fff;
+  --font-head:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --measure:68ch;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+    --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+    --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+    --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+    --chrome:#11151b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f141a; --paper-2:#161c24; --ink:#e8ecf1; --ink-2:#c9d1db; --steel:#9aa7b5; --rule:#26303b; --rule-soft:#1e2731;
+  --accent:#63a4ff; --accent-soft:#16324f; --accent-ink:#bcd9ff;
+  --amber:#f7b21c; --amber-soft:#3a2d0c; --amber-ink:#ffd46b;
+  --ok:#6ee7a0; --ok-soft:#0f2f1d; --warn:#ffd46b; --warn-soft:#3a2d0c; --bad:#ff8a80; --bad-soft:#3b1a1a;
+  --chrome:#11151b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font-body);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}a:hover{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+/* ---- frame ---- */
+.masthead{background:var(--chrome);color:var(--on-chrome);padding:28px 24px;border-bottom:4px solid var(--amber)}
+.masthead-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:end}
+.brand{font:700 13px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.masthead h1{font:500 clamp(28px,4vw,40px)/1.15 var(--font-head);margin:8px 0 0;text-wrap:balance}
+.masthead p{margin:8px 0 0;max-width:62ch;opacity:.85;font-size:17px}
+.masthead .meta{font:400 12px/1.6 var(--font-mono);opacity:.8;text-align:right;white-space:nowrap}
+.frame{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;padding:32px 24px 96px}
+@media (max-width:900px){.frame{grid-template-columns:1fr;gap:24px}.masthead-in{grid-template-columns:1fr}.masthead .meta{text-align:left}}
+
+/* ---- contents ---- */
+.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-family:var(--font-head);font-size:13.5px;padding-right:8px}
+.toc h2{font:700 12px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:5px 8px;border-left:2px solid transparent;color:var(--ink-2);text-decoration:none;border-radius:0 4px 4px 0}
+.toc a:hover{background:var(--paper-2);color:var(--ink)}
+.toc ol ol{margin:2px 0 6px 10px;font-size:13.5px}
+.toc ol ol a{color:var(--steel);padding:3px 8px}
+.toc .num{display:inline-block;width:2.2em;font-family:var(--font-mono);color:var(--steel);font-size:12px}
+@media (max-width:900px){.toc{position:static;max-height:none;border:1px solid var(--rule);border-radius:8px;padding:14px}.toc ol ol{display:none}}
+
+/* ---- reading column ---- */
+main{min-width:0}
+main > section{max-width:var(--measure);margin:0 0 56px;padding-top:8px}
+main h2{font:500 27px/1.2 var(--font-head);margin:0 0 6px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance}
+main h2 .num{font:400 12px/1 var(--font-mono);color:var(--steel);display:block;margin-bottom:8px;letter-spacing:.06em}
+main h3{font:500 21px/1.3 var(--font-head);margin:32px 0 6px;text-wrap:balance}
+main h4{font:700 12px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:24px 0 8px}
+main p{margin:0 0 14px}
+main ul,main ol{margin:0 0 14px;padding-left:22px}
+main li{margin:0 0 6px}
+.lede{font-size:21px;color:var(--ink-2);line-height:1.5}
+.path{font:500 13.5px/1.5 var(--font-head);color:var(--steel);margin:0 0 12px}
+.path b{color:var(--ink);font-weight:500}
+.path .sep{margin:0 6px;opacity:.5}
+
+/* ---- the control lists: one chip, one explanation ---- */
+.controls{list-style:none;margin:0 0 18px;padding:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.controls li{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:12px 18px;padding:11px 14px;border-top:1px solid var(--rule-soft);align-items:start}
+.controls li:first-child{border-top:0}
+.controls li:nth-child(even){background:var(--paper-2)}
+.controls .k{font:500 12px/1.5 var(--font-mono);color:var(--ink);word-break:break-word}
+.controls .v{font-size:17px;line-height:1.5;color:var(--ink-2)}
+.controls .v b{color:var(--ink);font-weight:600}
+@media (max-width:600px){.controls li{grid-template-columns:1fr;gap:4px}}
+.ui{display:inline-block;font:500 12px/1 var(--font-mono);padding:3px 7px;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);color:var(--ink);white-space:nowrap;vertical-align:baseline}
+.ui.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.ui.amber{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-ink)}
+.ui.chrome{background:var(--chrome);border-color:var(--chrome);color:var(--on-chrome)}
+kbd{font:500 12px/1 var(--font-mono);padding:3px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper-2);color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:5px}
+.swatch{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px;border-radius:1px}
+
+/* ---- callouts ---- */
+.note{border:1px solid var(--rule);background:var(--paper-2);padding:12px 16px;border-radius:8px;margin:0 0 16px;font-size:17px}
+.note.amber{background:var(--amber-soft)}
+.note b{font-family:var(--font-head);font-weight:500}
+.figure{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin:0 0 18px;background:var(--paper-2);font:400 12px/1.8 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--ink-2)}
+.figure b{color:var(--ink);font-weight:500}
+
+/* ---- tables ---- */
+table{border-collapse:collapse;width:100%;font-size:17px;margin:0 0 18px}
+.tablewrap{overflow-x:auto;margin:0 0 18px}
+th{text-align:left;font:700 12px/1.4 var(--font-head);letter-spacing:.1em;text-transform:uppercase;color:var(--steel);padding:8px 10px;border-bottom:1px solid var(--rule)}
+td{padding:9px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+td.m{font:500 12px/1.5 var(--font-mono);white-space:nowrap}
+
+/* ---- glossary ---- */
+.glossary{margin:0}
+.glossary dt{font:500 21px/1.3 var(--font-head);margin:18px 0 4px;color:var(--ink);scroll-margin-top:16px}
+.glossary dt .std{font:400 12px/1 var(--font-mono);color:var(--steel);margin-left:8px;letter-spacing:.06em}
+.glossary dd{margin:0;color:var(--ink-2);font-size:17px}
+.alpha{font:700 12px/1 var(--font-head);letter-spacing:.14em;color:var(--steel);border-bottom:1px solid var(--rule);padding:22px 0 8px;margin:0}
+.colophon{font:400 12px/1.7 var(--font-mono);color:var(--steel);border-top:1px solid var(--rule);padding-top:16px;max-width:var(--measure)}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="brand">LIFT · Structural steel takeoff · Field manual</div>
+      <h1>Every screen, panel, control and term in LIFT, explained.</h1>
+      <p>Written for the estimator sitting down with LIFT for the first time. Read section 0 and 4 first; use the rest as a reference. Control names are set in <span class="ui">this style</span> exactly as they appear on screen.</p>
+    </div>
+    <div class="meta">LIFT v3 prototype · PRD v1.2<br>Manual rev. 2026-09-19<br>Sample set: Riverside Distribution Center</div>
+  </div>
+</header>
+
+<div class="frame">
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s0"><span class="num">0</span>What LIFT is, in one page</a></li>
+    <li><a href="#s1"><span class="num">1</span>Signing in and the public pages</a>
+      <ol><li><a href="#s1-1">Sign in</a></li><li><a href="#s1-2">Start free &amp; the sandbox</a></li><li><a href="#s1-3">Pricing, ROI, benchmark</a></li></ol></li>
+    <li><a href="#s2"><span class="num">2</span>Projects home</a>
+      <ol><li><a href="#s2-1">Header</a></li><li><a href="#s2-2">Projects list</a></li><li><a href="#s2-3">Project header</a></li><li><a href="#s2-4">Drawings &amp; revisions</a></li><li><a href="#s2-5">BOM · Carbon · Insights · Reports · Activity</a></li></ol></li>
+    <li><a href="#s3"><span class="num">3</span>Dialogs</a>
+      <ol><li><a href="#s3-1">New / Edit project</a></li><li><a href="#s3-2">Upload a PDF</a></li><li><a href="#s3-3">Create a new version</a></li><li><a href="#s3-4">Page alignment</a></li><li><a href="#s3-5">Command palette ⌘K</a></li><li><a href="#s3-6">Account menu &amp; Help</a></li></ol></li>
+    <li><a href="#s4"><span class="num">4</span>The takeoff workspace</a>
+      <ol><li><a href="#s4-1">The rail</a></li><li><a href="#s4-2">Canvas control row</a></li><li><a href="#s4-3">Sheet strip</a></li><li><a href="#s4-4">The drawing (2D)</a></li><li><a href="#s4-5">The model (3D)</a></li><li><a href="#s4-6">Member card &amp; evidence</a></li><li><a href="#s4-7">Tonnage strip</a></li><li><a href="#s4-8">Panels, splitter, layout</a></li><li><a href="#s4-9">On a phone</a></li></ol></li>
+    <li><a href="#s5"><span class="num">5</span>Panels</a>
+      <ol><li><a href="#s5-1">Quantities</a></li><li><a href="#s5-2">Review queue</a></li><li><a href="#s5-3">Connections</a></li><li><a href="#s5-4">BOM</a></li><li><a href="#s5-5">Pricing</a></li><li><a href="#s5-6">Export</a></li><li><a href="#s5-7">Scale</a></li><li><a href="#s5-8">Schedules</a></li><li><a href="#s5-9">Levels</a></li><li><a href="#s5-10">Assistant</a></li></ol></li>
+    <li><a href="#s6"><span class="num">6</span>Settings</a></li>
+    <li><a href="#s7"><span class="num">7</span>Keyboard shortcuts</a></li>
+    <li><a href="#s8"><span class="num">8</span>Colours, dots and chips</a></li>
+    <li><a href="#s9"><span class="num">9</span>Glossary</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============================================================ 0 -->
+<section id="s0">
+  <h2><span class="num">SECTION 0</span>What LIFT is, in one page</h2>
+  <p class="lede">LIFT reads a set of structural drawings, finds every steel member on them, and turns what it found into quantities you can check, price and export. You stay in charge: the AI detects, you confirm, LIFT keeps the record.</p>
+  <p>The whole job runs left to right along one line. Every part of the application sits somewhere on it:</p>
+  <div class="figure"><b>Drawings</b> → <b>AI detection</b> → <b>Confirm</b> (Review queue) → <b>Connections</b> → <b>Pricing</b> → <b>BOM</b> / bid pack → <b>Export</b> → <b>Revision</b> (LIFT-Delta) → delta export</div>
+  <p>Three ideas carry the product, and they explain most of what you will see on screen:</p>
+  <ul>
+    <li><b>Every number has evidence.</b> Click any member and LIFT shows the drawing crop it was read from, what the text said, which schedule row it matched, which rule set its grade, and how sure it is. See <a href="#s4-6">§4.6</a>.</li>
+    <li><b>The AI is honest about the 1–5 % it is unsure of.</b> Those members go to a <b>Review queue</b>, grouped by <em>why</em>. You confirm, reject or fix them, one reason at a time. See <a href="#s5-2">§5.2</a>.</li>
+    <li><b>Revisions do not restart the job.</b> When Addendum 2 lands, LIFT pairs the new sheets with the old, keeps your edits, and shows only what was <b>Added</b>, <b>Changed</b> or <b>Deducted</b>, with the tonnage and price difference. See <a href="#s3-3">§3.3</a>.</li>
+  </ul>
+  <div class="note"><b>About this manual.</b> It describes the LIFT v3 prototype exactly as built, including the sample project (Riverside Distribution Center, an S2 framing set at Rev 03). Where a control is a design hypothesis rather than a shipped feature of SketchDeck's product, it is still described as it behaves here.</div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section id="s1">
+  <h2><span class="num">SECTION 1</span>Signing in and the public pages</h2>
+  <p class="lede">Everything before the app proper: the sign-in form, the free-trial signup and the sandbox it opens, and the public pricing, ROI and accuracy pages.</p>
+
+  <h3 id="s1-1">1.1 Sign in</h3>
+  <p class="path"><b>Screen</b><span class="sep">·</span>Sign in: the first thing you see</p>
+  <p>The left column introduces the product; the right column is the form.</p>
+  <ul class="controls">
+    <li><span class="k">Password · Show</span><span class="v">The sample password is <span class="ui">sampledeck</span>. <b>Show</b> reveals what you typed.</span></li>
+    <li><span class="k">Keep me signed in</span><span class="v">Stays ticked by default. In the prototype nothing is stored between visits.</span></li>
+    <li><span class="k">LOG IN</span><span class="v">Opens the Projects home. A wrong password shows <em>That password is not right. Try again.</em> under the heading.</span></li>
+    <li><span class="k">New to LIFT? Start free</span><span class="v">Under the form. Opens <a href="#s1-2">Start free &amp; the sandbox</a>, the free-trial signup and the sandbox, without an account.</span></li>
+    <li><span class="k">NEW · Layout</span><span class="v">A short promotion of the <b>Layout</b> control (in the sidebar of the workspace) that puts the quantities panel beside the drawing or stacked beneath it. See <a href="#s4-8">§4.8</a>.</span></li>
+    <li><span class="k">ⓘ (info)</span><span class="v">Expands the disclaimer: this is an independent product exploration based on public information about LIFT and SketchDeck.ai: design hypotheses, not SketchDeck's roadmap.</span></li>
+    <li><span class="k">Byline</span><span class="v"><em>LIFT | Product Design Exploration · Exploratory prototype by Robert Babiarz.</em></span></li>
+  </ul>
+
+  <h3 id="s1-2">1.2 Start free &amp; the sandbox</h3>
+  <p class="path"><b>Screens</b><span class="sep">·</span>Signup &amp; sandbox<span class="sep">·</span>Sandbox banner</p>
+  <p>The public site's header offers <span class="ui">Pricing</span>, <span class="ui">ROI calculator</span>, <span class="ui">Accuracy benchmark</span> and <span class="ui">Sign in</span>. <b>Start free. No card, no demo.</b> takes a work email, company, shop size and estimating system (Tekla PowerFab, STRUMIS, SDS2, FabTrol) and drops you straight into the <b>sandbox</b>: the Riverside sample set, already processed.</p>
+  <ul class="controls">
+    <li><span class="k">Sandbox banner</span><span class="v">An amber strip across the top of the workspace. It names the sample set and offers a guided path, <span class="ui">Confirm detection</span> and the steps after it as clickable chips. <em>Nothing to upload, nothing saved.</em></span></li>
+    <li><span class="k">Guided tour</span><span class="v">Starts on its own the first time the sandbox opens in a visit: five stops along the path (the chips, the member-type tabs, Review, Connections, Export), each opening the panel it explains. <kbd>→</kbd> and <kbd>←</kbd> step, <kbd>Esc</kbd> skips. Replay it from Help → <span class="ui">This screen</span>.</span></li>
+    <li><span class="k">Panel hints</span><span class="v">In the sandbox, the first time a panel opens it begins with a note: what the module is for, what to do here, and <span class="ui">Read in manual</span>. <span class="ui">Got it</span> or leaving the panel clears it; Help → <span class="ui">This screen</span> can show them again.</span></li>
+    <li><span class="k">Create an account</span><span class="v">Keeps your edits. <span class="ui">Exit sandbox</span> returns to sign in.</span></li>
+  </ul>
+
+  <h3 id="s1-3">1.3 Pricing, ROI calculator, Accuracy benchmark</h3>
+  <p>The public pages that explain what LIFT costs, what it saves your team, and how accurate detection is, with the method attached.</p>
+  <ul class="controls">
+    <li><span class="k">ROI calculator</span><span class="v">Answers <em>How many more bids can the same team send?</em> from six inputs: hours per takeoff today, bids per month, loaded estimator rate, win rate, gross profit per awarded job, and a takeoff-time-reduction scenario.</span></li>
+    <li><span class="k">Accuracy benchmark</span><span class="v"><em>Accuracy, with the method attached.</em> Recall, precision and the production correction rate by member class, on a public AISC-member-donated set with ground truth from two estimators.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="s2">
+  <h2><span class="num">SECTION 2</span>Projects home</h2>
+  <p class="lede">Where every job lives. A list of projects on the left, the selected project's drawings, BOM, carbon, insights, reports and activity on the right.</p>
+
+  <h3 id="s2-1">2.1 Header</h3>
+  <p>The navy bar at the top. It never changes theme.</p>
+  <ul class="controls">
+    <li><span class="k">LIFT</span><span class="v">Wordmark. Returns you here from anywhere via the rail's <span class="ui">HOME</span>.</span></li>
+    <li><span class="k">Search or type a command · ⌘K</span><span class="v">The command palette, centred in the header. Type a project, sheet or action. See <a href="#s3-5">§3.5</a>.</span></li>
+    <li><span class="k">☾ / ☀</span><span class="v"><b>Switch to dark mode</b> / light mode. Every screen, including the drawing sheet and the 3D model, has a dark palette.</span></li>
+    <li><span class="k">RB</span><span class="v"><b>Account menu</b>: your name and role, then <span class="ui">Settings</span>, <span class="ui">Plans &amp; pricing</span>, Help and Log out. Every settings page lives in the Settings screen's own column. See <a href="#s6">§6</a>.</span></li>
+  </ul>
+  <p>On a phone the search moves behind a <span class="ui">Search</span> icon.</p>
+
+  <h3 id="s2-2">2.2 Projects list</h3>
+  <p>The left column of Projects home: two tabs, Active and Complete, with Add project at the top.</p>
+  <ul class="controls">
+    <li><span class="k">Projects · ADD PROJECT</span><span class="v">The list heading with its action beside it. <b>Add project</b> opens the New project dialog (<a href="#s3-1">§3.1</a>).</span></li>
+    <li><span class="k">ACTIVE · COMPLETE</span><span class="v">Two tabs, each showing how many projects it holds. A project is <b>Complete</b> when its status is Exported, Complete or Archived; everything else is Active. Change a status from Edit project and the row moves to the other tab. The counts follow whatever you have typed in search, so a match in the tab you are not on still shows as a number.</span></li>
+    <li><span class="k">Project row</span><span class="v">Name, a second line describing the latest revision (<em>Rev 03 · Addendum 2 · updated 2h ago</em>), and the status on the right. The selected project has a light ground and an amber edge. Long names and second lines clip with an ellipsis; hover for the full text.</span></li>
+  </ul>
+  <p>On a phone the list becomes a <span class="ui">Projects</span> select with <span class="ui">ADD PROJECT</span> beside its heading.</p>
+
+  <h3 id="s2-3">2.3 Project header</h3>
+  <p>The selected project's name, summary line, review badge and actions, above its tabs.</p>
+  <ul class="controls">
+    <li><span class="k">Project name</span><span class="v">Large, always on one line. The buttons drop beneath it when the window is narrow rather than squeezing it.</span></li>
+    <li><span class="k">Summary line</span><span class="v">The project summary, then tonnage, member count and estimator: <em>Structural steel package · Vigilant Engineering · bid due Sep 12 · 428.6 tons · 1,284 members · R. Bell</em>.</span></li>
+    <li><span class="k">N to review</span><span class="v">An amber badge on the summary line. How many members in this project still need a person. Opens nothing here; the count is the same one on the workspace rail.</span></li>
+    <li><span class="k">✎ EDIT</span><span class="v">Opens Edit project with every field loaded, including Status. See <a href="#s3-1">§3.1</a>.</span></li>
+    <li><span class="k">⇧ UPLOAD PDF</span><span class="v">Opens Upload a PDF. See <a href="#s3-2">§3.2</a>.</span></li>
+  </ul>
+
+  <h3 id="s2-4">2.4 Drawings &amp; revisions</h3>
+  <p>The default tab. One card per drawing set or revision.</p>
+  <ul class="controls">
+    <li><span class="k">Version badge · Rev 03</span><span class="v">Top-left of each card: <em>Rev 03 · Addendum 2 · Aug 30</em>. <b>v3 · vs v2</b> means this version is compared against the one before it.</span></li>
+    <li><span class="k">Headline</span><span class="v">For a revision: <em>44 changes · +2 −1 ~41</em>: added, deducted, changed. For a plain set: the member count.</span></li>
+    <li><span class="k">State</span><span class="v"><em>Ready for review</em>, <em>Exported</em>, <em>Complete</em>, <em>In review</em>, <em>Processing</em>. Processing cards show the five stages, Uploading, Processing, Analyzing, Detecting, Ready with a page counter and an ETA.</span></li>
+    <li><span class="k">⋮ File actions</span><span class="v"><b>Open</b> the set in the workspace, <b>Add version</b> (starts a revision, <a href="#s3-3">§3.3</a>), and the export shortcuts.</span></li>
+    <li><span class="k">N processing</span><span class="v">A spinning chip in the header while a set is being analysed. Click it to see each job's stage.</span></li>
+  </ul>
+
+  <h3 id="s2-5">2.5 BOM · Carbon · Insights · Reports · Activity</h3>
+  <p>The project-level tabs beside Drawings: the bill of materials, embodied carbon, accuracy insights, generated reports and the activity log.</p>
+  <ul class="controls">
+    <li><span class="k">BOM</span><span class="v">The project-level bill of materials: grouped rows with quantity, length, weight and, when there is a revision, <b>Δ vs previous</b>. <b>Changes only</b> hides unchanged rows. A version selector chooses which revision you are looking at.</span></li>
+    <li><span class="k">Carbon</span><span class="v">Embodied carbon for the package. Three tiles, <b>Project GWP · A1–A3</b> (t CO₂e), <b>Intensity</b> (kg CO₂e per tonne, weighted across product categories) and <b>Revision delta</b>, over a table by product category: tonnage, EPD factor, limit, GWP and compliance. Limits default to <em>Buy Clean California, effective Jan 2025</em>; the EPD region is selectable. <b>Export Buy Clean submittal</b> produces PDF + XLSX.</span></li>
+    <li><span class="k">Insights · Accuracy scorecard</span><span class="v">Members detected, corrected by estimator, overrides in the low-confidence band, then by class: detected, confirmed, corrected, pending review, correction rate.</span></li>
+    <li><span class="k">Insights · Shop hours (BETA)</span><span class="v">Predicted shop hours per ton and project total, with the drivers from this set's connection mix and your shop profile.</span></li>
+    <li><span class="k">Insights · Bid-fit</span><span class="v">A go / no-go score from pre-flight, shop capacity and win history.</span></li>
+    <li><span class="k">Reports</span><span class="v">Generated documents for the project. A change-order report lists Member, Status, Before, After, Weight Δ and Sheet. <b>Generate</b> and <b>Download report</b> per row.</span></li>
+    <li><span class="k">Activity</span><span class="v">The audit trail: who did what, when: uploads, analyses, edits, exports. Every change you make to a member lands here as you make it, newest first, with your name, the time, and the member it touched; <span class="ui">Locate</span> opens that member. Changing a value in the table, overriding a status, tagging, bulk actions and anything an agent applies are all recorded the same way, so a number can always be traced back to whoever last touched it.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="s3">
+  <h2><span class="num">SECTION 3</span>Dialogs</h2>
+  <p class="lede">The windows that open over a screen: new and edit project, upload, new version, page alignment, the command palette, and the account menu and Help.</p>
+
+  <h3 id="s3-1">3.1 New project · Edit project</h3>
+  <p>One dialog, two modes. <b>Add project</b> opens it blank; <b>Edit</b> opens it with the selected project loaded.</p>
+  <ul class="controls">
+    <li><span class="k">Project name</span><span class="v">Required. The Create / Save button stays disabled until it is filled.</span></li>
+    <li><span class="k">Summary</span><span class="v">The free-text line under the project name. Left blank on a new project, LIFT builds it from the client and bid date.</span></li>
+    <li><span class="k">Client / engineer · Bid due</span><span class="v">Who the bid is for and when it is due.</span></li>
+    <li><span class="k">Status</span><span class="v">Draft, In review, Revision available, Exported, Complete. Exported and Complete move the project to the COMPLETE group. <em>Processing</em> is set by the upload flow, never picked.</span></li>
+    <li><span class="k">Estimator · Units · Scope</span><span class="v">Who owns it; ft/in · lb or mm · kg; and the package scope (main members; main members + connections; full structural package).</span></li>
+    <li><span class="k">Upload the first drawing set right after creating</span><span class="v">New projects only. Ticked, Create project goes straight into Upload a PDF.</span></li>
+    <li><span class="k">CANCEL · CREATE PROJECT / SAVE CHANGES</span><span class="v">Cancel discards. The dialog's <b>×</b> does the same.</span></li>
+  </ul>
+
+  <h3 id="s3-2">3.2 Upload a PDF</h3>
+  <p>Adds a drawing set of up to 500 pages, records the revision details, and runs a per-sheet pre-flight check before analysis.</p>
+  <ul class="controls">
+    <li><span class="k">Drag &amp; drop or click to choose a PDF</span><span class="v">Up to 500 pages. Picking a file reveals the pre-flight check.</span></li>
+    <li><span class="k">Revision details</span><span class="v">Revision name (e.g. <em>Addendum 2</em>), issue date and reason (IFC, ASI-07…). These become the version badge on the card.</span></li>
+    <li><span class="k">Pre-flight check</span><span class="v">Per sheet: kind (<b>Vector</b> or <b>Raster</b>), dpi for scans, how heavily marked up, and the route: <b>Standard</b>, <b>OCR path</b>, or <b>OCR path · low-res</b>. The summary line also reports the <b>standard detected</b> (e.g. AISC, W-shapes, HSS, K-series joists · ft/lb). Low-resolution scans are flagged so you expect lower confidence there.</span></li>
+    <li><span class="k">Email me when analysis finishes</span><span class="v">Because a 60-sheet set takes a while.</span></li>
+    <li><span class="k">UPLOAD &amp; ANALYZE</span><span class="v">Starts the five-stage job. On a Draft project this is what moves it to <em>Processing</em>.</span></li>
+  </ul>
+
+  <h3 id="s3-3">3.3 Create a new version (LIFT-Delta)</h3>
+  <p>Where revisions are handled. Upload the revised sheets and LIFT pairs each one with the sheet it replaces.</p>
+  <ul class="controls">
+    <li><span class="k">Current sheets · Revised sheets</span><span class="v">Two columns, paired automatically by sheet number and image similarity. Unmatched sheets show as <b>New sheet</b>.</span></li>
+    <li><span class="k">Mode, per sheet</span><span class="v"><b>Do nothing</b> (sheet unchanged), <b>Transfer markups</b> (carry your edits across, no re-detection), <b>Reanalyze</b> (detect from scratch), <b>AI comparison</b> (detect, then diff against the previous version and mark Added / Changed / Deducted).</span></li>
+    <li><span class="k">Use recommendations</span><span class="v">Sets each sheet's mode from how much its image changed.</span></li>
+    <li><span class="k">Apply to all</span><span class="v">One mode for every row, chosen in the outlined field just above the table.</span></li>
+    <li><span class="k">Estimated processing</span><span class="v">Time preview from the modes chosen.</span></li>
+    <li><span class="k">CANCEL · CREATE VERSION</span><span class="v">Bottom right; the dialog keeps its size while you change modes.</span></li>
+  </ul>
+
+  <h3 id="s3-4">3.4 Page alignment</h3>
+  <p>When two revisions of a sheet were plotted with a slightly different origin, the overlay will not line up. This full-screen dialog fixes that.</p>
+  <ul class="controls">
+    <li><span class="k">Original · Revision · Overlay · Side by side</span><span class="v">Four ways to look at the same pair. <b>Original</b> and <b>Revision</b> show one sheet alone. <b>Overlay</b> stacks them, which is how you tell whether they are in register. <b>Side by side</b> puts them in two panes, original left in red and revision right in green, which is how you see what actually changed. The two panes share one view and one zoom, and the revision keeps its offset, so a nudge still reads against a fixed original. Drag the right-hand pane to align from this view without switching back.</span></li>
+    <li><span class="k">Drag the revised sheet</span><span class="v">Or nudge with the arrow keys. Offsets show as X / Y values.</span></li>
+    <li><span class="k">Rotation · Zoom</span><span class="v">Small rotation for a skewed scan; zoom to check a corner.</span></li>
+    <li><span class="k">Reset · Apply</span><span class="v">Reset returns to the auto-alignment. Apply saves the offset for this sheet pair.</span></li>
+  </ul>
+
+  <h3 id="s3-5">3.5 Command palette ⌘K</h3>
+  <p>Press <kbd>⌘K</kbd> (or focus the header search). Type to filter. Results are actions or places:</p>
+  <ul class="controls">
+    <li><span class="k">Action</span><span class="v">Add project · Upload PDF · Add version (LIFT-Delta) · Export BOM · Open review queue · Run connections analysis.</span></li>
+    <li><span class="k">Navigate</span><span class="v">Settings, projects by name, sheets by number (<em>S2.03</em>), members by number.</span></li>
+  </ul>
+
+  <h3 id="s3-6">3.6 Account menu &amp; Help</h3>
+  <p>Your name and role, one link to Settings, and the Help drawer of short answers.</p>
+  <ul class="controls">
+    <li><span class="k">Account menu</span><span class="v">Robert Bell · Estimator. <span class="ui">Settings</span> and <span class="ui">Plans &amp; pricing</span>, then <span class="ui">Help &amp; shortcuts</span> and <span class="ui">Log out</span>. Settings opens on Profile &amp; preferences; the other eight pages are one click further, in the Settings column.</span></li>
+    <li><span class="k">Help drawer</span><span class="v">Opens from the rail's <span class="ui">HELP</span> or the account menu. Short answers to the common questions, with <span class="ui">Close help</span> at the top. The <span class="ui">This screen</span> tab also holds <span class="ui">Replay the guided tour</span> and, in the sandbox, <span class="ui">Show panel hints again</span>.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="s4">
+  <h2><span class="num">SECTION 4</span>The takeoff workspace</h2>
+  <p class="lede">Open a drawing set and you are in <b>Confirm Detection</b>: a rail of modules down the left, the drawing (or 3D model) in the middle, and whichever panel you opened beside or beneath it.</p>
+  <div class="figure"><b>┌ rail ┐ ┌──────── control row ────────────────────────────────┐</b>
+│ HOME │ │ Selected pages·4  All pages·8  Page alignment       │
+│ ASST │ │ AISC ft·lb  Not bid-ready  Structural Misc…          │
+│ QTY  │ ├──── sheet strip ── S2.02 S2.03 S2.04 S3.02 … ──────┤
+│ REV  │ │ ◈3                                                  │
+│ CONN │ │   ↑ Display     drawing / 3D model                  │  panel
+│ BOM  │ │                                                     │
+│ PRIC │ │  Original  Added  Deducted  Changed  Net  Price      │
+│ EXP  │ └─────────────────────────────────────────────────────┘</div>
+
+  <h3 id="s4-1">4.1 The rail</h3>
+  <p>The dark column on the left. Icons light amber when their panel is open; a badge shows a count.</p>
+  <ul class="controls">
+    <li><span class="k">HOME</span><span class="v">Back to Projects home.</span></li>
+    <li><span class="k">ASSISTANT · 5</span><span class="v">Opens the Assistant panel (<a href="#s5-10">§5.10</a>). The badge is proposals waiting in its inbox.</span></li>
+    <li><span class="k">QUANTITIES</span><span class="v">The takeoff table for the active member tab. <a href="#s5-1">§5.1</a></span></li>
+    <li><span class="k">REVIEW · 10</span><span class="v">Members the AI is not sure about, grouped by reason. The badge is how many. <a href="#s5-2">§5.2</a></span></li>
+    <li><span class="k">CONNECT.</span><span class="v">Connections analysis: copes, holes, moments, framing codes. <a href="#s5-3">§5.3</a></span></li>
+    <li><span class="k">BOM</span><span class="v">Grouped bill of materials. <a href="#s5-4">§5.4</a></span></li>
+    <li><span class="k">PRICING</span><span class="v">Rates, labor hours and a priced BOM. <a href="#s5-5">§5.5</a></span></li>
+    <li><span class="k">EXPORT</span><span class="v">Spreadsheet, PDF and integration presets; bid pack. <a href="#s5-6">§5.6</a></span></li>
+    <li><span class="k">SETUP ▾</span><span class="v">Expands to <b>SCALE</b>, <b>SCHEDULES</b>, <b>LEVELS</b>: the three things you set up once per set. A dot on SCALE means a sheet's scale is still unknown.</span></li>
+    <li><span class="k">Layout (⊟ / ⊞)</span><span class="v"><b>Stack the panel under the drawing</b> or put it beside. See <a href="#s4-8">§4.8</a>.</span></li>
+    <li><span class="k">☾ / ☀ · HELP · LOGOUT</span><span class="v">Theme, the Help drawer, and sign out.</span></li>
+  </ul>
+
+  <h3 id="s4-2">4.2 Workspace bar and canvas control row</h3>
+  <p>Two rows share the job of saying what you are looking at. The <b>workspace bar</b> runs from the rail to the right edge, above the panel, the drawing and the sheet strip alike, and holds everything that narrows or restyles the view - so the table and the drawing can never disagree about it. The <b>canvas control row</b> sits above the drawing and holds what only the drawing needs.</p>
+  <h4>Workspace bar</h4>
+  <p>Three groups, read left to right, with a hairline between each. <b>Narrow</b>: search, then scope, type and needs-review - coarse to fine - which decide <em>which</em> members you see. <b>Present</b>: saved view and section standard, which decide <em>how</em> the same members are shown. <b>Act</b>: page alignment, on its own at the far right - the one control that opens a dialog rather than changing the view.</p>
+  <ul class="controls">
+    <li><span class="k">🔍 Label, member no, sheet ×</span><span class="v">Search. Matches the label, the member number or the sheet. The × on the right appears once there is something to clear; it empties the field and puts the cursor back in it.</span></li>
+    <li><span class="k">Scope · 110 ▾</span><span class="v"><b>Scope.</b> A menu of four chips. Turn a class of members on or off everywhere at once: tabs, table, BOM, counts. A beams-only shop turns Misc, Deck and CFS off and stops counting them. On the drawing and in the model they stay visible as ghosts (<a href="#s4-4">§4.4</a>), so the structure still reads. CFS (cold-formed) is off by default.</span></li>
+    <li><span class="k">All types · 106 ▾</span><span class="v"><b>Member type.</b> One control for the table and the drawing. A menu, not a list of words: every option carries the glyph its members draw as on a framing plan, so the menu reads the way the drawing does. A beam is a single line, a column the square of its cross-section at a grid intersection, joists parallel lines at close centres, bracing a diagonal between two connections, deck a repeating rib, and <b>CFS</b> studs at regular centres. Misc metals has no one geometry, being stairs, rails and embeds, so it takes the shop-work glyph. <b>All types</b> shows every class in one table; pick <b>Beams</b>, <b>Columns</b>, <b>Joists</b>, <b>Bracing</b>, <b>Misc metals</b>, <b>Deck</b> or <b>CFS</b> and the table narrows to it while the drawing and the model ghost the rest (<a href="#s4-4">§4.4</a>). The trigger shows the current type, its icon and its count. Counts are members in scope. A class whose scope chip is off is not offered, and turning a chip off while filtered into it resets this to All types. The add button follows it: <span class="ui">+ BEAM</span>, <span class="ui">+ COLUMN</span>. This replaced the member-type tab strip and the table's own All-types select, which did the same thing twice.</span></li>
+    <li><span class="k">☐ Needs review</span><span class="v">Only members below high confidence.</span></li>
+    <li><span class="k">│</span><span class="v">Hairline. Narrow ends, Present begins.</span></li>
+    <li><span class="k">🔖 ▾</span><span class="v"><b>Saved view.</b> An icon button; hovering names the current one. A menu of column sets for the table - Default, Estimator, Connections, Change order, Custom - and <b>Save current as view…</b></span></li>
+    <li><span class="k">🌐 ▾</span><span class="v"><b>Section standard.</b> The globe. Detected from the title block and labels. Pick <b>CISC</b>, <b>EN</b>, <b>BS</b> or <b>AS/NZS</b> to read the whole set in that standard. Every label becomes the nearest equivalent section and the units follow (W18x35 → W460x52 → IPE 450 → 457x152x52 UB → 410UB53.7). Weights stay from the source, so tonnage never moves with a label. In any standard but AISC the Label cell is read-only.</span></li>
+    <li><span class="k">│</span><span class="v">Hairline. Present ends, Act begins.</span></li>
+    <li><span class="k">Page alignment</span><span class="v">Opens the alignment dialog (<a href="#s3-4">§3.4</a>). Only with a revision.</span></li>
+  </ul>
+  <h4>Canvas control row · always</h4>
+  <ul class="controls">
+    <li><span class="k">Selected pages · 4 / All pages · 8</span><span class="v"><b>Scope.</b> Whether the table, BOM and model include only the sheets ticked in the sheet strip, or every sheet in the set.</span></li>
+    <li><span class="k">◈ 3 ▾ <i>(on the drawing, top left)</i></span><span class="v"><b>Display.</b> Not in this row: it sits in the top-left corner of the drawing itself, opposite the 3D download, because what it changes is the drawing. The layer-stack icon is the one every drawing tool uses for this, and the number beside it is how many layers are on. A menu of overlays: <b>Drawing underlay</b> (2D only - the original drawing under the detections at half opacity, so you can see what the AI was looking at), <b>Member labels</b> (2D only), <b>Changes only</b>, <b>Delta overlay</b>, <b>Member colours</b> (colour the drawing by the Color column), and the <b>Units</b> switch ft/in ↔ mm. It rides in both 2D and 3D; the options that apply to only one are disabled in the menu rather than hidden, so the list never changes shape under you.</span></li>
+    <li><span class="k">Not bid-ready / Bid-ready</span><span class="v"><b>Bid-ready chip.</b> Green when the review queue is empty, every line is priced and every sheet's scale is confirmed. Otherwise amber, and hovering lists the blockers (<em>10 to review · 4 unpriced · sheet scale unconfirmed</em>). Click it to open the first one.</span></li>
+    <li><span class="k">2D · 3D</span><span class="v">Switch between the sheet and the extruded model.</span></li>
+    <li><span class="k">Added Changed Deducted Unchanged</span><span class="v">The delta legend. Dimmed until <b>Delta overlay</b> is on.</span></li>
+  </ul>
+  <h4>Canvas control row · 2D only</h4>
+  <ul class="controls">
+    <li><span class="k">✋ / ↖</span><span class="v"><b>Pan</b> (<kbd>H</kbd>) drags the drawing; <b>Select</b> (<kbd>V</kbd>) picks members.</span></li>
+    <li><span class="k">− 100% + ⛶</span><span class="v">Zoom out, zoom in, <b>Zoom to fit</b>. The scroll wheel zooms around the pointer.</span></li>
+  </ul>
+  <h4>Canvas control row · 3D only</h4>
+  <ul class="controls">
+    <li><span class="k">Download ▾</span><span class="v">Export the model as <b>OBJ + MTL</b> or <b>GLB</b>. Disabled until the model has built.</span></li>
+    <li><span class="k">☐ All levels</span><span class="v">Model every sheet's members, not only the selected pages.</span></li>
+    <li><span class="k">⧉ Drag to orbit</span><span class="v">The hint: drag to orbit, scroll to zoom, right-drag to pan, click a member to select it, <kbd>Esc</kbd> to clear.</span></li>
+  </ul>
+
+  <h3 id="s4-3">4.3 Sheet strip</h3>
+  <p>The row of sheet thumbnails beside the drawing. Ticked sheets are the Selected pages scope; the outlined one is on the canvas.</p>
+  <ul class="controls">
+    <li><span class="k">S2.02 S2.03 S2.04 S3.02 …</span><span class="v">One thumbnail per sheet, with a tick box. Ticked sheets are the <b>Selected pages</b> scope. The active sheet is outlined; click another to switch the drawing.</span></li>
+    <li><span class="k">Page number chip</span><span class="v"><em>S2.03 · p.3</em> in the corner of the drawing, so an exported ID can be traced back.</span></li>
+  </ul>
+
+  <h3 id="s4-4">4.4 The drawing (2D)</h3>
+  <p>The sheet with every detected member drawn over it: grid lines, members coloured by class, label boxes and the selection handles.</p>
+  <ul class="controls">
+    <li><span class="k">Grid lines · A–F, 1–5</span><span class="v">Column lines lettered, row lines numbered, in circles at the edges, as on the sheet.</span></li>
+    <li><span class="k">Members</span><span class="v">Each is a line coloured by class (see <a href="#s8">§8</a>): beams blue, joists teal, bracing purple and dashed, columns as dark squares, misc metals brown, deck orange, cold-formed cyan. Label boxes sit beside them when <b>Member labels</b> is on.</span></li>
+    <li><span class="k">Ghosted members</span><span class="v">Anything a filter excludes - a scope chip, a type, a status, <b>Needs review</b>, a search - stays on the sheet as a <b>thin pale line with no label</b>, and cannot be clicked or tabbed to. Removing it outright would make a filtered sheet look like a failed detection: you could not tell "six beams on this level" from "six found and the rest missed". The band bottom right says how many matched: <span class="ui">6 of 106 match · the rest are ghosted</span>. A selected member is never ghosted.</span></li>
+    <li><span class="k">Selection</span><span class="v">Click a member (or a table row): it turns amber, an amber corner bracket frames it, a dashed box marks the <b>text region its label was read from</b>, the member card opens, and the table scrolls to it.</span></li>
+    <li><span class="k">+ BEAM</span><span class="v">Bottom right. <b>Add a member by clicking two points.</b> A section picker appears; <kbd>Esc</kbd> cancels. The label changes with the active tab (+ COLUMN, + JOIST…).</span></li>
+    <li><span class="k">Move · Delete</span><span class="v">On the member card. Move shows drag handles at both ends and one on the body. Delete asks for an optional reason and records it.</span></li>
+  </ul>
+
+  <h3 id="s4-5">4.5 The model (3D)</h3>
+  <p>Members are extruded using the elevations set in <b>Levels</b>. Columns rise between levels; beams and joists sit at their level. Colours follow the drawing, including the delta overlay. Filtered-out members are ghosted here too, as a faint transparent solid, so the whole frame still reads while the matches stay solid. Clicking a member selects it and frames it, just as in 2D; a ghost cannot be clicked.</p>
+
+  <h3 id="s4-6">4.6 Member card &amp; evidence</h3>
+  <p>A draggable card that opens on selection. Its header is the member number, its label, and its status or confidence.</p>
+  <ul class="controls">
+    <li><span class="k">Properties</span><span class="v">Type · Length · Unit weight · Total · Grade · Finish · Sheet · Framing · Holes / Copes.</span></li>
+    <li><span class="k">Tags</span><span class="v">Your own words on the member, beside what the AI read: <b>RFI sent</b>, <b>Hold</b>, <b>Long lead</b>, <b>Owner supplied</b>, <b>Field verify</b>, or anything you add. <span class="ui">+ Tag</span> opens the library and ticks what applies; the <span class="ui">×</span> on a chip takes one off. A tag is a coloured dot and a word, so it still reads in greyscale and to a screen reader. Tagging is an edit like any other: it is written into this member's history and into the project activity with your name on it. The library itself is managed in Settings &rsaquo; Tags (<a href="#s6">§6</a>).</span></li>
+    <li><span class="k">Evidence</span><span class="v">A crop of the drawing around the member, then: <b>Read as</b> (the label and how it was read: vector text, OCR at the sheet's dpi, from schedule, entered by user); <b>Schedule</b> (the row it matched, or the conflict); <b>Rule</b> (the automation rule that set its grade); <b>Confidence</b> (band and score); <b>Where</b> (sheet · page · grid).</span></li>
+    <li><span class="k">Suggestion</span><span class="v">When the assistant thinks the size is wrong, a blue card offers the fix with <b>Accept</b> and <b>Dismiss</b>.</span></li>
+    <li><span class="k">Why did you change the status?</span><span class="v">An optional reason box after an override; it goes into the history.</span></li>
+    <li><span class="k">Changed by AI comparison</span><span class="v">On a revised member: before → after and the weight delta.</span></li>
+    <li><span class="k">History</span><span class="v">Time · who · what, newest last. Every AI decision and every edit.</span></li>
+    <li><span class="k">×</span><span class="v"><b>Close member details.</b> <kbd>Esc</kbd> does the same.</span></li>
+  </ul>
+
+  <h3 id="s4-7">4.7 Tonnage strip</h3>
+  <p>Six tiles across the top of the drawing when the set has a revision:</p>
+  <ul class="controls">
+    <li><span class="k">Original</span><span class="v">Tonnage of the previous version.</span></li>
+    <li><span class="k">Added · Deducted · Changed</span><span class="v">Tonnage gained, lost, and the net of size changes.</span></li>
+    <li><span class="k">Net</span><span class="v">The sum: what the revision does to the job.</span></li>
+    <li><span class="k">Price</span><span class="v">The same delta in money, from the Pricing rates. Blank lines are unpriced.</span></li>
+  </ul>
+
+  <h3 id="s4-8">4.8 Panels, splitter, layout</h3>
+  <p>How a panel sits beside or beneath the drawing, the splitter that trades room between them, and Fullscreen for when a panel needs the whole window.</p>
+  <ul class="controls">
+    <li><span class="k">Panel header</span><span class="v">The panel's name, <b>Fullscreen</b> (⛶) to give it the whole window, and <b>×</b> to close. On a phone neither is shown; the bottom nav does that job.</span></li>
+    <li><span class="k">Splitter</span><span class="v">The thin bar between drawing and panel. Drag it, use the arrow keys, or double-click to reset. <kbd>Home</kbd> also resets.</span></li>
+    <li><span class="k">Layout</span><span class="v">The rail toggle. Side by side gives a wide table its width; stacked gives the drawing its height. Change it mid-takeoff if you change your mind.</span></li>
+    <li><span class="k">Loading feedback</span><span class="v">Only the region that actually reloads shows a skeleton: opening a panel, switching a project, signing in. Filtering, selecting and resizing never do.</span></li>
+  </ul>
+
+  <h3 id="s4-9">4.9 On a phone</h3>
+  <p>The same workspace on a narrow screen: a compact header, a bottom nav for the panels, menus as bottom sheets and controls at 44 px.</p>
+  <ul class="controls">
+    <li><span class="k">Header</span><span class="v"><b>Back to projects</b>, the project name and set, <b>Assistant</b>, theme, <b>Help</b>.</span></li>
+    <li><span class="k">Bottom nav</span><span class="v"><b>Drawing · Quantities · Review · BOM · More</b>. More lists Connections, Pricing, Export, Scale, Schedules, Levels.</span></li>
+    <li><span class="k">Menus</span><span class="v">Every dropdown becomes a bottom sheet; every control grows to 44 px.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="s5">
+  <h2><span class="num">SECTION 5</span>Panels</h2>
+  <p class="lede">The modules on the rail. Each opens beside or beneath the drawing: Quantities, Review, Connections, BOM, Pricing, Export, Scale, Schedules, Levels and the Assistant.</p>
+
+  <h3 id="s5-1">5.1 Quantities</h3>
+  <p>The takeoff table for whatever the workspace bar (<a href="#s4-2">§4.2</a>) has narrowed it to - one class, or all of them. Every cell that can be edited is edited in place.</p>
+  <h4>Toolbar</h4>
+  <ul class="controls">
+    <li><span class="k">All 110 · Added 2 · Changed 4 · Deducted 1 · Unchanged 103</span><span class="v">Filter by revision status. Counts are live.</span></li>
+    <li><span class="k">⫴ ▾</span><span class="v"><b>Columns.</b> An icon button in the panel’s title row, beside the expand and close icons; hovering names it. Which columns are shown, out of how many - tick, then <b>Done</b>. The count (<span class="ui">20/21</span>) appears beside the icon only while some columns are hidden.</span></li>
+  </ul>
+  <p class="note">Search, member type, saved view and Needs review moved up into the workspace bar (<a href="#s4-2">§4.2</a>), where they also drive the drawing and the model: matching members stay solid, the rest are ghosted (<a href="#s4-4">§4.4</a>). The table hides its non-matching rows outright, because a row is something you act on; the drawing keeps them because a drawing is something you read.</p>
+  <h4>Columns</h4>
+  <div class="tablewrap"><table>
+    <tr><th>Column</th><th>What it holds</th></tr>
+    <tr><td class="m">Beam No</td><td>The member number. Fixed.</td></tr>
+    <tr><td class="m">Status</td><td>Added / Changed / Deducted / Unchanged. Editable, with an optional reason. Revisions only.</td></tr>
+    <tr><td class="m">QTY · Studs</td><td>Count, and shear studs per member.</td></tr>
+    <tr><td class="m">Label</td><td>The section (W18x35). Editable in AISC; read-only in other standards.</td></tr>
+    <tr><td class="m">Length</td><td>ft-in or mm, per the Units switch. Type a length to change it.</td></tr>
+    <tr><td class="m">Camber · Color · Finish · Grade</td><td>Camber note; a colour for the drawing when Member colours is on; Unpainted / Primed / Galvanized / Painted; A992, A572-50, A500 Gr. C…</td></tr>
+    <tr><td class="m">Mhrs/Pc · Length Category</td><td>Shop hours per piece (from the labor code) and the length bucket.</td></tr>
+    <tr><td class="m">Total Weight (lbs · kg) · Surface Area (sqft · m²)</td><td>Computed. Surface area feeds coating cost.</td></tr>
+    <tr><td class="m">lb/ft · Holes · Copes · Framing · Moments</td><td>Unit weight; connection detail from the Connections run.</td></tr>
+    <tr><td class="m">Sheet</td><td><em>S2.03 (p.3)</em>.</td></tr>
+  </table></div>
+  <h4>Working the table</h4>
+  <ul class="controls">
+    <li><span class="k">Click a row</span><span class="v">Selects the member and zooms the drawing (or model) to it.</span></li>
+    <li><span class="k">☐ tick boxes</span><span class="v">Select several. A bar appears: <b>Set status</b>, <b>Set grade</b>, <b>Set finish</b>, <b>Set colour</b> for the selection.</span></li>
+    <li><span class="k">Column headers</span><span class="v">Click to sort. Sorted columns show the direction.</span></li>
+    <li><span class="k">Totals row</span><span class="v">Pinned at the bottom: count, length, weight for what is filtered.</span></li>
+  </ul>
+
+  <h3 id="s5-2">5.2 Review queue</h3>
+  <p>Everything the AI is not sure about, so you never hunt through 1,284 rows to find the 10 that matter.</p>
+  <ul class="controls">
+    <li><span class="k">High · Review recommended · Low</span><span class="v">Three tiles with counts. Click one to filter the queue to that band; click again to clear.</span></li>
+    <li><span class="k">Groups</span><span class="v">In order: <b>Schedule conflict</b>, <b>Low confidence</b>, <b>OCR-derived</b>, <b>Review recommended</b>, <b>New in revision</b>. Each header explains the reason and offers <b>Confirm all</b> / <b>Reject all</b> (for conflicts: <b>Keep plan labels</b> / <b>Use schedule labels</b>).</span></li>
+    <li><span class="k">Row</span><span class="v">A confidence dot, the label and number, a provenance chip (<b>AI · OCR · Schedule · User</b>), the reason, the sheet, and three actions.</span></li>
+    <li><span class="k">✓ Confirm</span><span class="v">Marks it high confidence and records who and when. For a conflict: keep the plan label.</span></li>
+    <li><span class="k">✕ Reject</span><span class="v">Takes the detection out of the takeoff: it leaves the table, drawing and BOM. For a conflict: take the schedule's label and weight instead.</span></li>
+    <li><span class="k">✎ Open</span><span class="v">Selects it and opens the member card with its evidence.</span></li>
+    <li><span class="k">Draft RFI</span><span class="v">On a conflict: writes a one-line RFI (sheet, grid, member, both readings, the question) to your clipboard.</span></li>
+    <li><span class="k">Undo</span><span class="v">Every action toasts with Undo.</span></li>
+  </ul>
+  <p>Keyboard: <kbd>J</kbd> / <kbd>K</kbd> step to the next / previous flagged member on the drawing.</p>
+
+  <h3 id="s5-3">5.3 Connections</h3>
+  <p>Runs the connections analysis over the chosen sheets and writes copes, holes, moments and framing codes onto members, then maps them to your labor codes.</p>
+  <ul class="controls">
+    <li><span class="k">Scope</span><span class="v">Tick what to analyse: <b>Copes</b>, <b>Holes</b>, <b>Moments</b>, <b>Framing code</b>. LIFT remembers the last choice.</span></li>
+    <li><span class="k">Sheets</span><span class="v">Selected pages or <b>All pages (8)</b>.</span></li>
+    <li><span class="k">☐ Keep my manual edits</span><span class="v">Do not overwrite user-entered values on re-run.</span></li>
+    <li><span class="k">Analyze</span><span class="v">Runs the pass and fills Holes, Copes, Framing and Moments in the table. Status shows while it runs.</span></li>
+    <li><span class="k">Framing code → labor code · Edit dictionary</span><span class="v">The map from framing codes (BB, WW, BW…) to your labor codes and man-hour factors. Editable in Organization settings.</span></li>
+  </ul>
+
+  <h3 id="s5-4">5.4 BOM</h3>
+  <p>The grouped bill of materials for the version: summary tiles, a group-by choice, and a table of quantity, length and weight, heaviest first.</p>
+  <ul class="controls">
+    <li><span class="k">Members · Total weight · Beams · Columns</span><span class="v">Summary tiles.</span></li>
+    <li><span class="k">Group by</span><span class="v"><b>Shape</b>, <b>Shape + length</b>, or type.</span></li>
+    <li><span class="k">Table</span><span class="v">Group · Qty · Length · Weight, heaviest first. Rejected and deducted members are excluded.</span></li>
+  </ul>
+
+  <h3 id="s5-5">5.5 Pricing</h3>
+  <p>Turns the takeoff into an <b>estimated package cost</b> (material, labor and coating) from your shop's rates. It is not a bid: no margin, freight or contingency.</p>
+  <ul class="controls">
+    <li><span class="k">Material · Labor · Coating · Estimated package cost · Hours per ton</span><span class="v">Summary tiles. Labor shows hours × rate; hours per ton is compared with shop history.</span></li>
+    <li><span class="k">Rate library</span><span class="v">$/lb by shape family (<b>W shapes, HSS, K joists, Cold-formed, Deck, Misc metals</b>), <b>Labor</b> $/h, and $/sqft for <b>Primed, Painted, Galvanized</b>. Type into a field and everything recomputes. A blank field means the family is unpriced.</span></li>
+    <li><span class="k">Priced BOM</span><span class="v">Section · Qty · Weight · Material · Labor h · Coating · Ext. cost, grouped by section.</span></li>
+    <li><span class="k">No rate</span><span class="v">An amber pill where a family has no $/lb. The line is flagged, never zeroed. Click the pill and the right rate field is focused.</span></li>
+  </ul>
+
+  <h3 id="s5-6">5.6 Export</h3>
+  <p>Writes the takeoff out as a spreadsheet, PDF or estimating-system file, with presets for PowerFab, STRUMIS, Bluebeam, change orders and erection.</p>
+  <ul class="controls">
+    <li><span class="k">Tonnage summary</span><span class="v">The same tiles as the strip, including <b>Price</b>, for the version you are exporting.</span></li>
+    <li><span class="k">Export preset</span><span class="v"><b>Tekla PowerFab</b> (paired −1/+1 delta rows) · <b>Excel / Sheets</b> (All · Grouped · Delta · Summary) · <b>Bluebeam PDF</b> · <b>Custom mapping</b> · <b>Change-order pack</b> · <b>Erection export</b> (pieces, bolts by size, field welds, picks) · <b>IFC model</b> (members on grids and levels, for SDS2 / Tekla) · <b>STRUMIS native</b>.</span></li>
+    <li><span class="k">Options</span><span class="v">All members · Grouped BOM · Delta (paired rows) · Tonnage summary · Print member IDs on PDF · Colour-code Added / Changed / Deducted.</span></li>
+    <li><span class="k">Bid pack</span><span class="v">One action: priced BOM, annotated PDF, evidence appendix, scorecard, plus Delta and Summary on a revision. Marked <b>DRAFT</b> while the bid-ready chip is amber.</span></li>
+    <li><span class="k">Share view-only link</span><span class="v">A read-only, expiring link for a GC or PM. No seat needed; access is logged.</span></li>
+    <li><span class="k">Export BOM · Export marked-up PDF</span><span class="v">The exports themselves.</span></li>
+  </ul>
+
+  <h3 id="s5-7">5.7 Scale</h3>
+  <p>A drawing's scale decides every length. LIFT reads it from the title block where it can.</p>
+  <ul class="controls">
+    <li><span class="k">Sheet · Scale · Source · Status · Members</span><span class="v">Per sheet: the scale (<em>1/8" = 1'-0"</em>), where it came from (<b>title block</b>, <b>grid dimensions</b>), and whether it is <b>calibrated</b>, <b>inferred</b> or <b>unknown</b>.</span></li>
+    <li><span class="k">Calibrate</span><span class="v">Set the drawing scale by hand, or click two points and type the known distance between them.</span></li>
+  </ul>
+
+  <h3 id="s5-8">5.8 Schedules</h3>
+  <p>The beam, column and brace schedules LIFT read from the drawings, cross-checked against detected members so plan and schedule conflicts surface.</p>
+  <ul class="controls">
+    <li><span class="k">Beam schedule · Column schedule · Brace schedule</span><span class="v">The tables LIFT read from S3.03, S3.02 and S2.14. Each row: mark, section, grade, elevation or notes, and how many members matched it.</span></li>
+    <li><span class="k">☐ Conflicts only</span><span class="v">Rows where the plan disagrees with the schedule. These are the same conflicts the Review queue lists.</span></li>
+    <li><span class="k">Apply</span><span class="v">Writes grade, camber and studs from the schedule onto matched members. Plan labels are kept where they conflict.</span></li>
+  </ul>
+
+  <h3 id="s5-9">5.9 Levels</h3>
+  <p>Levels are the building's floors. Sheets are assigned to a level so tonnage can be grouped by floor, columns get a level-to-level length, and the 3D model stacks each floor at its elevation.</p>
+  <ul class="controls">
+    <li><span class="k">Level cards</span><span class="v">Name (editable), elevation, member count and tonnage, and the sheets assigned. <b>+ assign sheet</b> adds one.</span></li>
+    <li><span class="k">Add level · Auto-assign from sheet titles</span><span class="v">Create a level, or let LIFT read <em>Level 02 Framing</em> from the titles.</span></li>
+    <li><span class="k">N sheets not assigned</span><span class="v">A warning while any sheet has no level. Level grouping is available in the BOM and export, and drives the 3D extrusion.</span></li>
+  </ul>
+
+  <h3 id="s5-10">5.10 Assistant</h3>
+  <p>A panel that answers from <em>this project only</em> and turns repeated corrections into rules.</p>
+  <ul class="controls">
+    <li><span class="k">Ask</span><span class="v">A question box with quick prompts. It answers about the delta, tonnage, what blocks a bid, scope, and can draft a rule (<em>when shape family is HSS, set grade to A500 Gr. C</em>). Answers cite panels and sheets you can click.</span></li>
+    <li><span class="k">Inbox</span><span class="v">Proposals waiting on you (the rail badge). Each shows what would change; <b>Accept</b>, <b>Accept group</b>, or dismiss. <em>If you accept all</em> previews the tonnage effect.</span></li>
+    <li><span class="k">Roster</span><span class="v">The agents (Scope Sweeper, size checker…) and their autonomy level. Set in Settings → Agents &amp; autonomy.</span></li>
+    <li><span class="k">×</span><span class="v"><b>Close the assistant.</b></span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="s6">
+  <h2><span class="num">SECTION 6</span>Settings</h2>
+  <p>From the account menu or ⌘K. A navigation column on the left, one page at a time on the right.</p>
+  <ul class="controls">
+    <li><span class="k">Profile &amp; preferences</span><span class="v">Full name, email, role, default units.</span></li>
+    <li><span class="k">Organization</span><span class="v">The <b>Framing code → labor code dictionary</b> (code, description, labor code); defaults for grade and connections scope; seats (<b>Estimator seat</b>: full takeoff, edits, exports · 2 of 3 used; <b>Reviewer seat</b>: change-order pack export, activity, no canvas edits).</span></li>
+    <li><span class="k">Automation rules</span><span class="v"><b>When → Then</b> rules that run on every detection: <em>Shape family is W → Grade = A992</em>; <em>Framing code is WW and Moments &gt; 0 → Labor code = LC-210 · 3.4 h/pc</em>. Toggle, edit, add from the template library, and share <b>Org</b> rules with every estimator.</span></li>
+    <li><span class="k">Tags</span><span class="v">The tag library: the colour, the name, and how many members carry each one. Rename a tag here and it is renamed on every member holding it, because members store the tag, not the word. Deleting one takes it off every member that carried it and writes that to the project activity, so the removal is on the record rather than silent. New tags are added at the bottom of the list.</span></li>
+    <li><span class="k">Agents &amp; autonomy</span><span class="v">Per agent, how far it may act alone. <b>Guardrails on auto-apply</b>: minimum confidence an agent may act on alone; stop and ask if a run would move tonnage by more than a threshold; never auto-change, whatever the confidence. <b>Agent activity</b> logs what they did.</span></li>
+    <li><span class="k">Team &amp; roles</span><span class="v"><b>Admin · Estimator · Reviewer · Viewer</b>, and who holds which.</span></li>
+    <li><span class="k">Notifications</span><span class="v">Analysis ready · Revision detected · Review assigned · Export finished · Weekly digest.</span></li>
+    <li><span class="k">Integrations</span><span class="v">Tekla PowerFab (<em>Connected. Delta rows post as line-item adjustments</em>), Bluebeam, EJE, STRUMIS, SDS2 and Procore. A connected row offers <b>Configure</b> — what LIFT sends, where it posts, and Disconnect behind a confirm. A row that is not connected offers <b>Connect</b>, a three-step sign-in. The custom spreadsheet offers <b>Edit mapping</b> for its nine columns.</span></li>
+    <li><span class="k">API &amp; MCP</span><span class="v">An API key (shown once), webhooks on processing / verification complete, and an MCP endpoint so an assistant can ask <em>what changed in Rev 3 and what is the net tonnage and cost?</em></span></li>
+    <li><span class="k">Security</span><span class="v">SSO / SAML, data retention (months), and where drawings are stored.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="s7">
+  <h2><span class="num">SECTION 7</span>Keyboard shortcuts</h2>
+  <p class="lede">Every key LIFT listens for, where it works and what it does.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Key</th><th>Where</th><th>Does</th></tr>
+    <tr><td class="m"><kbd>⌘K</kbd></td><td>Anywhere</td><td>Command palette</td></tr>
+    <tr><td class="m"><kbd>H</kbd> · <kbd>V</kbd></td><td>Drawing</td><td>Pan tool · Select tool</td></tr>
+    <tr><td class="m"><kbd>L</kbd></td><td>Drawing</td><td>Member labels on / off</td></tr>
+    <tr><td class="m"><kbd>O</kbd></td><td>Drawing, with a revision</td><td>Delta overlay on / off</td></tr>
+    <tr><td class="m"><kbd>J</kbd> · <kbd>K</kbd></td><td>Drawing</td><td>Next · previous flagged member</td></tr>
+    <tr><td class="m"><kbd>E</kbd></td><td>Workspace</td><td>Open Export</td></tr>
+    <tr><td class="m"><kbd>Esc</kbd></td><td>Anywhere</td><td>Clear selection · cancel add · close menu, card or dialog</td></tr>
+    <tr><td class="m"><kbd>Enter</kbd></td><td>Forms</td><td>Submit</td></tr>
+    <tr><td class="m"><kbd>← → ↑ ↓</kbd></td><td>Page alignment · splitter</td><td>Nudge the sheet · resize the panel</td></tr>
+    <tr><td class="m"><kbd>Home</kbd></td><td>Splitter</td><td>Reset the split</td></tr>
+    <tr><td class="m">Scroll wheel</td><td>Drawing · model</td><td>Zoom around the pointer</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="s8">
+  <h2><span class="num">SECTION 8</span>Colours, dots and chips</h2>
+  <p>Meaning never rides on colour alone; every colour below has a word or shape with it. Knowing the palette makes the drawing faster to read.</p>
+  <h4>Member classes on the drawing</h4>
+  <ul class="controls">
+    <li><span class="k"><span class="swatch" style="background:#3f51b5"></span>Beams</span><span class="v">Indigo. Girders and infill beams.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#1c2431"></span>Columns</span><span class="v">Navy squares at grid intersections.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#00897b"></span>Joists</span><span class="v">Teal.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#6a1b9a"></span>Bracing</span><span class="v">Purple, dashed.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#8d6e63"></span>Misc metals</span><span class="v">Brown. Stairs, rails, ladders, plates.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#ef6c00"></span>Deck</span><span class="v">Orange.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#0097a7"></span>Cold-formed</span><span class="v">Cyan.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#8a97a6"></span>Ghosted</span><span class="v">Grey, thin, unlabelled, not clickable. A member a filter excludes. Drawn so the structure reads; never counted in tonnage, BOM or pricing. On a dark sheet the ghost is white instead, so it stays readable against the paper it sits on.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#f7b21c"></span>Selected</span><span class="v">Amber, with a corner bracket. Also the rail's active colour and the sandbox banner.</span></li>
+  </ul>
+  <h4>Revision status</h4>
+  <ul class="controls">
+    <li><span class="k"><span class="swatch" style="background:#136e37"></span>Added</span><span class="v">Green. New in this revision.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#ef8f00"></span>Changed</span><span class="v">Amber-orange. Size or length changed; the card shows before → after.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#c62828"></span>Deducted</span><span class="v">Red, dashed on the drawing. Not found on the revision.</span></li>
+    <li><span class="k"><span class="swatch" style="background:#5c6bc0"></span>Unchanged</span><span class="v">Indigo-grey.</span></li>
+  </ul>
+  <h4>Confidence and provenance</h4>
+  <ul class="controls">
+    <li><span class="k"><span class="dot" style="background:#136e37"></span>High · <span class="dot" style="background:#ef8f00"></span>Review · <span class="dot" style="background:#c62828"></span>Low</span><span class="v">The dot on every review row and the outline on the drawing. High is above 0.9; Review recommended around 0.8; Low around 0.6.</span></li>
+    <li><span class="k"><span class="ui">AI</span> <span class="ui">OCR</span> <span class="ui">Schedule</span> <span class="ui">User</span></span><span class="v">Where a value came from: read from vector text; read from a scan through OCR; taken from a schedule row; typed by a person.</span></li>
+    <li><span class="k"><span class="ui on">On</span> <span class="ui amber">No rate · Not bid-ready</span></span><span class="v">Blue means a toggle is on or a row is selected. Amber means something needs you.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="s9">
+  <h2><span class="num">SECTION 9</span>Glossary</h2>
+  <p class="lede">Industry terms as LIFT uses them. Where a term belongs to one standard, the standard is noted.</p>
+  <dl class="glossary">
+    <p class="alpha">A</p>
+    <dt>A992 · A572-50 · A500 Gr. C</dt><dd>ASTM steel grades. A992 is the default for W-shapes; A572 Grade 50 an alternative; A500 Grade C the grade for HSS tube. LIFT's default rules set grade from the shape family.</dd>
+    <dt>Added · Changed · Deducted · Unchanged</dt><dd>The four revision statuses LIFT-Delta assigns when it compares a version with the previous one. Deducted members are still listed (dashed on the drawing) so the negative line item can be exported.</dd>
+    <dt>Addendum</dt><dd>A formal change to the bid documents issued before bids are due: new or replaced sheets plus a narrative. In LIFT it becomes a new version.</dd>
+    <dt>Agent</dt><dd>An automated helper in the Assistant that proposes changes, for example a scope sweeper that looks for missed misc metals. Its autonomy is set in Settings.</dd>
+    <dt>AISC <span class="std">US</span></dt><dd>American Institute of Steel Construction. Its shape designations (W18x35, HSS6x6x3/8, 18K5) and ft/lb units are LIFT's default standard.</dd>
+    <dt>AS/NZS 3679 <span class="std">Australia / NZ</span></dt><dd>The Australian and New Zealand hot-rolled section standard: 410UB53.7 is a universal beam 410 mm deep at 53.7 kg/m; 250UC72.9 a universal column; 150x150x9 SHS a square hollow section.</dd>
+    <dt>ASI</dt><dd>Architect's Supplemental Instruction: a small design change issued after award; often the reason on a revision.</dd>
+
+    <p class="alpha">B</p>
+    <dt>Bid pack</dt><dd>LIFT's one-action bundle for a bid: priced BOM, annotated PDF with member IDs, evidence appendix, accuracy scorecard, and on a revision the Delta and Summary tabs.</dd>
+    <dt>Bid-ready</dt><dd>The project state when the review queue is empty, every line is priced or excluded, and scale is confirmed on every sheet. Shown as a chip; stamped on exports.</dd>
+    <dt>BOM</dt><dd>Bill of materials: what steel, how much, how heavy, grouped by section or by section and length.</dd>
+    <dt>Bracing</dt><dd>Diagonal members (usually HSS) that resist lateral load. Drawn dashed.</dd>
+    <dt>BS 4-1 <span class="std">UK</span></dt><dd>The British section standard: 457x152x52 UB is a universal beam 457 mm deep, 152 mm wide, 52 kg/m; 254x254x73 UC a universal column; 150x150x10 SHS a square hollow section.</dd>
+    <dt>Buy Clean</dt><dd>Procurement rules (California's, by default in LIFT) that cap the embodied carbon of structural steel. LIFT's Carbon tab checks each product category against the limit.</dd>
+
+    <p class="alpha">C</p>
+    <dt>Camber</dt><dd>A slight upward curve built into a beam so it flattens under load. Read from the schedule; a column in Quantities.</dd>
+    <dt>CFS · cold-formed · SSMA</dt><dd>Light-gauge steel formed from sheet rather than hot-rolled. SSMA designations encode web depth, flange width and gauge: 600S162-54 is a 6.00 in stud with a 1.625 in flange in 54 mil steel. Its own class and scope chip in LIFT.</dd>
+    <dt>Change-order pack</dt><dd>An export preset: PDF + Delta + audit trail + tonnage in one file, for pricing a change after award.</dd>
+    <dt>CISC <span class="std">Canada</span></dt><dd>Canadian Institute of Steel Construction. Its metric designations are the same shapes as AISC's, soft-converted: W460x52 is W18x35 (460 mm deep, 52 kg/m).</dd>
+    <dt>Confidence band</dt><dd>High, Review recommended, or Low: how sure the AI is of a member or an attribute. Everything below High goes to the Review queue.</dd>
+    <dt>Connections analysis</dt><dd>The pass that reads copes, holes, moments and framing codes off the details and assigns labor codes.</dd>
+    <dt>Cope</dt><dd>A notch cut from a beam's flange so it clears the member it frames into. Counted per beam; drives shop hours.</dd>
+
+    <p class="alpha">D</p>
+    <dt>Deck</dt><dd>Corrugated steel sheet spanning between beams or joists as a floor or roof. 1.5B20 is a 1.5 in roof deck in 20 gauge; 3N18 a 3 in floor deck in 18 gauge. Measured by area.</dd>
+    <dt>Delta · LIFT-Delta</dt><dd>The difference between two versions, and the name of LIFT's revision workflow. A delta export writes paired −1/+1 rows for changed members so PowerFab can adjust the estimate.</dd>
+    <dt>Delta overlay</dt><dd>The display option that colours the drawing by Added / Changed / Deducted / Unchanged.</dd>
+
+    <p class="alpha">E</p>
+    <dt>EJE · FabTrol · STRUMIS · Tekla PowerFab · SDS2 · KISS</dt><dd>Estimating, fabrication-management and detailing systems LIFT exports to. PowerFab and STRUMIS run the shop; SDS2 details; KISS is a common interchange format; EJE and FabTrol are older estimating systems.</dd>
+    <dt>Elevation · Level</dt><dd>The height of a floor above datum. LIFT groups sheets into levels so tonnage can be reported per floor and the 3D model can be extruded.</dd>
+    <dt>EN 10365 <span class="std">Europe</span></dt><dd>European section standard: IPE 450 is a parallel-flange beam 450 mm deep; HEA / HEB wide-flange columns; SHS square hollow.</dd>
+    <dt>EPD</dt><dd>Environmental Product Declaration: a mill's certified embodied-carbon figure. The EPD factor per product category feeds GWP.</dd>
+    <dt>Erection export</dt><dd>What the erector needs: pieces, bolts by size and grade, field welds, weight per pick.</dd>
+    <dt>Evidence</dt><dd>The drawing crop, text read, schedule match, rule and confidence behind one value. On every member card.</dd>
+
+    <p class="alpha">F</p>
+    <dt>Finish</dt><dd>Unpainted, Primed, Painted or Galvanized. Priced per square foot of surface area.</dd>
+    <dt>Framing code</dt><dd>A short code for how a beam connects at each end: BB (beam to beam), WW (wide-flange to wide-flange), BW, mapped to a labor code and hours per piece in the Organization dictionary.</dd>
+
+    <p class="alpha">G</p>
+    <dt>Ghosted member</dt><dd>A member a filter excludes, still drawn on the sheet as a thin pale line and in the model as a faint transparent solid, without a label and not clickable. It keeps the structure readable so a filtered view is not mistaken for a failed detection. Ghosts are never counted in tonnage, BOM or pricing.</dd>
+    <dt>Grid</dt><dd>The lettered and numbered lines a structural plan is laid out on. LIFT names locations by grid (D/2) in evidence and RFIs.</dd>
+    <dt>GWP · CO₂e</dt><dd>Global warming potential, in tonnes of CO₂ equivalent. A1–A3 covers raw material through the factory gate.</dd>
+
+    <p class="alpha">H</p>
+    <dt>Holes</dt><dd>Bolt holes per connection, counted by the connections pass.</dd>
+    <dt>Hours per ton</dt><dd>Shop labor hours divided by tonnage, the number a shop compares every job against. Pricing shows it beside shop history.</dd>
+    <dt>HSS</dt><dd>Hollow structural section: square, rectangular or round tube. HSS6x6x3/8 is 6 in square with a 3/8 in wall.</dd>
+
+    <p class="alpha">I–K</p>
+    <dt>IFC</dt><dd>Two meanings. <em>Issued For Construction</em>: the drawing issue a bid is built on. <em>Industry Foundation Classes</em>: the open 3D model format LIFT can export for a detailer.</dd>
+    <dt>Joist · K-series</dt><dd>Open-web steel joists. 18K5 is 18 in deep in the K series, chair 5, roughly 7.7 lb/ft.</dd>
+
+    <p class="alpha">L–M</p>
+    <dt>Labor code</dt><dd>Your shop's code for a kind of connection work with its man-hours per piece (LC-210 · 3.4 h/pc). Assigned from framing codes by rule.</dd>
+    <dt>Man-hours per piece (Mhrs/Pc)</dt><dd>Shop hours to fabricate one member. Summed for labor cost and hours per ton.</dd>
+    <dt>MCP</dt><dd>Model Context Protocol, the endpoint that lets an AI assistant query a LIFT project.</dd>
+    <dt>Member</dt><dd>One piece of steel: a beam, column, joist, brace, or misc item. Each has a number (#1041), a label, a sheet and a status.</dd>
+    <dt>Misc metals</dt><dd>Stairs, handrail and guardrail, ladders, lintels, loose plates, anchors, embeds: everything that is steel but not the frame.</dd>
+    <dt>Moment connection</dt><dd>A connection that transfers bending, not just shear: heavier work. <em>Moments</em> in the table counts them.</dd>
+
+    <p class="alpha">O–P</p>
+    <dt>OCR · raster · vector</dt><dd>A vector PDF carries its text; LIFT reads labels directly. A raster PDF is a scan; LIFT runs optical character recognition and marks those values <b>OCR</b>, at lower confidence. Pre-flight classifies each sheet.</dd>
+    <dt>Overlay · underlay</dt><dd>The original drawing shown under the detections (the Overlay button), or the previous version shown under the current one (page alignment).</dd>
+    <dt>Page alignment</dt><dd>Nudging a revised sheet so it registers with the previous one before comparison.</dd>
+    <dt>Pre-flight</dt><dd>The per-sheet check before analysis: vector or raster, dpi, markup, route, and the detected standard.</dd>
+    <dt>Provenance</dt><dd>Where a value came from: AI, OCR, Schedule, or User.</dd>
+
+    <p class="alpha">R</p>
+    <dt>Revision · version</dt><dd>A re-issue of some or all sheets. Each is a version in LIFT (v1, v2, v3) compared against the one before.</dd>
+    <dt>RFI</dt><dd>Request for Information, the formal question to the engineer when the documents disagree. LIFT drafts one from a schedule conflict.</dd>
+    <dt>Rule · automation rule</dt><dd>A <em>when → then</em> statement that runs on every detection: when shape family is HSS, set grade to A500 Gr. C.</dd>
+
+    <p class="alpha">S</p>
+    <dt>Sandbox</dt><dd>The processed sample set you can try without an account. Nothing you do is saved.</dd>
+    <dt>Scale · calibration</dt><dd>The ratio between drawing and building (1/8" = 1'-0"). Read from the title block, inferred from grid dimensions, or set by two points and a known distance.</dd>
+    <dt>Schedule</dt><dd>A table on the drawings listing members by mark: the beam schedule, column schedule, brace schedule. LIFT matches plan labels to schedule rows and flags disagreements.</dd>
+    <dt>Scope chips</dt><dd>Structural · Misc · Deck · CFS. Which classes are in the takeoff at all. A <b>Scope ▾</b> menu in the workspace bar.</dd>
+    <dt>Section · label · shape family</dt><dd>The designation of a member's cross-section (W18x35). The family is its first letters (W, HSS, K, S for cold-formed), used for rates and rules.</dd>
+    <dt>Sheet</dt><dd>One page of the drawing set, by its number: S2.03. S-series are structural; S2 framing plans, S3 schedules and details.</dd>
+    <dt>Studs</dt><dd>Shear studs welded to a beam's top flange for composite action with the slab. Counted per beam.</dd>
+    <dt>Surface area</dt><dd>Square feet of steel to coat; computed from the section's depth and length.</dd>
+
+    <p class="alpha">T–W</p>
+    <dt>Takeoff</dt><dd>Counting and measuring everything on the drawings to produce quantities: the job LIFT does.</dd>
+    <dt>Tonnage</dt><dd>Total steel weight, in short tons (2,000 lb) or tonnes. The number every bid, schedule and shop plan turns on.</dd>
+    <dt>Transfer markups</dt><dd>The revision mode that carries your edits onto a new sheet without re-detecting.</dd>
+    <dt>View-only link</dt><dd>A read-only, expiring link to a project for someone without a seat. Access is logged.</dd>
+    <dt>W-shape</dt><dd>A wide-flange I-beam. W18x35 is nominally 18 in deep at 35 lb/ft. The workhorse of the frame; usually A992.</dd>
+  </dl>
+</section>
+
+<p class="colophon">LIFT Field Manual · describes LIFT_Sample_v2.dc.html as built on 2026-09-07 · Roboto, Source Serif 4 and JetBrains Mono · Independent product exploration; not affiliated with SketchDeck.ai.</p>
+
+</main>
+</div>
+</body>
+</html>
