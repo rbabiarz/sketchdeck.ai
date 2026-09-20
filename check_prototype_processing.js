@@ -31,7 +31,7 @@ const CENTRE='[role="dialog"][aria-label="Processing Centre"]';
   if(DARK){ await p.locator('[aria-label="Switch to dark mode"]').first().click({force:true}); await settle();
     ok((await p.evaluate(()=>document.documentElement.getAttribute('data-theme')))==='dark','the app is in dark before the run starts'); }
   // a project, its drawings, an upload
-  await p.locator('[data-project-open]').first().click({force:true}); await p.waitForTimeout(900);
+  await p.locator('[data-project-open="0"]').first().click({force:true}); await p.waitForTimeout(900);   // Riverside: the seeded history and member ids the assertions below name
   const tab=p.locator('[role="tab"]').filter({hasText:/Drawings/}).first(); if(await tab.count()) { await tab.click({force:true}); await p.waitForTimeout(500); }
   await p.getByRole('button',{name:/upload pdf/i}).first().click({force:true}); await p.waitForTimeout(500);
   const drop=p.locator('[role="dialog"] [role="button"]').filter({hasText:/PDF|drop|choose|browse/i}).first();
@@ -121,6 +121,86 @@ const CENTRE='[role="dialog"][aria-label="Processing Centre"]';
   ok(await pill.count()===1,'with nothing running, the header pill reads Processing Centre - the record stays reachable');
   await pill.click({force:true}); await p.waitForTimeout(500);
   ok(/0 running · 1 completed/.test(await p.locator(CENTRE).innerText().catch(()=>'')),'and opens the Centre on the completed record');
+  await p.keyboard.press('Escape'); await settle();
+
+  // ---------------- Stage 9b (PRD v3 P30.1, P30.3, P30.5): timing, controls, finished sheets, history
+  const toastText=async()=>clean(await p.locator('[role="status"]').last().innerText().catch(()=>''));
+  const centreText=async()=>clean(await p.locator(CENTRE).innerText().catch(()=>''));
+  ok(card&&card.rows.length===5&&card.rows.every(r=>r.length===4)&&/^\d+:\d\d$/.test(card.rows[0][3]),`each stage on the card carries its time (${card&&card.rows.map(r=>r[3]).join(' · ')})`);
+  ok(await p.locator('[data-run-row]').count()>=4&&/Completed/.test(clean(await p.locator('[data-run-row]').first().innerText()))&&/1 retried/.test(clean(await p.locator('[data-run-row]').first().innerText())),'the Drawings tab keeps every run as a record; the finished run leads the history with its retry');
+  // a second run, driven by its controls
+  await p.getByRole('button',{name:/upload pdf/i}).first().click({force:true}); await p.waitForTimeout(400);
+  const scopeOpts=await p.locator('[data-upload-scope] option').allInnerTexts();
+  ok(scopeOpts.length===6&&/Only Addendum 2 · 4 pages/.test(scopeOpts.join('|')),`the upload dialog can process only a collection (${scopeOpts.length} scopes)`);
+  await p.locator('[data-dropzone]').first().click({force:true}); await p.waitForTimeout(200);
+  await p.getByRole('button',{name:/upload & analyze/i}).first().click({force:true});
+  await p.locator('[data-open-partial]').first().waitFor({state:'attached',timeout:10000});
+  await p.locator('[role="button"]').filter({hasText:/^Open Processing Centre$/}).first().click({force:true}); await p.waitForTimeout(400);
+  { const t=await centreText();
+    ok(/Started by R\. Bell · Estimating manager/.test(t)&&/Scope All sheets · 12 pages/.test(t)&&/Model detector v2\.4 · attr v4\.1/.test(t),'the record names who started it, its scope and the model versions');
+    ok(await p.locator('[data-run-controls]').count()===1&&await p.locator('[data-run-pause]').count()===1&&await p.locator('[data-run-cancel]').count()===1&&await p.locator('[data-run-ahead]').count()===1,'a running record carries Pause, Cancel run and Move ahead'); }
+  await shot('pc-controls-1440.png');
+  await p.locator('[data-run-pause]').first().click({force:true}); await p.waitForTimeout(300);
+  const pg1=(await centreText()).match(/Paused · page (\d+)/); await p.waitForTimeout(1600); const pg2=(await centreText()).match(/Paused · page (\d+)/);
+  const stagesPaused=(await p.locator(`${CENTRE} [role="table"][aria-label="Stages"] [role="row"]`).allInnerTexts()).map(clean);
+  ok(pg1&&pg2&&pg1[1]===pg2[1]&&stagesPaused.some(r=>/Paused/.test(r)),`Pause holds the run at page ${pg1&&pg1[1]} and the stage reads Paused`);
+  ok(/Paused at page \d+ · the run keeps its place/.test(await toastText()),'and the toast says the run keeps its place in the queue');
+  // finished sheets open while the run is paused; the sheets it has not reached are read-only
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.locator('[data-open-partial]').first().click({force:true}); await p.waitForTimeout(600);
+  const banner=clean(await p.locator('[data-run-banner]').innerText().catch(()=>''));
+  ok(/read-only until detection finishes/.test(banner)&&/\d of 8 sheets ready/.test(banner),`finished sheets open while the run is on, under a banner that says so (${banner.slice(0,80)})`);
+  const detecting=(await p.locator('[data-strip-sheet]').allInnerTexts()).filter(t=>/Detecting/.test(t)).length;
+  ok(detecting>=2,`the strip marks the sheets the run has not reached (${detecting} detecting)`);
+  { const late=p.locator('select[aria-label^="Finish for member 10"]').last(); const was=await late.inputValue(); await late.selectOption('Galvanized'); await p.waitForTimeout(400);
+    ok(/still detecting · read-only until that stage finishes/.test(await toastText())&&(await late.inputValue())===was,'an edit on a sheet still detecting is refused with the reason, and nothing changes'); }
+  await p.locator('.lift-rail',{hasText:/^Home$/}).first().click({force:true}); await p.waitForTimeout(600);
+  await p.locator('[data-project-open="0"]').first().click({force:true}).catch(()=>null); await p.waitForTimeout(500);
+  { const tab=p.locator('[role="tab"]').filter({hasText:/Drawings/}).first(); if(await tab.count()){ await tab.click({force:true}); await p.waitForTimeout(400); } }
+  await p.locator('[role="button"]').filter({hasText:/^Open Processing Centre$/}).first().click({force:true}); await p.waitForTimeout(400);
+  await p.locator('[data-run-pause]').first().click({force:true}); await p.waitForTimeout(1200);
+  const pg3=((stagesPaused.find(r=>/Paused/.test(r))||'').match(/(\d+) \/ 12/)||[])[1];
+  const pg4=(((await p.locator(`${CENTRE} [role="table"][aria-label="Stages"] [role="row"]`).allInnerTexts()).map(clean).find(r=>/Running/.test(r))||'').match(/(\d+) \/ 12/)||[])[1];
+  ok(pg4&&+pg4>+pg3,`Resume carries on from where it paused (${pg3} → ${pg4})`);
+  await p.locator('[data-run-ahead]').first().click({force:true}); await p.waitForTimeout(300);
+  ok(/Moved ahead · 2 more workers/.test(await toastText())&&/\+2 workers \(moved ahead\)/.test(await centreText()),'a manager can move the run ahead in the queue, and the record says so');
+  await p.waitForFunction(C=>/couldn't be analysed/.test((document.querySelector(C)||{}).innerText||''),CENTRE,{timeout:12000});
+  ok(await p.locator('[data-run-failures]').count()===1&&/Page 9 S2\.14 · Braced frames low resolution \(150 dpi\)/.test(await centreText()),'the run lists its failed page with the sheet and the reason, and continues on the rest');
+  await p.locator('[data-run-fail-row] [role="button"]').filter({hasText:/^Retry page$/}).first().click({force:true}); await p.waitForTimeout(400);
+  ok(await p.locator('[data-run-failures]').count()===0,'Retry on the failure row clears it');
+  await p.waitForFunction(C=>/0 running · 2 completed/.test((document.querySelector(C)||{}).innerText||''),CENTRE,{timeout:15000});
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  // a scoped run, cancelled: the record stays, the earlier run is untouched
+  await p.getByRole('button',{name:/upload pdf/i}).first().click({force:true}); await p.waitForTimeout(400);
+  await p.locator('[data-upload-scope]').selectOption('details'); await p.locator('[data-dropzone]').first().click({force:true}); await p.waitForTimeout(200);
+  await p.getByRole('button',{name:/upload & analyze/i}).first().click({force:true}); await p.waitForTimeout(900);
+  ok(/only details collection/i.test(await toastText()),'a scoped upload says which collection it analyses');
+  await p.locator('[role="button"]').filter({hasText:/^Open Processing Centre$/}).first().click({force:true}); await p.waitForTimeout(400);
+  ok(/Scope Only Details collection · 4 pages/.test(await centreText()),'the record carries the scope');
+  await p.locator('[data-run-cancel]').first().click({force:true}); await p.waitForTimeout(500);
+  { const t=await centreText();
+    ok(/0 running · 3 completed/.test(t)&&/Cancelled · \d of 4 pages/.test(t)&&(t.match(/Completed/g)||[]).length>=2,'Cancel keeps the run as a record and leaves the earlier runs Completed');
+    ok((await p.locator(`${CENTRE} [role="table"][aria-label="Stages"] [role="row"]`).allInnerTexts()).map(clean).some(r=>/Cancelled/.test(r)),'the stage that was running reads Cancelled'); }
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  const hist=(await p.locator('[data-run-row]').allInnerTexts()).map(clean);
+  ok(hist.length>=6&&hist.some(r=>/Only Details collection · 4 pages/.test(r)&&/Cancelled/.test(r))&&hist.filter(r=>/today/.test(r)).length===3,`the history holds the seeded runs and all three of today's (${hist.length} rows)`);
+  await shot('pc-history-1440.png');
+  // reprocess a stage for selected sheets
+  await p.locator('[data-screen-label="Sheets list"] input[type="checkbox"]').nth(1).check({force:true}).catch(()=>null); await p.waitForTimeout(300);
+  ok(await p.locator('[data-sh-reprocess]').count()===1,'the sheets bulk bar offers Reprocess by stage');
+  await p.locator('[data-sh-reprocess]').selectOption('detecting'); await p.waitForTimeout(400);
+  ok(/Queued · reprocess Detecting/.test(await toastText()),'reprocessing Detecting for the selection is queued and says so');
+  // the AI Quality dashboard aggregates runs
+  await p.locator('.lift-rail',{hasText:/^Home$/}).first().click({force:true}).catch(()=>null); await p.waitForTimeout(500);
+  await p.locator('[aria-haspopup="menu"]').first().click(); await p.waitForTimeout(300);
+  await p.locator('[role="menuitem"]',{hasText:/Settings|Agents/}).first().click(); await p.waitForTimeout(500);
+  await p.locator('[role="tab"], [role="button"]',{hasText:/^AI quality/}).first().click({force:true}); await p.waitForTimeout(400);
+  const aiqRuns=clean(await p.locator('[data-aiq-runs]').innerText().catch(()=>''));
+  ok(/Runs in the period \d+/.test(aiqRuns)&&/Median ETA gap [\d.]+% \(target < 15%\)/.test(aiqRuns)&&/Cancelled \d+/.test(aiqRuns),'AI Quality aggregates the runs: count, ETA gap against the 15% target, failures, cancellations');
+  // back to the project's Drawings tab, where the observation below expects to be
+  await p.getByRole('button',{name:/back to projects/i}).first().click({force:true}); await p.waitForTimeout(500);
+  await p.locator('[data-project-open="0"]').first().click({force:true}).catch(()=>null); await p.waitForTimeout(500);
+  { const tab=p.locator('[role="tab"]').filter({hasText:/Drawings/}).first(); if(await tab.count()){ await tab.click({force:true}); await p.waitForTimeout(400); } }
   await p.keyboard.press('Escape'); await settle();
   // Observation, not an assertion: the theme *toggle* on this screen raises the
   // route skeleton and it outlasts a 9s settle (pre-existing, outside this change).

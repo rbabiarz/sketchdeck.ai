@@ -120,7 +120,7 @@ node check_prototype_tags.js          # 25 checks: tags, tag library, and edit a
 node check_prototype_review.js        # 37 checks: review queue, proposal chips, keys, evidence drawer
 node check_prototype_overview.js      # 42 checks: Overview landing, Revision graph, Ask LIFT scope
 node check_prototype_roles.js         # 51 checks: roles obeyed everywhere, access viewer, teams, companies, invites
-node check_prototype_processing.js    # 30 checks: stage table replaces the bar, run record, event log by level, failed page, narrow, dark
+node check_prototype_processing.js    # 51 checks: stage table with times, run record, event log by level, failed page, controls (pause, cancel, move ahead), finished sheets mid-run, scoped runs, history, narrow, dark
 node check_prototype_projects.js      # 67 checks: My Work, the Projects table, bulk undo, lifecycle gates, classic cards
 node check_prototype_sheets.js        # 66 checks: Sheets list and metadata, Sheet and References panels, hotspots, layers and keys
 node check_prototype_intelligence.js  # 82 checks: precedents, DNA, benchmarks, New bid, templates, share links, AI quality, markups, RFIs

@@ -105,7 +105,7 @@ serves the repo on its own port, so they can run in any order.
 ```sh
 node check_prototype_ghost.js    # filters reach the drawing; excluded members ghost, stay inert, stay counted-out
 node check_prototype_header.js   # the workspace bar and its one type control: landing, narrowing, ghosting, chip guard
-node check_prototype_processing.js # the Processing Centre: stage table on the card, run record, event log by level, the failed page and its two ways out
+node check_prototype_processing.js # the Processing Centre: stage table with times and notes, run record with starter, scope and model, event log by level, the failed page and its two ways out, Pause / Cancel / Move ahead, finished sheets open read-only mid-run, scoped runs, processing history, AI Quality aggregate
 node check_prototype_canvas.js   # section-standard and 3D download icon buttons: placement, menus, both widths
 node check_prototype_smoke.js    # settings sidebar, loading scope, control-row spacing, breadcrumb, bid-ready chip
 node check_prototype_tags.js     # tags on members, search and filter by tag, the tag library, and the attribution on every edit

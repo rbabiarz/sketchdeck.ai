@@ -217,7 +217,9 @@ let errs=[];
   ok(await p.locator('[data-pt-table]').count()===1, 'Table view returns to the table');
 
   // ---- narrow and dark
-  await p.setViewportSize({width:400,height:800}); await p.locator('[data-nav="work"]').first().click({force:true}); await p.waitForTimeout(500);
+  await p.setViewportSize({width:400,height:800}); await p.waitForTimeout(400);   // let the phone header lay out before clicking its nav
+  { const nav=p.locator('[data-nav="work"]:visible').first(); await (await nav.count()?nav:p.locator('[data-nav="work"]').first()).click({force:true}); }
+  await p.locator('[data-screen-label="My work"]').first().waitFor({state:'attached',timeout:8000}); await p.waitForTimeout(400);
   const sw=await p.evaluate(()=>document.documentElement.scrollWidth);
   ok(sw<=400, `My Work has no sideways scroll at 400px (${sw})`);
   ok(await p.locator('[aria-label="Project sections"]').count()===0, 'the project section bar stays off My Work on a phone');
