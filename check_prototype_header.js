@@ -53,6 +53,8 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   if(await c.count()&&await c.first().isVisible())await c.first().click({force:true});
   await p.waitForTimeout(600);
   let card=p.locator('[role="button"]').filter({hasText:'S2 Framing Set'}).first();
+  { const _w=p.locator('[data-screen-label="My work"]'); if(await _w.count()){ await p.locator('[data-project-open="0"]').first().click({force:true}); await p.waitForTimeout(700); } }   // the landing is My Work now; the project view is one row away
+  { const _t=p.getByRole('tab',{name:/^drawings/i}); if(await _t.count()) await _t.first().click({force:true}); await p.waitForTimeout(350); }   // Overview is the landing now; the takeoff card lives on Drawings
   if(!(await card.count())){const h=await p.evaluateHandle(()=>[...document.querySelectorAll('[role="button"]')]
     .find(el=>{const r=el.getBoundingClientRect();return r.height>=100&&r.height<=220&&r.width>150}));
     await h.asElement().click({force:true});} else await card.click({force:true});
@@ -176,8 +178,8 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   await p.locator('[role="menu"] [role="button"]').filter({hasText:/^Done$/}).first().click({force:true}); await p.waitForTimeout(400);
   ok(await p.locator('[role="toolbar"][aria-label="Filters and view"] [title="Toggle drawing underlay"]').count()===0,'no Overlay button left in the bar');
 
-  // ---- Display is an icon in the corner of the canvas, not a word in the bar
-  const D='[role="button"][aria-label^="Display \u00b7"]';
+  // ---- Layers (Display until PRD v3 P22.2) is an icon in the corner of the canvas, not a word in the bar
+  const D='[role="button"][aria-label^="Layers \u00b7"]';
   ok(await p.locator('[role="toolbar"][aria-label="Filters and view"]').locator(D).count()===0,'Display has left the workspace bar');
   const dloc=await p.evaluate(([D])=>{const t=document.querySelector(D); if(!t)return null;
     const cv=[...document.querySelectorAll('div')].find(d=>d.querySelector('svg[role="img"]')&&getComputedStyle(d).position==='relative'&&getComputedStyle(d).overflow==='hidden');
@@ -188,23 +190,23 @@ const meshes=p=>p.evaluate(()=>{const st=document.querySelector('three-d-stage')
   console.log('    display trigger:',JSON.stringify(dloc));
   ok(dloc&&dloc.text==='','Display is icon-only, no text label');
   ok(dloc&&dloc.svgs===2&&dloc.paths>0,`icon + chevron, and the layers glyph actually rendered (${dloc&&dloc.svgs} glyphs, ${dloc&&dloc.paths} paths)`);
-  ok(dloc&&/^Display \u00b7 \d+ drawing layer/.test(dloc.aria||''),`the words moved into the label: "${dloc&&dloc.aria}"`);
+  ok(dloc&&/^Layers \u00b7 \d+ on/.test(dloc.aria||''),`the words moved into the label: "${dloc&&dloc.aria}"`);
   ok(dloc&&dloc.inCanvas&&dloc.dx<=16&&dloc.dy<=16,`it sits in the canvas top-left corner (${dloc&&dloc.dx}px, ${dloc&&dloc.dy}px in)`);
   await p.locator(D).first().click({force:true}); await p.waitForTimeout(500);
-  const disp=await p.evaluate(()=>{const m=document.querySelector('[role="menu"][aria-label="Display"]'); if(!m)return null;
+  const disp=await p.evaluate(()=>{const m=document.querySelector('[role="menu"][aria-label="Layers"]'); if(!m)return null;
     const labels=[...m.querySelectorAll('label')].map(l=>({t:l.textContent.trim(),on:l.querySelector('input').checked}));
     return {first:labels[0], all:labels.map(l=>l.t)}});
   console.log('    display menu:',JSON.stringify(disp));
-  ok(disp&&disp.first&&disp.first.t==='Drawing underlay'&&disp.first.on,'Display opens with Drawing underlay first, and on');
+  ok(disp&&disp.first&&/^Drawing/.test(disp.first.t)&&disp.first.on,'Layers opens with Drawing first, and on');
   const img0=await p.locator('svg[role="img"] image').count();
-  await p.locator('[role="menu"] label').filter({hasText:'Drawing underlay'}).locator('input').first().click({force:true}); await p.waitForTimeout(600);
+  await p.locator('[role="menu"] [data-layer="underlay"] input').first().click({force:true}); await p.waitForTimeout(600);
   const img1=await p.locator('svg[role="img"] image').count();
   ok(img0>0&&img1===0,`unticking it removes the drawing under the detections (${img0} -> ${img1})`);
-  await p.locator('[role="menu"] label').filter({hasText:'Drawing underlay'}).locator('input').first().click({force:true}); await p.waitForTimeout(400);
+  await p.locator('[role="menu"] [data-layer="underlay"] input').first().click({force:true}); await p.waitForTimeout(400);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   // it changes both views, so it rides in both
   await p.locator('[role="tablist"][aria-label="View"] [role="tab"]').filter({hasText:/^3D$/}).first().click({force:true}); await p.waitForTimeout(1500);
-  ok(await p.locator(D).count()===1,'Display is there in 3D too');
+  ok(await p.locator(D).count()===1,'Layers is there in 3D too');
   await p.locator('[role="tablist"][aria-label="View"] [role="tab"]').filter({hasText:/^2D$/}).first().click({force:true}); await p.waitForTimeout(1000);
 
   // ---- View is an icon menu

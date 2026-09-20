@@ -55,6 +55,8 @@ const ok = (cond, msg) => { console.log(`  ${cond ? '\u2713' : '\u2717'} ${msg}`
     /* The drawing card has no stable name, so find it by its shape - the same
        fallback check_prototype_header.js uses. */
     const openTakeoff = async () => {
+      { const _w=p.locator('[data-screen-label="My work"]'); if(await _w.count()){ await p.locator('[data-project-open="0"]').first().click({force:true}); await p.waitForTimeout(700); } }   // the landing is My Work now; the project view is one row away
+      { const _t=p.getByRole('tab',{name:/^drawings/i}); if(await _t.count()) await _t.first().click({force:true}); await p.waitForTimeout(350); }   // Overview is the landing now; the takeoff card lives on Drawings
       const h = await p.evaluateHandle(() => [...document.querySelectorAll('[role="button"]')]
         .find(el => { const r = el.getBoundingClientRect(); return r.height >= 100 && r.height <= 260 && r.width > 150; }));
       await h.asElement().click({ force: true });
@@ -140,6 +142,7 @@ const ok = (cond, msg) => { console.log(`  ${cond ? '\u2713' : '\u2717'} ${msg}`
     });
     const home = p.locator('[role="button"]').filter({ hasText: /^Home$/ });
     await home.first().click({ force: true }); await p.waitForTimeout(1300);
+    { const _w=p.locator('[data-screen-label="My work"]'); if(await _w.count()){ await p.locator('[data-project-open="0"]').first().click({force:true}); await p.waitForTimeout(700); } }   // the landing is My Work now; the project view is one row away
     await p.locator('[role="tab"]').filter({ hasText: /^Activity$/ }).first().click({ force: true }); await p.waitForTimeout(800);
     const top = await feed();
     ok(/Changed grade/.test(top[0] || ''), `the project activity shows that edit at the top: "${(top[0] || '').slice(0, 70)}"`);

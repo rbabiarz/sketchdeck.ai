@@ -23,6 +23,8 @@ const box=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return
   if(await c.count()&&await c.first().isVisible())await c.first().click({force:true});
   await p.waitForTimeout(600);
   let card=p.locator('[role="button"]').filter({hasText:'S2 Framing Set'}).first();
+  { const _w=p.locator('[data-screen-label="My work"]'); if(await _w.count()){ await p.locator('[data-project-open="0"]').first().click({force:true}); await p.waitForTimeout(700); } }   // the landing is My Work now; the project view is one row away
+  { const _t=p.getByRole('tab',{name:/^drawings/i}); if(await _t.count()) await _t.first().click({force:true}); await p.waitForTimeout(350); }   // Overview is the landing now; the takeoff card lives on Drawings
   if(!(await card.count())){const h=await p.evaluateHandle(()=>[...document.querySelectorAll('[role="button"]')]
     .find(el=>{const r=el.getBoundingClientRect();return r.height>=100&&r.height<=220&&r.width>150}));
     await h.asElement().click({force:true});} else await card.click({force:true});

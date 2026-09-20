@@ -39,7 +39,7 @@ enough.
 | `LIFT_Sample.dc.html` | v1, PRD v1.1 as-built. Frozen, read-only, hook-guarded. |
 
 `index.html`, `build_help_index.py`, `build_case_study.py`,
-`build_case_study_shots.js`, `build_walkthrough_shots.js` and all five
+`build_case_study_shots.js`, `build_walkthrough_shots.js` and all fifteen
 `check_prototype_*.js` checkers target v4. `build_ia_flowchart.py`
 deliberately still names v2 in its provenance lines, because that is the file
 its diagrams were traced from.
@@ -70,6 +70,39 @@ cost real time here:
 - **Known console noise:** `<svg> attribute viewBox: Expected number,
   "{{ viewBox }}"` is pre-existing on a clean checkout. Filter it out of error
   assertions rather than chasing it.
+- **The runtime drops an attribute that holds two bindings** (`aria-label="{{ a }} {{ b }}"`
+  never reaches the DOM, while `title="{{ a }} (Y)"` does). Assert on `title`
+  or a single-binding attribute; do not build an accessible name from two.
+- **`<textarea>` has never been rendered by the runtime.** Use an `<input>`
+  and a separator; the invitations field splits on `;`.
+- **A class rule cannot set `position` on a runtime element** - it is
+  overridden inline. Fixed drawers carry `position:fixed` in their own
+  `style`, as the Assistant and Help drawers do.
+- **`renderVals()` is one scope.** A new `const` collides with any of the
+  ~1,200 lines above it (`chipOf`, `scorecard` both existed). Grep
+  `const <name>\b` before adding one, and `node --check` the extracted class.
+- **A boolean binds as the string `true` or `false`.** `aria-current="{{ on }}"`
+  and `background:{{ unread }}` reach the DOM as those words. Bind the token or
+  colour you want (`'page'`, `'var(--accent-ink)'`), never the flag.
+- **Playwright's role queries skip hidden elements; `count()` does not.** The
+  project pane stays in the DOM behind My Work, so a `getByRole('tab')` that
+  used to work times out there while `count()` still says 1. Checkers open
+  project 0 from My Work first (`[data-project-open="0"]`).
+- **A regex replacement that runs to "the next comma" can eat a closing
+  brace.** `dispAria: ([^,\n]+),` swallowed `}; })(),` because the value
+  was the last thing in an immediately-invoked function. Anchor on the whole
+  line, or assert the replacement's brace balance, and `node --check`.
+- **Two sessions edit v4 at once.** A patch script snapshots the file, applies
+  exact-count replacements, then re-reads the file and refuses to write if it
+  changed in between. Keep out of the other session's regions (the Processing
+  Centre lives in `stageRowsFor`, the file cards and the jobs drawer).
+- **A binding name can already be taken.** `benchRows` was bound by the
+  Insights tab long before the benchmark bands used it; the later key in the
+  return object wins silently and the template renders placeholder rows with
+  empty values. Grep `name:` in the return object before binding a new list.
+- **An empty list renders its `hint-placeholder-count` rows.** Wrap a
+  `<sc-for>` that can be empty in an `<sc-if>` on the count, and give the
+  empty state its own line.
 - Login password is `sampledeck`.
 
 ## Verifying a change
@@ -84,12 +117,22 @@ node check_prototype_header.js        # 14 checks: the workspace bar and the one
 node check_prototype_canvas.js        # 30 checks: icon buttons, menus, 3D download placement
 node check_prototype_smoke.js         # 11 checks: settings, control row, breadcrumb, bid chip
 node check_prototype_tags.js          # 25 checks: tags, tag library, and edit attribution
+node check_prototype_review.js        # 37 checks: review queue, proposal chips, keys, evidence drawer
+node check_prototype_overview.js      # 42 checks: Overview landing, Revision graph, Ask LIFT scope
+node check_prototype_roles.js         # 51 checks: roles obeyed everywhere, access viewer, teams, companies, invites
+node check_prototype_processing.js    # 30 checks: stage table replaces the bar, run record, event log by level, failed page, narrow, dark
+node check_prototype_projects.js      # 67 checks: My Work, the Projects table, bulk undo, lifecycle gates, classic cards
+node check_prototype_sheets.js        # 66 checks: Sheets list and metadata, Sheet and References panels, hotspots, layers and keys
+node check_prototype_intelligence.js  # 82 checks: precedents, DNA, benchmarks, New bid, templates, share links, AI quality, markups, RFIs
+node check_prototype_memory.js        # 40 checks: memory chip, apply to similar, dismiss, smart tags, My patterns, snapshots compare, restore and undo, narrow
+node check_prototype_audit.js         # 37 checks: ⌘J, strip and export follow the view scope, focus trap, guardrails on an auto run, export contents, §37 states, drop upload, ⌘Z, emailed finish
+node check_prototype_revision.js      # 36 checks: sheet states/classes/magnitudes, gated modes, pivots, price per delta and by driver, spec node, revision queue, regenerate, snapshot on receipt, RFI crops, project markups
 node check_case_study.js              # no horizontal scroll at 400px, console clean
 python3 build_help_index.py --check   # in-app help index still matches the manual
 python3 build_case_study.py --check   # anchors, images, alt text, line references
 ```
 
-Run the five prototype checkers before committing a prototype change. They
+Run the fifteen prototype checkers before committing a prototype change. They
 target v4. If you add a behaviour, add the assertion that would have caught its
 absence — and check the screenshot, not just the assertion.
 

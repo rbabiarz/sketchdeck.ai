@@ -20,9 +20,13 @@ const KNOWN=/\{\{ |Expected (number|length)/;
   if(await c.count()&&await c.first().isVisible())await c.first().click({force:true});
   await p.waitForTimeout(700);
   ok(true,'signs in');
-  // project status tabs (committed work)
+  // project status tabs (committed work) — the classic list is an opt-out on the table now (P61.1)
+  await p.locator('[data-nav="projects"]').first().click({force:true}); await p.waitForTimeout(500);
+  await p.locator('[aria-label="Classic cards"]').click({force:true}); await p.waitForTimeout(600);   // the box leaves with the table
   const tabs=await p.evaluate(()=>[...document.querySelectorAll('[aria-label="Project status"] [role="tab"]')].map(e=>e.textContent.replace(/\s+/g,' ').trim()));
   ok(tabs.length===2&&/Active/.test(tabs[0]),`project tabs intact: ${JSON.stringify(tabs)}`);
+  await p.locator('[data-table-view]').first().click({force:true}); await p.waitForTimeout(400);
+  await p.locator('[data-nav="work"]').first().click({force:true}); await p.waitForTimeout(400);
   // settings loading stays in the pane (committed work)
   await p.locator('[aria-label="Account menu"]').first().click({force:true}); await p.waitForTimeout(400);
   await p.getByRole('menuitem',{name:'Settings'}).first().click({force:true});
@@ -42,6 +46,8 @@ const KNOWN=/\{\{ |Expected (number|length)/;
   await p.locator('[data-screen-label="Projects home"]').first().waitFor({state:'visible',timeout:8000});
   await p.waitForTimeout(800);
   let card=p.locator('[role="button"]').filter({hasText:'S2 Framing Set'}).first();
+  { const _w=p.locator('[data-screen-label="My work"]'); if(await _w.count()){ await p.locator('[data-project-open="0"]').first().click({force:true}); await p.waitForTimeout(700); } }   // the landing is My Work now; the project view is one row away
+  { const _t=p.getByRole('tab',{name:/^drawings/i}); if(await _t.count()) await _t.first().click({force:true}); await p.waitForTimeout(350); }   // Overview is the landing now; the takeoff card lives on Drawings
   if(!(await card.count())){const h=await p.evaluateHandle(()=>[...document.querySelectorAll('[role="button"]')]
     .find(el=>{const r=el.getBoundingClientRect();return r.height>=100&&r.height<=220&&r.width>150}));
     await h.asElement().click({force:true});} else await card.click({force:true});

@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--BRIEF-HEAD-START-->
+<title>LIFT AI Grammar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#fbfbf9;--paper-2:#f2f4f6;--surface:#ffffff;
+  --ink:#1c2431;--ink-2:#3d4752;--steel:#5c6b7d;
+  --rule:#dfe3e8;--rule-soft:#eceff2;
+  --accent:#1565c0;--accent-soft:#e6f0fb;--accent-ink:#0d47a1;--accent-line:#b9d3f3;
+  --ai:#f7b21c;--ai-soft:#fff3d6;--ai-ink:#7a5000;--ai-line:#f0d38a;
+  --ok:#136e37;--ok-soft:#e8f5e9;--warn:#7a5000;--warn-soft:#fff8e1;--bad:#b3261e;--bad-soft:#fdecea;
+  --chrome:#1c2431;--on-chrome:#ffffff;--on-chrome-2:#c9d1db;
+  --font-head:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --measure:68ch;--radius:6px;--gutter:24px;
+  --t-fast:120ms;--t-med:160ms;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f141a;--paper-2:#161c24;--surface:#121820;
+    --ink:#e8ecf1;--ink-2:#c9d1db;--steel:#9aa7b5;
+    --rule:#26303b;--rule-soft:#1e2731;
+    --accent:#63a4ff;--accent-soft:#16324f;--accent-ink:#bcd9ff;--accent-line:#2a4a70;
+    --ai:#f7b21c;--ai-soft:#3a2d0c;--ai-ink:#ffd46b;--ai-line:#6b4f12;
+    --ok:#6fcf97;--ok-soft:#0f2a1a;--warn:#ffd46b;--warn-soft:#2e250a;--bad:#ff8a80;--bad-soft:#3a1513;
+    --chrome:#0b1016;--on-chrome:#ffffff;--on-chrome-2:#9aa7b5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f141a;--paper-2:#161c24;--surface:#121820;
+  --ink:#e8ecf1;--ink-2:#c9d1db;--steel:#9aa7b5;
+  --rule:#26303b;--rule-soft:#1e2731;
+  --accent:#63a4ff;--accent-soft:#16324f;--accent-ink:#bcd9ff;--accent-line:#2a4a70;
+  --ai:#f7b21c;--ai-soft:#3a2d0c;--ai-ink:#ffd46b;--ai-line:#6b4f12;
+  --ok:#6fcf97;--ok-soft:#0f2a1a;--warn:#ffd46b;--warn-soft:#2e250a;--bad:#ff8a80;--bad-soft:#3a1513;
+  --chrome:#0b1016;--on-chrome:#ffffff;--on-chrome-2:#9aa7b5;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4{font-family:var(--font-head);font-weight:500;text-wrap:balance;margin:0}
+p{margin:0 0 14px;max-width:var(--measure)}
+ul,ol{max-width:var(--measure);padding-left:22px;margin:0 0 14px}
+li{margin-bottom:5px}
+code{font:12.5px/1.4 var(--font-mono);background:var(--paper-2);border:1px solid var(--rule-soft);border-radius:4px;padding:1px 5px}
+kbd{display:inline-block;font:500 10.5px/1 var(--font-mono);border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:3px 5px;background:var(--surface);color:var(--ink-2);vertical-align:middle}
+strong{font-weight:600}
+hr{border:0;border-top:1px solid var(--rule);margin:28px 0}
+
+/* masthead */
+.masthead{background:var(--chrome);color:var(--on-chrome);padding-block:44px 40px}
+.masthead-in{max-width:1180px;margin:0 auto;padding-inline:var(--gutter);display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:start}
+.brand{font:500 12px/1 var(--font-head);letter-spacing:.09em;text-transform:uppercase;color:var(--on-chrome-2)}
+.masthead h1{font-size:38px;line-height:1.12;margin:16px 0 16px;color:var(--on-chrome)}
+.masthead .lede{font-size:18px;line-height:1.5;color:var(--on-chrome);opacity:.92;max-width:62ch;margin:0}
+.meta{font:12.5px/1.6 var(--font-mono);color:var(--on-chrome-2);border-left:1px solid rgba(255,255,255,.18);padding-left:18px;margin-top:6px}
+.meta b{color:var(--on-chrome);font-weight:500}
+
+/* page frame */
+.page{max-width:1180px;margin:0 auto;padding-inline:var(--gutter);padding-block:36px 96px;display:grid;grid-template-columns:212px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:20px;align-self:start;font-family:var(--font-head)}
+.toc h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--steel);margin-bottom:10px}
+.toc ol{list-style:none;padding:0;margin:0}
+.toc li{margin:0}
+.toc a{display:flex;gap:10px;padding:5px 0;font-size:13.5px;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.toc a:hover{color:var(--ink)}
+.toc .num{font:500 11px/1.7 var(--font-mono);color:var(--steel);min-width:16px}
+main{min-width:0}
+section{margin-bottom:64px}
+section > h2{font-size:27px;line-height:1.2;display:flex;gap:14px;align-items:baseline;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+section > h2 .num{font:500 13px/1 var(--font-mono);color:var(--steel);letter-spacing:.04em}
+h3{font-size:19px;line-height:1.3;margin:30px 0 10px}
+h4{font-size:15px;line-height:1.35;margin:22px 0 8px}
+.lede{font-size:18px;line-height:1.55}
+.eyebrow{font:500 11px/1 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin:0 0 6px}
+.small{font-size:14px;color:var(--ink-2)}
+.wide{max-width:none}
+
+/* blocks */
+.decision{background:var(--accent-soft);border:1px solid var(--accent-line);padding:18px 22px 16px;border-radius:var(--radius);margin:18px 0 22px;max-width:none}
+.decision .eyebrow{color:var(--accent-ink);margin-bottom:10px}
+.decision p{max-width:none}
+.decision p:last-child{margin-bottom:0}
+.rule-box{border:1px solid var(--rule);border-radius:var(--radius);padding:14px 18px;background:var(--surface);margin:14px 0 18px;max-width:none}
+.rule-box p{max-width:none}
+.rule-box p:last-child{margin-bottom:0}
+.rule-box .eyebrow{margin-bottom:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 28px;margin:14px 0 18px}
+.two p{max-width:none}
+
+/* tags */
+.tag{display:inline-block;font:500 11px/1 var(--font-head);letter-spacing:.04em;padding:5px 7px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2);background:var(--surface);white-space:nowrap;vertical-align:middle}
+.tag.p0{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tag.p1{background:var(--paper-2);color:var(--ink)}
+.tag.p2{color:var(--steel)}
+.tag.prd{font-family:var(--font-mono);letter-spacing:0;text-transform:none;padding:4px 6px;font-size:11.5px}
+.tag.exists{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.tag.new{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+
+/* tables */
+.scroll{overflow-x:auto;margin:14px 0 20px;-webkit-overflow-scrolling:touch}
+.tbl{border-collapse:collapse;width:100%;min-width:560px;font:14px/1.45 var(--font-head);font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font:500 11px/1.3 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--steel);padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:bottom}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+.tbl td:first-child,.tbl th:first-child{padding-left:0}
+.tbl .mono{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
+.tbl .c{text-align:center}
+.tbl .dot{font-size:15px;line-height:1}
+.tbl tr.sub td{color:var(--ink-2);font-size:13.5px}
+
+/* figures: reference screenshots */
+.ref{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 22px;align-items:start;margin:16px 0 22px}
+.ref img{width:100%;max-width:100%;aspect-ratio:1920/1320;object-fit:cover;object-position:top;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper-2);display:block}
+.ref figcaption{font:14px/1.5 var(--font-head);color:var(--ink-2)}
+.ref figcaption .app{font-weight:500;color:var(--ink);font-size:15px;display:block;margin-bottom:6px}
+.ref figcaption .tk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;margin:0 0 8px}
+.ref figcaption .tk b{font:500 10.5px/1.6 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--steel)}
+.ref figcaption a{font-size:12.5px}
+.ref.anti img{filter:saturate(.35)}
+
+/* specimens: rendered primitives */
+.specimen{background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;padding:22px 24px;margin:16px 0 8px;max-width:none;overflow-x:auto}
+.specimen .stage{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:16px 18px;font-family:var(--font-head);font-size:13.5px;color:var(--ink);min-width:0}
+.specimen .row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.specimen .lab{font:500 10.5px/1 var(--font-head);letter-spacing:.07em;text-transform:uppercase;color:var(--steel);margin-bottom:8px}
+.mk{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 10px/18px var(--font-mono);text-align:center;vertical-align:middle;margin:0 2px;flex-shrink:0}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 22px;margin:12px 0 18px;font:13.5px/1.45 var(--font-head);color:var(--ink-2);max-width:none}
+.co{display:flex;gap:8px;align-items:flex-start}
+.co .mk{margin-top:2px}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 28px;margin:10px 0 22px;max-width:none}
+.spec dl{margin:0;font:13.5px/1.5 var(--font-head)}
+.spec dt{font:500 10.5px/1.6 var(--font-head);letter-spacing:.07em;text-transform:uppercase;color:var(--steel);margin-top:10px}
+.spec dd{margin:0;color:var(--ink-2)}
+.spec dd .mono,.mono{font-family:var(--font-mono);font-size:12.5px}
+.states{border-collapse:collapse;width:100%;font:13.5px/1.45 var(--font-head);margin:8px 0 18px}
+.states th{text-align:left;font:500 10.5px/1.3 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--steel);padding:6px 10px 6px 0;border-bottom:1px solid var(--rule)}
+.states td{padding:8px 10px 8px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink-2)}
+.states td:first-child{color:var(--ink);font-weight:500;white-space:nowrap}
+
+/* the grammar's own components, as the prototype would render them */
+.ai-mark{display:inline-flex;align-items:center;gap:4px;font:500 10.5px/1 var(--font-head);letter-spacing:.07em;text-transform:uppercase;color:var(--ai-ink);background:var(--ai-soft);border:1px solid var(--ai-line);padding:4px 7px 4px 6px;border-radius:999px;white-space:nowrap}
+.ai-mark .g{font-size:11px;line-height:1;color:var(--ai)}
+.ai-mark.busy .g{animation:aiPulse 1.2s ease-in-out infinite}
+@keyframes aiPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.prov{display:inline-flex;align-items:center;font:500 10.5px/1 var(--font-mono);letter-spacing:.03em;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--rule);padding:4px 6px;border-radius:4px;white-space:nowrap}
+
+.band{display:inline-flex;align-items:center;gap:5px;font:500 12px/1 var(--font-head);white-space:nowrap;font-variant-numeric:tabular-nums}
+.band .g{font-size:13px;line-height:1}
+.band.high{color:var(--ink-2)}
+.band.rev{color:var(--warn)}
+.band.low{color:var(--bad)}
+
+.ai-chip{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 4px 0 10px;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:var(--radius);font:13px/1 var(--font-head);color:var(--ink);max-width:100%}
+.ai-chip.sm{height:28px;gap:8px;font-size:12.5px}
+.ai-chip .val{font-family:var(--font-mono);font-weight:500;white-space:nowrap}
+.ai-chip .src{color:var(--steel);font-size:12px;white-space:nowrap}
+.ai-chip .btns{display:flex;gap:3px;margin-left:2px}
+.ai-chip button{height:26px;min-width:34px;padding:0 8px;border-radius:4px;border:1px solid transparent;font:500 12px/1 var(--font-head);cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;color:var(--ink)}
+.ai-chip.sm button{height:22px}
+.ai-chip .acc{background:var(--ink);color:var(--paper)}
+.ai-chip .rej{border-color:var(--rule);background:var(--surface)}
+.ai-chip .why{color:var(--accent-ink);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;padding-inline:4px}
+.ai-chip kbd{font-size:9.5px;padding:2px 4px;border-color:currentColor;opacity:.55;background:transparent;color:inherit}
+.ai-chip.done{background:var(--surface);border-color:var(--rule);color:var(--ink-2)}
+.ai-chip.conf{border-color:var(--warn);background:var(--warn-soft)}
+
+.drawer{width:380px;max-width:100%;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);font:13px/1.5 var(--font-head);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.drawer .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--rule-soft)}
+.drawer .hd .t{font-weight:500;font-size:14px;flex:1;min-width:0}
+.drawer .hd .x{width:26px;height:26px;border-radius:4px;border:1px solid var(--rule);background:transparent;color:var(--ink-2);font:14px/1 var(--font-head);cursor:pointer}
+.drawer dl{margin:0;padding:6px 14px 10px}
+.drawer dt{font:500 10.5px/1.6 var(--font-head);letter-spacing:.07em;text-transform:uppercase;color:var(--steel);margin-top:9px}
+.drawer dd{margin:0;color:var(--ink)}
+.drawer .crop{display:flex;gap:10px;align-items:center;margin-top:4px}
+.drawer .crop .img{width:96px;height:36px;border:1px dashed var(--rule);border-radius:4px;background:repeating-linear-gradient(135deg,var(--paper-2) 0 6px,var(--surface) 6px 12px);flex-shrink:0}
+.drawer .hist{font-family:var(--font-mono);font-size:12px;color:var(--ink-2);white-space:pre-line}
+.drawer .ok{color:var(--ok)}
+
+.narr{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px 12px;font:14px/1.6 var(--font-head);color:var(--ink);max-width:640px}
+.narr .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.narr .hd .t{font-weight:500}
+.narr .hd .v{color:var(--steel);font-size:12px;font-family:var(--font-mono)}
+.narr .hd .sp{flex:1}
+.narr .hd button{height:24px;padding:0 8px;border-radius:4px;border:1px solid var(--rule);background:transparent;color:var(--ink-2);font:12px/1 var(--font-head);cursor:pointer}
+.narr p{max-width:none;margin:0 0 8px}
+.narr .ob{color:var(--accent-ink);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+.narr .fact{font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums;background:var(--paper-2);padding:1px 4px;border-radius:3px}
+.narr .since{border-top:1px solid var(--rule-soft);padding-top:8px;margin-top:6px;color:var(--ink-2);font-size:13px}
+.narr .since b{font-weight:500;color:var(--ink)}
+.narr.stale{border-color:var(--warn)}
+.narr .stale-line{background:var(--warn-soft);color:var(--warn);font-size:12.5px;padding:6px 10px;border-radius:4px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+
+.ask{width:380px;max-width:100%;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);font:13px/1.5 var(--font-head);color:var(--ink);display:flex;flex-direction:column}
+.ask .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--rule-soft)}
+.ask .hd .t{font-weight:500;font-size:14px;flex:1}
+.ask .scope{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;font-size:11.5px}
+.ask .scope span{padding:4px 9px;color:var(--ink-2)}
+.ask .scope span.on{background:var(--ink);color:var(--paper)}
+.ask .thread{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ask .u{align-self:flex-end;background:var(--paper-2);border:1px solid var(--rule-soft);border-radius:10px;padding:8px 11px;max-width:88%}
+.ask .a{align-self:flex-start;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:9px 11px;max-width:92%}
+.ask .a .n{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.ask .cites{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.ask .cite{font:11px/1 var(--font-mono);border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-ink);padding:4px 6px;border-radius:4px}
+.ask .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ask .acts button{height:26px;padding:0 9px;border-radius:4px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:12px/1 var(--font-head);cursor:pointer}
+.ask .acts button.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ask .in{margin:4px 14px 14px;border:1px solid var(--rule);border-radius:var(--radius);padding:9px 11px;color:var(--steel);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.ask .in .mono{font-size:11.5px}
+
+/* wireframes */
+.wf{display:grid;gap:8px;font:12px/1.35 var(--font-head);color:var(--ink-2);margin:12px 0 6px;max-width:none}
+.wf .b{border:1px dashed var(--steel);border-radius:4px;padding:8px 10px;background:var(--surface);min-height:44px}
+.wf .b b{display:block;font-weight:500;color:var(--ink);font-size:12.5px;margin-bottom:2px}
+.wf .b.k{border-style:solid;border-color:var(--ink)}
+.wf .b.sub{background:var(--paper-2)}
+.wf .b .mk{float:right;margin:-2px -4px 0 6px}
+.wf.ov{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wf.ov .span3{grid-column:1/-1}
+.wf.ov .span2{grid-column:span 2}
+.wf.q{grid-template-columns:minmax(0,1fr)}
+.wf .qrow{display:grid;grid-template-columns:22px 64px 90px 70px 86px minmax(0,1fr) 150px;gap:8px;align-items:center;padding:6px 10px;border:1px dashed var(--rule);border-radius:4px;background:var(--surface);font-size:11.5px}
+.wf .qrow.k{border-style:solid;border-color:var(--ink);background:var(--accent-soft)}
+.wf .qrow .mono{font-size:11px}
+.wf .grp{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;background:var(--paper-2);border-radius:4px;font-weight:500;color:var(--ink);font-size:12.5px}
+.wf .grp .r{font-weight:400;color:var(--steel);font-size:11.5px}
+
+/* graph */
+.graph{font:12.5px/1.55 var(--font-mono);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px;overflow-x:auto;max-width:none}
+.graph ul{list-style:none;padding-left:22px;margin:0;max-width:none;border-left:1px solid var(--rule-soft)}
+.graph > ul{padding-left:0;border-left:0}
+.graph li{margin:3px 0;padding-left:2px}
+.graph .n{color:var(--accent-ink);font-weight:500}
+.graph .m{color:var(--steel)}
+.graph .stale{color:var(--warn)}
+.graph .exp{display:inline-block;width:14px;color:var(--steel)}
+.graph .cnt{background:var(--paper-2);padding:0 5px;border-radius:3px}
+
+/* key matrix */
+.matrix td.c{font-size:15px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font:13px/1.4 var(--font-head);color:var(--ink-2);margin:6px 0 16px}
+
+footer{max-width:1180px;margin:0 auto;padding:22px var(--gutter) 40px;border-top:1px solid var(--rule);font:12.5px/1.6 var(--font-mono);color:var(--steel)}
+
+@media (max-width:960px){
+  .page{grid-template-columns:1fr;gap:28px}
+  .toc{position:static}
+  .toc ol{columns:2;column-gap:24px}
+  .masthead-in{grid-template-columns:1fr;gap:20px}
+  .meta{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.18);padding-top:14px}
+}
+@media (max-width:640px){
+  :root{--gutter:16px}
+  .masthead h1{font-size:30px}
+  .toc ol{columns:1}
+  .ref{grid-template-columns:1fr}
+  .wf.ov{grid-template-columns:1fr}
+  .wf.ov .span2,.wf.ov .span3{grid-column:auto}
+  .wf .qrow{grid-template-columns:22px 64px minmax(0,1fr)}
+  .wf .qrow > :nth-child(n+4){display:none}
+  .drawer,.ask{width:100%}
+}
+@media print{
+  .masthead{padding-block:24px}
+  .toc{display:none}
+  .page{grid-template-columns:1fr;padding-block:16px}
+  section{break-inside:avoid-page}
+  .ref img{aspect-ratio:auto}
+}
+</style>
+<!--BRIEF-HEAD-END-->
+</head>
+<body>
+<!--BRIEF-BODY-START-->
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="brand">LIFT · Structural steel takeoff · Design brief</div>
+      <h1>One AI, in five places.</h1>
+      <p class="lede">Where the AI stands relative to the estimator's work in LIFT 3.0: integrated into every surface the estimator already uses, tied together by one visual grammar, with exactly one place to ask, and that place scoped to whatever you are standing on.</p>
+    </div>
+    <div class="meta">
+      <b>Version 1.0</b> · 19 September 2026<br>
+      Robert Babiarz · Product design<br>
+      <b>Status</b> · Draft for team review<br>
+      Applies to PRD v3.0 and <span class="mono">LIFT_Sample_v4</span><br>
+      Evidence: PRD v3, the v4 prototype, 8 pattern searches on Mobbin
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1"><span class="num">1</span>The decision</a></li>
+    <li><a href="#s2"><span class="num">2</span>Problem and success</a></li>
+    <li><a href="#s3"><span class="num">3</span>Constraints we inherit</a></li>
+    <li><a href="#s4"><span class="num">4</span>Where AI lives</a></li>
+    <li><a href="#s5"><span class="num">5</span>The grammar</a></li>
+    <li><a href="#s6"><span class="num">6</span>Primitive × screen</a></li>
+    <li><a href="#s7"><span class="num">7</span>The P0 screens</a></li>
+    <li><a href="#s8"><span class="num">8</span>Build order</a></li>
+    <li><a href="#s9"><span class="num">9</span>Assumptions and open questions</a></li>
+    <li><a href="#s10"><span class="num">10</span>References</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+<section id="s1">
+  <h2><span class="num">01</span>The decision</h2>
+  <div class="decision">
+    <p class="eyebrow">Decision</p>
+    <p><strong>AI is integrated throughout LIFT, not housed in a panel.</strong> It appears in five placements the estimator already works in: a summary block at the top of every object, proposals inline on fields and rows, a triage queue that is the front door after processing, an evidence chain behind every AI value, and one ask surface scoped to the current object. A shared grammar of five primitives makes the five placements read as one AI rather than five features.</p>
+    <p>The PRD already commits to this in principle 9 (<em>AI proposes; the estimator disposes</em>), principle 13 (every screen answers <em>what needs my attention, what changed, who did it</em>), §6 (chat as the primary UI is declined) and §38 (Ask LIFT is "a utility, not the workspace paradigm"). This brief turns those commitments into placements, components and a build order.</p>
+  </div>
+
+  <h3>What we rejected, and why</h3>
+  <div class="two">
+    <div>
+      <p class="eyebrow">Direction A: one AI panel</p>
+      <p>The Assistant rail becomes the AI home: brief, queue, suggestions and ask, all in it. Cheapest to build (v4 has the rail) and easiest to point a buyer at. Rejected because everything the estimator <em>acts on</em> is in the grid and on the canvas; a rail becomes a second, competing list, and principle 13 asks the <em>screen</em> to answer the three questions, not a sidebar. It is the ClickUp Brain pattern the PRD declines.</p>
+    </div>
+    <div>
+      <p class="eyebrow">Direction B: fully diffuse</p>
+      <p>No AI surface at all; every output inline with accept/reject; no ask. The purest "AI is the product." Rejected because cross-object questions ("all hospital projects in three years") have nowhere to go, "since your last visit" has no home, and, in a way that matters for the v1.2 parity thesis, a buyer evaluating LIFT cannot <em>find</em> the AI. It also loses the Ask LIFT metric outright.</p>
+    </div>
+  </div>
+  <p>The cost of the chosen direction is consistency: without a shared grammar, five placements <em>will</em> feel sprinkled. Section 5 is the mitigation: five primitives, specified once, reused everywhere.</p>
+</section>
+
+<section id="s2">
+  <h2><span class="num">02</span>Problem and success</h2>
+  <p class="lede">Estimating teams need one system where every estimate, sheet, revision and decision is connected and reusable, so the estimator's time goes to judgement rather than to finding, counting and re-checking. The AI's job is to make that split real: it does the counting and the finding, presents what it did as done-and-checkable, and hands over the 1–5% that needs a person.</p>
+
+  <h3>Who this is for</h3>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Person</th><th>What they need the AI to do</th><th>Where they meet it</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Estimator</strong></td><td>Land on the right sheet in seconds; clear a short queue fast; know what a revision did; be offered their own past choices</td><td>Overview, Review Queue, proposal chips, Change Impact Graph, Ask</td></tr>
+      <tr><td><strong>Senior estimator / reviewer</strong></td><td>See evidence for any number before accepting it; override with a recorded reason</td><td>Evidence drawer, review items assigned to them</td></tr>
+      <tr><td><strong>Estimating manager</strong></td><td>Know who is stuck and whether the AI is getting better</td><td>Team dashboard, AI Quality, auto-confirm policy</td></tr>
+      <tr><td><strong>PM / contract admin</strong></td><td>A revision explained in plain words with a price on it, ready to hand to a GC</td><td>Revision narrative, change-order pack, share link</td></tr>
+      <tr><td><strong>External collaborator</strong></td><td>Exactly what was shared, with the AI's labels intact and nothing editable</td><td>Share link (read-only narrative + evidence appendix)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Success</h3>
+  <p>The PRD's experience metrics are the acceptance criteria for this design. They are restated here because every placement in section 4 is accountable to one of them.</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Metric</th><th>Target</th><th>Placement that owns it</th></tr></thead>
+    <tbody>
+      <tr><td>Time from login to first review action</td><td class="mono">median &lt; 30 s</td><td>Home + Overview + Review Queue</td></tr>
+      <tr><td>Review-queue clearance per 1,000 members</td><td class="mono">median &lt; 20 min</td><td>Review Queue, proposal chip, pattern actions</td></tr>
+      <tr><td>Revision receipt → revised price</td><td class="mono">median &lt; 2 h</td><td>Change Impact Graph, revision narrative</td></tr>
+      <tr><td>Revisions completed without an external PDF</td><td class="mono">≥ 80%</td><td>Evidence drawer, compare mode</td></tr>
+      <tr><td>New bids with ≥ 1 precedent attached</td><td class="mono">≥ 50%</td><td>Precedents panel (narrative + chip)</td></tr>
+      <tr><td>Estimator-memory suggestion acceptance</td><td class="mono">≥ 60%</td><td>Proposal chip (memory source)</td></tr>
+      <tr><td>Ask LIFT answers correct with citations</td><td class="mono">≥ 90% on the validation set</td><td>Ask surface</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Non-goals of this brief</h3>
+  <ul>
+    <li>Not a roadmap for the model or pipeline work. Detection quality, calibration math and similarity ranking are inputs this design assumes; section 9 says what happens if they are not met.</li>
+    <li>Not the Sheets module, the Project Table or the organisation model. They are P1/P2 in section 8 and get their own briefs; this brief fixes the AI grammar they will reuse.</li>
+    <li>Not a visual redesign of LIFT. Every primitive here is built from the prototype's existing tokens and faces.</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <h2><span class="num">03</span>Constraints we inherit</h2>
+  <p>These are not preferences. They come from the PRD's principles and §39 guardrails, and from the house rules this repo already enforces. A design that breaks one is wrong even if it tests well.</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Rule</th><th>What it means for the UI</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Propose, don't dispose</strong></td><td>No AI output is applied without an explicit accept, except auto-confirm inside the organisation's policy, and even then the values are labelled and one undo away.</td><td class="mono">P9 · §39</td></tr>
+      <tr><td><strong>Evidence everywhere</strong></td><td>Every AI value opens an evidence drawer; every AI sentence links to the objects it describes.</td><td class="mono">§33 · §39</td></tr>
+      <tr><td><strong>Labelled</strong></td><td>Generated narrative carries the AI mark. Computed facts do not: they are data, and dressing them as AI output makes them look less certain than they are.</td><td class="mono">P16.1 · §39</td></tr>
+      <tr><td><strong>Confidence shown, never colour-only</strong></td><td>Bands render as glyph + word; hue reinforces, never carries. WCAG 2.2 AA on every new surface.</td><td class="mono">P34 · P64.1 · house rule</td></tr>
+      <tr><td><strong>Keyboard-first</strong></td><td>Every queue, chip and drawer action has a key. The estimator's hands stay on the keyboard for the repetitive 80%.</td><td class="mono">P12 · P22.5 · P31.3</td></tr>
+      <tr><td><strong>Three questions per screen</strong></td><td>What needs my attention · what changed · who did it. If a screen cannot answer all three, it is a panel, not a screen.</td><td class="mono">P13</td></tr>
+      <tr><td><strong>Never decides price</strong></td><td>Benchmarks, memory and precedents inform. No AI surface writes a quantity, rate or price into a field.</td><td class="mono">P10 · §39 · P44</td></tr>
+      <tr><td><strong>Permission-bounded</strong></td><td>AI surfaces run as the user. Ask LIFT can never surface an object the user cannot open, and never says how many it hid.</td><td class="mono">P38.2 · P50.3</td></tr>
+      <tr><td><strong>Prototype conventions</strong></td><td>Dotted-path bindings only; logic in <code>renderVals()</code>; canvas colours from <code>ink()</code>; icons from the DS bundle; a checker for every behaviour.</td><td class="mono">CLAUDE.md</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">04</span>Where AI lives: the placement map</h2>
+  <p class="lede">Eight pattern searches across the Mobbin corpus, read against the PRD. Shipping B2B products have converged on five placements for AI in a working tool, and the ones that feel AI-native use several at once. For each: what it is, where it appears in LIFT, which requirements it satisfies, an exemplar, and what we take from it versus what we leave.</p>
+
+  <h3>1 · Summary block at the top of the object</h3>
+  <p>The AI writes at the top of the thing you opened: three to six sentences, every noun a link, labelled, versioned, regenerable. In LIFT this is the <strong>Project Brief</strong> on the Overview, the <strong>revision narrative</strong> on a revision, the <strong>historical insight lines</strong> on a benchmark, and the explained similarity on a precedent.</p>
+  <p class="small">Satisfies <span class="tag prd">P16.1</span> <span class="tag prd">P25.3</span> <span class="tag prd">P42.3</span> <span class="tag prd">P44.2</span></p>
+  <figure class="ref">
+    <img src="assets/design-brief/asana-summary.webp" alt="Asana project overview with an AI summary block: 'Recent activity' and 'Risk report' paragraphs where people, tasks and dates are inline links; a 'Private to you' label, thumbs up/down, a 'Get regular updates' toggle and a 'Share summary' menu." loading="lazy">
+    <figcaption>
+      <span class="app">Asana · AI summary on a project overview</span>
+      <div class="tk"><b>Take</b><span>Every noun phrase is a link to the object it names; the block is labelled and private by default; regenerate on a cadence; thumbs feed quality.</span></div>
+      <div class="tk"><b>Leave</b><span>Prose-only. LIFT's numbers are computed, not generated. They render as data inside the narrative (section 5.4), so a tonnage in the brief is exactly the tonnage in the grid.</span></div>
+      <a href="https://mobbin.com/screens/0f8c5ba7-03c4-4efc-82c3-ac316c64432f">View on Mobbin</a>
+    </figcaption>
+  </figure>
+
+  <h3>2 · Inline propose / accept with a visible diff</h3>
+  <p>The AI's suggestion sits beside the field or on the row, with its source and confidence, and nothing changes until the person accepts. In LIFT: <strong>suggestions on review items</strong> (schedule value, shop default, the higher-confidence duplicate), <strong>Estimator Memory</strong> ("Sarah usually sets this customer's roof beams to Primary structural, 38 of 41"), <strong>smart tags</strong> after processing, and <strong>customer defaults</strong> at New Bid.</p>
+  <p class="small">Satisfies <span class="tag prd">P31.5</span> <span class="tag prd">P35.2</span> <span class="tag prd">P10.3</span> <span class="tag prd">P45.2</span></p>
+  <figure class="ref">
+    <img src="assets/design-brief/grok-inline-diff.webp" alt="X's 'Enhance your post with Grok' dialog: the Proofread tab shows the original sentence with 'is dominating' struck through and 'dominates' inserted, a '±4%' change badge, a retry control and an 'Insert as post' button." loading="lazy">
+    <figcaption>
+      <span class="app">X · Grok proofread</span>
+      <div class="tk"><b>Take</b><span>The change is shown as a diff (old struck, new inserted) with a magnitude. Nothing is applied until <em>Insert</em>. That is the shape of the proposal chip's edit variant.</span></div>
+      <div class="tk"><b>Leave</b><span>The modal. LIFT's chip lives on the row or in the field; leaving the grid to accept a grade defeats the point.</span></div>
+      <a href="https://mobbin.com/screens/5d9290cb-858e-4224-983b-72116593a572">View on Mobbin</a>
+    </figcaption>
+  </figure>
+  <figure class="ref">
+    <img src="assets/design-brief/squarespace-beacon.webp" alt="Squarespace Beacon 'Review Alt Text' dialog: four image rows, each with AI-written alt text and Edit / Regenerate buttons, and a single Save at the bottom." loading="lazy">
+    <figcaption>
+      <span class="app">Squarespace · Beacon alt-text review</span>
+      <div class="tk"><b>Take</b><span>Per-row edit or regenerate; one Save applies the batch. Closest shipping analog to LIFT's pattern action ("apply to <em>n</em> similar").</span></div>
+      <div class="tk"><b>Leave</b><span>No source and no confidence per row. Every LIFT proposal names where it came from.</span></div>
+      <a href="https://mobbin.com/screens/e69fd222-8112-47bb-a086-67028dc0df19">View on Mobbin</a>
+    </figcaption>
+  </figure>
+  <div class="rule-box">
+    <p class="eyebrow">A finding worth naming</p>
+    <p>The corpus is thin on <em>field-level</em> propose/accept with a stated reason. Most of what ships is a generation modal. LIFT's P31.5 and P35.2 are ahead of consumer SaaS; the closest analogs are code-review tools. That is a differentiator to protect, not a gap to fill with someone else's pattern.</p>
+  </div>
+
+  <h3>3 · Triage queue that graduates to auto</h3>
+  <p>After processing, the AI hands over a short list of what needs a person, grouped by reason and ordered by what would move the number. As the person confirms the same kind of thing repeatedly, the system offers to stop asking. In LIFT this is the <strong>Review Queue</strong>, the front door, with the <strong>auto-confirm policy</strong> and the <strong>calibration loop</strong> behind it.</p>
+  <p class="small">Satisfies <span class="tag prd">P31.1–31.7</span> <span class="tag prd">P32</span> <span class="tag prd">P34.2</span></p>
+  <figure class="ref">
+    <img src="assets/design-brief/canny-autopilot.webp" alt="Canny Autopilot: a table with Source, Suggestion and Actions columns; one suggestion card with 'Looks good', 'Merge idea', 'Move idea' and 'Delete idea' buttons; a top banner reading 'Save time by automatically accepting suggestions. You can monitor and revert actions if needed.'" loading="lazy">
+    <figcaption>
+      <span class="app">Canny · Autopilot</span>
+      <div class="tk"><b>Take</b><span>Source · Suggestion · Actions as columns; and the banner that names auto-accept as a <em>policy you can monitor and revert</em>. That sentence is P31.7 in one line.</span></div>
+      <div class="tk"><b>Leave</b><span>No reason on the item and no ordering by impact. LIFT's queue is grouped by reason and sorted by tonnage × price × confidence gap.</span></div>
+      <a href="https://mobbin.com/screens/7b436878-cfec-48e7-b198-365e5c17e947">View on Mobbin</a>
+    </figcaption>
+  </figure>
+  <figure class="ref">
+    <img src="assets/design-brief/manychat-graduate.webp" alt="ManyChat AI Comments panel: 'Review AI's draft replies — hit Sounds good 3 times in a row to set your tone', a sample comment and the AI's draft reply, then a 'Tone matched! You've approved 3 drafts in a row' card with 'Keep reviewing' and 'Turn On AI Comments' buttons." loading="lazy">
+    <figcaption>
+      <span class="app">ManyChat · AI comments</span>
+      <div class="tk"><b>Take</b><span>Calibration made visible as a countdown to auto: "3 in a row" then an offer to switch on. LIFT's version is per class and per sheet quality, and the offer appears on the queue's scorecard, never as a pop-up mid-review.</span></div>
+      <div class="tk"><b>Leave</b><span>The threshold is fixed. LIFT's tightens or loosens from correction data (P34.2) and the manager sets it in Admin.</span></div>
+      <a href="https://mobbin.com/screens/6f9bbbc2-3e3b-49b0-8b97-8a7311a3bd45">View on Mobbin</a>
+    </figcaption>
+  </figure>
+
+  <h3>4 · Evidence chain on demand</h3>
+  <p>Any AI value can be asked "why?" and answers with what it saw, where, what it matched, how sure it is and who has touched it since, as a chain the reader can walk, not a score. In LIFT this is the <strong>evidence drawer</strong>, reachable from the queue, the grid, the canvas, the BOM, the graph and the bid pack.</p>
+  <p class="small">Satisfies <span class="tag prd">P33.1–33.4</span> <span class="tag prd">P12.2</span></p>
+  <figure class="ref">
+    <img src="assets/design-brief/sentry-seer.webp" alt="Sentry Seer panel beside an issue: 'Root Cause' as a numbered, expandable chain of steps from the user's click to the 500 response, a 'Rethink this answer' link, then a 'Solution' section with numbered fixes." loading="lazy">
+    <figcaption>
+      <span class="app">Sentry · Seer root cause</span>
+      <div class="tk"><b>Take</b><span>Evidence as an expandable chain of steps, then the proposed resolution, then a way to push back ("Rethink this answer"). The drawer's rows follow this shape.</span></div>
+      <div class="tk"><b>Leave</b><span>The chain is generated prose. LIFT's rows are data (a crop, a read confidence, a schedule row, a rule version), with the narrative only in "why flagged".</span></div>
+      <a href="https://mobbin.com/screens/afca4e63-552d-4027-9802-78e9391d9266">View on Mobbin</a>
+    </figcaption>
+  </figure>
+
+  <h3>5 · One ask surface, scoped to the object</h3>
+  <p>A single place to ask a question in words, opened <em>on</em> something, so the scope is already set. Answers cite; lists open as views; actions are proposed and confirmed. In LIFT this is <strong>Ask LIFT</strong>: v4's Assistant rail with a scope control, citations and proposed actions, reachable from <kbd>⌘K</kbd>, the workspace bar, and any object's menu.</p>
+  <p class="small">Satisfies <span class="tag prd">P38.1–38.4</span> <span class="tag prd">P59.3</span> <span class="tag prd">P11.3</span></p>
+  <figure class="ref">
+    <img src="assets/design-brief/linear-ask.webp" alt="Linear workspace with a small floating 'Explain project purpose' panel at bottom right containing a bulleted answer about the project and a reply box; behind it, an 'Ask Linear' input on the empty state." loading="lazy">
+    <figcaption>
+      <span class="app">Linear · Ask Linear</span>
+      <div class="tk"><b>Take</b><span>Small, floating, opened on the object with the question already framed by context. It does not take over the screen.</span></div>
+      <div class="tk"><b>Leave</b><span>No citations and no "open as view". Every Ask LIFT answer cites, and every list becomes a saved view in one click.</span></div>
+      <a href="https://mobbin.com/screens/51c2bd60-f22d-4879-8c28-c5800ac1f4b6">View on Mobbin</a>
+    </figcaption>
+  </figure>
+  <figure class="ref">
+    <img src="assets/design-brief/apollo-embedded-ask.webp" alt="Apollo meeting page: an Insights tab with an AI summary in sections (Outcome, Next steps, Objections) and, above it, a full-width 'Ask anything about this meeting' bar." loading="lazy">
+    <figcaption>
+      <span class="app">Apollo · meeting insights</span>
+      <div class="tk"><b>Take</b><span>The ask bar sits <em>inside</em> the summary tab, so its scope is the thing on screen. LIFT's Overview brief carries the same affordance: "Ask about this project".</span></div>
+      <div class="tk"><b>Leave</b><span>Summary sections without links. See placement 1.</span></div>
+      <a href="https://mobbin.com/screens/13ba571c-8950-47cb-89c4-3a2ab5f43712">View on Mobbin</a>
+    </figcaption>
+  </figure>
+
+  <h3>The anti-pattern, named</h3>
+  <figure class="ref anti">
+    <img src="assets/design-brief/clickup-brain.webp" alt="ClickUp Brain: a full-page AI home with a greeting, 'Connected apps' chips, lists of suggested and featured prompts, and a large input box at the bottom." loading="lazy">
+    <figcaption>
+      <span class="app">ClickUp · Brain: what we are not building</span>
+      <div class="tk"><b>Why not</b><span>A full-page AI home moves the estimator off the drawing and the grid to talk about them. It is the strongest version of Direction A, and the side-panel chat is its milder cousin. Both are everywhere in the corpus because they are easy to bolt on; the trend in tools people <em>work</em> in is away from them: Linear shrank the panel, Apollo folded it into the object.</span></div>
+      <a href="https://mobbin.com/screens/03de3331-f424-43b6-85ab-05fb5951549c">View on Mobbin</a>
+    </figcaption>
+  </figure>
+
+  <h3>Two supporting patterns</h3>
+  <div class="two">
+    <figure class="ref" style="grid-template-columns:1fr;margin:0">
+      <img src="assets/design-brief/databricks-pipeline.webp" alt="Databricks pipeline run: a graph of materialized views with per-node status, an 'Update details' side panel with status, duration and compute, and an event log filterable by Info / Warning / Error." loading="lazy">
+      <figcaption>
+        <span class="app">Databricks · pipeline run → Processing Centre (P30)</span>
+        <div class="tk"><b>Take</b><span>Stage table with status and counts, an event log filterable by level, and the run as a record with duration and compute. Replace the progress bar with this.</span></div>
+        <a href="https://mobbin.com/screens/2a53f9eb-b8e1-4958-afb7-f441acbdf414">View on Mobbin</a>
+      </figcaption>
+    </figure>
+    <figure class="ref" style="grid-template-columns:1fr;margin:0">
+      <img src="assets/design-brief/cofounder-diff.webp" alt="Cofounder agent workspace: a split code diff with removed lines on the left and added lines on the right, and a side panel with an AI-written 'What shipped' summary and a 'Verified' checklist." loading="lazy">
+      <figcaption>
+        <span class="app">Cofounder · diff + "What shipped" → Revision Intelligence (P25–26)</span>
+        <div class="tk"><b>Take</b><span>Narrative and diff on one screen. The revision narrative sits beside compare mode, not on a separate page.</span></div>
+        <a href="https://mobbin.com/screens/c50251b3-860c-4f81-be1d-2795eae0182b">View on Mobbin</a>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="small">Also: <a href="https://mobbin.com/screens/6c14e085-9ff5-4e61-9a21-b04f1b0a3433">Linear's version history</a> steps through changes one at a time ("Highlight changes · 1 of 3 ‹ ›"), the interaction for the revision queue's per-sheet walk (P25.4).</p>
+</section>
+
+<section id="s5">
+  <h2><span class="num">05</span>The grammar: five primitives, one confidence encoding</h2>
+  <p class="lede">These are the components. Each is specified once (anatomy, states, keyboard, tokens) and reused in every placement. They are built from the prototype's existing tokens (<code>--accent-soft</code>, <code>--accent-line</code>, <code>--text-2</code>, <code>--line</code>, <code>--surface-2</code>, <code>--warn-fg</code>, <code>--bad-fg</code>, <code>--font-mono</code>) and the DS bundle's <code>AutoAwesomeStyleOutlined</code> glyph, so nothing here is a new visual language.</p>
+
+  <h3>5.1 AI mark</h3>
+  <p>The one label that says "a model wrote this." It goes on generated <em>narrative</em> (briefs, revision narratives, insight lines, similarity explanations, suggestions' rationale) and never on computed facts. The distinction is the same one the dc runtime already draws: facts are bindings from <code>renderVals()</code>; narrative is content.</p>
+  <div class="specimen">
+    <div class="stage">
+      <div class="row">
+        <span><span class="mk">1</span> <span class="ai-mark"><span class="g" aria-hidden="true">✦</span>AI</span></span>
+        <span><span class="mk">2</span> <span class="ai-mark"><span class="g" aria-hidden="true">✦</span>AI summary</span></span>
+        <span><span class="mk">3</span> <span class="ai-mark busy"><span class="g" aria-hidden="true">✦</span>Updating…</span></span>
+        <span><span class="mk">4</span> <span class="prov">AI</span> <span class="prov">OCR</span> <span class="prov">Schedule</span> <span class="prov">Rule</span> <span class="prov">User</span> <span class="prov">Verified</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="callouts">
+    <div class="co"><span class="mk">1</span><span>Bare mark: glyph + "AI". Minimum form; used on chips and inline suggestions.</span></div>
+    <div class="co"><span class="mk">2</span><span>Named mark: what kind of generated thing this is. Used on narrative blocks.</span></div>
+    <div class="co"><span class="mk">3</span><span>Regenerating: glyph pulses; under <code>prefers-reduced-motion</code> it is static and the word changes to "Updating…".</span></div>
+    <div class="co"><span class="mk">4</span><span><strong>Not the AI mark.</strong> These are provenance <em>classes</em> (P12.3): a data field on every value, rendered as a mono chip in grids and exports. A value can have provenance <em>AI</em> without carrying the mark, because the value is a fact.</span></div>
+  </div>
+  <div class="spec">
+    <dl><dt>Type</dt><dd><span class="mono">500 10.5px/1</span> heading face · letter-spacing <span class="mono">.07em</span> · uppercase</dd>
+        <dt>Colour</dt><dd><span class="mono">--ai-ink</span> on <span class="mono">--ai-soft</span>, 1px <span class="mono">--ai-line</span>. The product's existing assistant amber (<span class="mono">#f7b21c</span>); not a status colour.</dd></dl>
+    <dl><dt>Glyph</dt><dd><span class="mono">AutoAwesomeStyleOutlined</span> at 11px, colour <span class="mono">--ai</span></dd>
+        <dt>Shape</dt><dd>Pill, <span class="mono">999px</span> · padding <span class="mono">4px 7px 4px 6px</span></dd></dl>
+    <dl><dt>Accessibility</dt><dd>Glyph is <span class="mono">aria-hidden</span>; the text "AI" is the accessible name. Contrast ≥ 4.5:1 in both themes.</dd>
+        <dt>Where</dt><dd>Narrative block header · proposal chip source · precedent card · insight line · Ask answers</dd></dl>
+  </div>
+
+  <h3>5.2 Proposal chip</h3>
+  <p>The unit of "propose, don't dispose." A value the AI suggests, the source it came from, how sure it is, and three actions: accept, reject, why. It is never pre-applied. The source is the load-bearing element: an estimator accepts "Schedule S601 row B-14" and "Sarah · 38 of 41" for different reasons, and both must be readable at a glance.</p>
+  <div class="specimen">
+    <div class="stage" style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <div class="lab">Row variant · 32px · in the Review Queue and the Quantities grid</div>
+        <span class="ai-chip">
+          <span class="mk">1</span><span class="val">A992</span>
+          <span class="mk">2</span><span class="src">Shop default · 94% of past W-shapes</span>
+          <span class="mk">3</span><span class="band high"><span class="g" aria-hidden="true">●</span>High</span>
+          <span class="btns"><span class="mk">4</span>
+            <button type="button" class="acc">Accept <kbd>⏎</kbd></button>
+            <button type="button" class="rej">Reject <kbd>N</kbd></button>
+            <button type="button" class="why">Why?</button>
+          </span>
+        </span>
+      </div>
+      <div>
+        <div class="lab">Inline variant · 28px · beside a field on the member card</div>
+        <span class="ai-chip sm">
+          <span class="val">Primary structural</span>
+          <span class="src"><span class="ai-mark" style="font-size:9.5px;padding:2px 5px 2px 4px"><span class="g" aria-hidden="true">✦</span>Memory</span> Sarah · 38 of 41 for this customer</span>
+          <span class="btns"><button type="button" class="acc">Accept</button><button type="button" class="rej">Reject</button><button type="button" class="why">Why?</button></span>
+        </span>
+      </div>
+      <div>
+        <div class="lab">Edit variant · the value is a change, shown as a diff · <span class="mk">5</span></div>
+        <span class="ai-chip">
+          <span class="val"><s style="color:var(--steel);text-decoration-color:var(--bad)">W24x55</s> → W24x68</span>
+          <span class="src">Rev 04 · S201 C-4 · read at 0.97</span>
+          <span class="band high"><span class="g" aria-hidden="true">●</span>91%</span>
+          <span class="btns"><button type="button" class="acc">Accept <kbd>⏎</kbd></button><button type="button" class="rej">Reject <kbd>N</kbd></button><button type="button" class="why">Why?</button></span>
+        </span>
+      </div>
+      <div>
+        <div class="lab">Conflict variant · two sources disagree · becomes a review item, offers an RFI · <span class="mk">6</span></div>
+        <span class="ai-chip conf">
+          <span class="val">W360x33</span><span class="src">plan S201</span>
+          <span class="src" style="color:var(--warn)">vs</span>
+          <span class="val">W310x33</span><span class="src">schedule B-14</span>
+          <span class="btns"><button type="button" class="rej">Use plan</button><button type="button" class="rej">Use schedule</button><button type="button" class="why">RFI <kbd>Q</kbd></button></span>
+        </span>
+      </div>
+      <div>
+        <div class="lab">After accept · collapses to the value with provenance; undo toast for 10 s · <span class="mk">7</span></div>
+        <span class="ai-chip done"><span class="val">A992</span> <span class="prov">AI-confirmed</span> <span class="src">Undo <kbd>Z</kbd></span></span>
+      </div>
+    </div>
+  </div>
+  <div class="callouts">
+    <div class="co"><span class="mk">1</span><span>Value, mono, weight 500. Formatted by the same formatter the grid uses (<code>fmtLen</code> for lengths, standard's section label) so the chip and the cell never disagree.</span></div>
+    <div class="co"><span class="mk">2</span><span>Source, always present, always specific. Vocabulary: <em>Schedule Sxxx row</em> · <em>Shop default · n%</em> · <em>Memory · who · n of m</em> · <em>Rev nn · sheet · grid</em> · <em>Keep #id (plan)</em>. A chip with no source is not rendered.</span></div>
+    <div class="co"><span class="mk">3</span><span>Band (5.6). Omitted when the suggestion is a policy, not a detection (shop default has no confidence).</span></div>
+    <div class="co"><span class="mk">4</span><span>Accept is the only filled button. Reject is outlined. Why? is a link because it navigates (opens the drawer) rather than commits.</span></div>
+    <div class="co"><span class="mk">5</span><span>Edits show old → new; old is struck with the <em>bad</em> hue as reinforcement only; the strike carries the meaning.</span></div>
+    <div class="co"><span class="mk">6</span><span>Conflict chips have no Accept: the person chooses a source of truth, and the choice is logged with both readings.</span></div>
+    <div class="co"><span class="mk">7</span><span>Accepted chips do not vanish; they settle. The provenance class changes to <em>AI-confirmed</em> (distinct from <em>User-confirmed</em>) so the scorecard can count later corrections against the auto-confirm policy.</span></div>
+  </div>
+  <h4>States</h4>
+  <table class="states">
+    <thead><tr><th>State</th><th>Rendering</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Default</td><td>Accent-soft ground, accent-line border</td><td>Reads as "pending your decision", the same ground v4 already uses for the active member-type option.</td></tr>
+      <tr><td>Hover / focus</td><td>Border darkens to <span class="mono">--accent</span>; 2px focus ring on the chip, then on each button via Tab</td><td>The chip is one tab stop; arrow keys move between its three buttons.</td></tr>
+      <tr><td>Accepting</td><td>120 ms collapse to the <em>done</em> form, optimistic</td><td>The value is written via <code>upd()</code> so attribution and history come for free.</td></tr>
+      <tr><td>Rejected</td><td>Chip removed; row stays; provenance unchanged; for memory suggestions a one-line "Stop suggesting this?" appears under the field</td><td>Rejection is logged (<code>logEvent</code>) with the suggestion's source so proposal quality can be measured.</td></tr>
+      <tr><td>Loading</td><td>Skeleton at chip size, 160 ms fade in</td><td>Only while triage is still running on this sheet; otherwise absent.</td></tr>
+      <tr><td>No suggestion</td><td>Chip absent</td><td>Never an empty chip and never "No suggestion". The row simply has no proposal.</td></tr>
+      <tr><td>Unavailable (permission)</td><td>Chip absent; the field is read-only</td><td>Reviewers see values, not proposals to change them.</td></tr>
+      <tr><td>Long source</td><td>Source truncates with an ellipsis at 240px; full text in the drawer</td><td>Value and buttons never truncate. On narrow widths the chip wraps to two lines before it clips.</td></tr>
+    </tbody>
+  </table>
+  <div class="spec">
+    <dl><dt>Keys</dt><dd><kbd>⏎</kbd> accept · <kbd>N</kbd> reject · <kbd>?</kbd> why · <kbd>E</kbd> edit (opens the field with the value pre-filled) · <kbd>Z</kbd> undo within 10 s</dd>
+        <dt>Hit targets</dt><dd>Buttons ≥ 34 × 26 px visually, with 32 × 32 px pointer targets via padding, so the 28px chip still meets the target.</dd></dl>
+    <dl><dt>Tokens</dt><dd><span class="mono">--ai-chip-h: 32px / 28px</span> · <span class="mono">--radius: 6px</span> (matches v4 buttons) · ground <span class="mono">--accent-soft</span> · border <span class="mono">--accent-line</span> · accept <span class="mono">--text-1</span> on <span class="mono">--surface</span> inverted</dd>
+        <dt>Motion</dt><dd><span class="mono">--t-fast: 120ms ease-out</span> for accept; none under reduced motion</dd></dl>
+  </div>
+
+  <h3>5.3 Evidence drawer</h3>
+  <p>One component that answers "why?" for any AI value, anywhere. It opens as a 380px drawer over the right edge (above the Assistant rail if both are open), from the chip's <em>Why?</em>, from <kbd>I</kbd> on a focused grid row or queue item, from a canvas selection, from a BOM line and from the change-impact graph. Its rows are P33.1's evidence card, in the order a reviewer reads them.</p>
+  <div class="specimen">
+    <div class="drawer" role="dialog" aria-label="Evidence for W24x55 #1042">
+      <div class="hd"><span class="mk">1</span><span class="t">W24x55 · #1042</span><span class="band high"><span class="g" aria-hidden="true">●</span>91% · High</span><button type="button" class="x" aria-label="Close">×</button></div>
+      <dl>
+        <dt>Detected <span class="mk">2</span></dt><dd>Beam · W24x55 · 9,144 mm · A992 <span class="prov">Rule</span> · finish none</dd>
+        <dt>Source <span class="mk">3</span></dt><dd class="crop"><span class="img" aria-hidden="true"></span><span>S201 · region (1,240, 880)–(1,410, 902) · page 3<br><a href="#s7">Open on sheet</a></span></dd>
+        <dt>Evidence</dt><dd>Label "W24x55" read at 0.97 · geometry consistent with a beam, span C-4 → D-4</dd>
+        <dt>Matched</dt><dd>Beam schedule S601 row B-14 (W24x55) · <span class="ok">agreement</span></dd>
+        <dt>Revision</dt><dd>Matched to Rev 03 #1042 · same region · size unchanged</dd>
+        <dt>Rules</dt><dd>Grade ← grade-by-shape v3 (W-shape → A992) · Labor ← FC-2 (shear, 2 copes)</dd>
+        <dt>Why not flagged <span class="mk">4</span></dt><dd>High band on every priced attribute; schedule agrees; no revision conflict.</dd>
+        <dt>History <span class="mk">5</span></dt><dd class="hist">09:41  AI          detected   detect-v7.3
+09:47  AI          auto-confirmed (policy: beams ≥ 90%)
+10:12  S. Jones    grade A992 → A572   "Confirmed with structural notes"</dd>
+        <dt>Model</dt><dd class="mono">detect-v7.3 · attr-v4.1 · match-v2.0</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="callouts">
+    <div class="co"><span class="mk">1</span><span>Header names the object and shows its band. The band is the <em>minimum</em> across priced attributes (P34.3).</span></div>
+    <div class="co"><span class="mk">2</span><span>Every attribute carries its provenance class inline. A rule-derived grade says so.</span></div>
+    <div class="co"><span class="mk">3</span><span>The crop is a real image of the region; "Open on sheet" selects the member on the canvas at that region.</span></div>
+    <div class="co"><span class="mk">4</span><span>"Why flagged" or "Why not flagged": always one of the two, in one sentence. This is what makes auto-confirm defensible to a reviewer (P33.2).</span></div>
+    <div class="co"><span class="mk">5</span><span>History is v4's member <code>history</code> array, already written by <code>upd()</code>. Nothing new to log.</span></div>
+  </div>
+  <h4>States</h4>
+  <table class="states">
+    <thead><tr><th>State</th><th>Rendering</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Loading</td><td>Header immediately; rows as skeletons (reuse <code>lift-copilot-skel</code>)</td><td>Target &lt; 500 ms to full (P33 acceptance).</td></tr>
+      <tr><td>No AI involvement</td><td>Only Detected (with provenance <em>User</em>) and History</td><td>Line reads "Entered by R. Bell · no AI involvement." The drawer still opens, so "why?" never dead-ends.</td></tr>
+      <tr><td>Crop unavailable</td><td>Dashed placeholder with coordinates and the sheet link</td><td>Text evidence and the schedule match still render. A missing image never hides the reasoning.</td></tr>
+      <tr><td>Conflict</td><td>Matched row shows both readings with their sources, marked <em>disagreement</em></td><td>Offers <em>Create RFI</em> in the row.</td></tr>
+      <tr><td>Reprocessed</td><td>A second Detected row, marked with the newer model version, and a diff line</td><td>P33.4: new values, new provenance, never silent replacement.</td></tr>
+      <tr><td>Narrow</td><td>Full-width bottom sheet, 70% height, same rows</td><td>Below 640px.</td></tr>
+    </tbody>
+  </table>
+  <div class="spec">
+    <dl><dt>Keys</dt><dd><kbd>I</kbd> open for the focused item · <kbd>Esc</kbd> close · <kbd>Tab</kbd> cycles the row links · <kbd>O</kbd> open on sheet</dd>
+        <dt>Focus</dt><dd>Moves to the header on open; returns to the opener on close.</dd></dl>
+    <dl><dt>Tokens</dt><dd><span class="mono">--ai-drawer-w: 380px</span> · ground <span class="mono">--surface</span> · rows separated by <span class="mono">--line-soft</span> · labels <span class="mono">--text-2</span></dd>
+        <dt>Motion</dt><dd>Slides 160 ms from the right; fades in place under reduced motion</dd></dl>
+  </div>
+
+  <h3>5.4 Narrative block</h3>
+  <p>An AI-labelled paragraph where every noun phrase is a link and every number is a computed fact rendered as data. Used for the Project Brief (P16.1), the revision narrative (P25.3), historical insight lines (P44.2) and explained similarity (P42.3). The rule that keeps it honest: a claim that cannot resolve to an object is not rendered.</p>
+  <div class="specimen">
+    <div class="narr">
+      <div class="hd"><span class="mk">1</span><span class="ai-mark"><span class="g" aria-hidden="true">✦</span>AI summary</span><span class="t">Project brief</span><span class="v">v3 · Rev 04</span><span class="sp"></span><span class="mk">2</span><button type="button">Regenerate</button><button type="button" aria-label="Useful">👍</button><button type="button" aria-label="Not useful">👎</button></div>
+      <p><span class="ob">Rev 04</span> replaced <span class="fact">42</span> sheets and added a mezzanine at <span class="ob">grids C–E</span>; <span class="fact">41</span> beams were upsized <span class="mk">3</span>. Net <span class="fact">+14.3 t</span>, <span class="fact">+$61,400</span> <span class="mk">4</span>. <span class="ob">3 plan-vs-schedule conflicts</span> are open.</p>
+      <div class="since"><b>Since your last visit</b>: <span class="ob">John</span> reviewed <span class="fact">38</span> changes (36 accepted · 2 overridden) · Delta Report #04 generated. <span class="mk">5</span></div>
+    </div>
+  </div>
+  <div class="specimen" style="margin-top:8px">
+    <div class="narr stale">
+      <div class="stale-line"><span>This brief is from Rev 03. Rev 04 arrived 09:42.</span><button type="button" style="height:22px;border:1px solid var(--warn);background:transparent;color:var(--warn);border-radius:4px;font:12px/1 var(--font-head);padding:0 8px;cursor:pointer">Regenerate</button></div>
+      <div class="hd"><span class="ai-mark"><span class="g" aria-hidden="true">✦</span>AI summary</span><span class="t">Project brief</span><span class="v">v2 · Rev 03</span></div>
+      <p style="color:var(--ink-2)">Rev 03 issued <span class="fact">158</span> sheets; takeoff complete at <span class="fact">414.3 t</span>. <span class="ob">7 low-confidence items</span> remain. <span class="mk">6</span></p>
+    </div>
+  </div>
+  <div class="callouts">
+    <div class="co"><span class="mk">1</span><span>The named AI mark, then what the block is, then its version and the revision it describes.</span></div>
+    <div class="co"><span class="mk">2</span><span>Regenerate is explicit; thumbs feed the validation panel's accuracy score (P16.1 acceptance).</span></div>
+    <div class="co"><span class="mk">3</span><span>Object links are dotted-underlined in the accent, not solid, because they are navigational, not external. Hover shows the object's card.</span></div>
+    <div class="co"><span class="mk">4</span><span>Facts render in mono with tabular figures, on a faint ground, because they are bindings: the same number as the header strip, to the unit. If a fact is stale, the block is stale (6).</span></div>
+    <div class="co"><span class="mk">5</span><span>"Since your last visit" is computed from the activity log, not generated. It is separated by a rule and set in the secondary colour.</span></div>
+    <div class="co"><span class="mk">6</span><span>Stale: the border and a line in the warn hue, text says which revision it is from, the body dims. Facts are never shown stale; they are recomputed live, and only the narrative can lag.</span></div>
+  </div>
+  <h4>States</h4>
+  <table class="states">
+    <thead><tr><th>State</th><th>Rendering</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Fresh</td><td>As specimen</td><td>Facts &lt; 2 s from cache; narrative may stream in after.</td></tr>
+      <tr><td>Streaming</td><td>Facts render first, narrative fills; mark shows <em>Updating…</em></td><td>No shimmer under reduced motion.</td></tr>
+      <tr><td>Stale</td><td>Warn border and line; body dimmed; Regenerate</td><td>Triggered by a new revision or a reprocess.</td></tr>
+      <tr><td>Failed</td><td>Header + "Summary unavailable · the facts below are current" + the fact strip</td><td>The facts strip is the header numbers as chips. The screen still answers "what changed".</td></tr>
+      <tr><td>Empty</td><td>"Nothing to summarise yet. Processing 158 sheets · ETA 11 min" linking to the Processing Centre</td><td>New project before first run.</td></tr>
+      <tr><td>Shared (external)</td><td>Read-only; mark retained; links resolve only within the shared scope</td><td>Unresolvable links render as plain text.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.5 Ask surface</h3>
+  <p>v4's Assistant rail, kept and sharpened. What changes: a scope control at the top, citations on every answer (already there), "Open as view" on every list, proposed actions as buttons that confirm, and a hard rule that it never edits a value. What stays: the rail's position, its skeleton, its <code>copilotScope</code> and <code>t.cite</code> bindings.</p>
+  <div class="specimen">
+    <div class="ask" role="dialog" aria-label="Ask LIFT">
+      <div class="hd"><span class="mk">1</span><span class="ai-mark"><span class="g" aria-hidden="true">✦</span>Ask LIFT</span><span class="t"></span><span class="scope"><span class="on">This project</span><span>Organisation</span></span></div>
+      <div class="thread">
+        <div class="u">What changed in Rev 04 and what is the net tonnage and cost?</div>
+        <div class="a"><span class="mk">2</span>Rev 04 (Sep 18): <span class="n">42</span> sheets modified, <span class="n">124</span> member changes, mezzanine added at grids C–E. Net <span class="n">+14.3 t</span> · <span class="n">+$61,400</span> (material <span class="n">+$38,200</span> · coating <span class="n">+$19,800</span> · labor <span class="n">+$3,400</span>).
+          <div class="cites"><span class="mk">3</span><span class="cite">Rev 04</span><span class="cite">S201</span><span class="cite">S505</span><span class="cite">Delta #04</span></div>
+          <div class="acts"><span class="mk">4</span><button type="button" class="pri">Open change impact graph</button><button type="button">Open as view · 124 changes</button></div>
+        </div>
+        <div class="u">Which one of our hospitals is most like this?</div>
+        <div class="a">24119 Riverside Hospital · <span class="n">490,000</span> sq ft · <span class="n">1,180 t</span> · <span class="n">4.82</span> lb/sq ft. Similarity <span class="n">0.91</span>: building type · size within 5% · connection mix within 3 pts.
+          <div class="cites"><span class="cite">24119</span><span class="cite">DNA</span></div>
+          <div class="acts"><button type="button" class="pri">Attach as reference</button><button type="button">Compare</button></div>
+        </div>
+      </div>
+      <div class="in"><span>Ask about this project…</span><span class="mono"><span class="mk">5</span>/ for filters</span></div>
+    </div>
+  </div>
+  <div class="callouts">
+    <div class="co"><span class="mk">1</span><span>Scope is visible and switchable (P38.4). Opening from an object sets it to that object; from ⌘K on Home it is the organisation.</span></div>
+    <div class="co"><span class="mk">2</span><span>Numbers in answers are facts pulled by the query grammar, rendered as data (mono). Ask LIFT does not answer from general knowledge about steel; if the data is not there it says "Not in this organisation's data".</span></div>
+    <div class="co"><span class="mk">3</span><span>Citation chips are v4's existing <code>t.cite</code> (mono, accent-soft, clickable), unchanged.</span></div>
+    <div class="co"><span class="mk">4</span><span>Actions are proposals: the filled one is the most likely next step; each confirms before it runs. Ask LIFT never writes a value (P38.3).</span></div>
+    <div class="co"><span class="mk">5</span><span>The query grammar (<code>status:bidding estimator:me</code>) is the same one filter chips and the API use (P11.3); <kbd>/</kbd> hints it.</span></div>
+  </div>
+  <div class="spec">
+    <dl><dt>Entry points</dt><dd><kbd>⌘K</kbd> then a question or "Ask…" · the sparkle in the workspace bar (exists, <span class="mono">aria-label="Assistant"</span>) · any object's ⋯ menu → "Ask about this" · the brief's "Ask about this project"</dd>
+        <dt>Empty state</dt><dd>Three suggested questions scoped to context. On a project: "What changed in Rev 04?", "Which members are unpriced?", "Who edited grades this week?"</dd></dl>
+    <dl><dt>Errors</dt><dd>No data → plain sentence, no apology. Timeout → "Still looking · Cancel". Permission-filtered results are filtered before ranking and never counted.</dd>
+        <dt>Narrow</dt><dd>Bottom sheet, 80% height; scope control stays at the top.</dd></dl>
+  </div>
+
+  <h3>5.6 Confidence band: shape and word, never hue alone</h3>
+  <p>Three bands (P34.1). Each has a glyph and a word; the hue is reinforcement. High is deliberately neutral so the eye goes to what is <em>not</em> high.</p>
+  <div class="specimen">
+    <div class="stage"><div class="row">
+      <span class="band high"><span class="g" aria-hidden="true">●</span>High · 91%</span>
+      <span class="band rev"><span class="g" aria-hidden="true">◐</span>Review recommended · 74%</span>
+      <span class="band low"><span class="g" aria-hidden="true">○</span>Low · 58%</span>
+      <span class="small" style="font-family:var(--font-head)">Row edge: a 3px stripe in the band hue, left of the row, in the queue and grid, redundant with the glyph and present for scanning.</span>
+    </div></div>
+  </div>
+  <div class="spec">
+    <dl><dt>Glyphs</dt><dd>● filled · ◐ half · ○ ring. Percent shown where it exists; word always shown in the drawer and the queue, glyph-only allowed in dense grid cells with the word in the cell's tooltip and <span class="mono">aria-label</span>.</dd></dl>
+    <dl><dt>Colours</dt><dd>High <span class="mono">--text-2</span> · Review <span class="mono">--warn-fg</span> · Low <span class="mono">--bad-fg</span>: the prototype's existing tokens, both themes.</dd></dl>
+    <dl><dt>Derived values</dt><dd>Rules, schedule matches and revision matches carry their own band; a member's displayed band is the minimum across priced attributes (P34.3).</dd></dl>
+  </div>
+
+  <h3>5.7 Tokens the grammar adds</h3>
+  <p>Aliases onto the prototype's existing palette, per theme through <code>ink()</code>. No new hex values except the amber the assistant already uses.</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Used by</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">--ai</td><td class="mono">#f7b21c</td><td class="mono">#f7b21c</td><td>AI mark glyph</td></tr>
+      <tr><td class="mono">--ai-soft</td><td class="mono">#fff3d6</td><td class="mono">#3a2d0c</td><td>AI mark ground</td></tr>
+      <tr><td class="mono">--ai-ink</td><td class="mono">#7a5000</td><td class="mono">#ffd46b</td><td>AI mark text</td></tr>
+      <tr><td class="mono">--ai-line</td><td class="mono">#f0d38a</td><td class="mono">#6b4f12</td><td>AI mark border</td></tr>
+      <tr><td class="mono">--ai-chip-h</td><td class="mono">32px · 28px</td><td class="mono">—</td><td>Proposal chip row / inline</td></tr>
+      <tr><td class="mono">--ai-drawer-w</td><td class="mono">380px</td><td class="mono">—</td><td>Evidence drawer, Ask rail (matches <code>copilotW</code>)</td></tr>
+      <tr><td class="mono">--ai-t-fast</td><td class="mono">120ms ease-out</td><td class="mono">—</td><td>Accept collapse, chip fade</td></tr>
+      <tr><td class="mono">--ai-t-med</td><td class="mono">160ms ease-out</td><td class="mono">—</td><td>Drawer slide, block stale transition</td></tr>
+      <tr class="sub"><td class="mono">→ --accent-soft / --accent-line</td><td colspan="2">existing</td><td>Proposal chip ground and border</td></tr>
+      <tr class="sub"><td class="mono">→ --warn-fg / --bad-fg / --text-2</td><td colspan="2">existing</td><td>Band hues</td></tr>
+      <tr class="sub"><td class="mono">→ --surface / --line / --line-soft / --surface-2</td><td colspan="2">existing</td><td>Drawer, narrative, provenance chips</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="s6">
+  <h2><span class="num">06</span>Primitive × screen</h2>
+  <p>Which primitive appears where. Filled dots are required in P0; rings are where it appears once the screen ships (P1/P2). The point of the matrix: no screen introduces a sixth primitive.</p>
+  <div class="legend"><span>● required in P0</span><span>○ when the screen ships</span><span>— not applicable</span></div>
+  <div class="scroll"><table class="tbl matrix">
+    <thead><tr><th>Primitive</th><th class="c">Home</th><th class="c">Overview</th><th class="c">Review Queue</th><th class="c">Canvas / Confirm</th><th class="c">Quantities</th><th class="c">Revisions / Graph</th><th class="c">BOM / Pricing</th><th class="c">Precedents</th><th class="c">Settings</th></tr></thead>
+    <tbody>
+      <tr><td>AI mark</td><td class="c">○</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">—</td><td class="c">●</td><td class="c">—</td><td class="c">○</td><td class="c">○</td></tr>
+      <tr><td>Proposal chip</td><td class="c">—</td><td class="c">○</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">—</td><td class="c">○</td><td class="c">○</td></tr>
+      <tr><td>Evidence drawer</td><td class="c">—</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">○</td><td class="c">—</td></tr>
+      <tr><td>Narrative block</td><td class="c">○</td><td class="c">●</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">●</td><td class="c">—</td><td class="c">○</td><td class="c">—</td></tr>
+      <tr><td>Ask surface</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">○</td><td class="c">○</td></tr>
+      <tr><td>Confidence band</td><td class="c">○</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">○</td><td class="c">—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Settings hosts the policy end of the grammar: auto-confirm thresholds per class (P31.7), <em>My patterns</em> (P35.4), and <em>What LIFT has learned</em> (P36.2), each a list of chips with a delete, so the same proposal-chip vocabulary describes what the AI is allowed to assume.</p>
+</section>
+
+<section id="s7">
+  <h2><span class="num">07</span>The P0 screens</h2>
+  <p class="lede">Four surfaces make the three experiences demonstrable in the prototype. Each is described by the job it does, how it answers the three questions, its layout, its states, its keys, and what v4 already has to build it from.</p>
+
+  <h3>7.1 Project Overview</h3>
+  <p>The first screen after opening a project. It replaces landing directly in Confirm Detection. In one viewport it answers all three questions: <em>attention</em> in the Needs-your-attention panel and Health; <em>changed</em> in the brief and the tonnage strip; <em>who</em> in Activity and the "since your last visit" line.</p>
+  <div class="wf ov" aria-label="Project Overview wireframe">
+    <div class="b span3 k"><b>24081 · ABC Steel · Warehouse expansion</b>Rev 04 (Sep 18) · CISC · 158 sheets · 1,284 members · 428.6 t · $1.92M &nbsp;·&nbsp; In review · Due Sep 26 <span class="mk">1</span></div>
+    <div class="b k"><b>Project brief</b>Narrative block (5.4) · AI-marked · "since your last visit" <span class="mk">2</span></div>
+    <div class="b"><b>Health</b>Takeoff ● · AI review ● 92% · Revision ● 3 conflicts · Pricing ● 2 unpriced · Export ○ stale · Bid-ready ○ blocked (3) <span class="mk">3</span></div>
+    <div class="b k"><b>Needs your attention</b>23 review items by reason → [Open review queue] <span class="mk">4</span></div>
+    <div class="b span3 sub"><b>Drawing set</b>158 sheets · 150 processed · 5 processing · 3 errors · 42 modified · 12 new · 8 removed</div>
+    <div class="b span2"><b>Tonnage</b>Original 414.3 t · Added 18.9 · Deducted 4.6 · Net +14.3 t <span class="mk">5</span></div>
+    <div class="b"><b>Price</b>+$61,400 vs Rev 03</div>
+    <div class="b"><b>Precedents (3)</b>24079 · 23108 · 22044 with similarity reason <span class="mk">6</span></div>
+    <div class="b span2"><b>Activity</b>Last three entries, actor + action + object; link to full log</div>
+  </div>
+  <div class="callouts">
+    <div class="co"><span class="mk">1</span><span>Header numbers are the same bindings the workspace bar shows. Deadline and lifecycle state live here, not in the brief.</span></div>
+    <div class="co"><span class="mk">2</span><span>The brief is the only generated text on the screen. Everything else is computed.</span></div>
+    <div class="co"><span class="mk">3</span><span>Health is not a score. Each row is a workflow gate with a glyph (● done, ◐ partial, ○ blocked) and links to what blocks it.</span></div>
+    <div class="co"><span class="mk">4</span><span>Counts by reason, the user's assignments first. One click opens the queue pre-filtered to that reason.</span></div>
+    <div class="co"><span class="mk">5</span><span>Only when a revision exists; otherwise the strip shows the original tonnage alone and no delta.</span></div>
+    <div class="co"><span class="mk">6</span><span>Metadata-level precedents in P0 (project type, size, customer); full DNA ranking is P2.</span></div>
+  </div>
+  <table class="states">
+    <thead><tr><th>State</th><th>What the screen shows</th></tr></thead>
+    <tbody>
+      <tr><td>New, processing</td><td>Brief empty state with ETA; Health rows pending; Drawing set strip live; attention panel says "Triage runs when detection finishes".</td></tr>
+      <tr><td>No revision yet</td><td>Tonnage without delta; Health's Revision row reads "—"; no graph link.</td></tr>
+      <tr><td>Queue cleared</td><td>Attention panel becomes the scorecard (1,284 detected · 1,261 auto-confirmed · 23 reviewed) and shows Bid-ready or its blockers.</td></tr>
+      <tr><td>Processing errors</td><td>Health's Takeoff row "3 sheets failed · Retry" → Processing Centre.</td></tr>
+      <tr><td>Read-only (reviewer, external)</td><td>Same layout; no proposal chips; Ask limited to the shared scope.</td></tr>
+    </tbody>
+  </table>
+  <div class="spec">
+    <dl><dt>Keys</dt><dd><kbd>R</kbd> review queue · <kbd>G</kbd> change impact graph · <kbd>S</kbd> sheets · <kbd>?</kbd> ask about this project</dd></dl>
+    <dl><dt>v4 has</dt><dd>Projects home tabs (drawings, BOM, carbon, insights, reports, activity). Overview becomes the first tab and the landing; the activity feed and audit log; the bid-ready chip and its blockers; tonnage bindings.</dd></dl>
+    <dl><dt>Acceptance</dt><dd>P16.1–16.5. Brief facts match objects to the unit; renders &lt; 2 s from cache.</dd></dl>
+  </div>
+
+  <h3>7.2 Review Queue, the front door</h3>
+  <p>Where the estimator goes after processing and after every revision. Instead of "did the AI get everything right?", the screen says "here are the 23 things that need you," grouped by reason and ordered by what would move the number. Proposal chips sit on the rows; the evidence drawer is one key away.</p>
+  <div class="wf q" aria-label="Review Queue wireframe">
+    <div class="b sub" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span><b style="display:inline">Review · 24081 · Rev 04</b> · 23 open · 1,261 auto-confirmed · 92% cleared</span><span>Group by <b style="display:inline">Reason</b> · Sort <b style="display:inline">Impact</b> · Assigned to me · Sheet · Class · Band <span class="mk">1</span></span></div>
+    <div class="grp"><span>○ Low confidence (7)</span><span class="r">Bulk: Confirm · Reject · Assign <span class="mk">2</span></span></div>
+    <div class="qrow k"><span>☐</span><span class="mono">#1042</span><span>S201 C-4</span><span>Beam</span><span class="band low"><span class="g" aria-hidden="true">○</span>68%</span><span>label partially occluded by a dimension <span class="mk">3</span></span><span class="mono">chip · evidence <span class="mk">4</span></span></div>
+    <div class="qrow"><span>☐</span><span class="mono">#77</span><span>S102 A-1</span><span>Column</span><span class="band low"><span class="g" aria-hidden="true">○</span>71%</span><span>size read from schedule only; no plan label</span><span class="mono">chip · evidence</span></div>
+    <div class="grp"><span>◐ Revision conflicts (9)</span><span class="r">Bulk: Assign · RFI</span></div>
+    <div class="qrow"><span>☐</span><span class="mono">#1023</span><span>S201 vs B-14</span><span>Beam</span><span class="band rev"><span class="g" aria-hidden="true">◐</span>—</span><span>plan W360x33 vs schedule W310x33</span><span class="mono">conflict chip · RFI</span></div>
+    <div class="grp"><span>◐ Missing attributes (5)</span><span class="r">Bulk: Accept all suggestions <span class="mk">5</span></span></div>
+    <div class="qrow"><span>☐</span><span class="mono">#0442</span><span>S202</span><span>Beam</span><span class="band high"><span class="g" aria-hidden="true">●</span>—</span><span>grade not determined (no note, no schedule)</span><span class="mono">chip: A992 · shop default</span></div>
+    <div class="grp"><span>● Possible duplicates (2)</span><span class="r"></span></div>
+    <div class="qrow"><span>☐</span><span class="mono">#1101 / #1102</span><span>S201 / S505</span><span>Beam</span><span class="band rev"><span class="g" aria-hidden="true">◐</span>—</span><span>same grid, same size, 40 mm offset</span><span class="mono">chip: keep #1101 (plan)</span></div>
+  </div>
+  <div class="callouts">
+    <div class="co"><span class="mk">1</span><span>Toolbar: group, sort, filters. Default sort is impact = tonnage at stake × price at stake × confidence gap (P31.2), so the first ten rows are the ones that matter.</span></div>
+    <div class="co"><span class="mk">2</span><span>Bulk actions per group, and pattern actions after any single edit: "apply to <em>n</em> similar" with the pattern stated and a preview list (P31.4).</span></div>
+    <div class="co"><span class="mk">3</span><span>The reason, in a sentence. It is the grouping key, the analytics key and the first thing a reviewer reads.</span></div>
+    <div class="co"><span class="mk">4</span><span>The proposal chip (5.2) and the evidence link on every row. Chip absent when there is nothing to propose.</span></div>
+    <div class="co"><span class="mk">5</span><span>Group-level accept for policy suggestions (shop default): one action, logged as one action with <em>n</em> children.</span></div>
+  </div>
+  <table class="states">
+    <thead><tr><th>State</th><th>What the screen shows</th></tr></thead>
+    <tbody>
+      <tr><td>Triage running</td><td>Header "Triage in progress · 87%"; groups fill as sheets finish; rows are actionable as soon as they appear.</td></tr>
+      <tr><td>Empty (cleared)</td><td>The scorecard (P31.6), Bid-ready status with blockers, and the snoozed list. The auto-confirm offer appears here ("You confirmed all 12 <em>OCR-derived</em> beams without edits; raise the threshold for this class?") and never mid-review.</td></tr>
+      <tr><td>Large queue (300+)</td><td>Grouping and impact sort keep the first screen useful; a banner names the cause ("Queue larger than usual: 6 Raster–low sheets") and links to Drawing Health.</td></tr>
+      <tr><td>Processing failed on a sheet</td><td>Its members appear under reason <em>processing failed</em> with Retry; the group is last.</td></tr>
+      <tr><td>Assigned to someone else</td><td>Rows visible, actions disabled, assignee shown; "Assigned to me" filter is the default when the user has any.</td></tr>
+      <tr><td>Snoozed</td><td>Separate list at the bottom; items unsnooze on the next revision (P31.3 <kbd>Z</kbd>).</td></tr>
+    </tbody>
+  </table>
+  <div class="spec">
+    <dl><dt>Keys</dt><dd><kbd>J</kbd>/<kbd>K</kbd> move · <kbd>⏎</kbd> open on sheet · <kbd>Y</kbd> confirm · <kbd>N</kbd> reject · <kbd>E</kbd> edit · <kbd>A</kbd> assign · <kbd>R</kbd> reason · <kbd>Q</kbd> RFI · <kbd>Z</kbd> snooze · <kbd>I</kbd> evidence · <kbd>Space</kbd> select · <kbd>?</kbd> map</dd></dl>
+    <dl><dt>v4 has</dt><dd>Confirm Detection's review mode: per-member <code>conf</code>, flags, confirm/reject tips (<code>r.confirmTip</code>), the status select, bulk set status / grade / finish / colour, the member card with history, the audit log. The queue is a re-framing of this data, not a new store.</dd></dl>
+    <dl><dt>Acceptance</dt><dd>P31: a 1,200-member set's queue clears in &lt; 20 min median; ≥ 70% of corrections land on queued items; pattern actions ≥ 30% of edits after two releases.</dd></dl>
+  </div>
+
+  <h3>7.3 Change Impact Graph and revision narrative</h3>
+  <p>Instead of "124 changes," the chain from drawing to dollars, with every node openable. It sits on the Revisions tab beside compare mode, with the revision narrative (a narrative block) above it. Every count on the graph equals the count in the corresponding filtered grid; that equality is an automated test, not a hope.</p>
+  <div class="graph" aria-label="Change impact graph specimen">
+    <ul>
+      <li><span class="exp">▾</span><span class="n">REV 04</span> <span class="m">· Sep 18 · minor revision "Addendum 2"</span>
+        <ul>
+          <li><span class="exp">▾</span><span class="cnt">42</span> modified sheets → <span class="cnt">17</span> structural <span class="m">· 25 title-block / notes / dimension only</span>
+            <ul>
+              <li><span class="exp">▸</span><span class="n">S201</span> +9 members · 6 changed · 2 deducted</li>
+              <li><span class="exp">▸</span><span class="n">S202</span> +4 · 3 · 0</li>
+              <li><span class="exp">▸</span><span class="n">S505</span> +38 <span class="m">(new mezzanine)</span></li>
+            </ul>
+          </li>
+          <li><span class="exp">▾</span><span class="cnt">124</span> member changes → Added 61 · Changed 41 · Deducted 22
+            <ul>
+              <li><span class="exp">▸</span>by class &nbsp;beams 78 · columns 12 · braces 6 · joists 20 · deck 8</li>
+              <li><span class="exp">▸</span>by grid &nbsp;&nbsp;C–E levels 2–3 (mezzanine) · A-1 (column upsizes)</li>
+            </ul>
+          </li>
+          <li><span class="exp">▸</span><span class="cnt">+14.3 t</span> net → Added 18.9 · Deducted 4.6</li>
+          <li><span class="exp">▸</span><span class="cnt">8</span> BOM lines → 5 new · 3 changed</li>
+          <li><span class="exp">▸</span><span class="cnt">+$61,400</span> → material +$38,200 · coating +$19,800 · labor +$3,400 <span class="m">· 0 unpriced</span></li>
+          <li><span class="exp">▸</span><span class="stale">2 exports stale</span> → PowerFab (Sep 12) · Bid pack v1 (Sep 12) <span class="m">· Regenerate</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <table class="states">
+    <thead><tr><th>State</th><th>What the screen shows</th></tr></thead>
+    <tbody>
+      <tr><td>No revision</td><td>Not shown; the Revisions tab reads "No revisions yet · Upload a revision" and explains what LIFT will do with it.</td></tr>
+      <tr><td>Revision processing</td><td>The graph fills top-down as stages finish: sheets first, members when comparison completes, price last. Pending nodes are dimmed with "—".</td></tr>
+      <tr><td>Unpaired sheets</td><td>A node under sheets: "3 unpaired · Assign", linking to the pairing list.</td></tr>
+      <tr><td>No rates</td><td>The price node reads "2 rate families missing · Set rates", never a partial dollar figure (P27.1).</td></tr>
+      <tr><td>Conflicts</td><td>A node under members: "3 plan-vs-schedule conflicts" → the queue's conflict group.</td></tr>
+      <tr><td>Narrative failed</td><td>The graph still renders; the narrative block shows its failed state.</td></tr>
+    </tbody>
+  </table>
+  <div class="spec">
+    <dl><dt>Keys</dt><dd><kbd>→</kbd>/<kbd>←</kbd> expand / collapse · <kbd>⏎</kbd> open the filtered grid or sheet · <kbd>C</kbd> compare mode for a sheet node · <kbd>P</kbd> pivot menu (class · grid · level · sheet · size family · connection)</dd></dl>
+    <dl><dt>v4 has</dt><dd>Member statuses <code>added / changed / deducted / same</code>, the Delta report, Page Alignment with four modes including side-by-side. The graph is a derived view over these.</dd></dl>
+    <dl><dt>Acceptance</dt><dd>P26: renders &lt; 2 s for 500 changes; every graph count equals its grid; stale marking within 5 s of a change.</dd></dl>
+  </div>
+
+  <h3>7.4 Ask LIFT</h3>
+  <p>Specified in 5.5. What P0 adds to v4's rail: the scope control, "Open as view" on lists, proposed-action buttons, the context-scoped empty state, and the no-data answer. The rail's position, skeleton and citation chips are unchanged. The command palette gains one row, "Ask LIFT: <em>your text</em>", when the typed text does not match a member, command, project or sheet.</p>
+</section>
+
+<section id="s8">
+  <h2><span class="num">08</span>Build order</h2>
+  <p>The prototype's job is to make the three experiences demonstrable, not to implement a five-phase roadmap. P0 proves the thesis; P1 is the platform the PRD's Phase 1 needs; P2 is the memory story.</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Tier</th><th>Build</th><th>Builds on</th><th>PRD</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag p0">P0</span></td><td><strong>The five grammar primitives</strong> as components and tokens, with a checker</td><td class="mono">--accent-soft, --warn-fg, copilot*, upd()</td><td class="mono">§39</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td><strong>Review Queue</strong> as the front door: groups, impact sort, keys, chips, pattern actions, scorecard</td><td>Confirm Detection's review data</td><td class="mono">P31–32</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td><strong>Evidence drawer</strong> from queue, grid, canvas, BOM, graph</td><td>Member card history</td><td class="mono">P33, P12.2</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td><strong>Project Overview</strong> with brief, Health, attention panel, precedents (metadata)</td><td>Projects home tabs, activity, bid-ready</td><td class="mono">P16</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td><strong>Change Impact Graph</strong> + revision narrative + price delta</td><td>Delta statuses, Page Alignment</td><td class="mono">P25–27</td></tr>
+      <tr><td><span class="tag p0">P0</span></td><td><strong>Ask LIFT</strong> scope, citations, open-as-view, proposed actions</td><td>Assistant rail, ⌘K palette</td><td class="mono">P38, P59.3</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td>Project Table replacing cards; bulk actions; lifecycle states; Home / My Work</td><td>Saved views (exist)</td><td class="mono">P13–14, P19</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td>Processing Centre stage table replacing the progress bar</td><td>—</td><td class="mono">P30</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td>Sheets list, metadata, references, workspace layers</td><td>Canvas</td><td class="mono">P20–22</td></tr>
+      <tr><td><span class="tag p1">P1</span></td><td>Estimator Memory suggestions + <em>My patterns</em>; smart-tag proposals; snapshots + compare</td><td>Tags, Settings</td><td class="mono">P35, P10.3, P18</td></tr>
+      <tr><td><span class="tag p2">P2</span></td><td>Precedent Finder, DNA, benchmark bands; Bid workspace + templates; roles, companies, share links; AI Quality dashboard; markups + RFI</td><td>—</td><td class="mono">P41–45, P15, P17, P29, P48–51, P37, P23–24</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Start with the queue</h3>
+  <p>The Review Queue is the front door, v4 already holds its data, and building it forces the proposal chip and the evidence drawer into existence, which Overview, the graph and Ask then reuse. Overview second, because it is the landing and needs the queue's counts. Graph third. Ask last, because it is the smallest change to what exists.</p>
+
+  <h3>Definition of done, per P0 item</h3>
+  <ul>
+    <li>A <code>check_prototype_*.js</code> that would fail if the behaviour were absent (including the keyboard path and the empty state), and a screenshot looked at, not just an assertion passed.</li>
+    <li>Both themes, 1440 and 400 wide, <code>prefers-reduced-motion</code> honoured.</li>
+    <li>Every AI value opens the drawer; every generated sentence links; no proposal is pre-applied (a checker asserts the accept count equals the write count).</li>
+    <li><code>LIFT_Manual.html</code> updated and <code>build_help_index.py</code> re-run.</li>
+    <li>All edits in <code>LIFT_Sample_v4.dc.html</code>. v1–v3 stay frozen.</li>
+  </ul>
+
+  <h3>Non-goals for the prototype</h3>
+  <ul>
+    <li>Pipeline and model work: detection, calibration math, similarity ranking. The prototype fakes the data and shows the interaction.</li>
+    <li>SSO, SCIM, BI connector, share-link infrastructure.</li>
+    <li>Anything on the PRD's §6 not-list.</li>
+  </ul>
+</section>
+
+<section id="s9">
+  <h2><span class="num">09</span>Assumptions and open questions</h2>
+  <h3>Load-bearing assumptions</h3>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Assumption</th><th>Rests on</th><th>If it is wrong</th></tr></thead>
+    <tbody>
+      <tr><td>The drawing and the grid stay the estimator's primary surface</td><td>Metric ① ("first action on the right sheet")</td><td>If manager usage dominates, weight shifts to Home and the table; the grammar holds, the P0 order changes.</td></tr>
+      <tr><td>The queue is 23–40 items out of 1,284, not 300</td><td>P31 acceptance; band calibration</td><td>"Front door" collapses into "inspect everything." Mitigation is impact sort and grouping; the fix is calibration, not UI.</td></tr>
+      <tr><td>Auto-confirm is acceptable to steel buyers</td><td>Canny and ManyChat in their domains; PRD open question 4</td><td>Ship with auto-confirm off for misc and raster, on for high-band vector beams; the scorecard's offer is how it turns on.</td></tr>
+      <tr><td>Ask LIFT stays a retrieval utility</td><td>§38; P38.3 never edits</td><td>If people go there to <em>do</em> things, Direction A creeps back. The guard is the never-edits rule and proposed actions that confirm.</td></tr>
+      <tr><td>v4's Assistant rail can be repurposed rather than rebuilt</td><td>Its <code>copilotScope</code>, tabs, thread and citation bindings</td><td>Checked: it can. The rail becomes Ask LIFT; its position does not move.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Open questions for the team</h3>
+  <ol>
+    <li><strong>Auto-confirm default per class.</strong> Ship at the high-band boundary, or conservative (off for misc and raster) until 90 days of calibration data? The brief assumes conservative.</li>
+    <li><strong>Ask surface on narrow widths.</strong> Bottom sheet (assumed) or full screen? Test with two estimators on a laptop at 1280.</li>
+    <li><strong>The AI mark on suggestions.</strong> The chip shows a source, not the mark, except for memory suggestions. Is "Shop default" AI enough to need the mark? The brief says no; it is policy.</li>
+    <li><strong>Queue default filter.</strong> "Assigned to me" when the user has assignments, else all. Managers may want all by default.</li>
+    <li><strong>Evidence drawer vs member card.</strong> v4's member card already carries history and tags. Does the drawer replace it, or open as its evidence tab? The brief assumes a tab, to avoid two right-hand panels for one member.</li>
+  </ol>
+</section>
+
+<section id="s10">
+  <h2><span class="num">10</span>References</h2>
+  <h3>PRD v3.0 sections cited</h3>
+  <p class="small">§4 the three experiences · §5 principles 7–13 · §6 not-list · §16 Project Overview · §25–27 revision flow, graph, commercial impact · §30 Processing Centre · §31–32 Review Queue and items · §33 explainability · §34 confidence · §35 Estimator Memory · §38 Ask LIFT · §39 guardrails · §58 metrics · §64 accessibility.</p>
+  <h3>Prototype</h3>
+  <p class="small"><span class="mono">LIFT_Sample_v4.dc.html</span> at the fork from v3 (<span class="mono">9cd1a9e</span>): Assistant rail (<span class="mono">copilot*</span> bindings), command palette (<span class="mono">⌘K</span>, groups Members · Commands · Projects · Sheets), member <span class="mono">conf</span> and <span class="mono">history</span>, <span class="mono">upd()</span> attribution chokepoint, tag library, Page Alignment modes, saved views.</p>
+  <h3>Mobbin screens</h3>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>App</th><th>Pattern</th><th>Link</th></tr></thead>
+    <tbody>
+      <tr><td>Asana</td><td>AI summary block with linked nouns</td><td><a href="https://mobbin.com/screens/0f8c5ba7-03c4-4efc-82c3-ac316c64432f">mobbin.com</a></td></tr>
+      <tr><td>X (Grok)</td><td>Inline diff proposal, insert on accept</td><td><a href="https://mobbin.com/screens/5d9290cb-858e-4224-983b-72116593a572">mobbin.com</a></td></tr>
+      <tr><td>Squarespace</td><td>Per-row edit / regenerate, batch save</td><td><a href="https://mobbin.com/screens/e69fd222-8112-47bb-a086-67028dc0df19">mobbin.com</a></td></tr>
+      <tr><td>Canny</td><td>Triage table with auto-accept policy banner</td><td><a href="https://mobbin.com/screens/7b436878-cfec-48e7-b198-365e5c17e947">mobbin.com</a></td></tr>
+      <tr><td>ManyChat</td><td>Calibration countdown to auto</td><td><a href="https://mobbin.com/screens/6f9bbbc2-3e3b-49b0-8b97-8a7311a3bd45">mobbin.com</a></td></tr>
+      <tr><td>Sentry</td><td>Root cause as an expandable chain</td><td><a href="https://mobbin.com/screens/afca4e63-552d-4027-9802-78e9391d9266">mobbin.com</a></td></tr>
+      <tr><td>Linear</td><td>Floating ask on the object</td><td><a href="https://mobbin.com/screens/51c2bd60-f22d-4879-8c28-c5800ac1f4b6">mobbin.com</a></td></tr>
+      <tr><td>Linear</td><td>Version history, step through changes</td><td><a href="https://mobbin.com/screens/6c14e085-9ff5-4e61-9a21-b04f1b0a3433">mobbin.com</a></td></tr>
+      <tr><td>Apollo</td><td>Ask bar embedded in the summary tab</td><td><a href="https://mobbin.com/screens/13ba571c-8950-47cb-89c4-3a2ab5f43712">mobbin.com</a></td></tr>
+      <tr><td>Databricks</td><td>Pipeline stages and event log</td><td><a href="https://mobbin.com/screens/2a53f9eb-b8e1-4958-afb7-f441acbdf414">mobbin.com</a></td></tr>
+      <tr><td>Cofounder</td><td>Split diff beside an AI "What shipped"</td><td><a href="https://mobbin.com/screens/c50251b3-860c-4f81-be1d-2795eae0182b">mobbin.com</a></td></tr>
+      <tr><td>ClickUp</td><td>Full-page AI home, the anti-pattern</td><td><a href="https://mobbin.com/screens/03de3331-f424-43b6-85ab-05fb5951549c">mobbin.com</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Screenshots are reproduced for design reference. Searched 19 September 2026; Mobbin's image links expire, so copies live in <span class="mono">assets/design-brief/</span>.</p>
+</section>
+
+</main>
+</div>
+
+<footer>LIFT AI Grammar · Design brief v1.0 · 19 September 2026 · Robert Babiarz · Companion to LIFT_Service_Design.html and LIFT_Walkthrough.html</footer>
+<!--BRIEF-BODY-END-->
+</body>
+</html>

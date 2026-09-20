@@ -135,6 +135,8 @@ function helpers(page, ctxName, session) {
     let card = page.locator('[data-screen-label="Projects home"] [role="button"]').filter({ hasText: text }).first();
     if (!(await card.count())) card = page.locator('[role="button"]').filter({ hasText: text }).first();
     if (!(await card.count())) {
+      { const _w=page.locator('[data-screen-label="My work"]'); if(await _w.count()){ await page.locator('[data-project-open="0"]').first().click({force:true}); await page.waitForTimeout(700); } }   // the landing is My Work now; the project view is one row away
+      { const _t=page.getByRole('tab',{name:/^drawings/i}); if(await _t.count()) await _t.first().click({force:true}); await page.waitForTimeout(350); }   // Overview is the landing now; the takeoff card lives on Drawings
       const hnd = await page.evaluateHandle(() => [...document.querySelectorAll('[role="button"]')].find(el => { const b = el.getBoundingClientRect(); return b.height >= 100 && b.height <= 220 && b.width > 150; }));
       await hnd.asElement().click({ force: true });
     } else await card.click({ force: true });
