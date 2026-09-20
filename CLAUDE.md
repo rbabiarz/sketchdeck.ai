@@ -29,6 +29,11 @@ Two different actors have overwritten a frozen file before — a build script an
 a second concurrent agent session — so a written convention alone was not
 enough.
 
+One deliberate exception, 2026-09-20: the sign-in screen's feature card in v3
+was replaced at Robert's request, so the live site announces what v4 is
+adding as work in progress. Nothing else in v3 changed, the hook still guards
+it, and that commit was the one time `--no-verify` was used, on purpose.
+
 ## Where work goes
 
 | File | Status |
