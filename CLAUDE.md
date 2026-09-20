@@ -33,7 +33,7 @@ enough.
 
 | File | Status |
 |---|---|
-| `LIFT_Sample_v4.dc.html` | The working prototype. All changes go here. Not yet public: `index.html` lands on v3 and nothing served links to v4 until it is revealed. |
+| `LIFT_Sample_v4.dc.html` | The working prototype. All changes go here. **Local only:** it is git-ignored and not on GitHub. `index.html` lands on v3. To reveal v4, remove it from `.gitignore`, commit it, and point the redirect and the manual link at it. |
 | `LIFT_Sample_v3.dc.html` | Frozen, read-only. The as-shipped state at `9cd1a9e`, and what GitHub Pages lands on. `LIFT_Manual_v3.html` is its manual, frozen with it. |
 | `LIFT_Sample_v2.dc.html` | Frozen, read-only, cited by the case study and diagrams. |
 | `LIFT_Sample.dc.html` | v1, PRD v1.1 as-built. Frozen, read-only, hook-guarded. |
