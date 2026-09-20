@@ -39,7 +39,7 @@ const CHIP='[role="group"][aria-label="Memory suggestion"]', DLG='[role="dialog"
   const v0=await p.evaluate(([D])=>{const d=document.querySelector(D); const rows=[...d.querySelectorAll('[aria-label="Saved snapshots"] [data-snapshot]')].map(r=>({id:r.getAttribute('data-snapshot'),on:r.getAttribute('aria-current'),text:r.textContent.replace(/\s+/g,' ').trim()}));
     return {rows, changes:d.querySelectorAll('[aria-label="Changes"] [data-change]').length, summary:(d.innerText.match(/Now vs [^\n]+/)||[''])[0], current:[...d.querySelectorAll('[aria-label="Changes"] [data-change]')].findIndex(e=>e.getAttribute('aria-current')==='true')}},[DLG]);
   console.log('    snapshots:',JSON.stringify(v0));
-  ok(v0.rows.length===1&&/Rev 02 · Exported/.test(v0.rows[0].text)&&/Latest/.test(v0.rows[0].text),'the first open seeds the last export as a snapshot, marked Latest');
+  ok(v0.rows.length===2&&/Rev 01 · Bid set/.test(v0.rows[0].text)&&/Rev 02 · Exported/.test(v0.rows[1].text)&&/Latest/.test(v0.rows[1].text)&&!/Latest/.test(v0.rows[0].text),'the first open seeds the bid set and the last export as snapshots, the export marked Latest');
   ok(/^Now vs Rev 02/.test(v0.summary),`the compare is the estimate now against it ("${v0.summary}")`);
   ok(v0.changes>=3,`it lists what changed since, per member (${v0.changes} rows)`);
   ok(v0.current===0,'the first change is highlighted');
@@ -52,7 +52,7 @@ const CHIP='[role="group"][aria-label="Memory suggestion"]', DLG='[role="dialog"
   await p.locator(`${DLG} [aria-label="Snapshot name"]`).first().fill('Before pricing');
   await p.locator(`${DLG} [role="button"]`).filter({hasText:/Save snapshot/}).first().click({force:true}); await p.waitForTimeout(500);
   const v1=await p.evaluate(([D])=>{const d=document.querySelector(D); const rows=[...d.querySelectorAll('[aria-label="Saved snapshots"] [data-snapshot]')].map(r=>r.textContent.replace(/\s+/g,' ').trim()); return {n:rows.length, latest:rows.findIndex(t=>/Latest/.test(t)), none:/No differences/.test(d.innerText)}},[DLG]);
-  ok(v1.n===2&&v1.latest===1,'Save snapshot adds one and Latest moves to it');
+  ok(v1.n===3&&v1.latest===2,'Save snapshot adds one and Latest moves to it');
   ok(v1.none,'compared to a snapshot just taken there are no differences');
   ok(await p.locator(`${DLG} [aria-label="Next change"]`).count()===0,'and the change stepper is gone, since there is nothing to step');
   ok((await p.locator(`${DLG} [role="button"]`).filter({hasText:/^Restore snapshot$/}).first().getAttribute('aria-disabled'))==='true','and Restore reads disabled');
