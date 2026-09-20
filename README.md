@@ -61,7 +61,7 @@ convention alone did not stop either.
 of v3 (md5 `06ec9b8f9ad014226d6269605d72534f`), differing at the fork only in
 its two `LIFT v4` version strings and its regenerated help index. It is what
 `index.html` serves, what `build_help_index.py` writes into, what the capture
-scripts drive and what the eighteen prototype checkers load. To change the
+scripts drive and what the nineteen prototype checkers load. To change the
 prototype, change v4.
 
 One deliberate exception: `build_ia_flowchart.py` still names v2 in its
@@ -121,11 +121,12 @@ node check_prototype_revision.js # Revision Intelligence: sheet states, classes 
 node check_prototype_items.js # Review items as a workflow: the sixteen reasons with suggestions, state and time in state, assignment picker and group assign, discussion with @mentions, Watch, second-person acceptance, per-class auto-confirm policy
 node check_prototype_evidence.js # Pattern actions (stated pattern, narrow, preview, one action with n children), evidence from the BOM, Revision pivots, graph and bid-pack appendix, provenance and confidence export columns, confidence per attribute, band shares in the Projects table and AI Quality
 node check_prototype_team.js # Team dashboard (load figures, per-estimator table, nudge, rebalance with undo, bottlenecks), role-aware Team / Admin nav, the shortcut map from the one list with Print, palette recents, activity scope / actor / day filters and export, field history, provenance filter, guardrails table
+node check_prototype_knowledge.js # Backfill imports at three levels with validation and resolution labels, the Precedent Finder mix, palette facets, the query grammar readout and parser, snapshot compare against a baseline and restore as a new version
 node check_case_study.js         # no horizontal scroll at 400px, console clean, scrolling never jumps backwards
 ```
 
 They need `playwright-core` with Chromium (looked up via `$PLAYWRIGHT_CORE`,
-then the npx cache) and network access for the 3D view's three.js. All eighteen
+then the npx cache) and network access for the 3D view's three.js. All nineteen
 prototype checkers target `LIFT_Sample_v4.dc.html`.
 
 ## Regenerating the case study
