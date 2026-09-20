@@ -115,7 +115,7 @@ only showed up in a screenshot. `playwright-core` lives in the npx cache
 node check_prototype_ghost.js         # 24 checks: filters, ghosting, inertness, dark and narrow
 node check_prototype_header.js        # 14 checks: the workspace bar and the one type control
 node check_prototype_canvas.js        # 30 checks: icon buttons, menus, 3D download placement
-node check_prototype_smoke.js         # 11 checks: settings, control row, breadcrumb, bid chip
+node check_prototype_smoke.js         # 12 checks: the sign-in New card, settings, control row, breadcrumb, bid chip
 node check_prototype_tags.js          # 25 checks: tags, tag library, and edit attribution
 node check_prototype_review.js        # 37 checks: review queue, proposal chips, keys, evidence drawer
 node check_prototype_overview.js      # 42 checks: Overview landing, Revision graph, Ask LIFT scope

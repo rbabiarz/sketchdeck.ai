@@ -12,6 +12,8 @@ const KNOWN=/\{\{ |Expected (number|length)/;
   p.on('console',m=>{if(m.type()==='error'&&!KNOWN.test(m.text()))errs.push(m.text())});
   await p.goto(`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`,{waitUntil:'domcontentloaded'});
   await p.locator('[data-screen-label="Sign in"]').first().waitFor({state:'visible',timeout:20000});
+  { const items=(await p.locator('[data-login-new] li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
+    ok(items.length===5&&/^My Work and the Projects table\./.test(items[0])&&/^A review queue by reason\./.test(items[1])&&/^Revision Intelligence\./.test(items[2])&&/^Institutional memory\./.test(items[3])&&/^Runs, agents and the team\./.test(items[4]),`the sign-in screen promotes the five things new since v2 (${items.length})`); }
   await p.locator('input[type="password"]').first().fill('sampledeck');
   await p.getByRole('button',{name:/log in/i}).first().click();
   await p.locator('[data-screen-label="Projects home"]').first().waitFor({state:'visible',timeout:15000});
