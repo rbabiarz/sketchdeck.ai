@@ -157,7 +157,7 @@ let errs=[];
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await p.locator('[aria-haspopup="menu"][aria-label^="Layers"]').first().click({force:true}); await p.waitForTimeout(300);
   const items=await p.locator('[data-layer]').evaluateAll(els=>els.map(e=>e.getAttribute('data-layer')));
-  ok(items.length===12&&items[0]==='underlay'&&items.includes('refs')&&items.includes('sched'), `twelve layers, each its own toggle (${items.length})`);
+  ok(items.length===13&&items[0]==='underlay'&&items.includes('refs')&&items.includes('sched')&&items.includes('heat'), `thirteen layers, each its own toggle, the difference heat among them (${items.length})`);
   ok((await p.locator('[data-layer="ai"] kbd').innerText())==='2', 'the digits are printed on the layers');
   await p.locator('[data-layer="dimensions"] input').click({force:true}); await p.locator('[data-layer="markups"] input').click({force:true}); await p.locator('[data-layer="sched"] input').click({force:true}); await p.locator('[data-layer="status"] input').click({force:true}); await p.waitForTimeout(400);
   ok(await p.locator('[data-layer-g="dimensions"] text').count()>=8&&await p.locator('[data-layer-g="markups"] text').count()===3&&await p.locator('[data-layer-g="sched"] text').count()>=1&&await p.locator('[data-layer-g="status"] circle').count()>50, 'dimensions, markups, schedule matches and status marks draw when on');
@@ -208,6 +208,7 @@ let errs=[];
   ok(sw<=400, `the workspace has no sideways scroll at 400px (${sw})`);
   await p.setViewportSize({width:1440,height:950}); await p.waitForTimeout(300);
   await p.locator('[data-tour="rail-refs"]').first().click({force:true}); await p.waitForTimeout(400);
+  if(!(await p.locator('[data-screen-label="References"]').count())){ await p.locator('[data-tour="rail-refs"]').first().click({force:true}); await p.waitForTimeout(400); }   // the tile toggles; the panel may already have been References after the Tab cycle
   const bgL=await p.locator('svg[role="img"]').first().evaluate(el=>getComputedStyle(el).backgroundColor);
   const themeBtn=p.locator('[aria-label="Switch to dark mode"], [aria-label*="dark mode"]').first();
   ok(await themeBtn.count()>0, 'the workspace has a theme toggle');

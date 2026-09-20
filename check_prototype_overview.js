@@ -57,9 +57,9 @@ const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
   ok(healthRows.length===6 && healthRows.every(r=>/^[●◐○—]/.test(clean(r))), `six health gates, each with a glyph (${healthRows.length})`);
   ok(healthRows.some(r=>/Bid-ready/.test(r)&&/Blocked|Ready/.test(r)), 'bid-ready gate names its blockers');
   const attRows=p.locator('[data-screen-label="Needs your attention"] [role="button"][aria-label^="Open "]');
-  const attSum=(await attRows.allInnerTexts()).reduce((a,t)=>a+(+(clean(t).match(/(\d+)$/)||[0,0])[1]),0);
+  const attSum=(await attRows.allInnerTexts()).reduce((a,t)=>a+(+(clean(t).replace(/\s*·\s*\d+ yours$/,'').match(/(\d+)$/)||[0,0])[1]),0);   // past the row's "n yours" note (P16.4)
   ok(attSum===+attentionN.split(' ')[0], `attention rows sum to the count (${attSum})`);
-  const firstReason=clean((await attRows.first().innerText())).replace(/^[●◐○]\s*/,'').replace(/\s*\d+$/,'');
+  const firstReason=clean((await attRows.first().innerText())).replace(/^[●◐○]\s*/,'').replace(/\s*·\s*\d+ yours$/,'').replace(/\s*\d+$/,'');   // the row also says how many are yours (P16.4)
   await attRows.first().click({force:true});
   await p.locator('[data-screen-label="Confirm Detection"]').first().waitFor({state:'visible',timeout:15000}); await p.waitForTimeout(2200);
   const chip=clean(await p.locator('[data-tour="review-bar"]').first().innerText());
