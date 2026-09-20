@@ -39,7 +39,7 @@ enough.
 | `LIFT_Sample.dc.html` | v1, PRD v1.1 as-built. Frozen, read-only, hook-guarded. |
 
 `index.html`, `build_help_index.py`, `build_case_study.py`,
-`build_case_study_shots.js`, `build_walkthrough_shots.js` and all seventeen
+`build_case_study_shots.js`, `build_walkthrough_shots.js` and all eighteen
 `check_prototype_*.js` checkers target v4. `build_ia_flowchart.py`
 deliberately still names v2 in its provenance lines, because that is the file
 its diagrams were traced from.
@@ -129,12 +129,13 @@ node check_prototype_audit.js         # 37 checks: ⌘J, strip and export follow
 node check_prototype_revision.js      # 36 checks: sheet states/classes/magnitudes, gated modes, pivots, price per delta and by driver, spec node, revision queue, regenerate, snapshot on receipt, RFI crops, project markups
 node check_prototype_items.js         # 25 checks: sixteen reasons with suggestions, workflow state and time, assign and group assign, discussion, Watch, acceptance, per-class policy
 node check_prototype_evidence.js      # 31 checks: pattern actions, evidence from BOM / Revision / graph / appendix, provenance export columns, confidence per attribute, band shares, AI Quality bands
+node check_prototype_team.js          # 26 checks: Team dashboard, role-aware nav, shortcut map + print, palette recents, activity scope / filters / export, field history, provenance filter, guardrails
 node check_case_study.js              # no horizontal scroll at 400px, console clean
 python3 build_help_index.py --check   # in-app help index still matches the manual
 python3 build_case_study.py --check   # anchors, images, alt text, line references
 ```
 
-Run the seventeen prototype checkers before committing a prototype change. They
+Run the eighteen prototype checkers before committing a prototype change. They
 target v4. If you add a behaviour, add the assertion that would have caught its
 absence — and check the screenshot, not just the assertion.
 
