@@ -20,7 +20,7 @@ const CENTRE='[role="dialog"][aria-label="Processing Centre"]';
   const settle=async(ms=250)=>{const deadline=Date.now()+9000; let quiet=0;
     while(Date.now()<deadline){const busy=await p.evaluate(()=>{if(document.querySelector('.lift-skel'))return true; const pr=document.querySelector('.lift-progress'); return !!(pr&&pr.offsetParent!==null&&getComputedStyle(pr).opacity!=='0')}).catch(()=>false);
       if(!busy){if(++quiet>=3)break}else quiet=0; await p.waitForTimeout(120)} await p.waitForTimeout(ms)};
-  await p.goto(`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`,{waitUntil:'domcontentloaded'});
+  await p.goto(`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`,{waitUntil:'domcontentloaded'});
   await p.locator('[data-screen-label="Sign in"]').first().waitFor({state:'visible',timeout:20000});
   await p.locator('input[type="password"]').first().fill('sampledeck');
   await p.getByRole('button',{name:/log in/i}).first().click();

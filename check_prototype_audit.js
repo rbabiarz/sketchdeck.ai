@@ -21,7 +21,7 @@ const KNOWN=/\{\{ |Expected (number|length)/; const clean=t=>(t||'').replace(/\s
   const settle=async(ms=250)=>{const deadline=Date.now()+9000; let quiet=0; while(Date.now()<deadline){const busy=await p.evaluate(()=>{if(document.querySelector('.lift-skel'))return true; const pr=document.querySelector('.lift-progress'); return !!(pr&&pr.offsetParent!==null&&getComputedStyle(pr).opacity!=='0')}).catch(()=>false); if(!busy){if(++quiet>=3)break}else quiet=0; await p.waitForTimeout(120)} await p.waitForTimeout(ms)};
   const toast=async()=>clean(await p.locator('[role="status"]').last().innerText().catch(()=>''));
   const active=async()=>p.evaluate(()=>{const a=document.activeElement; return a?{label:a.getAttribute('aria-label'),text:(a.textContent||'').trim().slice(0,30),inSnap:!!a.closest('[role="dialog"][aria-label="Snapshots"]')}:null});
-  await p.goto(`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`,{waitUntil:'domcontentloaded'});
+  await p.goto(`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`,{waitUntil:'domcontentloaded'});
   await p.locator('[data-screen-label="Sign in"]').first().waitFor({state:'visible',timeout:20000});
   await p.locator('input[type="password"]').first().fill('sampledeck'); await p.getByRole('button',{name:/log in/i}).first().click();
   await p.locator('[data-screen-label="Projects home"]').first().waitFor({state:'visible',timeout:15000}); await p.waitForTimeout(1200);

@@ -1,4 +1,4 @@
-/* Review items as a workflow in LIFT_Sample_v4.dc.html (PRD v3 P31.1, P31.5, P31.7, P32.1–32.4, P19.2).
+/* Review items as a workflow in LIFT_v4.dc.html (PRD v3 P31.1, P31.5, P31.7, P32.1–32.4, P19.2).
 
    What this guards: the review-reason taxonomy is sixteen groups, each with its own
    suggestion where one exists; every queue row states where the item is in its
@@ -19,7 +19,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 (async()=>{

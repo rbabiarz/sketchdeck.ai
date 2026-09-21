@@ -1,4 +1,4 @@
-/* Sheets, metadata, references and layers in LIFT_Sample_v4.dc.html
+/* Sheets, metadata, references and layers in LIFT_v4.dc.html
    (PRD v3 P20-P22; design brief §8, P1).
 
    What this guards: the Drawings tab lists every current sheet with its
@@ -22,7 +22,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length|transform)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 let errs=[];
 

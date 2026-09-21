@@ -1,6 +1,6 @@
 /* Precedents, DNA, benchmarks, customers, bids and templates; share links,
    the change-order pack, AI quality, markups and RFIs in
-   LIFT_Sample_v4.dc.html (PRD v3 P41-P45, P15, P17, P29, P37, P23, P24;
+   LIFT_v4.dc.html (PRD v3 P41-P45, P15, P17, P29, P37, P23, P24;
    design brief §8, P2).
 
    What this guards: the Precedent Finder ranks with pinned signals and
@@ -26,7 +26,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length|transform)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 let errs=[];
 

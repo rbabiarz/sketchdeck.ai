@@ -266,7 +266,7 @@ img,svg{max-width:100%;height:auto}
     <div>
       <div class="brand">LIFT · Structural steel takeoff · Case study</div>
       <h1>How LIFT turns a drawing set into a number an estimator can defend.</h1>
-      <p>A design case study of the LIFT v2 prototype, then a reference of every screen, option, flow and edge case in it. Part 1 reads; Parts 2 and 3 are looked up. Control names are set in <span class="ui">this style</span> exactly as they appear on screen; <code class="ref">L3444</code> points at a line of <code>LIFT_Sample_v2.dc.html</code>. The contents rail searches every word in the page, including the line references; press <kbd>/</kbd> to reach it.</p>
+      <p>A design case study of the LIFT v2 prototype, then a reference of every screen, option, flow and edge case in it. Part 1 reads; Parts 2 and 3 are looked up. Control names are set in <span class="ui">this style</span> exactly as they appear on screen; <code class="ref">L3444</code> points at a line of <code>LIFT_v2.dc.html</code>. The contents rail searches every word in the page, including the line references; press <kbd>/</kbd> to reach it.</p>
     </div>
     <div class="meta">LIFT v2 prototype · build 2026.9.1<br>PRD v1.1 on disk · v1.2 cited<br>Manual rev. 2026-09-07 · captured 2026-09-11<br>1440×900 and 390×844</div>
   </div>
@@ -573,7 +573,7 @@ img,svg{max-width:100%;height:auto}
 <section id="p1">
 <h2>Part 1 · The case study</h2>
 <p class="lede">LIFT v2 is a single-file prototype of a structural-steel takeoff tool. Part 1 is the argument: the problem, who it is for, what was chosen and what was given up. Part 2 is the reference, one entry per screen, option, flow and edge case, so that any sentence in Part 1 can be checked. Part 3 is what the reading found: defects, gaps, and the state of the UX audit and the PRD against this build.</p>
-<p>Read Part 1 once, in order. Use Part 2 the way you would use the manual, by anchor. Every claim about behaviour in all three parts carries a line reference into <code>LIFT_Sample_v2.dc.html</code> (5,439 lines), set as <code class="ref">L3652</code>; the manual is linked by section, the PRD by line and requirement id, the UX audit by finding number. Where the build and the design intent disagree, the text says so and links to the edge case.</p>
+<p>Read Part 1 once, in order. Use Part 2 the way you would use the manual, by anchor. Every claim about behaviour in all three parts carries a line reference into <code>LIFT_v2.dc.html</code> (5,439 lines), set as <code class="ref">L3652</code>; the manual is linked by section, the PRD by line and requirement id, the UX audit by finding number. Where the build and the design intent disagree, the text says so and links to the edge case.</p>
 </section>
 
 <section id="p1-summary">
@@ -675,7 +675,7 @@ img,svg{max-width:100%;height:auto}
   <dt>Detect every possible type of construction material (L160)</dt><dd>Scope chips let a beams-only shop hide misc, deck and cold-formed <code class="ref">L3685–3689</code>; the standards map covers 17 AISC shapes <code class="ref">L3296</code>; Misc metals and Deck carry a BETA chip on the accuracy scorecard <code class="ref">L712</code>; the S3 details set is a card marked "not in scope" <code class="ref">L2691</code>, honouring L162.</dd>
 </dl>
 <h3 class="eyebrow">What v2 added beyond v1.1</h3>
-<p>The README's list, verbatim in substance: section standards (AISC / CISC / EN / BS / AS-NZS) <code class="ref">L3296</code>; scope chips and a cold-formed class <code class="ref">L3687</code>; a review queue by reason with evidence cards and a contradiction finder <code class="ref">L3910–3921</code>; a pricing engine <code class="ref">L3739–3742</code>; bid-ready status and a bid pack <code class="ref">L4448–4461</code>. The v1 prototype, <code>LIFT_Sample.dc.html</code>, is kept as the record of the observed UI. Note that the README and twenty-odd comments in the code cite a PRD v1.2 that is not on disk; the requirement ids those comments carry (R11.4, R13.4, R20A, R20B.3 and others) exist in no document (Appendix C1). <a href="#p3-6">Part 3.6</a> treats them as design hypotheses documented only in code.</p>
+<p>The README's list, verbatim in substance: section standards (AISC / CISC / EN / BS / AS-NZS) <code class="ref">L3296</code>; scope chips and a cold-formed class <code class="ref">L3687</code>; a review queue by reason with evidence cards and a contradiction finder <code class="ref">L3910–3921</code>; a pricing engine <code class="ref">L3739–3742</code>; bid-ready status and a bid pack <code class="ref">L4448–4461</code>. The v1 prototype, <code>LIFT.dc.html</code>, is kept as the record of the observed UI. Note that the README and twenty-odd comments in the code cite a PRD v1.2 that is not on disk; the requirement ids those comments carry (R11.4, R13.4, R20A, R20B.3 and others) exist in no document (Appendix C1). <a href="#p3-6">Part 3.6</a> treats them as design hypotheses documented only in code.</p>
 </section>
 
 <section id="p1-principles">
@@ -1142,7 +1142,7 @@ img,svg{max-width:100%;height:auto}
 </section>
 <section id="p2">
 <h2>Part 2 · Reference</h2>
-<p>Part 1 argued the design. Part 2 records it. Every screen, option, flow, derived value, edge case and string in <code>LIFT_Sample_v2.dc.html</code> is written down here with the line that produces it, so a reader can open the prototype beside this page and check any claim in it.</p>
+<p>Part 1 argued the design. Part 2 records it. Every screen, option, flow, derived value, edge case and string in <code>LIFT_v2.dc.html</code> is written down here with the line that produces it, so a reader can open the prototype beside this page and check any claim in it.</p>
 <p>The reference is descriptive, not aspirational: where a control is decorative, where a state was never built, and where the build disagrees with the PRD, the entry says so rather than quietly describing the intent. Nothing in Part 2 proposes a change; the fixes belong to <a href="#p3-2">Part 3</a>.</p>
 </section>
 
@@ -1167,7 +1167,7 @@ img,svg{max-width:100%;height:auto}
 
 <h3 class="eyebrow">Line references, labels and keys</h3>
 <ul class="controls">
-  <li><span class="k">Line reference</span><span class="v"><code class="ref">L1978</code> or a range <code class="ref">L1915–1985</code>, always into <code>LIFT_Sample_v2.dc.html</code> at its 5,439-line state. A claim without a line is a claim about intent, not about the build.</span></li>
+  <li><span class="k">Line reference</span><span class="v"><code class="ref">L1978</code> or a range <code class="ref">L1915–1985</code>, always into <code>LIFT_v2.dc.html</code> at its 5,439-line state. A claim without a line is a claim about intent, not about the build.</span></li>
   <li><span class="k">On-screen label</span><span class="v">Set in a chip exactly as it reads on the surface: <span class="ui">Keep me signed in</span>. Copy quoted in prose is verbatim, including its punctuation and its American spellings — "Organization", "Analyzing", "anonymised".</span></li>
   <li><span class="k">State and handler</span><span class="v">Code voice: <code>login.password</code>, <code>submitLogin</code>, <code>loginPwToggle</code>. Keys are <kbd>Esc</kbd>, <kbd>Enter</kbd>, <kbd>⌘K</kbd>.</span></li>
   <li><span class="k">Location line</span><span class="v">The grey line beside an entry heading gives the template range and, where the element carries one, its <code>data-screen-label</code> — the attribute the route-feedback script reads to decide whether a screen actually changed <code class="ref">L5020–5027</code>.</span></li>
@@ -7572,81 +7572,235 @@ img,svg{max-width:100%;height:auto}
 
 <!-- gen:toasts -->
 <div class="tablewrap"><table class="tbl-compact"><caption>Every toast in the prototype, in source order; {braces} mark values filled in at run time</caption><thead><tr><th scope="col">Line</th><th scope="col">Copy</th><th scope="col">Tone</th><th scope="col">Action</th></tr></thead><tbody>
-<tr><td class="m">L2865</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2875</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2925</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L2939</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3304</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3325</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
-<tr><td class="m">L3330</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L3346</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3353</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3652</td><td>J / K next &amp; previous flagged · O overlay · L labels · E export · ⌘K search</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3676</td><td>${f.name} is ready</td><td class="m">success</td><td>Open</td></tr>
-<tr><td class="m">L3721</td><td>Logged in</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3766</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
-<tr><td class="m">L3809</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3821</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3830</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3862</td><td>{name} connected · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L3884</td><td>Mapping saved · {n} of 9 columns · &quot;{this.state.intgPreset}&quot;</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3891</td><td>{name} updated · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L3902</td><td>{name} disconnected · nothing will post until you reconnect</td><td class="m">error</td><td>Undo</td></tr>
-<tr><td class="m">L4035</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
-<tr><td class="m">L4156</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4162</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4163</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4210</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
-<tr><td class="m">L4223</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4224</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4227</td><td>RFI drafted and copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4253</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
-<tr><td class="m">L4300</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4319</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4366</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4466</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4469</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4527</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4530</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4554</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
-<tr><td class="m">L4563</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4564</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4567</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4573</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4573</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4585</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4586</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4591</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4591</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4597</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4599</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4600</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4601</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4605</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
-<tr><td class="m">L4605</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4606</td><td>Template added</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4608</td><td>API key copied</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4608</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4611</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4611</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4615</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4702</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4708</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
-<tr><td class="m">L4708</td><td>BOM exported (${presetDefs.find(p =&gt; p[0] === s.preset)[1]})</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4709</td><td>PDF exported</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4762</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, evidence appendix, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
-<tr><td class="m">L4767</td><td>View-only link copied · expires in 14 days · access is logged</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4776</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4877</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4877</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4887</td><td>Alignment saved</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4920</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
-<tr><td class="m">L4920</td><td>{name} finished · {(k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;)} waiting on you</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L4928</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L5000</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L5000</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L5000</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
-<tr><td class="m">L5011</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4587</td><td>Project &quot;{patch.name}&quot; updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4599</td><td>{custName} already exists · the bid uses the existing company</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L4603</td><td>Project &quot;{proj.name}&quot; created</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4653</td><td>${s.scaleSheet} calibrated · ${scaleLabel} · ${this.fmtLen(known)} over ${Math.round(px)} px</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L4667</td><td>#${id} ${s.addLabel} added · ${this.fmtLen(lenIn)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5012</td><td>Page 9 retried · analysed at 300 dpi</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5013</td><td>Continuing with completed pages · page 9 skipped</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5023</td><td>{on ? &#x27;Paused at page &#x27;}{pg} · the run keeps its place in the queue&#x27; : &#x27;Resumed from page {pg}</td><td class="m">attention / success</td><td></td></tr>
+<tr><td class="m">L5027</td><td>Run cancelled at page {pg} · the record stays in the Processing Centre</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5029</td><td>Moving a run ahead needs a manager seat · you are {this.state.me.role}</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5030</td><td>{f.name} is already at the front of the queue</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5033</td><td>Moved ahead · 2 more workers on this run</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5089</td><td>Nothing left in the pattern · widen it or dismiss</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5096</td><td>Applied to {ids.length} members · one action, {ids.length} children in the activity log</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L5107</td><td>Allow pop-ups to detach a panel</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5109</td><td>{title} detached to a second window · selection stays in sync</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5117</td><td>{what} · {detail}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5122</td><td>{what} · {detail}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5157</td><td>Imported {made.length} records at metadata resolution · {rep.invalid.length} rows rejected · {rep.dup.length} duplicates updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5164</td><td>{p.name} · BOM attached · {members.toLocaleString(&#x27;en-US&#x27;)} members parsed · resolution now BOM</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5167</td><td>Pick at least one record</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5170</td><td>Queued {ids.length} drawing sets · reduced backfill rate · auto-confirm at policy · labelled backfilled, unreviewed</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5182</td><td>Restored &quot;{v.name}&quot; as Rev {String(n).padStart(2, &#x27;0&#x27;)} · the estimate before it is a snapshot now</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5184</td><td>Snapshot &quot;{v.name}&quot; exported · BOM, priced BOM, tonnage · CSV</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5185</td><td>Snapshot &quot;{v.name}&quot; attached to the share link scope · read-only</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5216</td><td>Allow pop-ups to print the shortcut map</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5219</td><td>Shortcut map opened for printing</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5232</td><td>Nudged {name} · {open} open items · in their inbox</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5238</td><td>{p.name} moved to {to}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L5281</td><td>{ids.length === 1 ? &#x27;#&#x27;}{ids[0]} · {what : &#x27;Applied to &#x27;}{ids.length} members · {what.replace(/^Memory: /, &#x27;&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5287</td><td>Forgotten · LIFT will stop suggesting it</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5338</td><td>Restored &quot;{v.name}&quot;</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L5338</td><td>Restore undone</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5432</td><td>3D view unavailable: {(err &amp;&amp; err.message || err)}</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L5450</td><td>Reference attached · shown on the Overview</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5495</td><td>The spec book is not in the prototype</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5495</td><td>The spec book is not in the prototype</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5503</td><td>Assistant drafted a proposal · 11 HSS members</td><td class="m">success</td><td>Review</td></tr>
+<tr><td class="m">L5508</td><td>Pop-up blocked — allow pop-ups for LIFT to open panels in a new window</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L5524</td><td>{title} opened in a new window</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5532</td><td>{hardDelete ? `#${id} removed` : `#${id} marked Deducted`}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L5588</td><td>{no} accepted · {hit.length}{(hit.length === 1 ? &#x27; change&#x27; : &#x27; changes&#x27;)} confirmed</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L5595</td><td>Bid pack regenerated · exports are current again</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5870</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L5897</td><td>{to ? `#${id} assigned to ${to}` : `#${id} unassigned`}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5899</td><td>{ids.length} items {(to ? &#x27;assigned to &#x27; + to : &#x27;unassigned&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5901</td><td>{on ? &#x27;Watching #&#x27;}{id} · updates land in your inbox&#x27; : &#x27;No longer watching #{id}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5907</td><td>{mentions.length ? mentions.join(&#x27;, &#x27;)} notified&#x27; : &#x27;Comment posted</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5908</td><td>A second person accepts · you resolved this one</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5910</td><td>#{id} accepted</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5913</td><td>#{id} reopened · back in the queue</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L5934</td><td>Suggestion rejected · #${id} stays ${this.dispLabel(m.label)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5939</td><td>{on ? `#${id} snoozed until the next revision` : `#${id} back in the queue`}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5947</td><td>Select a member first · I opens its evidence</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5993</td><td>Acting as {role}{(role === &#x27;Estimator&#x27; ? &#x27; · full takeoff on your projects, no admin pages&#x27; : role === &#x27;Reviewer&#x27; ? &#x27; · resolve items, no value edits&#x27; : role === &#x27;Project manager&#x27; ? &#x27; · revisions, exports and share links only&#x27; : role === &#x27;Executive&#x27; ? &#x27; · analytics and history, no takeoff&#x27; : &#x27; · full access&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L5999</td><td>{u.name} is now {role}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6000</td><td>You cannot remove yourself</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6004</td><td>{u.name} removed</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L6011</td><td>{name} created · edit its cells</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6015</td><td>Enter a company name</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L6020</td><td>{name} added</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6023</td><td>{c.contacts.length} contacts from {c.name} loaded into the invitation</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6027</td><td>Share link sent to {c.contacts.length} contacts at {c.name} · view + download · 30 days</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6030</td><td>Add at least one email</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L6035</td><td>No valid email in {bad.length}{(bad.length === 1 ? &#x27; line&#x27; : &#x27; lines&#x27;)}</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L6038</td><td>{rows.length}{(rows.length === 1 ? &#x27; invitation sent&#x27; : &#x27; invitations sent&#x27;)}{(bad.length ? &#x27; · &#x27; + bad.length + &#x27; skipped&#x27; : &#x27;&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6039</td><td>Invitation re-sent to {i.email}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6040</td><td>Invitation to {i.email} revoked</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6043</td><td>Access revoked for {u.name} · links stop working now</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6111</td><td>{(go.length === 1 ? ps[go[0]].name + &#x27; → &#x27; + state : go.length + &#x27; projects → &#x27; + state)}{(gap.length ? &#x27; · record missing &#x27; + gap.join(&#x27;, &#x27;) : &#x27;&#x27;)}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L6114</td><td>{blocked.length}{(blocked.length === 1 ? &#x27; project has&#x27; : &#x27; projects have&#x27;)} open review items · archive anyway?</td><td class="m">attention</td><td>Archive anyway</td></tr>
+<tr><td class="m">L6124</td><td>Validation needs a second person: a reviewer, senior estimator or manager</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6125</td><td>#{id} is already validated by {m.validatedBy}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6126</td><td>#{id} validated · counts as truth for analytics and training</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6127</td><td>Deleted · LIFT will read it the old way on the next run</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6128</td><td>{on ? &#x27;Shared-model training on · anonymised, auditable&#x27; : &#x27;Shared-model training off&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6130</td><td>Review item created for #{id}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6167</td><td>Compliance deletion is an organisation-admin action</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6168</td><td>Retention hold until {p.hold} · deletion refused and logged</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L6171</td><td>{p.name} deleted for compliance · logged</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6173</td><td>Drawing files restored from cold storage · 3 min 40 s</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6179</td><td>Pick a company to share with</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6180</td><td>Pick at least one contact</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6187</td><td>Link created and copied · {c.name} · {(f.download ? &#x27;view + download&#x27; : &#x27;view only&#x27;)} · {days} days</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6190</td><td>Link revoked · {l.company} can no longer open it</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6192</td><td>Same URL, new pack · {l.company} sees the update</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6194</td><td>New link issued · the old one is revoked</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6201</td><td>Pack regenerated · {live.company}&#x27;s link still serves the old one</td><td class="m">attention</td><td>Update link in place</td></tr>
+<tr><td class="m">L6201</td><td>Change-order pack {pack.version} generated · share it from Reports</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6217</td><td>Write the markup first</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6221</td><td>Markup added{(sel ? &#x27; at #&#x27; + sel.id : &#x27; at the sheet centre&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6239</td><td>{id} drafted from the {rec.from} · references and impact filled in</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6244</td><td>Record the answer text first</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6249</td><td>{id} → {to}{(to === &#x27;Applied&#x27; &amp;&amp; patch.applied.length ? &#x27; · &#x27; + patch.applied.join(&#x27;, &#x27;) + &#x27; updated&#x27; : &#x27;&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6253</td><td>{id} {(kind === &#x27;copy&#x27; ? &#x27;copied&#x27; : &#x27;exported as &#x27; + kind.toUpperCase())}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6269</td><td>Template cloned · edit the copy</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6271</td><td>This project did not start from a template</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6275</td><td>{t.name} v{t.version} applied · {diff.length} settings changed</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6324</td><td>{p.name} attached as reference · nothing copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6330</td><td>{what[0].toUpperCase()}{what.slice(1)} imported from {p.name} · reviewed, no quantities</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6365</td><td>Convert once the bid is Won or Awarded</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6367</td><td>{p.name} is a project now · everything preserved, post-award modules on</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6439</td><td>{x.no} · fill {missing.join(&#x27;, &#x27;)} first</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6441</td><td>{x.no} metadata confirmed</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6443</td><td>{x.no} · using the {pick[0]} ({pick[1]})</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6446</td><td>Select a sheet first</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6449</td><td>{hit.length}{(hit.length === 1 ? &#x27; sheet · &#x27; : &#x27; sheets · &#x27;)}{what}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L6455</td><td>{ref.label} · {(ref.why || &#x27;target not in the set&#x27;)} · listed in Drawing Health</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6456</td><td>{ref.label} · opens the spec book (not in the prototype)</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6457</td><td>{ref.label} · on this sheet</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6467</td><td>Drawing only · press a number to bring a layer back</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6468</td><td>Layers · {name}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6469</td><td>Name the layer set</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L6471</td><td>Layer set &quot;{name}&quot; saved for you</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6475</td><td>Type a grid like C4</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6478</td><td>Grid {letter}{num}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6480</td><td>No sheet matches {t}</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6487</td><td>Select a project first</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6491</td><td>{idxs.length}{(idxs.length === 1 ? &#x27; project · &#x27; : &#x27; projects · &#x27;)}{what}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L6499</td><td>Name the view</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L6502</td><td>View saved · pinned for you</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6562</td><td>{m.sheet} is still detecting · read-only until that stage finishes</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6601</td><td>Nothing to undo</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6605</td><td>Undid {(step.items.length === 1 ? &#x27;#&#x27; + first.id + &#x27; · &#x27; + first.what : step.items.length + &#x27; edits · &#x27; + first.what)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6654</td><td>/ search · ↑ ↓ move · Enter open · Space select · A assign · T tag · S status · E archive · ⌘K commands</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6666</td><td>Read-only as {this.state.me.role} · resolving needs an estimator or reviewer seat</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6673</td><td>Opening #{id}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6692</td><td>J / K flagged · Y confirm · N reject · I evidence · F fit · Z zoom to selection · G grid · S sheet · D 2D/3D · 1–9 layers · 0 drawing only · Alt+← back · Tab panels · ⌘K search</td><td class="m">success</td><td>{null}</td></tr>
+<tr><td class="m">L6731</td><td>${f.name} is ready{(f.emailed ? &#x27; · emailed to &#x27; + f.emailed : &#x27;&#x27;)}</td><td class="m">success</td><td>Open</td></tr>
+<tr><td class="m">L6776</td><td>Logged in</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6778</td><td>No takeoff access as {this.state.me.role} · the Overview, revisions and history are yours</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6780</td><td>Nothing to open yet · the first sheets are still analysing</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L6782</td><td>{n} finished sheets open · the rest are read-only until detection finishes</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6826</td><td>That is the path. Create an account to keep your edits.</td><td class="m">success</td><td>Create account</td></tr>
+<tr><td class="m">L6869</td><td>Connections analysis complete · 68 beams updated</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6883</td><td>New version created · processing {n} sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6894</td><td>Warehouse_Structural_IFC.pdf uploaded · AI analysis started{(scope === &#x27;all&#x27; ? &#x27;&#x27; : &#x27; · &#x27; + scopeLabel.toLowerCase())}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6927</td><td>{name} connected · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L6949</td><td>Mapping saved · {n} of 9 columns · &quot;{this.state.intgPreset}&quot;</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6956</td><td>{name} updated · {this.intgSyncWords(g.syncs)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L6967</td><td>{name} disconnected · nothing will post until you reconnect</td><td class="m">error</td><td>Undo</td></tr>
+<tr><td class="m">L7106</td><td>Enter a $/lb rate for {famLabel[g.fam]}</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7244</td><td>{items.length} proposals accepted · logged to {agent}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L7250</td><td>#{p.memberId} → {p.to} · agent proposal accepted</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L7251</td><td>Proposal dismissed · the agent will not raise it again on this set</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L7319</td><td>{msg}</td><td class="m">success</td><td>Undo</td></tr>
+<tr><td class="m">L7349</td><td>{n} suggestions accepted</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7350</td><td>Enter the size, then confirm · {grp.length} to identify</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7350</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;plan labels kept&#x27; : &#x27;confirmed&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7351</td><td>${grp.length} ${rk === &#x27;conflict&#x27; ? &#x27;schedule labels taken&#x27; : &#x27;rejected&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7360</td><td>Enter the size first · a member without a label cannot be confirmed</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7381</td><td>Auto-confirm on for OCR-derived reads above 90% · labelled, reversible</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7434</td><td>{p.no} changed {p.cls} only — AI comparison would spend budget on nothing. Transfer markups carries your edits.</td><td class="m">attention</td><td>Transfer markups</td></tr>
+<tr><td class="m">L7434</td><td>{p.no} is not in this revision — nothing to analyse</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7434</td><td>{p.no} has no previous version to compare or transfer from</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7434</td><td>${p.cur} has ${edits} estimator edit${edits &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} — Reanalyze will discard them</td><td class="m">error</td><td>Transfer instead</td></tr>
+<tr><td class="m">L7481</td><td>{name} generated · added to the list below</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7500</td><td>{r.name} downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7556</td><td>Report downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7683</td><td>Upload a drawing set first</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7686</td><td>${checkedIds.length} members · ${what}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7762</td><td>No takeoff access as {can.role} · the Overview, revisions and history are yours</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7872</td><td>Link copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L7893</td><td>Scope exclusions always go on the annotated PDF</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7913</td><td>Compare up to three precedents with the current estimate</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L7994</td><td>{r.no} is outside the takeoff scope · include it to open it on the canvas</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L8168</td><td>Scheduled export off</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L8168</td><td>Executive digest off</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L8232</td><td>${ids.length} members deleted · manual ones removed, detected ones marked Deducted</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8235</td><td>Override recorded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8259</td><td>Switch to 2D to move or resize members</td><td class="m">success</td><td>Go to 2D</td></tr>
+<tr><td class="m">L8274</td><td>Brief regenerated from the current facts</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8275</td><td>Thanks · logged for the validation panel</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8276</td><td>Thanks · logged for the validation panel</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8309</td><td>DNA exported as CSV</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8309</td><td>DNA page added to the bid pack appendix</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8368</td><td>Pick a modified sheet to compare with its previous version</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L8368</td><td>{rows.length} sheets → revision overlay queue</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8369</td><td>{shCheckedIds.length}{(shCheckedIds.length === 1 ? &#x27; sheet&#x27; : &#x27; sheets&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8382</td><td>{s.classicCards ? &#x27;Table view&#x27; : &#x27;Classic cards · available for one release; the table is the default&#x27;}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8383</td><td>Query applied · {Object.keys(g.patch).join(&#x27;, &#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8403</td><td>Query copied · {q}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8421</td><td>Enter a date as YYYY-MM-DD</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L8423</td><td>CSV of {checkedIdx.length} rows downloaded</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8424</td><td>Delta report requested for {checkedIdx.length}{(checkedIdx.length === 1 ? &#x27; project&#x27; : &#x27; projects&#x27;)} · you will be notified</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8454</td><td>SCIM provisioning: map IdP groups to roles in Security · enterprise plan</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8461</td><td>Set a webhook URL first</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L8461</td><td>Test event sent to {s.webhookUrl} · processing.complete · 200 OK</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8465</td><td>Schedule values applied · grade, camber and studs written to {members.filter(m =&gt; m.type === s.schedTab).length} members</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8466</td><td>Re-reading {schedDef[2]}…</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8469</td><td>Sheets assigned from title-block level names</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8475</td><td>Set a scale first</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L8475</td><td>{sc[0]} applied to all plan sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8487</td><td>Reset link sent to your email</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8488</td><td>SSO is configured per organisation in Settings → Security</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8493</td><td>Enter a work email</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L8493</td><td>Account created · 3 sheets free, no card</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8499</td><td>ROI one-pager downloaded · PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8501</td><td>Buy Clean submittal exported · PDF + XLSX</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8502</td><td>Shop profile refreshed from PowerFab · 214 jobs</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8503</td><td>BOM re-priced against Nucor-Yamato list of Aug 28 · exposure +$14,200 (+3.1%) since bid date</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8507</td><td>Fill in both the condition and the action</td><td class="m">error</td><td></td></tr>
+<tr><td class="m">L8507</td><td>Rule added · applies to new detections</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8508</td><td>Template added</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8510</td><td>API key copied</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8510</td><td>New key created · shown once</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8513</td><td>Settings saved</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8513</td><td>Invitation sent</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8517</td><td>{(rp ? rp[1] : &#x27;Report&#x27;)} downloaded as PDF</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8522</td><td>Activity exported · {activity.length} rows · CSV · actor, time, object, action, previous, new, reason</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8648</td><td>Tag \u201c{t.label}\u201d deleted</td><td class="m">attention</td><td></td></tr>
+<tr><td class="m">L8659</td><td>Tag \u201c{label}\u201d created</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8685</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8689</td><td>View saved as &quot;My view&quot; · per user</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8695</td><td>${scaleCounts.unknown} sheet has no scale — calibrate it or export selected pages only</td><td class="m">error</td><td>Open Scale</td></tr>
+<tr><td class="m">L8695</td><td>BOM exported · {presetName} · {exportContents}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8696</td><td>PDF exported · {pdfContents}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8743</td><td>{(ready ? &#x27;Bid pack&#x27; : &#x27;Bid pack (DRAFT)&#x27;)} · priced BOM, annotated PDF, {(xo.appendix ? &#x27;evidence appendix (&#x27; + appendixSrc.length + &#x27; crops)&#x27; : &#x27;no evidence appendix&#x27;)}, scorecard{(hasDelta ? &#x27;, Delta + Summary&#x27; : &#x27;&#x27;)}{(xo.prov ? &#x27; · provenance columns&#x27; : &#x27;&#x27;)}</td><td class="m">success / attention</td><td></td></tr>
+<tr><td class="m">L8753</td><td>Labels shown in {name} · weights from the source set</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8859</td><td>Auto-aligned · 99% registration</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8859</td><td>Offset ${s.offX}, ${s.offY} applied to all 4 paired sheets</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8876</td><td>Alignment saved{(fixed.length ? &#x27; · &#x27; + fixed.length + &#x27; misaligned reads cleared&#x27; : &#x27;&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8911</td><td>{name} is off · turn it on in Settings</td><td class="m">error</td><td>Settings</td></tr>
+<tr><td class="m">L8911</td><td>{name} finished · {(r ? r.applied + &#x27; applied on its own · &#x27; + r.held + &#x27; held for you&#x27; : (k === &#x27;review&#x27; ? &#x27;3 proposals&#x27; : k === &#x27;crosscheck&#x27; ? &#x27;2 disagreements&#x27; : k === &#x27;bid&#x27; ? &#x27;2 blockers before export&#x27; : &#x27;narrative ready&#x27;) + &#x27; waiting on you&#x27;)}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8922</td><td>#{selM.id} → {cardSuggestSrc.to}</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8990</td><td>Draft started to support@sketchdeck.ai with this project attached</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8990</td><td>Sheet {s.activeSheet} and {reviewCount} flagged members sent to the model team</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L8990</td><td>Booking link sent to robert.bell@kingsteel.com</td><td class="m">success</td><td></td></tr>
+<tr><td class="m">L9001</td><td>Panel hints will show again the first time each module opens</td><td class="m">success</td><td></td></tr>
 </tbody></table></div>
 <!-- /gen:toasts -->
 
@@ -7899,7 +8053,7 @@ img,svg{max-width:100%;height:auto}
 
 <section id="p3-1">
 <h2><span class="num">3.1</span>Method</h2>
-<p>Two passes, no participants. The first was a static reading of <code>LIFT_Sample_v2.dc.html</code> end to end — all 5,439 lines: the template <code class="ref">L11</code>–<code class="ref">L2626</code>, the help index <code class="ref">L2628</code>, the component class <code class="ref">L2630</code>–<code class="ref">L4718</code>, the two appended vanilla scripts that give phone selects a bottom sheet and phone menus a focus trap <code class="ref">L4720</code>–<code class="ref">L5011</code>, and the route-feedback script <code class="ref">L5012</code>–<code class="ref">L5437</code> — read against the field manual, the README, the UX audit and PRD v1.1, and cross-checked by grepping every claim back to a handler. The second was a scripted headless walkthrough (<code>build_case_study_shots.js</code>, Chromium at 1440×900 and 390×844) that drove each surface into the state being described and captured it; the walkthrough is what settles the questions a static read cannot, such as whether a label flips when its state does, or whether a control that renders is reachable at all. Severity is the audit's own scale, quoted: "<b>H</b> blocks or misleads the estimator · <b>M</b> slows the hero workflow · <b>L</b> polish" (audit L5), and it is applied here to findings the audit never saw, on the same terms. This is not a usability study: no estimator used the build, and no claim below is about speed.</p>
+<p>Two passes, no participants. The first was a static reading of <code>LIFT_v2.dc.html</code> end to end — all 5,439 lines: the template <code class="ref">L11</code>–<code class="ref">L2626</code>, the help index <code class="ref">L2628</code>, the component class <code class="ref">L2630</code>–<code class="ref">L4718</code>, the two appended vanilla scripts that give phone selects a bottom sheet and phone menus a focus trap <code class="ref">L4720</code>–<code class="ref">L5011</code>, and the route-feedback script <code class="ref">L5012</code>–<code class="ref">L5437</code> — read against the field manual, the README, the UX audit and PRD v1.1, and cross-checked by grepping every claim back to a handler. The second was a scripted headless walkthrough (<code>build_case_study_shots.js</code>, Chromium at 1440×900 and 390×844) that drove each surface into the state being described and captured it; the walkthrough is what settles the questions a static read cannot, such as whether a label flips when its state does, or whether a control that renders is reachable at all. Severity is the audit's own scale, quoted: "<b>H</b> blocks or misleads the estimator · <b>M</b> slows the hero workflow · <b>L</b> polish" (audit L5), and it is applied here to findings the audit never saw, on the same terms. This is not a usability study: no estimator used the build, and no claim below is about speed.</p>
 <h3 class="eyebrow">Three words, used strictly</h3>
 <ul class="controls">
 <li><span class="k">Defect</span><span class="v">The build contradicts its own copy, comment, manual or PRD. Something on screen makes a claim — a tooltip, a toast, a source comment, a shortcut list — and the runtime does not keep it. A defect is always a disagreement between two parts of the same build, which is why every one of them can be cited twice.</span></li>
@@ -8362,8 +8516,8 @@ img,svg{max-width:100%;height:auto}
   <div class="tablewrap"><table class="tbl-compact"><caption>Files this case study was written from</caption>
     <thead><tr><th scope="col">File</th><th scope="col">What it is</th><th scope="col">Used for</th></tr></thead>
     <tbody>
-      <tr><td class="m">LIFT_Sample_v2.dc.html</td><td>The prototype under study. 5,439 lines: template L11–2626, the generated help index at L2628, <code>class Component</code> L2630–4718 with <code>renderVals()</code> at L3652–4711, the mobile select-to-sheet script L4720–4889, menu focus and scroll handling L4890–5011, route feedback L5012–5437.</td><td>Every line reference; every label, state key, handler and toast.</td></tr>
-      <tr><td class="m">LIFT_Sample.dc.html</td><td>The previous prototype, the PRD v1.1 as-built.</td><td>Only as the baseline the UX audit was run against.</td></tr>
+      <tr><td class="m">LIFT_v2.dc.html</td><td>The prototype under study. 5,439 lines: template L11–2626, the generated help index at L2628, <code>class Component</code> L2630–4718 with <code>renderVals()</code> at L3652–4711, the mobile select-to-sheet script L4720–4889, menu focus and scroll handling L4890–5011, route feedback L5012–5437.</td><td>Every line reference; every label, state key, handler and toast.</td></tr>
+      <tr><td class="m">LIFT.dc.html</td><td>The previous prototype, the PRD v1.1 as-built.</td><td>Only as the baseline the UX audit was run against.</td></tr>
       <tr><td class="m">LIFT_Manual.html</td><td>The field manual for v2, sections 0–9 with a glossary.</td><td>The spine (§0), the colour semantics (§8), the glossary (Appendix D), the stylesheet this page reuses.</td></tr>
       <tr><td class="m">LIFT UX Audit.md</td><td>Thirty numbered findings against the v1 prototype, severity H/M/L.</td><td>Part 3.7 and the "Rejected" rows of Part 1's decisions.</td></tr>
       <tr><td class="m">LIFT_PRD_v1.1.md</td><td>The product requirements document on disk (the README cites a v1.2 that is not).</td><td>Problem, personas, principles (§41), priorities (§42), error handling (§36), AI failure states (§37), traceability (Part 3.6).</td></tr>
@@ -8388,30 +8542,36 @@ img,svg{max-width:100%;height:auto}
 <li><span class="k"><a href="LIFT_Manual.html#s1-3">1.3 Pricing, ROI calculator, Accuracy benchmark</a></span><span class="v">The public pages that explain what LIFT costs, what it saves your team, and how accurate detection is, with the method attached.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2">Projects home</a></span><span class="v">Where every job lives. A list of projects on the left, the selected project&#x27;s drawings, BOM, carbon, insights, reports and activity on the right.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2-1">2.1 Header</a></span><span class="v">The navy bar at the top. It never changes theme.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s2-2">2.2 Projects list</a></span><span class="v">The left column of Projects home: two tabs, Active and Complete, with Add project at the top.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s2-2">2.2 My Work and the Projects table</a></span><span class="v">Signing in lands on My Work: what is due, what needs you, what arrived. Projects in the header opens the table, which is the project-management surface; the card list of earlier releases is one checkbox away for one more release.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s2-3">2.3 Project header</a></span><span class="v">The selected project&#x27;s name, summary line, review badge and actions, above its tabs.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s2-4">2.4 Drawings &amp; revisions</a></span><span class="v">The default tab. One card per drawing set or revision.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s2-5">2.5 BOM · Carbon · Insights · Reports · Activity</a></span><span class="v">The project-level tabs beside Drawings: the bill of materials, embodied carbon, accuracy insights, generated reports and the activity log.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s2-4">2.4 Overview</a></span><span class="v">The tab a project opens on. One viewport that answers what needs your attention, what changed, and who did it. The brief is the only generated text on it; every other number is computed.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s2-5">2.5 Drawings &amp; revisions</a></span><span class="v">One card per drawing set or revision.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s2-6">2.6 BOM · Carbon · Insights · Reports · Activity</a></span><span class="v">The project-level tabs beside Drawings: the bill of materials, embodied carbon, accuracy insights, generated reports and the activity log.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s2-7">2.7 Precedents · DNA · benchmarks</a></span><span class="v">The memory of the organisation, applied to this estimate. Everything here is reference data: it never writes a quantity, a rate or a price.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3">Dialogs</a></span><span class="v">The windows that open over a screen: new and edit project, upload, new version, page alignment, the command palette, and the account menu and Help.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s3-1">3.1 New project · Edit project</a></span><span class="v">One dialog, two modes. Add project opens it blank; Edit opens it with the selected project loaded.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s2-8">2.8 Team dashboard</a></span><span class="v">The manager’s morning (P55). Team in the header shows the team’s load, its bottlenecks and the levers to move work - every figure read from the same rows the Projects table and the review queues show, so it cannot disagree with them.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s3-1">3.1 New bid · Edit project</a></span><span class="v">One dialog, two modes. Add project opens it blank; Edit opens it with the selected project loaded.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3-2">3.2 Upload a PDF</a></span><span class="v">Adds a drawing set of up to 500 pages, records the revision details, and runs a per-sheet pre-flight check before analysis.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3-3">3.3 Create a new version (LIFT-Delta)</a></span><span class="v">Where revisions are handled. Upload the revised sheets and LIFT pairs each one with the sheet it replaces.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3-4">3.4 Page alignment</a></span><span class="v">When two revisions of a sheet were plotted with a slightly different origin, the overlay will not line up. This full-screen dialog fixes that.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3-5">3.5 Command palette ⌘K</a></span><span class="v">Press ⌘K (or focus the header search). Type to filter. Results are actions or places:</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s3-6">3.6 Account menu &amp; Help</a></span><span class="v">Your name and role, one link to Settings, and the Help drawer of short answers.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s3-7">3.7 Lifecycle states</a></span><span class="v">Every project is in exactly one state. The order is the life of a bid: Lead → Bid preparation → Estimating → Internal review → Submitted → Won | Lost | No-bid → Awarded → Post-award → Complete → Archived. Change it from the project header or the table&#x27;s bulk bar.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s3-8">3.8 Processing Centre</a></span><span class="v">Where a processing run lives. Open it from the header chip, or from Open Processing Centre on a processing card. Each run is shown three ways at once - as a record, as a table of stages, and as a log - and all three are read from the same run, so they cannot disagree with the card.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s3-9">3.9 Snapshots</a></span><span class="v">A snapshot is every member&#x27;s label, grade, finish, tags and length at one moment. The dialog compares the estimate now against one snapshot and lists what changed, member by member, so restoring is a decision about visible differences rather than about a date. Open it from Snapshots on the project header (§2.3). The bid set and the last export are seeded as the first two snapshots, and moving the project to Submitted saves one on its own.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4">The takeoff workspace</a></span><span class="v">Open a drawing set and you are in Confirm Detection: a rail of modules down the left, the drawing (or 3D model) in the middle, and whichever panel you opened beside or beneath it.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-1">4.1 The rail</a></span><span class="v">The dark column on the left. Icons light amber when their panel is open; a badge shows a count.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s4-2">4.2 Canvas control row</a></span><span class="v">One wrapping row above the drawing. Its contents change with the view: what applies to 2D shows in 2D, what applies to 3D shows in 3D.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s4-2">4.2 Workspace bar and canvas control row</a></span><span class="v">Two rows share the job of saying what you are looking at. The workspace bar runs from the rail to the right edge, above the panel, the drawing and the sheet strip alike, and holds everything that narrows or restyles the view - so the table and the drawing can never disagree about it. The canvas control row sits above the drawing and holds what only the drawing needs.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-3">4.3 Sheet strip</a></span><span class="v">The row of sheet thumbnails beside the drawing. Ticked sheets are the Selected pages scope; the outlined one is on the canvas.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-4">4.4 The drawing (2D)</a></span><span class="v">The sheet with every detected member drawn over it: grid lines, members coloured by class, label boxes and the selection handles.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-5">4.5 The model (3D)</a></span><span class="v">Members are extruded using the elevations set in Levels. Columns rise between levels; beams and joists sit at their level. Colours follow the drawing, including the delta overlay. Filtered-out members are ghosted here too, as a faint transparent solid, so the whole frame still reads while the matches stay solid. Clicking a member selects it and frames it, just as in 2D; a ghost cannot be clicked.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-6">4.6 Member card &amp; evidence</a></span><span class="v">A draggable card that opens on selection. Its header is the member number, its label, and its status or confidence.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s4-7">4.7 Tonnage strip</a></span><span class="v">Six tiles across the top of the drawing when the set has a revision:</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s4-7">4.7 Tonnage strip</a></span><span class="v">Six tiles across the top of the drawing when the set has a revision. The strip counts what is in view - the selected pages and the member types whose chips are on - and its last cell says so (Selected pages · 4 · Structural, Misc, Deck), so it never disagrees with the table beneath it. The Export panel&#x27;s summary follows the same scope; the Overview and My Work keep the project-wide figures.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-8">4.8 Panels, splitter, layout</a></span><span class="v">How a panel sits beside or beneath the drawing, the splitter that trades room between them, and Fullscreen for when a panel needs the whole window.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s4-9">4.9 On a phone</a></span><span class="v">The same workspace on a narrow screen: a compact header, a bottom nav for the panels, menus as bottom sheets and controls at 44 px.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s5">Panels</a></span><span class="v">The modules on the rail. Each opens beside or beneath the drawing: Quantities, Review, Connections, BOM, Pricing, Export, Scale, Schedules, Levels and the Assistant.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s5-1">5.1 Quantities</a></span><span class="v">The takeoff table for the active member tab. Every cell that can be edited is edited in place.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s5-2">5.2 Review queue</a></span><span class="v">Everything the AI is not sure about, so you never hunt through 1,284 rows to find the 10 that matter.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-1">5.1 Quantities</a></span><span class="v">The takeoff table for whatever the workspace bar (§4.2) has narrowed it to - one class, or all of them. Every cell that can be edited is edited in place.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-2">5.2 Review queue</a></span><span class="v">The front door after processing: the members the AI is not sure about, grouped by why and ordered by what would move the number, so you never hunt through 1,284 rows to find the 10 that matter.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s5-3">5.3 Connections</a></span><span class="v">Runs the connections analysis over the chosen sheets and writes copes, holes, moments and framing codes onto members, then maps them to your labor codes.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s5-4">5.4 BOM</a></span><span class="v">The grouped bill of materials for the version: summary tiles, a group-by choice, and a table of quantity, length and weight, heaviest first.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s5-5">5.5 Pricing</a></span><span class="v">Turns the takeoff into an estimated package cost (material, labor and coating) from your shop&#x27;s rates. It is not a bid: no margin, freight or contingency.</span></li>
@@ -8419,8 +8579,13 @@ img,svg{max-width:100%;height:auto}
 <li><span class="k"><a href="LIFT_Manual.html#s5-7">5.7 Scale</a></span><span class="v">A drawing&#x27;s scale decides every length. LIFT reads it from the title block where it can.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s5-8">5.8 Schedules</a></span><span class="v">The beam, column and brace schedules LIFT read from the drawings, cross-checked against detected members so plan and schedule conflicts surface.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s5-9">5.9 Levels</a></span><span class="v">Levels are the building&#x27;s floors. Sheets are assigned to a level so tonnage can be grouped by floor, columns get a level-to-level length, and the 3D model stacks each floor at its elevation.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s5-10">5.10 Assistant</a></span><span class="v">A panel that answers from this project only and turns repeated corrections into rules.</span></li>
-<li><span class="k"><a href="LIFT_Manual.html#s6">Settings</a></span><span class="v">From the account menu or ⌘K. A navigation column on the left, one page at a time on the right.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-10">5.10 Ask LIFT (Assistant)</a></span><span class="v">One place to ask in words. It answers from your data only, cites what it used, and proposes actions that you confirm; it never changes a quantity on its own.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-11">5.11 Revision</a></span><span class="v">What the revision did, from sheets to dollars. Shown on the rail only when the set has a revision.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-12">5.12 Sheet</a></span><span class="v">The sheet on the canvas as a record: its required and optional metadata, where each value came from, its collections and its versions.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-13">5.13 References</a></span><span class="v">Every callout LIFT read on the sheet, typed, with what it points at. The panel is the list behind the hotspots on the drawing.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-14">5.14 Markups</a></span><span class="v">Estimator-specific notes on the sheet, not general annotation. Each has a type, a lifecycle and a publishing rule.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s5-15">5.15 RFIs</a></span><span class="v">Questions for the engineer, drafted by LIFT from a conflict, a markup or a review item. LIFT produces the content and tracks whether the answer reached the estimate; it does not manage the correspondence.</span></li>
+<li><span class="k"><a href="LIFT_Manual.html#s6">Settings</a></span><span class="v">From the account menu or ⌘K. A navigation column on the left, one page at a time on the right. The pages follow your role: everyone has Profile and Notifications; the administrative pages need an Estimating manager or Organisation admin.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s7">Keyboard shortcuts</a></span><span class="v">Every key LIFT listens for, where it works and what it does.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s8">Colours, dots and chips</a></span><span class="v">Meaning never rides on colour alone; every colour below has a word or shape with it. Knowing the palette makes the drawing faster to read.</span></li>
 <li><span class="k"><a href="LIFT_Manual.html#s9">Glossary</a></span><span class="v">Industry terms as LIFT uses them. Where a term belongs to one standard, the standard is noted.</span></li>
@@ -8514,7 +8679,7 @@ img,svg{max-width:100%;height:auto}
     <dt>Sandbox</dt><dd>The processed sample set you can try without an account. Nothing you do is saved.</dd>
     <dt>Scale · calibration</dt><dd>The ratio between drawing and building (1/8" = 1'-0"). Read from the title block, inferred from grid dimensions, or set by two points and a known distance.</dd>
     <dt>Schedule</dt><dd>A table on the drawings listing members by mark: the beam schedule, column schedule, brace schedule. LIFT matches plan labels to schedule rows and flags disagreements.</dd>
-    <dt>Scope chips</dt><dd>Structural · Misc · Deck · CFS. Which classes are in the takeoff at all.</dd>
+    <dt>Scope chips</dt><dd>Structural · Misc · Deck · CFS. Which classes are in the takeoff at all. A <b>Scope ▾</b> menu in the workspace bar.</dd>
     <dt>Section · label · shape family</dt><dd>The designation of a member's cross-section (W18x35). The family is its first letters (W, HSS, K, S for cold-formed), used for rates and rules.</dd>
     <dt>Sheet</dt><dd>One page of the drawing set, by its number: S2.03. S-series are structural; S2 framing plans, S3 schedules and details.</dd>
     <dt>Studs</dt><dd>Shear studs welded to a beam's top flange for composite action with the slab. Counted per beam.</dd>
@@ -8530,7 +8695,7 @@ img,svg{max-width:100%;height:auto}
 <!-- /gen:glossary -->
 </section>
 
-<p class="colophon">LIFT v2 case study · written from <code>LIFT_Sample_v2.dc.html</code> (5,439 lines), <code>LIFT_Manual.html</code>, <code>LIFT UX Audit.md</code> and <code>LIFT_PRD_v1.1.md</code> · screenshots captured headlessly with <code>build_case_study_shots.js</code> · page assembled by <code>build_case_study.py</code> · one deliberate departure from the manual's stylesheet: text keeps the 68ch measure, figures and reference tables may use the full column.</p>
+<p class="colophon">LIFT v2 case study · written from <code>LIFT_v2.dc.html</code> (5,439 lines), <code>LIFT_Manual.html</code>, <code>LIFT UX Audit.md</code> and <code>LIFT_PRD_v1.1.md</code> · screenshots captured headlessly with <code>build_case_study_shots.js</code> · page assembled by <code>build_case_study.py</code> · one deliberate departure from the manual's stylesheet: text keeps the 68ch measure, figures and reference tables may use the full column.</p>
 </main>
 </div>
 

@@ -1,4 +1,4 @@
-/* Historical intelligence in LIFT_Sample_v4.dc.html (PRD v3 Phase 3:
+/* Historical intelligence in LIFT_v4.dc.html (PRD v3 Phase 3:
    P35.3-35.4, P36, P38, P40, P41.2, P42.1, P44.4, P46).
 
    What this guards: a strong estimator-memory pattern (≥ 90% of ≥ 20 cases)
@@ -31,7 +31,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length|transform)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 let errs=[];
 (async()=>{

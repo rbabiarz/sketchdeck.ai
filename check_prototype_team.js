@@ -1,6 +1,6 @@
 /* The Team dashboard, role-aware navigation, the shortcut map, palette recents,
    the activity timeline's scope and filters, field history and the provenance
-   filter in LIFT_Sample_v4.dc.html (PRD v3 P55, P59.1, P59.3, P64.2, P12.1–12.3, P39).
+   filter in LIFT_v4.dc.html (PRD v3 P55, P59.1, P59.3, P64.2, P12.1–12.3, P39).
 
    What this guards: a manager sees Team and Admin in the header and an estimator
    does not; the Team dashboard carries the five load figures, a per-estimator
@@ -20,7 +20,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 (async()=>{

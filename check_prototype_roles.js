@@ -1,4 +1,4 @@
-/* People & access in LIFT_Sample_v4.dc.html (PRD Part VIII; design brief §3,
+/* People & access in LIFT_v4.dc.html (PRD Part VIII; design brief §3,
    "permission-bounded").
 
    What this guards: roles are a permission matrix the UI obeys. The signed-in
@@ -21,7 +21,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 (async()=>{

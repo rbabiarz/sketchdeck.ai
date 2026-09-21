@@ -4,7 +4,7 @@ Takes precedence over the workspace `CLAUDE.md` for anything in this directory.
 
 ## The one hard rule: v1, v2 and v3 are frozen
 
-`LIFT_Sample.dc.html`, `LIFT_Sample_v2.dc.html` and `LIFT_Sample_v3.dc.html`
+`LIFT.dc.html`, `LIFT_v2.dc.html` and `LIFT_v3.dc.html`
 are **frozen. Do not edit them.** Do not point a build script at one, do not
 `chmod` one back to writable to "just fix one thing", and do not let a patch
 script fall back to one when v4 is missing.
@@ -12,7 +12,7 @@ script fall back to one when v4 is missing.
 All three are `chmod 444` on disk, and `hooks/pre-commit` refuses any commit
 that touches them. If a write fails with permission denied, or a commit is
 refused naming the file, that is the guard working — you are editing the wrong
-file. Edit `LIFT_Sample_v4.dc.html` instead. Never `--no-verify` past the hook
+file. Edit `LIFT_v4.dc.html` instead. Never `--no-verify` past the hook
 to change a frozen file; never `chmod` one back to writable.
 
 If `git config --get core.hooksPath` is empty, run `git config core.hooksPath hooks`
@@ -34,14 +34,26 @@ was replaced at Robert's request, so the live site announces what v4 is
 adding as work in progress. Nothing else in v3 changed, the hook still guards
 it, and that commit was the one time `--no-verify` was used, on purpose.
 
+Second deliberate exception, 2026-09-21: all four prototypes were renamed to
+drop "Sample" (`LIFT_Sample.dc.html` -> `LIFT.dc.html`,
+`LIFT_Sample_v2.dc.html` -> `LIFT_v2.dc.html`,
+`LIFT_Sample_v3.dc.html` -> `LIFT_v3.dc.html`,
+`LIFT_Sample_v4.dc.html` -> `LIFT_v4.dc.html`, the last local-only), and every
+file naming the old paths - `hooks/pre-commit`'s own frozen list included -
+was updated to match. `git mv` preserves content, not history-of-touching:
+the hook's diff-filter (`ACDMR`) treats a pure rename as touching the frozen
+file, so it refused the rename commit even though the content is
+byte-identical (0 insertions, 0 deletions on all three). That commit bypassed
+the hook once, on purpose, the same way the sign-in card change did above.
+
 ## Where work goes
 
 | File | Status |
 |---|---|
-| `LIFT_Sample_v4.dc.html` | The working prototype. All changes go here. **Local only:** it is git-ignored and not on GitHub. `index.html` lands on v3. To reveal v4, remove it from `.gitignore`, commit it, and point the redirect and the manual link at it. |
-| `LIFT_Sample_v3.dc.html` | Frozen, read-only. The as-shipped state at `9cd1a9e`, and what GitHub Pages lands on. `LIFT_Manual_v3.html` is its manual, frozen with it. |
-| `LIFT_Sample_v2.dc.html` | Frozen, read-only, cited by the case study and diagrams. |
-| `LIFT_Sample.dc.html` | v1, PRD v1.1 as-built. Frozen, read-only, hook-guarded. |
+| `LIFT_v4.dc.html` | The working prototype. All changes go here. **Local only:** it is git-ignored and not on GitHub. `index.html` lands on v3. To reveal v4, remove it from `.gitignore`, commit it, and point the redirect and the manual link at it. |
+| `LIFT_v3.dc.html` | Frozen, read-only. The as-shipped state at `9cd1a9e`, and what GitHub Pages lands on. `LIFT_Manual_v3.html` is its manual, frozen with it. |
+| `LIFT_v2.dc.html` | Frozen, read-only, cited by the case study and diagrams. |
+| `LIFT.dc.html` | v1, PRD v1.1 as-built. Frozen, read-only, hook-guarded. |
 
 `build_help_index.py`, `build_case_study.py`,
 `build_case_study_shots.js`, `build_walkthrough_shots.js` and all twenty

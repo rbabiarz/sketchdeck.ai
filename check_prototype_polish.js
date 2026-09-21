@@ -1,4 +1,4 @@
-/* The smaller PRD gaps closed together in LIFT_Sample_v4.dc.html (PRD v3 P8.4,
+/* The smaller PRD gaps closed together in LIFT_v4.dc.html (PRD v3 P8.4,
    P10.3, P13.4, P14.3, P16.4, P22.4, P54.2, P56.2, P56.3, P63.4, P64.3).
 
    What this guards: every member carries a piece mark on its card and in the
@@ -21,7 +21,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 (async()=>{

@@ -1,4 +1,4 @@
-/* Project Overview, the Revision panel and Ask LIFT in LIFT_Sample_v4.dc.html
+/* Project Overview, the Revision panel and Ask LIFT in LIFT_v4.dc.html
    (design brief §7.1, §7.3, §7.4).
 
    What this guards: the Overview is the landing and answers the three
@@ -18,7 +18,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 (async()=>{

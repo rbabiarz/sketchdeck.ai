@@ -1,5 +1,5 @@
 /* Pattern actions, evidence everywhere, provenance in exports and confidence
-   per attribute in LIFT_Sample_v4.dc.html (PRD v3 P31.4, P33.1, P33.3, P34.1, P34.3, P34.4).
+   per attribute in LIFT_v4.dc.html (PRD v3 P31.4, P33.1, P33.3, P34.1, P34.3, P34.4).
 
    What this guards: an attribute edit on one member offers the same edit to the
    members that share its pattern - the pattern is stated as chips that narrow or
@@ -20,7 +20,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 const EV='[role="dialog"][aria-label^="Evidence for"]';
 

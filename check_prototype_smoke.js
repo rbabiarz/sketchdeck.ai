@@ -10,7 +10,7 @@ const KNOWN=/\{\{ |Expected (number|length)/;
   const p=await (await b.newContext({viewport:{width:1440,height:950}})).newPage();
   const errs=[]; p.on('pageerror',e=>{if(!KNOWN.test(e.message))errs.push(e.message)});
   p.on('console',m=>{if(m.type()==='error'&&!KNOWN.test(m.text()))errs.push(m.text())});
-  await p.goto(`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`,{waitUntil:'domcontentloaded'});
+  await p.goto(`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`,{waitUntil:'domcontentloaded'});
   await p.locator('[data-screen-label="Sign in"]').first().waitFor({state:'visible',timeout:20000});
   { const items=(await p.locator('[data-login-new] li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
     ok(items.length===5&&/^My Work and the Projects table\./.test(items[0])&&/^A review queue by reason\./.test(items[1])&&/^Revision Intelligence\./.test(items[2])&&/^Institutional memory\./.test(items[3])&&/^Runs, agents and the team\./.test(items[4]),`the sign-in screen lists the five things v4 is adding (${items.length})`);

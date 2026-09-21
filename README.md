@@ -6,11 +6,11 @@ Interactive design prototype for **LIFT** — SketchDeck.ai's structural steel t
 
 | Path | What it is |
 |---|---|
-| `index.html` | Redirect to the current prototype (site entry point) — loads `LIFT_Sample_v4.dc.html` |
-| `LIFT_Sample_v4.dc.html` | **Current** prototype — the working file. Forked from v3 at `9cd1a9e`, byte-identical at the fork. Carries the P0 of `LIFT_AI_Design_Brief.html`: the Overview as the landing, the Review queue with proposal chips and the evidence drawer, the Revision panel with its change impact graph, and Ask LIFT with a visible scope; plus PRD Part VIII: roles as a permission matrix every surface obeys, teams, companies, invitations and external collaborators; plus P13, P14 and P19: My Work as the landing, the Projects table with saved views and bulk actions, and the bid lifecycle with its gates; plus P20–P22: the Sheets list with extracted metadata, collections and version sets, typed references with navigation, and the canvas layers; plus the P2 tier: Project DNA, the Precedent Finder, comparison and references, benchmark bands, customer intelligence, New bid and templates, share links and the change-order pack, the AI Quality dashboard, markups and RFIs. All new work goes here |
-| `LIFT_Sample_v3.dc.html` | **Frozen — do not edit.** The state shipped to GitHub Pages at `9cd1a9e`: member tags with search and filter, attribution on every edit, the member-type icon menu, Display in the canvas corner, and the side-by-side alignment view. Read-only on disk (`chmod 444`); see **Versions** below |
-| `LIFT_Sample_v2.dc.html` | **Frozen — do not edit.** (PRD v1.2) — everything in v1 plus section standards (AISC / CISC / EN / BS / AS-NZS), scope chips and cold-formed class, review queue by reason with evidence cards and a contradiction finder, pricing engine, bid-ready status and bid pack. Read-only on disk (`chmod 444`); see **Versions** below |
-| `LIFT_Sample.dc.html` | Previous prototype (PRD v1.1 as-built) — kept as the reference for the observed UI |
+| `index.html` | Redirect to the current prototype (site entry point) — loads `LIFT_v4.dc.html` |
+| `LIFT_v4.dc.html` | **Current** prototype — the working file. Forked from v3 at `9cd1a9e`, byte-identical at the fork. Carries the P0 of `LIFT_AI_Design_Brief.html`: the Overview as the landing, the Review queue with proposal chips and the evidence drawer, the Revision panel with its change impact graph, and Ask LIFT with a visible scope; plus PRD Part VIII: roles as a permission matrix every surface obeys, teams, companies, invitations and external collaborators; plus P13, P14 and P19: My Work as the landing, the Projects table with saved views and bulk actions, and the bid lifecycle with its gates; plus P20–P22: the Sheets list with extracted metadata, collections and version sets, typed references with navigation, and the canvas layers; plus the P2 tier: Project DNA, the Precedent Finder, comparison and references, benchmark bands, customer intelligence, New bid and templates, share links and the change-order pack, the AI Quality dashboard, markups and RFIs. All new work goes here |
+| `LIFT_v3.dc.html` | **Frozen — do not edit.** The state shipped to GitHub Pages at `9cd1a9e`: member tags with search and filter, attribution on every edit, the member-type icon menu, Display in the canvas corner, and the side-by-side alignment view. Read-only on disk (`chmod 444`); see **Versions** below |
+| `LIFT_v2.dc.html` | **Frozen — do not edit.** (PRD v1.2) — everything in v1 plus section standards (AISC / CISC / EN / BS / AS-NZS), scope chips and cold-formed class, review queue by reason with evidence cards and a contradiction finder, pricing engine, bid-ready status and bid pack. Read-only on disk (`chmod 444`); see **Versions** below |
+| `LIFT.dc.html` | Previous prototype (PRD v1.1 as-built) — kept as the reference for the observed UI |
 | `LIFT_Manual.html` | Field manual for the current prototype: every screen, panel, control, keyboard shortcut and industry term, with a glossary |
 | `LIFT_Case_Study.html` | Case study of v2: Part 1 the decisions and their rejected alternatives, Part 2 a reference of every screen, option, flow and edge case, Part 3 what the audit found; ~80 screenshots in `assets/case-study/`; the contents rail carries a full-text search (`/` to focus) |
 | `hooks/pre-commit` | Refuses any commit that touches a frozen prototype (v1, v2, v3). Enable with `git config core.hooksPath hooks` |
@@ -33,8 +33,8 @@ Interactive design prototype for **LIFT** — SketchDeck.ai's structural steel t
 
 ## Versions
 
-Three prototypes are **frozen**: `LIFT_Sample.dc.html` (v1),
-`LIFT_Sample_v2.dc.html` and `LIFT_Sample_v3.dc.html`. Do not edit them, and do
+Three prototypes are **frozen**: `LIFT.dc.html` (v1),
+`LIFT_v2.dc.html` and `LIFT_v3.dc.html`. Do not edit them, and do
 not point a build script at one.
 
 v2 is the artifact the case study cites by line number, and the IA map and
@@ -57,7 +57,7 @@ in the commit message. The bit and the hook are there because a build script
 and a second agent session have each overwritten a prototype before — a
 convention alone did not stop either.
 
-`LIFT_Sample_v4.dc.html` is the working file. It began as a byte-for-byte copy
+`LIFT_v4.dc.html` is the working file. It began as a byte-for-byte copy
 of v3 (md5 `06ec9b8f9ad014226d6269605d72534f`), differing at the fork only in
 its two `LIFT v4` version strings and its regenerated help index. It is what
 `index.html` serves, what `build_help_index.py` writes into, what the capture
@@ -92,7 +92,7 @@ Served by GitHub Pages from the default branch root.
   to vendor the fonts instead, drop the `.ttf` files into
   `_ds/<ds-id>/assets/fonts/` and restore the backup.
 - **Three.js loads from unpkg** with subresource integrity hashes pinned to
-  0.184.0, declared in the import map inside each `LIFT_Sample*.dc.html`.
+  0.184.0, declared in the import map inside each `LIFT*.dc.html`.
 - `uploads/` (PRD and opportunity brief) is git-ignored as internal source
   material. Remove that line from `.gitignore` to publish it.
 
@@ -128,7 +128,7 @@ node check_case_study.js         # no horizontal scroll at 400px, console clean,
 
 They need `playwright-core` with Chromium (looked up via `$PLAYWRIGHT_CORE`,
 then the npx cache) and network access for the 3D view's three.js. All twenty
-prototype checkers target `LIFT_Sample_v4.dc.html`.
+prototype checkers target `LIFT_v4.dc.html`.
 
 ## Regenerating the case study
 

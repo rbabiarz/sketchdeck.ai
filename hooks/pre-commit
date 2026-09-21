@@ -1,25 +1,25 @@
 #!/bin/sh
 # Refuse any commit that touches a frozen prototype.
 #
-# LIFT_Sample_v2.dc.html is the file every document in this repo cites by line
-# number; LIFT_Sample_v3.dc.html is the state those documents were last brought
-# level with; LIFT_Sample.dc.html is v1, kept as the observed reference. All
+# LIFT_v2.dc.html is the file every document in this repo cites by line
+# number; LIFT_v3.dc.html is the state those documents were last brought
+# level with; LIFT.dc.html is v1, kept as the observed reference. All
 # three are chmod 444, but git does not carry that bit, so a fresh clone comes
 # back writable. This hook is the guard that survives the clone. Enable it once
 # after cloning:
 #
 #     git config core.hooksPath hooks
 #
-# Work goes in LIFT_Sample_v4.dc.html. If you truly mean to change a frozen
+# Work goes in LIFT_v4.dc.html. If you truly mean to change a frozen
 # file, --no-verify bypasses this - and say why in the commit message.
-frozen='LIFT_Sample.dc.html
-LIFT_Sample_v2.dc.html
-LIFT_Sample_v3.dc.html'
+frozen='LIFT.dc.html
+LIFT_v2.dc.html
+LIFT_v3.dc.html'
 hit=$(git diff --cached --name-only --diff-filter=ACDMR | grep -Fx "$frozen")
 if [ -n "$hit" ]; then
   echo "pre-commit: refusing to commit a frozen prototype:" >&2
   echo "$hit" | sed 's/^/    /' >&2
-  echo "These files are frozen. Changes go in LIFT_Sample_v4.dc.html." >&2
+  echo "These files are frozen. Changes go in LIFT_v4.dc.html." >&2
   echo "(--no-verify bypasses this if you really mean it.)" >&2
   exit 1
 fi

@@ -22,7 +22,7 @@ const ROOT = __dirname;
 const OUT = path.join(ROOT, 'assets', 'case-study');
 const PORT = 8851;
 const BASE = `http://127.0.0.1:${PORT}`;
-const PAGE = 'LIFT_Sample_v4.dc.html';
+const PAGE = 'LIFT_v4.dc.html';
 const VIEWPORT = { width: 1440, height: 900 };
 
 function loadPlaywright() {

@@ -1,4 +1,4 @@
-/* Revision Intelligence in LIFT_Sample_v4.dc.html (PRD v3 Part V: P25.1–25.4, P26.2–26.3,
+/* Revision Intelligence in LIFT_v4.dc.html (PRD v3 Part V: P25.1–25.4, P26.2–26.3,
    P27.1–27.3, P28, P24.1, P23.2, P29.2).
 
    What this guards: every sheet in a revision carries a state, a change class and a
@@ -21,7 +21,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE||'/Users/rbabiarz/.npm/_npx
 const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});
 const fails=[]; const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'  ✓ ':'  ✗ ')+m)};
 const KNOWN=/\{\{ |Expected (number|length)/;
-const PAGE=`http://127.0.0.1:${PORT}/LIFT_Sample_v4.dc.html`;
+const PAGE=`http://127.0.0.1:${PORT}/LIFT_v4.dc.html`;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 (async()=>{
